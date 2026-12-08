@@ -17,7 +17,7 @@ What the 0.3.0 work left for this program, from its two end-to-end test runs:
 ## Phase 1: debugging, and a test runner
 
 - Date: 2026-12-08
-- Pull request: PR_PLACEHOLDER
+- Pull request: #6 (https://github.com/JoeyHartz/dev-skills/pull/6)
 - Status: DONE
 
 ### Shipped
