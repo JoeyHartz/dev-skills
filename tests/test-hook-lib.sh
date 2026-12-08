@@ -24,7 +24,8 @@ json_string_reads_values() {
     "$(with_input '{"a":"a\/b\tc\rd"}' json_string a)"
   check_eq "json_string reads an escaped backslash before n as a backslash and n" '\n|code=0' \
     "$(with_input '{"a":"\\n"}' json_string a)"
-  check_eq "json_string leaves \\u escapes as written" 'é|code=0' "$(with_input '{"a":"é"}' json_string a)"
+  check_eq "json_string leaves \\u escapes as written" "$(printf '%su00e9|code=0' '\')" \
+    "$(with_input "$(printf '{"a":"%su00e9"}' '\')" json_string a)"
   check_eq "json_string prints an empty value" "|code=0" "$(with_input '{"a":""}' json_string a)"
   check_eq "json_string takes the first of two pairs" "one|code=0" "$(with_input '{"a":"one","b":{"a":"two"}}' json_string a)"
 }
