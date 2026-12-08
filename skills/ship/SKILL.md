@@ -5,9 +5,9 @@ description: Use when a finished branch should become a merged pull request; whe
 
 # Ship
 
-Turn a finished branch into a merged pull request: bump the version, write the description, open the pull request, watch the required checks, fix what fails, and merge through one script that checks again right before it merges. This skill applies to any language and codebase; the project's commands and policies come from `.claude/project.md`.
+Turn a finished branch into a merged pull request: bump the version, write the description, open the pull request, watch the required checks, fix what fails, and merge through a script that checks again right before merging. The project's commands and policies come from `.claude/project.md`.
 
-GitHub routes below are the GitHub case, read through the REST API with `gh api`. Other hosts have their own equivalent; use the routes they document.
+Routes below are GitHub's, read through the REST API with `gh api`. On other hosts, use the routes they document.
 
 ## What the caller hands you
 
@@ -25,7 +25,7 @@ Every status line below ends ship, wherever it comes: write `Ship: <the status l
 
 Run alone, ship gathers the material itself: the commits, the diff, and any issue or request the branch names.
 
-Called back because the checks on a pull request ship opened are failing: run step 1, find the pull request as step 4 does, and start at step 6. Count the rounds the ledger already holds.
+Resuming, when the caller says so or the ledger holds `Ship:` lines for this branch: run step 1, find the open pull request as step 4 does (update its description if the material changed), count the rounds the ledger holds, and start at step 5. An earlier `Ship: STATUS:` line other than DONE doesn't stop you.
 
 ## 1. Read the config and check the branch is ready
 
@@ -101,7 +101,7 @@ A fix round is one pushed fix, or one CI re-run, followed by one watch. Count th
 First count: when the config's fix rounds are used up and a check still fails, stop before debugging: `STATUS: BLOCKED pull request #<n>: <check> still fails after <k> fix rounds`. Otherwise:
 
 1. Call the Skill tool with `debugging`, starting at its "A failing CI check" section. Its report names the cause and the fix.
-2. Infrastructure, with a low base rate: re-run the failed jobs, with the run id from the check's details link: `gh api -X POST repos/{owner}/{repo}/actions/runs/<run id>/rerun-failed-jobs`. This counts as a round. The sha stays the same, so the old failure can still show. Note the check's details link first; a re-run gets a new job id, so a new link. Run `watch-checks.sh --max-wait 0` every half minute until the link changes, for up to an hour, then watch as usual.
+2. Infrastructure, with a low base rate: re-run the failed jobs, with the run id from the check's details link: `gh api -X POST repos/{owner}/{repo}/actions/runs/<run id>/rerun-failed-jobs`. This counts as a round. Note the check's details link first: the sha stays the same, so the old failure can still show, but a re-run gets a new link. Run `watch-checks.sh --max-wait 0` every half minute until the link changes, for up to an hour, then watch as usual.
 3. Infrastructure with a high base rate, or an open incident on the CI host: a fix here can't help. Stop: `STATUS: BLOCKED pull request #<n>: <check> fails from <the outage or incident>, not from this change`.
 4. Anything else needs a code fix. Under build, an implementer makes it and a fresh reviewer reviews it, as build's step 2 does; you write no code. Run alone, make the fix as debugging says.
 5. Run the config's checks for the changed files on this tree. Commit `fix: <what the fix changes>` and push.

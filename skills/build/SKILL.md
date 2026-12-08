@@ -32,7 +32,7 @@ Anything else becomes a Ruling and the work goes on.
 
 ## 1. Prepare
 
-1. Read the plan whole. If the ledger already exists, read it. When it has a `Ship: STATUS: ...` line, print that status line as your last line and stop. When it has other `Ship:` lines, go straight to step 5.2 without another progress log entry, and tell ship it is called back, so it counts the rounds the ledger holds. Otherwise resume from the first task not marked complete.
+1. Read the plan whole. If the ledger already exists, read it and resume from the first task not marked complete.
 2. Make sure you're on a branch for this phase, never the default branch. If the plan has parallel groups, the base branch is where group worktrees will merge.
 3. Run the config's static and unit checks once, so a failure you inherit isn't blamed on task 1.
 4. Write `BASE` to the ledger, and create a task list item per plan task.
@@ -73,8 +73,8 @@ Done when verify's report, in its `Verified: / Stopped at: / Not run:` form, sho
 
 ## 5. Ship and hand off
 
-1. **Progress log.** Append this phase's entry using the template in [progress-log-template.md](../shape/references/progress-log-template.md), creating the log from that template when it doesn't exist yet: what shipped, every Ruling from the ledger, what's parked, and what the next phase must know. Write `Pull request: pending`, and `Status: DONE` when the work is complete, or `BLOCKED` or `NEEDS_OWNER` and the stop reason when you stopped early. Commit it on the branch. Leave the Status as written: the entry reaches the default branch only through the merge.
-2. **Ship.** Call the Skill tool with `ship`. Hand it the description material (what a person can now do, the Rulings, what's parked, verify's report word for word or that verify didn't run, and anything that waits for the owner), the progress log's `Pull request:` line to fill, whether you stopped early, the branch the pull request merges into when it isn't the default, and the ledger. Ship opens the pull request. When you stopped early it opens a draft and stops there; otherwise it watches the checks, fixes failures and merges.
+1. **Progress log.** Append this phase's entry using the template in [progress-log-template.md](../shape/references/progress-log-template.md), creating the log from that template when it doesn't exist yet: what shipped, every Ruling from the ledger, what's parked, and what the next phase must know. Write `Pull request: pending`, and `Status: DONE` when the work is complete, or `BLOCKED` or `NEEDS_OWNER` and the stop reason when you stopped early. When this phase's entry is already committed on the branch, update it instead of appending a second one. Commit it on the branch. Leave the Status as written: the entry reaches the default branch only through the merge.
+2. **Ship.** If the ledger already has `Ship: STATUS: DONE pr=<n>`, print that line and stop. Call the Skill tool with `ship`, saying it is resuming when the ledger holds any other `Ship:` line. Hand it the description material (what a person can now do, the Rulings, what's parked, verify's report word for word or that verify didn't run, and anything that waits for the owner), the progress log's `Pull request:` line to fill, whether you stopped early, the branch the pull request merges into when it isn't the default, and the ledger. Ship opens the pull request. When you stopped early it opens a draft and stops there; otherwise it watches the checks, fixes failures and merges.
 3. **Status line.** End your final message with exactly one status line, alone on the last line. When ship printed a status line, print that one. Otherwise, when you stopped early and ship stopped after opening the draft, print your own, one of:
 
 ```
