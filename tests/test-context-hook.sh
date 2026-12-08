@@ -122,8 +122,59 @@ t_git_repo_reports_failure() {
   check_not_contains "t_git_repo returns non-zero when a step fails" "|0|" "|$code|"
 }
 
+# Prints the additionalContext of context.sh's output for the project folder $1.
+context_for() {
+  CLAUDE_PROJECT_DIR="$1" bash "$hook" SessionStart |
+    python3 -c 'import json,sys; print(json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"])' 2>&1
+}
+
+progress_line_names_the_latest_entry() {
+  local dir="$T_TMP/progress" context
+  mkdir -p "$dir/.claude" "$dir/docs/specs"
+  printf '# Project config\n\n## Workflow\n\n- Progress log: docs/specs/<date>-<program>-progress.md\n' > "$dir/.claude/project.md"
+  printf '# Older\n\n## Phase 9: old\n\n- Status: DONE\n' > "$dir/docs/specs/2026-01-01-a-progress.md"
+  printf '# Progress\n\n## Phase 1: one\n\n- Status: DONE\n\n## Phase 2: two\n\n- Status: BLOCKED the check fails\n- Next: fix it\n' \
+    > "$dir/docs/specs/2026-02-01-b-progress.md"
+  context="$(context_for "$dir")"
+  check_contains "the progress line names the newest log, its last phase and that phase's status" \
+    $'Read it before running any dev-skills skill.\nProgress log: docs/specs/2026-02-01-b-progress.md. Latest entry: Phase 2: two, Status: BLOCKED the check fails.\n</dev-skills>' \
+    "$context"
+}
+
+progress_line_skips_a_value_that_is_not_a_path() {
+  local dir="$T_TMP/no-progress" context
+  mkdir -p "$dir/.claude"
+  printf '# Project config\n\n- Progress log: open question for the owner\n' > "$dir/.claude/project.md"
+  context="$(context_for "$dir")"
+  check_not_contains "no progress line when the Progress log value matches no file" "Progress log:" "$context"
+  check_contains "the context still ends with the config status line" \
+    $'Project config: .claude/project.md. Read it before running any dev-skills skill.\n</dev-skills>' "$context"
+}
+
+progress_line_skips_a_log_with_no_phase() {
+  local dir="$T_TMP/no-phase" context
+  mkdir -p "$dir/.claude" "$dir/docs"
+  printf -- '- Progress log: docs/<date>-progress.md\n' > "$dir/.claude/project.md"
+  printf '# Progress\n\nNothing yet.\n' > "$dir/docs/2026-03-01-progress.md"
+  context="$(context_for "$dir")"
+  check_not_contains "no progress line when the log has no ## Phase heading" "Progress log:" "$context"
+}
+
+context_without_lib_prints_nothing() {
+  local copy="$T_TMP/no-lib/hooks" out code
+  mkdir -p "$copy"
+  cp "$hook" "$copy/"
+  out="$(CLAUDE_PROJECT_DIR="$T_TMP" bash "$copy/context.sh" SessionStart 2>&1)"; code=$?
+  check_eq "context.sh without lib.sh exits 0" "0" "$code"
+  check_eq "context.sh without lib.sh prints nothing" "" "$out"
+}
+
 session_start_without_config
 subagent_start_with_config
+progress_line_names_the_latest_entry
+progress_line_skips_a_value_that_is_not_a_path
+progress_line_skips_a_log_with_no_phase
+context_without_lib_prints_nothing
 stubs_refuse_without_stub_dir
 gh_stub_refuses_without_answer
 gh_stub_replays_pull_answers
