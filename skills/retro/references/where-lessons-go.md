@@ -1,0 +1,68 @@
+# Where lessons go
+
+Read this at retro's steps 3 to 5. It gives the lesson line, the ladder of destinations, the review standards file's shape, and the six smells to check AGENTS.md and CLAUDE.md against.
+
+## The lesson line
+
+One line per lesson, the same in retro's notes and in the pull request:
+
+```
+- <lesson> — moment: <source>: <quoted line or finding> — change: <path> (<check | review standard | house rule | skill step | pointer>)
+```
+
+Name the source as one of: `pull request #<n> comment`, `review finding <k>`, `ledger: <line>`, `progress log: <Ruling or parked line>`, `fix round <k>`, `commit <sha7>`. Quote the line as it stands in the source. For an upstream or owner lesson, the change names the file it would touch and the list it goes to instead.
+
+## Who carries a rule
+
+Work runs in two stages. The implementer carries the most context: it explores, writes code and debugs, and every rule it must hold in mind competes with the task. The reviewer gets a diff and little else, so it has room to hold rules. Put judgment rules where the reviewer reads them, in the review standards file, not where the implementer reads them. Put a rule in front of the implementer only when nothing later can catch it.
+
+## The ladder
+
+Work down from rung 1 and stop at the first rung that carries the lesson.
+
+1. **A check.** The lesson is a pattern a check could see in the files: a banned call, a leftover marker, a file in the wrong place, a missing entry. Add it to a command the config's Checks section lists, so every session and CI already run it. Prefer adding a case to an existing test file or check script over a new one. When the only way to run it is a new CI job, the lesson is an owner item: list the job you'd add.
+2. **A skill step or "Done when".** The moment happened while a skill was running, and the skill's step let it through. Add the step or tighten the "Done when" in that skill or its reference, only when that file is in this repo. Otherwise the lesson is upstream: it goes to the "For dev-skills" list.
+3. **A review standard.** The lesson needs a reader. Add one line to the file the config's `Review standards` field names, written as an invariant: say what must be true, and the trigger a reviewer can spot in a diff. "Every error message names the next step the user can take. Trigger: a new or changed error string." Not "remember to write helpful errors".
+4. **One line in AGENTS.md or CLAUDE.md,** or in the house rules file when this repo holds it. Only when the lesson applies to every task and nothing above can carry it. Write it as an invariant too. Grep both files for a line that says something different first, and fix that line instead of adding a second.
+
+Two kinds of lesson take a smaller change:
+
+- **Navigation:** a session searched a long time for a file or a fact. Add a pointer line where the session started looking: what the file holds, and when to read it.
+- **Information:** a fact the session needed wasn't written down (a command, a path, a policy). Add it to `.claude/project.md` when it is a project fact, or to the doc the config already names for it.
+
+What each kind may change:
+
+| Kind | Destination |
+| --- | --- |
+| mechanical | Rung 1 |
+| judgment | Rung 2 when the skill is in this repo, else rung 3 |
+| steering | Retro's step 5, or rung 4 |
+| upstream | The "For dev-skills" list in the description |
+| owner | The owner proposals in the description; never the diff |
+
+## The review standards file
+
+When retro creates it at `docs/review-standards.md`, start it like this:
+
+```markdown
+# Review standards
+
+Reviewers hold every change to these rules. Each one says what must be true, then the trigger that shows a change is in its scope. A rule a check could enforce belongs in a check instead.
+
+- <invariant>. Trigger: <what a reviewer spots in a diff>.
+```
+
+Keep it to rules a reader must judge. When a line there could become a check, that's a lesson for a later retro.
+
+## The six smells
+
+AGENTS.md and CLAUDE.md load in full into every session, so every line costs every task. Check each passage against these:
+
+1. **Lint leakage:** it restates what a check already enforces. Cut it to the reason and the check's name; the check is the gate.
+2. **Context bloat:** it applies to few sessions: setup for one environment, product docs, long background. Move it to a docs page or reference.
+3. **Skill leakage:** it gives steps for one kind of task. Move it to the skill or reference for that task, when this repo holds it; otherwise to a docs page.
+4. **Conflicting instructions:** two passages disagree, often because one aged. Keep the one the code follows and delete the other.
+5. **Stale generated text:** written once by a tool or a setup run and never checked since. Check it against the code; fix or delete it.
+6. **Links with no "read this when":** a link that doesn't say what it holds or when to follow it. Add the clause.
+
+A moved passage leaves one pointer line: `Read <path> when <situation>.` Moving a passage higher in the file so it gets noticed doesn't change whether sessions follow it; move it out, or leave it.
