@@ -30,3 +30,7 @@ The 0.3.0 skills use:
 The 0.4.0 skills use:
 
 - `skills/debugging/`: mattpocock (diagnosing-bugs: the feedback loop first, ranked ways to build it, shrink the repro, three to five falsifiable hypotheses, tagged debug logs, the correct seam for a regression test, the human-in-the-loop script), superpowers (systematic-debugging: root cause before any fix, one change per probe, three failed fixes question the design, root-cause tracing, boundary logging, finding a polluting test; its pressure scenarios shaped the scenario run), PostHog (debugging-ci-failures: rule out an outage, the first meaningful failure, classification, a base rate before calling a failure transient, the report shape).
+
+The 0.5.0 skills use:
+
+- `skills/ship/`: PostHog (writing-pr-descriptions: lead with the need from a source and never invent one, about 150 words above collapsed blocks, one fact per bullet, state what wasn't checked, keep the repo's template headings), mattpocock (pr: evidence before and after, merge danger as a one-way or two-way door and its blast radius), superpowers (finishing-a-development-branch: run the checks on the tree you integrate, never force-push a rejected push, remove only worktrees you made and never with `--force`, leave the branch).
