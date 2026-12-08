@@ -50,11 +50,16 @@ checks=("$@")
 for v in "$poll" "$max_wait"; do
   case $v in ''|*[!0-9]*) echo "watch-checks: --poll and --max-wait take whole numbers" >&2; usage >&2; exit 64 ;; esac
 done
+# Read them as decimal: shell arithmetic takes a leading 0 as octal, so 08 would crash.
+poll=$(( 10#$poll )) max_wait=$(( 10#$max_wait ))
 case $pr in
   '') echo "watch-checks: name the pull request" >&2; usage >&2; exit 64 ;;
   *[!0-9]*) echo "watch-checks: the pull request is a number, not $pr" >&2; usage >&2; exit 64 ;;
 esac
 [ "${#checks[@]}" -gt 0 ] || { echo "watch-checks: name at least one required check" >&2; usage >&2; exit 64; }
+for name in "${checks[@]}"; do
+  [ -n "$name" ] || { echo "watch-checks: a check name is empty" >&2; usage >&2; exit 64; }
+done
 command -v gh >/dev/null || { echo "watch-checks: gh isn't on PATH" >&2; exit 66; }
 
 say() { printf '[watch-checks %s] %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }

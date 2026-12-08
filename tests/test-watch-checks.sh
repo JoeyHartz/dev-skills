@@ -171,6 +171,48 @@ no_gh() {
   check_contains "no gh on PATH: says so" "watch-checks: gh isn't on PATH" "$out"
 }
 
+leading_zero_minutes() {
+  new_case zero
+  runs aaa "unit${T}in_progress${T}${T}u"
+  watch --poll 0 --max-wait 00 3 unit
+  check_eq "--max-wait 00: means 0, ends PENDING" "3:CHECKS: PENDING sha=aaa unit" "$code:$last"
+  new_case zero8
+  runs aaa "unit${T}in_progress${T}${T}u" "unit${T}completed${T}success${T}u"
+  watch --poll 00 --max-wait 08 3 unit
+  check_eq "--poll 00 --max-wait 08: read as decimal" "0:CHECKS: PASS sha=aaa" "$code:$last"
+}
+
+worst_run_counts() {
+  new_case worst
+  runs aaa "unit${T}completed${T}success${T}u1"$'\n'"unit${T}completed${T}failure${T}u2"
+  watch --poll 0 3 unit
+  check_eq "same name, success and failure: fail with the failing url" \
+    "unit${T}fail${T}u2"$'\n'"CHECKS: FAIL sha=aaa unit" "$out"
+}
+
+failed_poll_retried_at_time_limit() {
+  new_case retry
+  runs aaa $'EXIT 1\nHTTP 502: bad gateway' "unit${T}in_progress${T}${T}u"
+  watch --poll 0 --max-wait 0 3 unit
+  check_eq "--max-wait 0, a failed poll then pending: PENDING" "3:CHECKS: PENDING sha=aaa unit" "$code:$last"
+  check_eq "--max-wait 0, a failed poll then pending: two check-run calls" "2" "$(run_calls)"
+}
+
+progress_only_on_change() {
+  new_case progress
+  runs aaa "unit${T}in_progress${T}${T}u" "unit${T}in_progress${T}${T}u" "unit${T}completed${T}success${T}u"
+  watch --poll 0 3 unit
+  check_eq "progress: three polls" "3" "$(run_calls)"
+  check_eq "progress: two lines, one per change" "2" "$(printf '%s\n' "$err" | grep -c '^\[watch-checks ')"
+}
+
+empty_check_name() {
+  new_case empty
+  watch --poll 0 3 skills ""
+  check_eq "empty check name: exit 64" "64" "$code"
+  check_contains "empty check name: says watch-checks:" "watch-checks: " "$err"
+}
+
 one_check_passes
 fail_stops_at_once
 pending_then_pass
@@ -183,4 +225,9 @@ gh_failures
 latest_filter
 usage_errors
 no_gh
+leading_zero_minutes
+worst_run_counts
+failed_poll_retried_at_time_limit
+progress_only_on_change
+empty_check_name
 t_done
