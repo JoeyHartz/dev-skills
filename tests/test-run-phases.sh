@@ -76,6 +76,11 @@ two_phases_in_a_row() {
   check_contains "two phases: first session named for phase 1" "Phase 1: debugging, and a test runner" "$first"
   check_contains "two phases: first prompt names the phase and brief" \
     "Run phase 1 (debugging, and a test runner) of the program in $brief." "$first"
+  # The prompt is multi-line; a script that sent only its first line would lose the plan, build and status-line instructions.
+  check_contains "two phases: prompt tells claude to plan then build" \
+    'Call the Skill tool with `plan` for phase 1. Then call the Skill tool with `build` with that plan.' "$first"
+  check_contains "two phases: prompt ends with the status-line instruction" \
+    "End your final message with build's status line, alone on the last line." "$first"
   check_contains "two phases: second session named for phase 2" "Phase 2: ship" "$second"
   check_contains "two phases: says the first pull request merged" "Pull request #11 merged." "$out"
   check_contains "two phases: says it's done" "Done: phases 1 to 2." "$out"
