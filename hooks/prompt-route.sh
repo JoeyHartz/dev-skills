@@ -29,6 +29,12 @@ export LC_ALL
 # shortcut: only the first 2000 characters decide the route, so a big pasted log can't slow the hook past its
 # timeout; a request's kind shows at its start. Raise the limit if prompts are seen leading with long preambles.
 head="${prompt:0:2000}"
+# A cut through a word would leave a fragment ("error" from "errors") that matches; drop the partial word.
+if [ "${#prompt}" -gt 2000 ]; then
+  case "${prompt:2000:1}" in
+    [a-zA-Z]) head="${head%"${head##*[!a-zA-Z]}"}" ;;
+  esac
+fi
 lower="$(printf '%s' "$head" | tr '[:upper:]' '[:lower:]')"
 
 # has_word <word>: succeeds when the word is in the prompt with a non-letter or the text edge on each side.

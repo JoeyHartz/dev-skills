@@ -85,6 +85,9 @@ big_prompts() {
     "$(route "The page is broken. $filler")"
   check_eq "300 KB prompt with the word past 2000 characters is silent" "0|" \
     "$(route "$filler broken")"
+  # The cut at 2000 characters lands inside "errors", leaving "error", which must not match.
+  check_eq "cut inside a word does not make a match" "0|" \
+    "$(route "$(python3 -c 'print("a " * 997 + " errors in the log " * 200, end="")')")"
   end="$(date +%s)"
   if [ $((end - start)) -le 5 ]; then ok "300 KB prompts finish quickly"; else not_ok "300 KB prompts finish quickly" "took $((end - start)) s"; fi
 }
