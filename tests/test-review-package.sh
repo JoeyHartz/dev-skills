@@ -31,6 +31,13 @@ case_range() {
   check_contains "range: names a.txt" "a.txt" "$file"
   check_contains "range: names README.md" "README.md" "$file"
   check_contains "range: diff section" "## Diff" "$file"
+  local commits files
+  commits="$(printf '%s\n' "$file" | awk '/^## Commits/{on=1;next} /^## Files/{on=0} on')"
+  files="$(printf '%s\n' "$file" | awk '/^## Files/{on=1;next} /^## Diff/{on=0} on')"
+  check_not_contains "range: base commit is not listed" "practice" "$commits"
+  check_contains "range: files section names a.txt" "a.txt" "$files"
+  check_contains "range: files section names README.md" "README.md" "$files"
+  check_contains "range: files section has the stat" "| 3 +++" "$files"
   check_contains "range: diff has added lines" "+three" "$file"
 }
 

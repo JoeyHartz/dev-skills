@@ -103,7 +103,61 @@ case_creates_output_folder() {
     not_ok "output folder is created: brief exists" "no file in $T_TMP/deep/er/out"
 }
 
+case_heading_match() {
+  # Task 10 and Task 1x come before Task 1, so a loose heading match would start there.
+  cat > "$T_TMP/order.md" <<'PLAN'
+# Plan
+
+## Global Constraints
+
+- Rule: CONSTRAINT-MARK
+
+## Rulings
+
+RULING-MARK
+
+### Task 10: Ten
+
+TASK-TEN-MARK
+
+### Task 1x: Odd
+
+TASK-ODD-MARK
+
+### Task 1: One
+
+TASK-ONE-MARK
+PLAN
+  run_brief "$T_TMP/order.md" 1 "$T_TMP/outorder"
+  local file
+  file="$(cat "$T_TMP/outorder/task-1-brief.md" 2>/dev/null)"
+  check_contains "heading match: has task 1 text" "TASK-ONE-MARK" "$file"
+  check_not_contains "heading match: lacks task 10" "TASK-TEN-MARK" "$file"
+  check_not_contains "heading match: lacks task 1x" "TASK-ODD-MARK" "$file"
+}
+
+case_task_ends_at_level2_heading() {
+  printf '# Plan\n\n### Task 1: One\n\nTASK-ONE-MARK\n\n## Appendix\n\nAPPENDIX-MARK\n' > "$T_TMP/h2.md"
+  run_brief "$T_TMP/h2.md" 1 "$T_TMP/outh2"
+  local file
+  file="$(cat "$T_TMP/outh2/task-1-brief.md" 2>/dev/null)"
+  check_contains "ends at ##: has its text" "TASK-ONE-MARK" "$file"
+  check_not_contains "ends at ##: lacks the appendix" "APPENDIX-MARK" "$file"
+}
+
+case_task_ends_at_rule() {
+  printf '# Plan\n\n### Task 1: One\n\nTASK-ONE-MARK\n\n---\n\nTRAILING-MARK\n' > "$T_TMP/rule.md"
+  run_brief "$T_TMP/rule.md" 1 "$T_TMP/outrule"
+  local file
+  file="$(cat "$T_TMP/outrule/task-1-brief.md" 2>/dev/null)"
+  check_contains "ends at ---: has its text" "TASK-ONE-MARK" "$file"
+  check_not_contains "ends at ---: lacks the trailing text" "TRAILING-MARK" "$file"
+}
+
 case_task_one
+case_heading_match
+case_task_ends_at_level2_heading
+case_task_ends_at_rule
 case_task_two
 case_task_ten
 case_missing_task
