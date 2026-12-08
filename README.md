@@ -18,7 +18,8 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | Part | What it does |
 | --- | --- |
 | `rules/house-rules.md` | Rules that hold in every session and subagent. The hooks load them; there is nothing to copy. |
-| `hooks/` | At session start and subagent start, adds the house rules, says whether the repo has a config yet, and names the latest progress-log entry. Before a Bash command runs, blocks force pushes, branch deletion and pull request merges outside ship. |
+| `rules/skill-routes.md` | The words that make the prompt hook suggest a skill. Edit it to route a new kind of request. |
+| `hooks/` | At session start and subagent start, adds the house rules, says whether the repo has a config yet, and names the latest progress-log entry. Before a Bash command runs, blocks force pushes, branch deletion and pull request merges outside ship. Suggests a skill for each prompt that reads like an idea, a bug, a plan or a release. |
 | `skills/setup-project/` | Writes or updates `.claude/project.md`. The template and two filled examples are in its `references/`. |
 | `skills/testing/` | Decides whether a test should exist, where it goes, and how to make it honest and deterministic. |
 | `skills/verify/` | Picks the cheapest checks that are enough, runs them, and reports exactly what ran. |
