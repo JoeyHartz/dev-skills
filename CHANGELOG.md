@@ -6,7 +6,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 - Git hook (`hooks/git-guard.sh`, before a Bash command runs): blocks force pushes, branch deletion and pull request merges outside ship, and says what to do instead. It skips quoted text, comments and heredoc bodies, and ship's `merge-pr.sh` still works.
 - Prompt hook (`hooks/prompt-route.sh`) and `rules/skill-routes.md`: a prompt that reads like a release, a bug, a plan or a new idea gets one line pointing to the matching skill. Edit the table to add routes.
-- Stop hook (`hooks/stop-check.sh`): refuses to end a build session whose ledger shows a task dispatched but not complete, or no `Verify:` line, unless the session ends on a `STATUS: BLOCKED` or `STATUS: NEEDS_OWNER` line. A build that finished, with every task complete and a `Verify:` line, may end. Build now writes a `Verify:` line to the ledger.
+- Stop hook (`hooks/stop-check.sh`): refuses to end a build session whose ledger shows a task dispatched but not complete, or no `Verify:` line, unless the session ends on a `STATUS: BLOCKED` or `STATUS: NEEDS_OWNER` line. A build whose ship finished (`Ship: STATUS: DONE`) may end, as may one with every task complete and a `Verify:` line. Build now writes a `Verify:` line to the ledger.
 - Session start hook adds a progress line: the progress log's path, its latest entry and that entry's status.
 - setup-project step 5: protects the default branch (required checks, admins included, no force pushes or deletions, auto-merge allowed) only after the owner says yes, and gives the web settings when GitHub refuses.
 
