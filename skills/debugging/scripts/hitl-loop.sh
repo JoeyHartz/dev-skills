@@ -60,7 +60,7 @@ step "Open the screen where the problem shows, signed in as yourself."
 
 capture ERRORED "Do the action that fails. Did it show an error? (y/n)"
 
-capture_lines ERROR_MSG "Paste the error message, then a line with only a dot:"
+capture_lines ERROR_MSG "Paste the error message, then a line with only a dot. If there is none, type only the dot:"
 
 capture AGAIN "Do the action once more. Did the same error show? (y/n)"
 

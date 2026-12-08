@@ -67,7 +67,7 @@ Take the hypotheses in order, one change per probe, and run the command after ea
 - When you add logs, put them at the boundaries that split one hypothesis from another, and tag each one `[debug-<4 letters or digits>]`, for example `[debug-a4f2]`, so cleanup is one search.
 - When a bad value shows up deep in the code, trace it back to where it starts and fix it there, not where it surfaced.
 - Compare with similar code that works. List every difference, however small.
-- Undo each probe's change before the next, the confirming one too. Step 6 makes that change again as the fix, after the regression test has failed.
+- Undo each probe's change before the next, the confirming one too. Step 6 makes the fix after the regression test has failed.
 
 When a probe doesn't narrow the cause, read [references/techniques.md](references/techniques.md).
 
@@ -77,7 +77,7 @@ Done when one hypothesis's prediction came true and the cause is a line or a val
 
 1. Call the Skill tool with `testing` for the regression test. Put it at a seam where the real bug pattern runs, the way the failing caller runs it. Turn the shrunk case from step 3 into that test.
 2. Watch it fail for the named cause.
-3. Fix the cause with one change: the confirming probe's change, made again. Leave unrelated improvements for later.
+3. Fix the cause with one change, often the confirming probe's change made again. Leave unrelated improvements for later.
 4. Watch the test pass, then re-run the step 2 command on the original, unshrunk case.
 
 If no honest seam exists (a test there would pass while the real bug still happens), say so. That is a finding about the design: name it in the report.
