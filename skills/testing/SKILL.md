@@ -21,6 +21,8 @@ Answer these three in one sentence each before writing the test. A question you 
 2. **Why can't it be a case in the nearest test?** Extend the nearest test with a new case, or a new row in a table of cases, when your case is a variation of behavior it already covers. Write a standalone test only when the setup differs, the behavior belongs to a different unit, or no relevant test exists.
 3. **Does it go red?** After writing it, break the line it guards (drop the condition, flip the branch, return early), run the test, and watch it fail for the reason you named in question 1. Then restore the line. For a bug fix, the code before the fix is the broken line. A test that stays green guards nothing: rewrite it or delete it.
 
+When a new test fails because the production code is wrong, that failing test is a bug report. Fix the code only when the task includes fixing it; otherwise report the bug with the failing test as evidence.
+
 Done when all three answers are written down, and question 3 has been run, not reasoned about.
 
 ## 3. Write it honestly

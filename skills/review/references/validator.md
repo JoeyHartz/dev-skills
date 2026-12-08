@@ -18,7 +18,7 @@ A kept finding names both the concrete trigger and the concrete consequence. If 
 
 ## Drop a finding when it is:
 
-- **Speculative:** it needs an input or condition the call sites, types or validation already rule out.
+- **Ruled out:** it needs an input or condition that a type, a validation step or every caller already prevents.
 - **Already handled:** a caller, default, framework guarantee or existing check prevents it. Confirm by reading that code.
 - **Defensive padding:** guarding against a value an upstream invariant already excludes.
 - **Out of reach in practice:** possible in theory, never reached by real use, and low impact.
@@ -30,8 +30,11 @@ A kept finding names both the concrete trigger and the concrete consequence. If 
 
 1. Read the flagged code and the code around it in full, not just the snippet.
 2. Trace whether the problem can be reached: call sites, types, validation, how inputs arrive.
-3. Weigh who is affected and how badly against the lists above.
-4. On the fence: drop.
-5. Write one line for each verdict: `KEEP 3: <trigger> leads to <consequence>` or `DROP 5: already handled by <file:line>`.
+   - **New code is judged by its intended use.** A function the change adds will be called: judge it by its name, docstring and the spec, not by the callers that happen to exist today.
+   - **Only a real constraint rules an input out:** a type, a validation step, a caller's guarantee. An input nothing constrains (an undefined date format, a list that may be empty) is reachable.
+3. When a quick script can show the problem, run it. A reproduced finding is kept; a finding whose premise the script disproves is dropped.
+4. Weigh who is affected and how badly against the lists above.
+5. On the fence after steps 1 to 4: drop.
+6. Write one line for each verdict: `KEEP 3: <trigger> leads to <consequence>` or `DROP 5: already handled by <file:line>`.
 
 Merge findings that describe the same problem, and note when two lenses found it independently.
