@@ -1,6 +1,6 @@
 # Where lessons go
 
-Read this at retro's steps 3 to 5. It gives the lesson line, the ladder of destinations, the review standards file's shape, and the six smells to check AGENTS.md and CLAUDE.md against.
+Read this at retro's steps 3 to 6. It gives the lesson line, the ladder of destinations, the review standards file's shape, and the six smells to check AGENTS.md and CLAUDE.md against.
 
 ## The lesson line
 
@@ -21,9 +21,9 @@ Work runs in two stages. The implementer carries the most context: it explores, 
 Work down from rung 1 and stop at the first rung that carries the lesson.
 
 1. **A check.** The lesson is a pattern a check could see in the files: a banned call, a leftover marker, a file in the wrong place, a missing entry. Add it to a command the config's Checks section lists, so every session and CI already run it. Prefer adding a case to an existing test file or check script over a new one. When the only way to run it is a new CI job, the lesson is an owner item: list the job you'd add.
-2. **A skill step or "Done when".** The moment happened while a skill was running, and the skill's step let it through. Add the step or tighten the "Done when" in that skill or its reference, only when that file is in this repo. Otherwise the lesson is upstream: it goes to the "For dev-skills" list.
+2. **A skill step or "Done when".** Only when the skill's own step was at fault: it told the session to do the wrong thing, or its "Done when" let a gap through that would recur in any project. A moment that merely happened while a skill ran isn't enough; a rule about this project falls through to rung 3. Edit the skill or its reference when that file is in this repo; otherwise the lesson is upstream and goes to the "For dev-skills" list.
 3. **A review standard.** The lesson needs a reader. Add one line to the file the config's `Review standards` field names, written as an invariant: say what must be true, and the trigger a reviewer can spot in a diff. "Every error message names the next step the user can take. Trigger: a new or changed error string." Not "remember to write helpful errors".
-4. **One line in AGENTS.md or CLAUDE.md,** or in the house rules file when this repo holds it. Only when the lesson applies to every task and nothing above can carry it. Write it as an invariant too. Grep both files for a line that says something different first, and fix that line instead of adding a second.
+4. **One line in AGENTS.md or CLAUDE.md,** or in the house rules file when this repo holds it. Only when the lesson applies to every task and nothing above can carry it. AGENTS.md and CLAUDE.md take the line only when the same retro's trim leaves that file no larger than before the retro; otherwise the lesson goes to rung 3. Write it as an invariant too. Grep both files for a line that says something different first, and fix that line instead of adding a second.
 
 Two kinds of lesson take a smaller change:
 
@@ -35,8 +35,8 @@ What each kind may change:
 | Kind | Destination |
 | --- | --- |
 | mechanical | Rung 1 |
-| judgment | Rung 2 when the skill is in this repo, else rung 3 |
-| steering | Retro's step 5, or rung 4 |
+| judgment | Rung 2 when a skill's own step was at fault (upstream when the skill isn't in this repo); a rule about this project goes to rung 3 |
+| steering | Retro's step 5, or rung 4 within its size limit |
 | upstream | The "For dev-skills" list in the description |
 | owner | The owner proposals in the description; never the diff |
 
