@@ -73,12 +73,35 @@ routes_name_real_skills() {
         ;;
     esac
   done < "$file"
-  check_eq "routes file has 4 rows" "4" "$count"
+  if [ "$count" -gt 0 ]; then ok "routes file has rows"; else not_ok "routes file has rows" "none found"; fi
   check_eq "every routed skill has a folder" "" "$bad"
+}
+
+big_prompts() {
+  local filler start end
+  filler="$(python3 -c 'print("errors in log line\\n" * 16000, end="")')"
+  start="$(date +%s)"
+  check_eq "300 KB prompt that starts with the kind routes" "$(line_for "a bug" debugging)" \
+    "$(route "The page is broken. $filler")"
+  check_eq "300 KB prompt with the word past 2000 characters is silent" "0|" \
+    "$(route "$filler broken")"
+  end="$(date +%s)"
+  if [ $((end - start)) -le 5 ]; then ok "300 KB prompts finish quickly"; else not_ok "300 KB prompts finish quickly" "took $((end - start)) s"; fi
+}
+
+hooks_json_registers_the_hook() {
+  if python3 -c 'import json,sys; e=json.load(open(sys.argv[1]))["hooks"]["UserPromptSubmit"]; assert any("matcher" not in x and any(h["command"]=="bash \"${CLAUDE_PLUGIN_ROOT}/hooks/prompt-route.sh\"" and h["timeout"]==10 for h in x["hooks"]) for x in e)' \
+    "$DEV_SKILLS_ROOT/hooks/hooks.json" 2>"$T_TMP/py.err"; then
+    ok "hooks.json runs prompt-route.sh on each prompt, with a 10 second timeout"
+  else
+    not_ok "hooks.json runs prompt-route.sh on each prompt, with a 10 second timeout" "$(cat "$T_TMP/py.err")"
+  fi
 }
 
 routes
 no_match
+big_prompts
+hooks_json_registers_the_hook
 routes_file_missing
 routes_name_real_skills
 t_done

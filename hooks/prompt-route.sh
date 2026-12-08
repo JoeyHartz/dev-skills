@@ -26,23 +26,18 @@ case "$prompt" in *"Skill tool"*) exit 0 ;; esac
 # Byte-wise matching; the letters a-z are the only ones that join a word.
 LC_ALL=C
 export LC_ALL
-lower="$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]')"
+# shortcut: only the first 2000 characters decide the route, so a big pasted log can't slow the hook past its
+# timeout; a request's kind shows at its start. Raise the limit if prompts are seen leading with long preambles.
+head="${prompt:0:2000}"
+lower="$(printf '%s' "$head" | tr '[:upper:]' '[:lower:]')"
 
 # has_word <word>: succeeds when the word is in the prompt with a non-letter or the text edge on each side.
 has_word() {
-  local w="$1" rest="$lower" before="" pre after
-  while [[ $rest == *"$w"* ]]; do
-    pre="${rest%%"$w"*}"
-    after="${rest#*"$w"}"
-    before="${before}${pre}"
-    # The character before the match is the last one of everything consumed so far.
-    if [[ ${before: -1} != [a-z] && ${after:0:1} != [a-z] ]]; then
-      return 0
-    fi
-    before="${before}${w}"
-    rest="$after"
-  done
-  return 1
+  local re
+  # Escape regex metacharacters, so a word like "what if" or "doesn't work" is matched as written.
+  re="$(printf '%s' "$1" | sed 's/[][\\.^$*+?(){}|]/\\&/g')"
+  re="(^|[^a-z])${re}([^a-z]|$)"
+  [[ $lower =~ $re ]]
 }
 
 # Only rows after the header separator whose Skill cell holds a backticked name count.
