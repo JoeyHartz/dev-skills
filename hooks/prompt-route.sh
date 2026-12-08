@@ -23,9 +23,7 @@ trimmed="${prompt#"${prompt%%[![:space:]]*}"}"
 case "$trimmed" in /*) exit 0 ;; esac
 case "$prompt" in *"Skill tool"*) exit 0 ;; esac
 
-# Byte-wise matching; the letters a-z are the only ones that join a word.
-LC_ALL=C
-export LC_ALL
+# Matching is byte-wise (lib.sh sets LC_ALL=C); the letters a-z are the only ones that join a word.
 # shortcut: only the first 2000 characters decide the route, so a big pasted log can't slow the hook past its
 # timeout; a request's kind shows at its start. Raise the limit if prompts are seen leading with long preambles.
 head="${prompt:0:2000}"

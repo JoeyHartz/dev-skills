@@ -63,9 +63,37 @@ hook_input_reads_all_of_stdin() {
   check_eq "hook_input returns 0 on empty stdin" "0" "$(: | (. "$lib"; hook_input; printf '%s' "$?"))"
 }
 
+# CI runs under C.UTF-8, where bash's regex matching is about 20 times slower than byte-wise.
+utf8_locale_reads_fast_and_byte_for_byte() {
+  local loc start end out
+  loc="$(locale -a 2>/dev/null | grep -i -m1 -x 'c\.utf-\?8')"
+  if [ -z "$loc" ]; then
+    ok "300 KB prompt under C.UTF-8 finishes quickly (skipped: this machine has no C.UTF-8 locale)"
+    ok "UTF-8 text under C.UTF-8 reads back byte for byte (skipped: this machine has no C.UTF-8 locale)"
+    return
+  fi
+  # Escapes are what make the UTF-8 matcher slow, so the prompt is full of them: 300 KB raw, 225 KB decoded.
+  python3 -c 'print("{\"prompt\":\"" + "a b\\n \\\"q\\\" " * 25000 + "\"}", end="")' > "$T_TMP/big.json"
+  start="$(date +%s)"
+  LC_ALL="$loc" bash -c '. "$1"; hook_input; json_string prompt' _ "$lib" < "$T_TMP/big.json" > "$T_TMP/big.out"
+  end="$(date +%s)"
+  if [ $((end - start)) -le 2 ]; then
+    ok "300 KB prompt under $loc finishes within 2 s"
+  else
+    not_ok "300 KB prompt under $loc finishes within 2 s" "took $((end - start)) s"
+  fi
+  check_eq "300 KB prompt under $loc reads back whole" "225000" "$(wc -c < "$T_TMP/big.out" | tr -d ' ')"
+  # One precomposed é (2 bytes) and one e plus a combining accent (3 bytes).
+  printf '{"prompt":"caf\303\251 and cafe\314\201"}' > "$T_TMP/utf8.json"
+  out="$(LC_ALL="$loc" bash -c '. "$1"; hook_input; json_string prompt' _ "$lib" < "$T_TMP/utf8.json" | od -An -tx1 | tr -d ' \n')"
+  check_eq "UTF-8 text under $loc reads back byte for byte" \
+    "$(printf 'caf\303\251 and cafe\314\201' | od -An -tx1 | tr -d ' \n')" "$out"
+}
+
 json_string_reads_values
 json_string_reports_a_missing_key
 json_true_reads_booleans
 json_escape_makes_a_json_string
 hook_input_reads_all_of_stdin
+utf8_locale_reads_fast_and_byte_for_byte
 t_done

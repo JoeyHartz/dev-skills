@@ -16,10 +16,6 @@ case "$0" in
 esac
 . "$hooks_dir/lib.sh" 2>/dev/null || exit 0
 
-# Byte-wise indexing keeps the character scan fast on long commands.
-LC_ALL=C
-export LC_ALL
-
 force_msg="dev-skills blocked a force push. Push without --force; if the push is refused, fetch and merge the remote branch, or stop and tell the owner."
 delete_msg="dev-skills blocked deleting a branch. Leave the branch in place; the owner or the host removes it after the merge."
 merge_msg="dev-skills blocked a pull request merge outside ship. Call the Skill tool with \`ship\`: it merges with skills/ship/scripts/merge-pr.sh once the required checks pass."

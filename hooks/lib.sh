@@ -2,6 +2,11 @@
 # Pure bash 3.2 (stock macOS): no jq, python, ${var,,}, mapfile or associative arrays.
 # Every function returns 0 or 1 and never exits, so a hook that sources this can always fail open.
 
+# Byte-wise matching is about 20 times faster than UTF-8 matching on large, escape-heavy input, and the hooks
+# compare ASCII only; non-ASCII bytes pass through unchanged. Set at source time, before any input is read.
+LC_ALL=C
+export LC_ALL
+
 # Reads all of stdin into the global HOOK_INPUT.
 hook_input() {
   HOOK_INPUT=""
