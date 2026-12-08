@@ -37,6 +37,12 @@ The file holds the body only, since ship sends it as is. The title goes in its o
 
 </details>
 
+<details><summary>Fix rounds</summary>
+
+<one line per round: the check, the cause, the fix>
+
+</details>
+
 <details><summary>Rulings</summary>
 
 <one bullet per Ruling>
@@ -50,7 +56,7 @@ The file holds the body only, since ship sends it as is. The title goes in its o
 </details>
 ```
 
-Leave out the Rulings and Parked blocks when the caller gave none. Under any heading with nothing to say, write `- None.`; that is a full answer, not a gap.
+Leave out the Fix rounds, Rulings and Parked blocks when there are none. Under any heading with nothing to say, write `- None.`; that is a full answer, not a gap.
 
 When the repo has a pull request template (in the GitHub case, `.github/pull_request_template.md`), keep every `##` heading it has, in its order. Put each of the sections above under the heading that fits, and add the ones that fit nowhere after them.
 
@@ -95,7 +101,9 @@ Keep why the change is needed, what it does, the alternative that was rejected, 
 
 ## Not checked
 
-Name each check that wasn't run, and why: "The end-to-end specs: this session has no browser." Copy the `Not run:` items from verify's report, and add anything a fix round left unchecked. Never claim a check that didn't run.
+Name each check that wasn't run, and why: "The end-to-end specs: this session has no browser." Copy the `Not run:` items from verify's report, and add any check a fix round left unrun. Never claim a check that didn't run.
+
+Not checked holds only what wasn't checked. What a fix round found and fixed goes in the Fix rounds block, one line per round, as step 6 of ship writes it.
 
 ## Merge danger
 

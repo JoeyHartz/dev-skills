@@ -5,9 +5,9 @@ description: Use when a finished branch should become a merged pull request; whe
 
 # Ship
 
-Turn a finished branch into a merged pull request: bump the version, write the description, open the pull request, watch the required checks, fix what fails, and merge through a script that checks again right before merging. The project's commands and policies come from `.claude/project.md`.
+Turn a finished branch into a merged pull request: bump the version, write the description, open the pull request, watch the required checks, fix what fails, and merge through a script that checks again just before.
 
-Routes below are GitHub's, read through the REST API with `gh api`. On other hosts, use the routes they document.
+Routes below are GitHub's REST API, called with `gh api`; on other hosts, use theirs.
 
 ## What the caller hands you
 
@@ -19,9 +19,7 @@ When build or another caller runs ship, it hands over:
 - the base branch, when it isn't the config's default branch;
 - its ledger, when build is the caller.
 
-When build called you, write these lines to its ledger as they happen: `Ship: pr #<n> opened`, `Ship: round <k> — <check> — <one-line cause>`, and `Ship: <the status line>`.
-
-Every status line below ends ship, wherever it comes: write `Ship: <the status line>` to the ledger, then print the line alone, last, as step 8 does.
+When build called you, write these lines to its ledger as they happen: `Ship: pr #<n> opened`, `Ship: round <k> — <check> — <one-line cause>`, and `Ship: <the status line>`. Every status line below ends ship, wherever it comes: write it to the ledger, then print it alone, last, as step 8 does.
 
 Run alone, ship gathers the material itself: the commits, the diff, and any issue or request the branch names.
 
@@ -30,19 +28,20 @@ Resuming, when the caller says so or the ledger holds `Ship:` lines for this bra
 ## 1. Read the config and check the branch is ready
 
 1. Fetch the base: `git fetch origin <base>`.
-2. Read the merge rules from the base branch's config, `git show origin/<base>:.claude/project.md`: `Merge`, `Merge method`, `Changes that always wait for the owner`, `Fix rounds before stopping on a failing check` and `Required checks on pull requests`. A branch can't loosen its own merge rules, so the branch's copy of these fields doesn't count. When the base has no config, read them from the branch and treat Merge as `wait`. A missing `Merge method` means `merge`; missing fix rounds means 3.
+2. Read the merge rules from the base branch's config, `git show origin/<base>:.claude/project.md`: `Merge`, `Merge method`, `Changes that always wait for the owner`, `Fix rounds before stopping on a failing check` and `Required checks on pull requests`. The branch's copy doesn't count: a branch can't loosen its own merge rules. When the base has no config, read them from the branch and treat Merge as `wait`. A missing `Merge method` means `merge`; missing fix rounds means 3.
 3. Read everything else from the branch's config: Checks, Versioning, Features.
 4. The required checks are the names exactly as GitHub shows them. Leave out notes such as "(runs on every push)". `none` or an empty field means no required checks.
 5. Check the branch: it isn't the base or the default branch, and `git status --porcelain` prints nothing.
 6. Check verify's report: it comes from this session and covers the current head. When it doesn't, or there is none, call the Skill tool with `verify`.
+7. The report must show every check passing, including one CI runs that the config doesn't list, when verify ran it. When one fails, fix it as step 6 does (debugging; under build, an implementer and a task review), run the checks again, then go on. This isn't a fix round.
 
-Done when you hold the five merge fields from the base, the branch is clean and not the default, and verify's report covers the head.
+Done when you hold the five merge fields from the base, the branch is clean and not the default, and verify's report covers the head with every check passing.
 
 ## 2. Version
 
 Follow [references/versioning.md](references/versioning.md). It picks the level from the config's rules, edits every version file, and gives the `Version:` line for the description.
 
-When a version isn't `major.minor.patch`, change nothing. Carry on to open the pull request with the reason in the Version section, fill the caller's lines, then stop with `STATUS: NEEDS_OWNER pull request #<n>: the version <version> in <file> isn't major.minor.patch`.
+When a version isn't `major.minor.patch`, change nothing: open the pull request with the reason in the Version section, fill the caller's lines, then stop with `STATUS: NEEDS_OWNER pull request #<n>: the version <version> in <file> isn't major.minor.patch`.
 
 Done when the bump is committed as `chore: release <version>`, or the `Version:` line says why nothing changed; and the config's static checks pass on the new head.
 
@@ -54,11 +53,11 @@ Done when you have a title, and the file has every section the reference lists a
 
 ## 4. Push and open the pull request
 
-1. Push: `git push -u origin <branch>`. A rejected push, here or at any later push, means someone else pushed code this session didn't verify. Leave the branch as it is and stop: before the pull request exists, `STATUS: NEEDS_OWNER branch <branch>: the remote has commits this session didn't verify`; after, `STATUS: NEEDS_OWNER pull request #<n>: its head <sha7> has commits this session didn't verify`, with the remote head from `git fetch origin <branch>`.
+1. Push: `git push -u origin <branch>`. A rejected push, now or later, means someone else pushed code this session didn't verify. Leave the branch and stop: before the pull request exists, `STATUS: NEEDS_OWNER branch <branch>: the remote has commits this session didn't verify`; after, `STATUS: NEEDS_OWNER pull request #<n>: its head <sha7> has commits this session didn't verify`, with the remote head from `git fetch origin <branch>`.
 2. Look for an open pull request for this branch: `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=open" --jq '.[].number'`.
 3. With none, open one: `gh api -X POST repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file> --jq .number`. Add `-F draft=true` when the caller stopped early.
-4. With one open, update it: `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title=<title> -F body=@<file>`. Keep what a person added to its body, as the reference says.
-5. Fill each line the caller named with `#<n>`. Commit `docs: link pull request #<n>` and push. Skip this when there are no lines.
+4. With one open, update it: `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title=<title> -F body=@<file>`. Keep what a person added, as the reference says.
+5. Fill each line the caller named with `#<n>`. Commit `docs: link pull request #<n>` and push. With no lines, skip this.
 6. When the caller stopped early, stop here. The caller prints its own status line.
 
 Done when the pull request exists with the description as its body, the caller's lines carry its number on the pushed head, and the ledger has `Ship: pr #<n> opened`.
@@ -73,7 +72,7 @@ Otherwise run, from the repo:
 bash <this skill's folder>/scripts/watch-checks.sh <n> <check> [<check>...]
 ```
 
-It can run for an hour. Run it in the background where your tools allow. Where they don't, pass a `--max-wait` under the tool's time limit and run it again on each PENDING or MISSING until an hour has passed; together those runs count as one wait, and the last run's line goes to the table. When the command was stopped before it printed a `CHECKS:` line, run it again with a shorter `--max-wait`; that is neither a wait nor a fix round.
+It can run for an hour: run it in the background. Where your tools can't, pass a `--max-wait` under the tool's time limit and run it again on each PENDING or MISSING until an hour has passed; together those runs count as one wait, and the last run's line goes to the table. When the command was stopped before its `CHECKS:` line, run it again with a shorter `--max-wait`; that is neither a wait nor a fix round.
 
 It follows the head and prints one line per check, then a `CHECKS:` line. First compare the line's sha with `git rev-parse HEAD`. When they differ, run `git fetch origin <branch>`:
 
@@ -102,11 +101,11 @@ A fix round is one pushed fix, or one CI re-run, followed by one watch. Count th
 First count: when the config's fix rounds are used up and a check still fails, stop before debugging: `STATUS: BLOCKED pull request #<n>: <check> still fails after <k> fix rounds`. Otherwise:
 
 1. Call the Skill tool with `debugging`, starting at its "A failing CI check" section. Its report names the cause and the fix.
-2. Infrastructure, with a low base rate: re-run the failed jobs, with the run id from the check's details link: `gh api -X POST repos/{owner}/{repo}/actions/runs/<run id>/rerun-failed-jobs`. This counts as a round. Note the check's details link first: the sha stays the same, so the old failure can still show, but a re-run gets a new link. Run `watch-checks.sh --max-wait 0` every half minute until the link changes, for up to an hour, then watch as usual.
-3. Infrastructure with a high base rate, or an open incident on the CI host: a fix here can't help. Stop: `STATUS: BLOCKED pull request #<n>: <check> fails from <the outage or incident>, not from this change`.
+2. Infrastructure, with a low base rate: re-run the failed jobs, with the run id from the check's details link: `gh api -X POST repos/{owner}/{repo}/actions/runs/<run id>/rerun-failed-jobs`. This counts as a round. Note the check's details link first: the sha stays, so the old failure shows until the re-run's new link appears. Run `watch-checks.sh --max-wait 0` every half minute until the link changes (up to an hour), then watch as usual.
+3. Infrastructure with a high base rate, or an open incident on the CI host: stop with `STATUS: BLOCKED pull request #<n>: <check> fails from <the outage or incident>, not from this change`.
 4. Anything else needs a code fix. Under build, an implementer makes it and a fresh reviewer reviews it, as build's step 2 does; you write no code. Run alone, make the fix as debugging says.
 5. Run the config's checks for the changed files on this tree. Commit `fix: <what the fix changes>` and push.
-6. When the fix changes what was or wasn't checked, update the description's Not checked section and PATCH the body.
+6. Add a line to the description's Fix rounds block: check, cause, fix. PATCH the body.
 7. Write `Ship: round <k> — <check> — <one-line cause>` to the ledger, then go back to step 5.
 
 Done when the next watch passes, or a BLOCKED line is printed.
@@ -117,7 +116,7 @@ Check, in this order:
 
 1. The base config says `Merge: wait`: `STATUS: NEEDS_OWNER pull request #<n> is ready; the config says a person merges (Merge: wait)`.
 2. The caller named anything that waits for the owner: `STATUS: NEEDS_OWNER pull request #<n> is ready; it waits for the owner: <the item>`.
-3. The diff against the base (`git diff origin/<base>...HEAD`; step 5 made sure HEAD is the sha the watch passed on) touches an item on the always-wait list, any CI configuration file (in the GitHub case, `.github/workflows/`), or branch protection: `STATUS: NEEDS_OWNER pull request #<n> is ready; it changes <the item, or "CI configuration" or "branch protection">`. This holds whatever the merge policy says.
+3. The diff against the base (`git diff origin/<base>...HEAD`, at the sha the watch passed on) touches an item on the always-wait list, any CI configuration file (in the GitHub case, `.github/workflows/`), branch protection, or the five merge fields in `.claude/project.md` (they govern every later merge): `STATUS: NEEDS_OWNER pull request #<n> is ready; it changes <what the diff changes>`. Write it as a noun phrase: from the item (such as "the columns of data.csv"), or "CI configuration", "branch protection" or "the config's merge rules". This holds under any merge policy.
 4. Otherwise merge, with the sha from the last `CHECKS: PASS` line:
 
 ```
@@ -135,17 +134,16 @@ Done when the script printed `MERGED`, or a status line from this step is printe
 
 ## 8. Clean up and report
 
-1. Find the worktree: `git rev-parse --show-toplevel`. Remove it only when it sits under `<git common dir>/dev-skills/wt/`: run `git worktree remove <path>` from outside it. When git refuses, the worktree holds files that exist nowhere else: leave it and name them in the report. Any other worktree belongs to someone else; leave it.
+1. Find the worktree: `git rev-parse --show-toplevel`. Remove it only when it sits under `<git common dir>/dev-skills/wt/`: run `git worktree remove <path>` from outside it. When git refuses, it holds files that exist nowhere else: leave it and name them. Leave any other worktree; it's someone else's.
 2. Leave the branch, and stay where you are: switching branches and pulling the base is the caller's job.
-3. Write `Ship: <the status line>` to the ledger.
-4. End your final message with the status line, alone on the last line. After a merge it is `STATUS: DONE pr=<n>`.
+3. End your final message with the status line, alone on the last line. After a merge it is `STATUS: DONE pr=<n>`.
 
 Done when the status line is the last line of the message.
 
 ## Hard limits
 
-- **Never force-push.** A rejected push means someone else pushed: stop with NEEDS_OWNER, as step 4 says.
-- **Never delete a branch.** Leave it after the merge; the owner or the host cleans up.
+- **Never force-push.** On a rejected push, stop with NEEDS_OWNER, as step 4 says.
+- **Never delete a branch.** Leave it; the owner or the host cleans up.
 - **Never edit, skip or weaken a test, snapshot or check to make it pass.** Fix the code through a fix round, or stop with BLOCKED and the failing check as evidence.
-- **Merge only through `merge-pr.sh`.** It checks again at the exact sha. When it won't merge, follow its result in step 7.
-- **Never turn on GitHub's auto-merge.** Watch with `watch-checks.sh` and merge with `merge-pr.sh`.
+- **Merge only through `merge-pr.sh`.** It checks again at the exact sha; follow its result in step 7.
+- **Never turn on GitHub's auto-merge.** Merge with `merge-pr.sh`.
