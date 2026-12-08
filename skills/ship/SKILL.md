@@ -32,7 +32,7 @@ Called back because the checks on a pull request ship opened are failing: run st
 3. Read everything else from the branch's config: Checks, Versioning, Features.
 4. The required checks are the names exactly as GitHub shows them. Leave out notes such as "(the Check workflow)". `none` or an empty field means no required checks.
 5. Check the branch: it isn't the base or the default branch, and `git status --porcelain` prints nothing.
-6. Check verify's report: it comes from this session and covers the current head. When it doesn't, or there is none, call the Skill tool with `verify`. A green run proves only the tree it ran on.
+6. Check verify's report: it comes from this session and covers the current head. When it doesn't, or there is none, call the Skill tool with `verify`.
 
 Done when you hold the five merge fields from the base, the branch is clean and not the default, and verify's report covers the head.
 
@@ -46,13 +46,15 @@ Done when the bump is committed as `chore: release <version>`, or the `Version:`
 
 ## 3. Write the description
 
-Follow [references/pr-description.md](references/pr-description.md). Write it to `<git common dir>/dev-skills/ship/<branch, with every / turned into ->.md`, where `git rev-parse --git-common-dir` gives the common dir. The file sits in git's own folder, so it's never committed.
+Follow [references/pr-description.md](references/pr-description.md). Write it to `<git common dir>/dev-skills/ship/<branch, with every / turned into ->.md`, where `git rev-parse --git-common-dir` gives the common dir. It's never committed.
 
 Done when you have a title, and the file has every section the reference lists and passes its checks.
 
 ## 4. Push and open the pull request
 
-1. Push: `git push -u origin <branch>`. When the push is rejected, the remote moved: fetch, read the commits that came in, merge them into the branch, run the config's checks again, and push. Never force it.
+1. Push: `git push -u origin <branch>`. When the push is rejected, the remote moved: `git fetch origin <branch>` and read the commits that came in. Never force it.
+   - When the remote branch no longer contains your head, or merging it in conflicts (`git merge --abort` first), stop: `STATUS: BLOCKED pull request #<n>: the remote branch has commits that conflict with this one`, without the number when no pull request exists yet. Under build, hand the conflict to an implementer and a task review first; stop only when they can't resolve it.
+   - Otherwise merge them in, run the config's checks again, and push.
 2. Look for an open pull request for this branch: `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=open" --jq '.[].number'`.
 3. With none, open one: `gh api -X POST repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file> --jq .number`. Add `-F draft=true` when the caller stopped early.
 4. With one open, update it: `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title=<title> -F body=@<file>`. Keep what a person added to its body, as the reference says.
@@ -71,7 +73,14 @@ Otherwise run, from the repo:
 bash <this skill's folder>/scripts/watch-checks.sh <n> <check> [<check>...]
 ```
 
-It follows the head and prints one line per check, then a `CHECKS:` line. Act on that last line:
+It can run for an hour, longer than many tools allow in the foreground. Run it in the background where your tools allow. Where they don't, pass a `--max-wait` under the tool's time limit and run it again on each PENDING until an hour has passed; together those runs count as one wait. When the command was stopped before it printed a `CHECKS:` line, run it again with a shorter `--max-wait`; that is neither a wait nor a fix round.
+
+It follows the head and prints one line per check, then a `CHECKS:` line. First compare the line's sha with `git rev-parse HEAD`. When they differ, run `git fetch origin <branch>`:
+
+- The remote branch is your head: GitHub hadn't caught up with the push. Watch again; not a wait and not a fix round.
+- The remote branch has commits your head lacks: someone else pushed code this session didn't verify. Stop: `STATUS: NEEDS_OWNER pull request #<n>: its head <sha7> has commits this session didn't verify`.
+
+When the shas match, act on the last line:
 
 | Last line | Next |
 | --- | --- |
@@ -89,24 +98,26 @@ Done when the watch ended in PASS, or in a status line from the table.
 
 A fix round is one pushed fix, or one CI re-run, followed by one watch. Count the rounds from 1. Watching again after the head moved, or after a PENDING stop, isn't a round.
 
+First count: when the config's fix rounds are used up and a check still fails, stop before debugging: `STATUS: BLOCKED pull request #<n>: <check> still fails after <k> fix rounds`. Otherwise:
+
 1. Call the Skill tool with `debugging`, starting at its "A failing CI check" section. Its report names the cause and the fix.
-2. Infrastructure, with a low base rate: re-run the failed jobs, with the run id from the check's details link: `gh api -X POST repos/{owner}/{repo}/actions/runs/<run id>/rerun-failed-jobs`. This counts as a round.
-3. Anything else needs a code fix. Under build, an implementer makes it and a fresh reviewer reviews it, as build's step 2 does; you write no code. Run alone, make the fix as debugging says.
-4. Run the config's checks for the changed files on this tree. Commit `fix: <what the fix changes>` and push.
-5. When the fix changes what was or wasn't checked, update the description's Not checked section and PATCH the body.
-6. Write `Ship: round <k> — <check> — <one-line cause>` to the ledger, then go back to step 5.
+2. Infrastructure, with a low base rate: re-run the failed jobs, with the run id from the check's details link: `gh api -X POST repos/{owner}/{repo}/actions/runs/<run id>/rerun-failed-jobs`. This counts as a round. The sha stays the same, so the old failure can still show: run `watch-checks.sh --max-wait 0` every half minute until that check reads `pending`, then watch as usual.
+3. Infrastructure with a high base rate, or an open incident on the CI host: a fix here can't help. Stop: `STATUS: BLOCKED pull request #<n>: <check> fails from <the outage or incident>, not from this change`.
+4. Anything else needs a code fix. Under build, an implementer makes it and a fresh reviewer reviews it, as build's step 2 does; you write no code. Run alone, make the fix as debugging says.
+5. Run the config's checks for the changed files on this tree. Commit `fix: <what the fix changes>` and push.
+6. When the fix changes what was or wasn't checked, update the description's Not checked section and PATCH the body.
+7. Write `Ship: round <k> — <check> — <one-line cause>` to the ledger, then go back to step 5.
 
-After the config's fix rounds, a check that still fails stops ship: `STATUS: BLOCKED pull request #<n>: <check> still fails after <k> fix rounds`.
-
-Done when the next watch passes, or the BLOCKED line is printed.
+Done when the next watch passes, or a BLOCKED line is printed.
 
 ## 7. Merge
 
 Check, in this order:
 
 1. The base config says `Merge: wait`: `STATUS: NEEDS_OWNER pull request #<n> is ready; the config says a person merges (Merge: wait)`.
-2. The diff against the base (`git diff origin/<base>...HEAD`) touches an item on the always-wait list, any CI configuration file (in the GitHub case, `.github/workflows/`), or branch protection: `STATUS: NEEDS_OWNER pull request #<n> is ready; it changes <the item, or "CI configuration" or "branch protection">`. This holds whatever the merge policy says.
-3. Otherwise merge, with the sha from the last `CHECKS: PASS` line:
+2. The caller named anything that waits for the owner: `STATUS: NEEDS_OWNER pull request #<n> is ready; it waits for the owner: <the item>`.
+3. The diff against the base (`git diff origin/<base>...HEAD`; step 5 made sure HEAD is the sha the watch passed on) touches an item on the always-wait list, any CI configuration file (in the GitHub case, `.github/workflows/`), or branch protection: `STATUS: NEEDS_OWNER pull request #<n> is ready; it changes <the item, or "CI configuration" or "branch protection">`. This holds whatever the merge policy says.
+4. Otherwise merge, with the sha from the last `CHECKS: PASS` line:
 
 ```
 bash <this skill's folder>/scripts/merge-pr.sh --method <method> <n> <sha> <check> [<check>...]

@@ -19,7 +19,7 @@ The file holds the body only, since ship sends it as is. The title goes in its o
 
 ## Version
 
-Version: <the line from versioning.md>
+<the `Version:` line from versioning.md>
 
 ## Not checked
 
