@@ -34,7 +34,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 
 ## Status
 
-Version 0.5.0 adds the ship skill with automatic versioning, and build now ends by calling it, on top of the debugging skill, the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: the git, prompt and stop hooks with branch protection, then retro.
+Version 0.6.0 adds the git, prompt and stop hooks and setup-project's branch protection step, on top of the ship skill with automatic versioning (build ends by calling it), the debugging skill, the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: retro.
 
 ## Running a program of phases
 
