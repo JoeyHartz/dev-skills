@@ -24,8 +24,10 @@ common="$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null)" || exit 0
 [ -n "$common" ] || exit 0
 case "$common" in
   /*) ;;
-  *) common="$dir/$common" ;;
+  # From a subfolder git answers with a relative path such as ../../.git; cd tidies it for the message.
+  *) common="$(cd "$dir/$common" 2>/dev/null && pwd)" || exit 0 ;;
 esac
+[ -n "$common" ] || exit 0
 
 # 3. The newest ledger is the build in progress.
 ledger="$(ls -t "$common"/dev-skills/*/ledger.md 2>/dev/null | head -n 1)"

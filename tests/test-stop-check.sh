@@ -130,12 +130,16 @@ project_folder() {
   check_eq "refuses: the project folder comes from cwd without CLAUDE_PROJECT_DIR" \
     "0|$(open_msg "$ledger" "Task 2") $(verify_msg "$ledger")" "$(stop_raw "$input" "")"
   check_eq "allows: CLAUDE_PROJECT_DIR wins over cwd" "0|" "$(stop_raw "$input" "$T_TMP/plain")"
+  mkdir -p "$repo/sub/deep"
+  input="$(printf '{"transcript_path":"%s","cwd":"%s"}' "$(json_escape "$transcript")" "$(json_escape "$repo/sub/deep")")"
+  check_eq "refuses: from a subfolder the message names the tidy ledger path" \
+    "0|$(open_msg "$ledger" "Task 2") $(verify_msg "$ledger")" "$(stop_raw "$input" "")"
 }
 
 newest_ledger() {
   rm -rf "$repo/.git/dev-skills"
-  local older="$repo/.git/dev-skills/old-plan.md/ledger.md" newer="$repo/.git/dev-skills/new-plan.md/ledger.md"
-  printf '{"text":"%s and %s"}\n' ".git/dev-skills/old-plan.md/ledger.md" ".git/dev-skills/new-plan.md/ledger.md" > "$transcript"
+  local older="$repo/.git/dev-skills/a-plan.md/ledger.md" newer="$repo/.git/dev-skills/z-plan.md/ledger.md"
+  printf '{"text":"%s and %s"}\n' ".git/dev-skills/a-plan.md/ledger.md" ".git/dev-skills/z-plan.md/ledger.md" > "$transcript"
 
   write_ledger "$older" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)"
   write_ledger "$newer" "BASE abc1234" "Task 1: dispatched (strongest, base abc1234)" \
@@ -168,6 +172,15 @@ big_transcript() {
   if [ $((end - start)) -le 5 ]; then ok "a 10 MB transcript is read within 5 seconds"; else not_ok "a 10 MB transcript is read within 5 seconds" "took $((end - start))s"; fi
 }
 
+lib_missing() {
+  write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)"
+  mkdir -p "$T_TMP/nolib"
+  cp "$hook" "$T_TMP/nolib/stop-check.sh"
+  local out code
+  out="$(printf '{"transcript_path":"%s"}' "$(json_escape "$transcript")" | CLAUDE_PROJECT_DIR="$repo" bash "$T_TMP/nolib/stop-check.sh" 2>/dev/null)"; code=$?
+  check_eq "allows: a copy of the hook without lib.sh" "0|" "$code|$out"
+}
+
 hooks_json_registers_the_hook() {
   if python3 -c 'import json,sys; e=json.load(open(sys.argv[1]))["hooks"]["Stop"]; assert any("matcher" not in x and any(h["command"]=="bash \"${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.sh\"" and h["timeout"]==15 for h in x["hooks"]) for x in e)' \
     "$DEV_SKILLS_ROOT/hooks/hooks.json" 2>"$T_TMP/py.err"; then
@@ -183,5 +196,6 @@ not_this_build
 project_folder
 newest_ledger
 big_transcript
+lib_missing
 hooks_json_registers_the_hook
 t_done
