@@ -168,7 +168,8 @@ while [ "$n" -le "$to" ]; do
   pr=${status#STATUS: DONE pr=}; pr=${pr%% *}; pr=${pr#\#}
   waited=0
   while :; do
-    state=$(gh pr view "$pr" --json state --jq .state 2>/dev/null || echo UNKNOWN)
+    # REST, not "gh pr view": some environments allow only GitHub's REST API.
+    state=$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq 'if .merged then "MERGED" elif .state == "closed" then "CLOSED" else "OPEN" end' 2>/dev/null || echo UNKNOWN)
     case $state in
       MERGED) say "Pull request #$pr merged."; break ;;
       CLOSED) say "Pull request #$pr was closed without merging. Stopping."; exit 3 ;;
