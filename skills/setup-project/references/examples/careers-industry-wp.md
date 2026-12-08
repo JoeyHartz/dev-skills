@@ -1,0 +1,89 @@
+# Example: a WordPress theme and plugin with Playwright tests
+
+A filled config for [careers-industry-wp](https://github.com/JoeyHartz/careers-industry-wp) as of 2026-12-08. Use it as a model for structure and level of detail. The feature map is a first draft: setup-project confirms it with the owner before writing.
+
+````markdown
+# Project config
+
+## Project
+
+- Name: Careers & Industry website
+- Kind: site
+- Languages and frameworks: PHP with WordPress (block theme `careers-industry/` and plugin `careers-industry-core/`), JavaScript, CSS; an Astro docs site in `docs/site/`
+- Who reads the docs: the owner, a UX designer who is not a developer, plus coding agents
+- Default branch: main
+- Issue tracker: GitHub Issues in JoeyHartz/careers-industry-wp
+
+## Checks
+
+| Layer | Command | Proves | Enough for | Time |
+| --- | --- | --- | --- | --- |
+| Static | `vendor/bin/phpcs` and `find careers-industry careers-industry-core -name '*.php' -print0 \| xargs -0 -n1 php -l` | WordPress coding standards, PHP syntax | comments, copy in PHP, formatting | seconds |
+| Unit | `php dev/checks.php` | pure rules and source checks, without WordPress | logic inside pure functions | seconds |
+| Feature | `npx playwright test --config tests/e2e/playwright.config.js {specs}` | a feature works in a real WordPress site | changes inside one feature | minutes |
+| Full | `npm run e2e` | everything works together | shared code, test setup, releases | long |
+
+- Set up the test environment: `npm run e2e:start` (needs Docker)
+- Tear it down: `npm run e2e:stop`
+- Required checks on pull requests: the `php`, `phpcs`, `site`, `audit` and `docs` jobs in `ci.yml`, and the `e2e` workflow
+
+## Domain and docs
+
+- Glossary: CONTEXT.md
+- Voice and tone: docs/voice.md
+- Decision records: docs/adr/ (amended in place with dated banners)
+- Developer reference: docs/developing.md
+- Living docs: yes
+  - Index units: `cd docs/site && npm run index`
+  - Coverage report: `cd docs/site && npm run coverage`
+  - Stamp a checked page: `cd docs/site && node scripts/stamp.mjs {page}`; for a code note, `npm run stamp-notes -- {id}`
+  - Regenerate agent docs: `cd docs/site && npm run agents`
+  - Unit extractors: PHP `docs/site/scripts/units/php-units.php`; JavaScript `js-units.mjs`; Python `py-units.py`; shell `sh-units.mjs`; YAML `yml-units.mjs`
+  - Exclude from coverage: open question for the owner (vendored scripts under `careers-industry/assets/`)
+- Prose that no check covers, to sweep after a change: `docs/site/src/content/docs/` overviews, tours, lessons and quizzes; `docs/site/src/data/glossary.json`; `docs/*.md`; the READMEs; CONTEXT.md
+- Generated files, never edited by hand: `docs/agents/`: `cd docs/site && npm run agents`
+
+## Workflow
+
+- Specs and briefs: docs/superpowers/specs/
+- Plans: docs/superpowers/plans/
+- Progress log: docs/superpowers/specs/<program>-progress.md
+- Plan review: pr
+- Merge: auto
+- Changes that always wait for the owner: none
+- Fix rounds before stopping on a failing check: 3
+- Model tiers: strongest for data models, security and copy the spec fixes word for word; mid-tier for mechanical edits
+
+## Versioning
+
+- Scheme: size
+- Release version lives in: VERSION, careers-industry/style.css, careers-industry-core/careers-industry-core.php
+- Release trigger: a change to VERSION on main
+- Open question for the owner: VERSION reads 1.54.0 while the theme and plugin headers read 1.5.1. Confirm which one is the release version.
+
+## Features
+
+Draft map, to confirm with the owner.
+
+| Feature | Source paths | Specs | Version |
+| --- | --- | --- | --- |
+| Accounts | careers-industry-core/inc/accounts/** | 04-accounts, 05-permissions | 1.0.0 |
+| Events | careers-industry-core/inc/events/**, events.php, ics.php, careers-industry/inc/event-page.php | 33-site-events, 34-event-sign-ups, 36-series-and-site-calendar, 46-event-plans | 1.0.0 |
+| Portfolio reviews | careers-industry-core/inc/reviews/** | 22-portfolio-reviews, 35-review-events-on-events | 1.0.0 |
+| Expo | careers-industry-core/inc/expo/**, careers-industry/inc/expo-pages.php | 24-expo-registrations through 31-expo-return | 1.0.0 |
+| Relationships | careers-industry-core/inc/relationships/** | 32-partner-orgs, 41-relationships, 42-contacts, 43-relationships-page, 44-relationships-import, 45-staff-tasks | 1.0.0 |
+| Pathways | careers-industry-core/inc/pathways.php, pathway-pages.php, careers-industry/inc/pathway-page.php | 37-pathways, 38-career-interests, 39-pathway-pages | 1.0.0 |
+| Jobs | careers-industry-core/inc/jobs.php | 40-job-pay | 1.0.0 |
+| Advising | careers-industry-core/inc/advising.php | 23-meetings | 1.0.0 |
+| Site building | careers-industry/inc/{blocks,block-styles,sections,section-patterns,parts,pages,menus,convert*}.php | 12-blocks, 13-features-in-blocks, 14-site-parts, 15-convert, 18-layout, 19-features, 20-patterns, 21-motion | 1.0.0 |
+| Editing and admin | careers-industry-core/inc/{admin*,inquiries-admin}.php | 06-admin, 09-editing, 11-admin-workflow | 1.0.0 |
+
+- Shared paths (run everything): careers-industry-core/inc/{helpers,security,privacy,emails,site-data,collections,seed}.php, careers-industry/inc/{setup,shared-text,site-text}.*, careers-industry/assets/**, tests/e2e/* (setup, helpers, fixtures)
+- Smoke specs (always run): 01-public, 03-forms, 07-accessibility, 08-security, 10-emails, 16-privacy
+
+## Stack notes
+
+- The end-to-end suite needs Docker. When Docker is unavailable, say the suite did not run; never report it as passing.
+- `dev/checks.php` runs without WordPress: put new rules in pure functions so it can test them.
+- Each code change updates the docs in the same pull request; see AGENTS.md, "Every code change updates the docs".
+````

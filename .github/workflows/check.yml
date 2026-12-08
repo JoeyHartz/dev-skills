@@ -1,0 +1,31 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  skills:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skill hygiene
+        run: python3 scripts/check_skills.py
+      - name: Hook output is valid JSON, with and without a project config
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          CLAUDE_PROJECT_DIR="$dir" bash hooks/context.sh SessionStart \
+            | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "House rules" in c and "setup-project" in c'
+          mkdir -p "$dir/.claude" && touch "$dir/.claude/project.md"
+          CLAUDE_PROJECT_DIR="$dir" bash hooks/context.sh SubagentStart \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin)["hookSpecificOutput"]; assert d["hookEventName"]=="SubagentStart" and "Project config" in d["additionalContext"]'

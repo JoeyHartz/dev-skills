@@ -1,0 +1,17 @@
+{
+  "name": "joeyhartz",
+  "owner": {
+    "name": "Joey Hartz",
+    "url": "https://github.com/JoeyHartz"
+  },
+  "description": "Joey Hartz's Claude Code plugins.",
+  "plugins": [
+    {
+      "name": "dev-skills",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Language-neutral development skills: setup, shaping, planning, building, testing, review and shipping.",
+      "category": "engineering"
+    }
+  ]
+}

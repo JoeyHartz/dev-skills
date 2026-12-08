@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Hygiene checks for the dev-skills plugin. Exits 1 and lists every problem found.
+
+Checks:
+- each skills/<name>/SKILL.md has frontmatter with `name` equal to its folder and a `description`
+- descriptions stay under 1,024 characters; SKILL.md stays under 20,000 bytes
+- every relative link in a skill's Markdown files points to a file or folder that exists
+- plugin.json and marketplace.json parse and carry the same version
+- hook scripts pass `bash -n`
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MAX_SKILL_BYTES = 20_000
+MAX_DESCRIPTION = 1024
+LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
+
+
+def frontmatter(text):
+    if not text.startswith("---\n"):
+        return None
+    end = text.find("\n---", 4)
+    if end == -1:
+        return None
+    fields = {}
+    for line in text[4:end].splitlines():
+        key, sep, value = line.partition(":")
+        if sep and not line.startswith(" "):
+            fields[key.strip()] = value.strip().strip('"')
+    return fields
+
+
+def check_skills(problems):
+    skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
+    if not skills:
+        problems.append("no skills found under skills/")
+    for skill_md in skills:
+        folder = skill_md.parent
+        text = skill_md.read_text(encoding="utf-8")
+        rel = skill_md.relative_to(ROOT)
+        fields = frontmatter(text)
+        if fields is None:
+            problems.append(f"{rel}: missing frontmatter")
+            continue
+        if fields.get("name") != folder.name:
+            problems.append(f"{rel}: name '{fields.get('name')}' does not match folder '{folder.name}'")
+        description = fields.get("description", "")
+        if not description:
+            problems.append(f"{rel}: missing description")
+        elif len(description) > MAX_DESCRIPTION:
+            problems.append(f"{rel}: description is {len(description)} characters (max {MAX_DESCRIPTION})")
+        size = len(text.encode("utf-8"))
+        if size > MAX_SKILL_BYTES:
+            problems.append(f"{rel}: {size} bytes (max {MAX_SKILL_BYTES}); move detail into references/")
+        for md in folder.rglob("*.md"):
+            for target in LINK.findall(md.read_text(encoding="utf-8")):
+                if "://" in target or target.startswith("mailto:"):
+                    continue
+                if not (md.parent / target).exists():
+                    problems.append(f"{md.relative_to(ROOT)}: broken link '{target}'")
+
+
+def check_manifests(problems):
+    versions = {}
+    for path in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "hooks/hooks.json"):
+        try:
+            data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            problems.append(f"{path}: {error}")
+            continue
+        if path.endswith("plugin.json"):
+            versions[path] = data.get("version")
+        elif path.endswith("marketplace.json"):
+            versions[path] = next((p.get("version") for p in data.get("plugins", []) if p.get("name") == "dev-skills"), None)
+    if len(set(versions.values())) > 1:
+        problems.append(f"plugin versions differ: {versions}")
+
+
+def check_hooks(problems):
+    for script in sorted((ROOT / "hooks").glob("*.sh")):
+        result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
+        if result.returncode != 0:
+            problems.append(f"{script.relative_to(ROOT)}: {result.stderr.strip()}")
+
+
+def main():
+    problems = []
+    check_skills(problems)
+    check_manifests(problems)
+    check_hooks(problems)
+    for problem in problems:
+        print(f"FAIL {problem}")
+    print(f"{len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
