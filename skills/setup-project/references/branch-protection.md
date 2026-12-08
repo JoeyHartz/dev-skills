@@ -19,13 +19,14 @@ Done when you hold every current setting, or know the branch has none, or have a
 
 Take the config's required checks as GitHub shows them: the same names ship reads, without notes such as "(the Check workflow)".
 
-Confirm each name against the check runs on the default branch's latest commit:
+Confirm each name against the check runs and the commit statuses on the default branch's latest commit:
 
 ```
 gh api "repos/{owner}/{repo}/commits/<branch>/check-runs?per_page=100" --jq '.check_runs[].name'
+gh api "repos/{owner}/{repo}/commits/<branch>/status" --jq '.statuses[].context'
 ```
 
-A config name missing from that list is flagged in the table for the owner. A wrong name blocks every merge, admins included; a matrix job, for example, reports `test (ubuntu-latest)`, not `test`. Recommend fixing the config's names first. When the list is empty (a workflow that runs only on pull requests leaves no runs on the branch), say the names couldn't be confirmed.
+A name is confirmed when either list has it. A config name missing from both is flagged in the table for the owner. A wrong name blocks every merge, admins included; a matrix job, for example, reports `test (ubuntu-latest)`, not `test`. Recommend fixing the config's names first. When both lists are empty (a workflow that runs only on pull requests leaves no runs on the branch), say the names couldn't be confirmed.
 
 The payload:
 
@@ -87,7 +88,7 @@ Done when the read-back matches, or a command was refused.
 
 A 403 or 404 from the PUT or the PATCH, such as `Resource not accessible by integration`, means this session can't change the settings; cloud sessions often can't. Quote GitHub's message, then give the owner the web settings.
 
-A 422 (`Validation Failed`) means the payload is wrong. Fix it from GitHub's message and try once more; when it fails again, quote the message and give the web settings. When the message says the plan doesn't include branch protection for this repo, say so: the web settings won't offer it either.
+A 422 (`Validation Failed`) means the payload is wrong. When the fix leaves every row of the table the owner saw unchanged (a syntax or placeholder fix), try once more. When it changes a row, such as dropping an `app_id`, show the owner the changed row and ask the question again. When the retry fails, quote the message and give the web settings. When the message says the plan doesn't include branch protection for this repo, say so: the web settings won't offer it either.
 
 On github.com, in the repo:
 
