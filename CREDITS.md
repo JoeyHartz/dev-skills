@@ -14,3 +14,9 @@ The foundation release uses:
 - `rules/house-rules.md`: ponytail (smallest change, never-cut list, `shortcut:` marker, closing risk line), superpowers (evidence before claims), PostHog (untrusted text, comments say why).
 - `hooks/`: superpowers (session start) and ponytail (subagent start).
 - `skills/setup-project/`: mattpocock (setup-matt-pocock-skills: explore, then ask with a recommended answer).
+
+The 0.2.0 skills use:
+
+- `skills/testing/`: PostHog (writing-tests gate, determinism rules, tests that guard nothing; fixing-flaky-tests; maintaining-python-tests), superpowers (writing-good-tests: name the break, independent expected values, mock checks, mutation check), mattpocock (tdd: tautological tests, vertical slices, mock at system boundaries).
+- `skills/verify/`: superpowers (verification-before-completion: the claim-to-evidence table), PostHog (verifying-changes: cheapest sufficient layer, mixed diffs take the highest layer).
+- `skills/review/`: mattpocock (code-review: spec axis, parallel fresh reviewers, 400-word briefs), ponytail (ponytail-review: concrete case for every finding, four-part findings, verdict line), PostHog (qa-team independence; review-hog lenses and validation criteria, precision over recall), superpowers (task reviewer: missing, extra, misunderstood; receiving-code-review).
