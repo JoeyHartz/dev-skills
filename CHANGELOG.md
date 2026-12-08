@@ -2,6 +2,13 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.5.0 (2026-12-08)
+
+- ship skill: turns a finished branch into a merged pull request. It bumps the version by the rule the config's rules or feature map match and names that rule, writes the description (the need from a source, evidence, what wasn't checked, the merge danger), watches the required checks at the exact head sha, fixes a failing check for the config's number of rounds, and merges through the REST API with `merge-pr.sh`, which re-checks at that sha. It reads the merge rules from the base branch's config, never turns on GitHub's auto-merge switch, and stops for the owner on always-wait changes, CI configuration, branch protection, a change to the config's merge rules, or commits the session didn't verify. It fixes a failing verify check before the first push, and stops for the owner when the base released after the branch forked, instead of repeating a release number.
+- build's last step now calls ship, and a resumed build picks ship up mid-way from the ledger.
+- `Merge method` config field (default `merge`). This repo's config now sets `Merge: auto`.
+- The gh test stub answers any `gh api` route from files in `STUB_DIR`, with several answers per route.
+
 ## 0.4.0 (2026-12-08)
 
 - debugging skill: no fix until one fast command reproduces the symptom; shrink it; three to five ranked hypotheses tested one at a time; after three failed fixes, question the design; a human-in-the-loop script for repros only a person can do; a fixed report for a failing CI check. Flaky tests go to the testing skill's reference.

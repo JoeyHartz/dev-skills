@@ -27,12 +27,13 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/plan/` | Turns one phase into a plan: fixed names, shapes and wording, tasks with model tiers, Review Focus and Rulings. |
 | `skills/build/` | Runs a plan with one fresh subagent per task, a review after each, a ledger of Rulings, verify, and the pull request. Its `scripts/run-phases.sh` runs a whole brief, one new session per phase. |
 | `skills/debugging/` | Reproduces a bug with one command before any fix, tests ranked hypotheses one at a time, and reports a failing CI check in a fixed shape. |
+| `skills/ship/` | Bumps the version by the config's rules, writes the pull request description, watches the required checks, fixes failures, and merges through the REST API when the config allows. Its scripts are `watch-checks.sh` and `merge-pr.sh`. |
 | `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, links, manifests, script syntax. |
 | `tests/` | `bash tests/run.sh` runs every test for the hooks and scripts, with stub `claude` and `gh`; CI runs it too. |
 
 ## Status
 
-Version 0.4.0 adds the debugging skill and a test runner for the hooks and scripts, on top of the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: ship with automatic versioning, then the git, prompt and stop hooks, then the rest of the 16 skills in the design doc.
+Version 0.5.0 adds the ship skill with automatic versioning, and build now ends by calling it, on top of the debugging skill, the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: the git, prompt and stop hooks with branch protection, then retro.
 
 ## Running a program of phases
 

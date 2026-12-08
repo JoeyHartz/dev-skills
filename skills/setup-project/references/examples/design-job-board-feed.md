@@ -43,6 +43,7 @@ A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-
 - Progress log: open question for the owner; logs/ holds the routine's edit logs, not build progress
 - Plan review: pr
 - Merge: auto
+- Merge method: merge
 - Changes that always wait for the owner: a change to the columns of postings.json or postings.csv
 - Fix rounds before stopping on a failing check: 3
 - Model tiers: strongest for fetchers and qualifying rules; mid-tier for reports and site templates

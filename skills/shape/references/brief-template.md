@@ -39,11 +39,11 @@ Each phase is one session and one pull request. In order:
 
 1. **Plan.** Call the Skill tool with `plan` for the phase. The plan names this brief as its Spec, copies Global constraints word for word, and reads the progress log's "For the next phase" first.
 2. **Build.** Call the Skill tool with `build` with the plan. Subagents write the code; the session coordinates, reviews and verifies.
-3. **Finish.** Open the pull request, write the progress log entry, and print the status line.
+3. **Finish.** Write the progress log entry; build calls ship, which opens the pull request, watches the checks and merges; print the status line.
 
 Sizing: one task is one reviewable change (a data change, a route, a screen, an email). Each task lists the exact names, keys, routes and wording it creates, starts with a failing check, and updates the docs for what it changed.
 
-If a session runs long: past about 70% of the context before the final review, finish the task in progress, open the pull request as a draft, and write the progress log entry so the next session can resume.
+If a session runs long: past about 70% of the context before the final review, finish the task in progress, write the progress log entry, and build hands the branch to ship, which opens the pull request as a draft, so the next session can resume.
 
 ## Domain words
 

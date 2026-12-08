@@ -50,6 +50,7 @@ A filled config for [careers-industry-wp](https://github.com/JoeyHartz/careers-i
 - Progress log: docs/superpowers/specs/<program>-progress.md
 - Plan review: pr
 - Merge: auto
+- Merge method: merge
 - Changes that always wait for the owner: none
 - Fix rounds before stopping on a failing check: 3
 - Model tiers: strongest for data models, security and copy the spec fixes word for word; mid-tier for mechanical edits
