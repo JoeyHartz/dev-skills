@@ -3,7 +3,7 @@
 # Allow = exit 0 with no output. Block = exit 2 with one message line on stderr.
 # Pure bash 3.2 (stock macOS): no jq, python, ${var,,}, mapfile or associative arrays.
 # It fails open: anything it can't read or parse is allowed, and branch protection is the backstop.
-# Leading VAR=value words and the words sudo, command, env, exec, do, then, else, elif, {, !, time, nohup,
+# Leading VAR=value words and the words sudo, command, env, exec, while, until, do, then, else, elif, {, !, time, nohup,
 # xargs, and timeout with its duration, are dropped before the command is matched.
 # Comments and heredoc bodies are skipped: they are text, not commands.
 # shortcut: it reads only the top-level command line. Commands inside `bash -c '...'` or `eval`, or a $( ) or
@@ -143,7 +143,7 @@ check_simple() {
   local name
   while [ "$#" -gt 0 ]; do
     case "${1##*/}" in
-      sudo|command|env|exec|do|then|else|elif|'{'|'!'|time|nohup|xargs) shift ;;
+      sudo|command|env|exec|while|until|do|then|else|elif|'{'|'!'|time|nohup|xargs) shift ;;
       timeout) shift; [ "$#" -gt 0 ] && shift ;;
       *) [[ $1 =~ $assign_re ]] && shift || break ;;
     esac
@@ -162,10 +162,12 @@ check_simple() {
 # Uses scan's locals.
 push_word() {
   if [ "$have_word" -eq 1 ]; then
-    if [ "$hd_wait" -eq 1 ]; then
+    # A word starting with a digit follows a bit shift such as 1 << 3, not a heredoc.
+    if [ "$hd_wait" -eq 1 ] && [[ $word != [0-9]* ]]; then
       hd_list[${#hd_list[@]}]="$hd_dash$word"
       hd_wait=0
     else
+      hd_wait=0
       words[${#words[@]}]="$word"
     fi
   fi
@@ -191,7 +193,7 @@ end_simple() {
 # is skipped from the end of the operator's line to the line that is exactly WORD (after leading tabs for <<-).
 scan() {
   local text="$1" len=${#1} pos=0 chunk clen j c run quote="" have_word=0 word="" escape=0 dollar=0
-  local skip="" lt=0 hd_wait=0 hd_dash=0 hd_i=0 hd_end line
+  local skip="" lt=0 arith=0 prev="" p hd_wait=0 hd_dash=0 hd_i=0 hd_end line
   local -a words hd_list
   words=()
   hd_list=()
@@ -243,7 +245,8 @@ scan() {
           lt=$((lt + 1))
           continue
         fi
-        if [ "$lt" -eq 2 ]; then
+        # Inside (( )) or $(( )), << is a bit shift.
+        if [ "$lt" -eq 2 ] && [ "$arith" -eq 0 ]; then
           hd_wait=1
           hd_dash=0
           lt=0
@@ -264,6 +267,7 @@ scan() {
         dollar=0
         if [ "$c" = "(" ]; then
           end_simple || return 1
+          prev="("
           continue
         fi
         word="$word\$"
@@ -296,6 +300,9 @@ scan() {
         fi
         continue
       fi
+      # prev is the last unquoted character, so (( and )) can open and close an arithmetic expression.
+      p="$prev"
+      prev="$c"
       case "$c" in
         "'"|'"') quote="$c"; have_word=1 ;;
         '$') dollar=1 ;;
@@ -312,7 +319,18 @@ scan() {
             line=""
           fi
           ;;
-        ';'|'&'|'|'|'('|')'|'`') end_simple || return 1 ;;
+        '(')
+          [ "$p" = "(" ] && arith=$((arith + 1))
+          end_simple || return 1
+          ;;
+        ')')
+          if [ "$p" = ")" ] && [ "$arith" -gt 0 ]; then
+            arith=$((arith - 1))
+            prev=""
+          fi
+          end_simple || return 1
+          ;;
+        ';'|'&'|'|'|'`') end_simple || return 1 ;;
         ' '|$'\t') push_word ;;
         *) word="$word$c"; have_word=1 ;;
       esac

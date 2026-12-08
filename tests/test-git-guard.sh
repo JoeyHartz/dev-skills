@@ -141,6 +141,18 @@ allows \
   'gh api -X PATCH repos/o/r/git/refs/heads/main -F force=false' \
   $'git status \\\n push -f'
 
+# Fix round 2: a bit shift is not a heredoc, and while and until are dropped like do and then.
+blocks "$force_msg" \
+  $'(( n = 1 << 3 ))\ngit push -f' \
+  $'echo $((1<<2))\ngit push -f' \
+  $'(( n = 1 << k ))\ngit push -f' \
+  'while git push -f; do :; done' \
+  'until git push -f; do :; done'
+
+allows \
+  $'cat <<EOF\ngit push -f\nEOF' \
+  $'(( n = 1 << 3 ))\ncat <<EOF\ngit push -f\nEOF'
+
 guard_without_lib_allows() {
   local copy="$T_TMP/no-lib/hooks" out code
   mkdir -p "$copy"
