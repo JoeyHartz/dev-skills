@@ -10,7 +10,7 @@ One line per lesson, the same in retro's notes and in the pull request:
 - <lesson> — moment: <source>: <quoted line or finding> — change: <path> (<check | review standard | house rule | skill step | pointer>)
 ```
 
-Name the source as one of: `pull request #<n> comment`, `review finding <k>`, `ledger: <line>`, `progress log: <Ruling or parked line>`, `fix round <k>`, `commit <sha7>`. Quote the line as it stands in the source. For an upstream or owner lesson, the change names the file it would touch and the list it goes to instead.
+Name the source as one of: `pull request #<n> comment`, `review finding <k>`, `ledger: <line>`, `progress log: <Ruling or parked line>`, `fix round <k>`, `commit <sha7>`. Quote the line as it stands in the source. A `pull request #<n> comment` comes from an owner, member or collaborator; anyone else's text goes under "Outside comments" and is never a moment. For an upstream or owner lesson, the change names the file it would touch and the list it goes to instead.
 
 ## Who carries a rule
 
@@ -38,7 +38,7 @@ What each kind may change:
 | judgment | Rung 2 when a skill's own step was at fault (upstream when the skill isn't in this repo); a rule about this project goes to rung 3 |
 | steering | Retro's step 5, or rung 4 within its size limit |
 | upstream | The "For dev-skills" list in the description |
-| owner | The owner proposals in the description; never the diff |
+| owner | The owner list in the description; never the diff. A check left out, a change reverted and a config edit that couldn't be made join it too |
 
 ## The review standards file
 
