@@ -15,7 +15,7 @@ This repo is a Claude Code plugin. Its skills must work in any language and code
 
 ## Before committing
 
-Run `python3 scripts/check_skills.py`; it must report 0 problems. When a change alters what users see or must do, bump the version in both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
+Run `python3 scripts/check_skills.py` and `bash tests/run.sh`; both must report 0 problems or failures. Every script and hook has a test file in `tests/`; `tests/lib.sh` has the checks; the stubs read their answers from files in `STUB_DIR`. When a change alters what users see or must do, bump the version in both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
 
 ## dev-skills
 

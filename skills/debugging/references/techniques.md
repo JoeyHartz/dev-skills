@@ -1,0 +1,71 @@
+# Techniques for when a probe doesn't narrow it
+
+Read this when a probe in step 5 of the debugging skill didn't narrow the cause: the prediction neither came true nor failed clearly, or the bug sits somewhere the hypotheses can't reach. Each technique still runs the reproducing command from step 2; none of them replaces it.
+
+## Trace a value back up the call chain
+
+A bug often surfaces deep in the code: a file written in the wrong folder, a record saved with an empty field. The line where it fails is rarely the line that's wrong.
+
+1. Name the bad value at the point of failure.
+2. Find the code that used it there, and the caller that passed it in.
+3. Ask what value that caller had, and where it came from. Keep going up.
+4. Stop at the first place the value goes wrong: an empty default, a field read before it was set, a wrong argument order. Fix it there.
+
+When you can't follow the chain by reading, log the value and the call stack just before the failing operation (tagged `[debug-<4 letters or digits>]`), run the command once, and read which caller passed it.
+
+Done when you can name the line where the value first goes wrong.
+
+## Log at each boundary of a multi-part system
+
+When the symptom crosses parts (a workflow calls a build script that calls a signing tool; a request goes through a service to a database), find which part breaks before guessing inside one.
+
+1. At each boundary, log what goes in and what comes out: the values, the settings and environment each part sees, the state it reads.
+2. Run the command once.
+3. Read the logs in order. The first boundary where good input becomes bad output is the broken part.
+
+Then investigate only that part.
+
+Done when you can name the one part whose output is wrong while its input is right.
+
+## Find which test leaves state behind
+
+When a test passes alone but fails in the full run, or the run leaves a file, a record or a setting behind, another test is the cause.
+
+1. Name the leftover state you can check for: a file that exists, a row in a table, a setting that changed.
+2. Start from a clean state. Run the tests one at a time, in the order the failing run used.
+3. After each, check for the leftover state. The first test after which it appears is the polluter.
+
+When there are many tests, halve the list instead: run the first half, check, and keep the half that leaves the state behind.
+
+Done when you can name the test that leaves the state behind and the state it leaves.
+
+## Bisect between a good and a bad commit
+
+When the bug appeared between a commit where it was absent and one where it is present, let version control find the commit.
+
+1. Write a script that runs the reproducing command and exits 0 when the bug is absent and 1 when it is present. When a commit can't be built or tested at all, exit 125 so bisect skips it.
+2. Check the script by hand: it exits 0 on the good commit and 1 on the bad one.
+3. Run `git bisect start <bad> <good>`, then `git bisect run <script>`.
+4. Read the commit it names, then `git bisect reset`.
+
+The same works between two versions of a dependency, two data sets, or two settings: anything you can step between.
+
+Done when bisect names one commit and its diff contains a change that can explain the symptom.
+
+## Performance
+
+For "it got slow", logs usually mislead. Measure instead.
+
+1. Pick a measurement that shows the symptom: the time of one operation, a profile, the count of queries, the plan for one query. Run it several times and record the spread, so a later change can be told apart from noise. Compare warm runs with warm runs and cold with cold.
+2. Bisect with that measurement, as above, using a threshold between the good and bad numbers as the exit code.
+3. Check the fix against the same measurement, run the same way, and report the numbers before and after.
+
+Done when the slow commit or code path is named, and the fix's before-and-after numbers come from the same measurement.
+
+## Validate at each layer, after the fix
+
+Once the root cause is fixed, a bad value that caused real damage (data written in the wrong place, a destructive command run in the wrong folder) can be made harder to repeat. Where the codebase already validates input, add the same kind of check at each layer the value passed through: where it enters, where the operation uses it, and a guard that refuses the dangerous operation in the wrong context.
+
+Add these only where the codebase already validates, and only after the root cause is fixed at its source: a check is not a substitute for the fix. Each check gets its own test that tries to pass the bad value past the layer before it.
+
+Done when each new check matches a pattern the codebase already uses, and each has a test that fails without it.

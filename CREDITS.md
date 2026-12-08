@@ -26,3 +26,7 @@ The 0.3.0 skills use:
 - `skills/shape/`: mattpocock (grill-with-docs and grilling: frontier rounds with a recommended answer, facts found rather than asked, glossary and ADRs updated as terms settle; to-spec: the brief's sections), superpowers (brainstorming: the builder-check prompt).
 - `skills/plan/`: superpowers (writing-plans: a plan is the decisions the implementer can't make alone, Global Constraints, Interfaces, the self-review), mattpocock (to-tickets: vertical slices, expand and contract).
 - `skills/build/`: superpowers (subagent-driven-development: the ledger, Rulings, stop conditions, implementer statuses, files instead of pasted history, explicit models, task brief and review package scripts, the fix loop and scoped re-review).
+
+The 0.4.0 skills use:
+
+- `skills/debugging/`: mattpocock (diagnosing-bugs: the feedback loop first, ranked ways to build it, shrink the repro, three to five falsifiable hypotheses, tagged debug logs, the correct seam for a regression test, the human-in-the-loop script), superpowers (systematic-debugging: root cause before any fix, one change per probe, three failed fixes question the design, root-cause tracing, boundary logging, finding a polluting test; its pressure scenarios shaped the scenario run), PostHog (debugging-ci-failures: rule out an outage, the first meaningful failure, classification, a base rate before calling a failure transient, the report shape).

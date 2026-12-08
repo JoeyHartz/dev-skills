@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Stub claude for tests: replays answer files from STUB_DIR and records each call's arguments.
+# Call n reads $STUB_DIR/claude.<n>.run (run with bash), .out (printed) and .exit (exit code).
+if [ -z "${STUB_DIR:-}" ]; then
+  echo "stub claude: STUB_DIR is not set" >&2
+  exit 97
+fi
+
+shopt -s nullglob
+earlier=("$STUB_DIR"/claude.*.args)
+n=$(( ${#earlier[@]} + 1 ))
+
+if [ "$#" -gt 0 ]; then
+  printf '%s\n' "$@" > "$STUB_DIR/claude.$n.args"
+else
+  : > "$STUB_DIR/claude.$n.args"
+fi
+if [ -f "$STUB_DIR/claude.$n.run" ]; then
+  bash "$STUB_DIR/claude.$n.run"
+fi
+if [ -f "$STUB_DIR/claude.$n.out" ]; then
+  cat "$STUB_DIR/claude.$n.out"
+fi
+if [ -f "$STUB_DIR/claude.$n.exit" ]; then
+  exit "$(tr -d '[:space:]' < "$STUB_DIR/claude.$n.exit")"
+fi
+exit 0

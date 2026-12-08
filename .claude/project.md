@@ -16,7 +16,7 @@
 | Layer | Command | Proves | Enough for | Time |
 | --- | --- | --- | --- | --- |
 | Static | `python3 scripts/check_skills.py` | frontmatter, size caps, links, skill calls, matching manifest versions, script syntax | every change | seconds |
-| Unit | `bash tests/run.sh` (once phase 1 creates it) | hook output and scripts behave, using stub `claude` and `gh` | hooks, scripts | seconds |
+| Unit | `bash tests/run.sh` | hook output and scripts behave, using stub `claude` and `gh` | hooks, scripts | seconds |
 | Full | the two rows above, then `claude plugin validate .` | the plugin loads | releases, manifests | seconds |
 
 - Set up the test environment: none
