@@ -31,7 +31,7 @@ Ways to build it, best first:
 7. A loop over many random inputs, for "sometimes wrong output".
 8. A bisect script, when the bug appeared between a known good and a known bad state.
 9. An old-versus-new diff: the same input through both versions, outputs compared.
-10. The human-in-the-loop script, last: when only a person can trigger it, copy [scripts/hitl-loop.sh](scripts/hitl-loop.sh) to a scratch folder and edit its steps. The person runs it, not you: it reads their answers from a terminal, and your own shell has none, so it stops at the first prompt. Ask them to run it in their terminal (in Claude Code, `!` before the command runs it there) and paste back the `--- Captured ---` block, then read it.
+10. The human-in-the-loop script, last: when only a person can trigger it, copy [scripts/hitl-loop.sh](scripts/hitl-loop.sh) to a scratch folder and edit its steps. The person runs it, not you: it reads their answers from a terminal, and your own shell has none, so it stops at the first prompt. Ask them to run it in a terminal of their own and paste back the `--- Captured ---` block, then read it.
 
 Then tighten it. Make it run in seconds. Make it deterministic: pin the clock, seed randomness, keep the network out. Make it assert this symptom, not "it didn't crash", so it can fail on this bug and pass once it's fixed.
 
@@ -67,7 +67,7 @@ Take the hypotheses in order, one change per probe, and run the command after ea
 - When you add logs, put them at the boundaries that split one hypothesis from another, and tag each one `[debug-<4 letters or digits>]`, for example `[debug-a4f2]`, so cleanup is one search.
 - When a bad value shows up deep in the code, trace it back to where it starts and fix it there, not where it surfaced.
 - Compare with similar code that works. List every difference, however small.
-- Undo each probe's change before the next, unless it is the fix.
+- Undo each probe's change before the next, the confirming one too. Step 6 makes that change again as the fix, after the regression test has failed.
 
 When a probe doesn't narrow the cause, read [references/techniques.md](references/techniques.md).
 
@@ -77,12 +77,12 @@ Done when one hypothesis's prediction came true and the cause is a line or a val
 
 1. Call the Skill tool with `testing` for the regression test. Put it at a seam where the real bug pattern runs, the way the failing caller runs it. Turn the shrunk case from step 3 into that test.
 2. Watch it fail for the named cause.
-3. Fix the cause with one change. Leave unrelated improvements for later.
+3. Fix the cause with one change: the confirming probe's change, made again. Leave unrelated improvements for later.
 4. Watch the test pass, then re-run the step 2 command on the original, unshrunk case.
 
 If no honest seam exists (a test there would pass while the real bug still happens), say so. That is a finding about the design: name it in the report.
 
-Each change made in this step to make the symptom go away, after a hypothesis was confirmed in step 5, counts as a fix attempt, whether it was kept or tried and undone. Probes in step 5 that were undone don't count. When one fails, go back to step 4 with what it showed. After the third fails, stop fixing: write what each attempt showed and which assumption of the design keeps breaking, and take that to the owner. Inside a build, report BLOCKED with it.
+Each change made in this step to make the symptom go away counts as a fix attempt, whether it was kept or tried and undone. Probes in step 5 don't count, the confirming one included, since every probe was undone. When one fails, go back to step 4 with what it showed. After the third fails, stop fixing: write what each attempt showed and which assumption of the design keeps breaking, and take that to the owner. Inside a build, report BLOCKED with it.
 
 Done when the reproducing command passes, the regression test failed before the fix and passes after it, and the config's checks for the changed files pass.
 
