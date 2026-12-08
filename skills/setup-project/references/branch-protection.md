@@ -9,7 +9,7 @@ gh api repos/{owner}/{repo}/branches/<branch>/protection
 gh api repos/{owner}/{repo} --jq .allow_auto_merge
 ```
 
-- **200:** the branch has protection. Note each setting it holds: `required_status_checks` (its `contexts` and `strict`), `required_pull_request_reviews`, `enforce_admins.enabled`, `restrictions`, `allow_force_pushes.enabled`, `allow_deletions.enabled`, and any other setting that is on, such as `required_linear_history`, `required_conversation_resolution`, `required_signatures` or `lock_branch`.
+- **200:** the branch has protection. Note each setting it holds: `required_status_checks` (its `checks`, each a `context` name with its `app_id`, and `strict`), `required_pull_request_reviews`, `enforce_admins.enabled`, `restrictions`, `allow_force_pushes.enabled`, `allow_deletions.enabled`, and any other setting that is on, such as `required_linear_history`, `required_conversation_resolution` or `lock_branch`. `required_signatures` has its own endpoints, so the PUT leaves it as it is: show it as unchanged.
 - **404 with `Branch not protected`:** the branch has no protection. Show every current setting as "none".
 - **404 with `Not Found`, or 403:** the branch name is wrong, or this session can't read the settings. Check the branch name against `git ls-remote --symref origin HEAD`. When the name is right, treat it as a refusal (section 4).
 
@@ -17,11 +17,21 @@ Done when you hold every current setting, or know the branch has none, or have a
 
 ## 2. Build the proposal
 
-The payload, with the config's required checks as GitHub shows them (the same names ship reads, without notes such as "(the Check workflow)"):
+Take the config's required checks as GitHub shows them: the same names ship reads, without notes such as "(the Check workflow)".
+
+Confirm each name against the check runs on the default branch's latest commit:
+
+```
+gh api "repos/{owner}/{repo}/commits/<branch>/check-runs?per_page=100" --jq '.check_runs[].name'
+```
+
+A config name missing from that list is flagged in the table for the owner. A wrong name blocks every merge, admins included; a matrix job, for example, reports `test (ubuntu-latest)`, not `test`. Recommend fixing the config's names first. When the list is empty (a workflow that runs only on pull requests leaves no runs on the branch), say the names couldn't be confirmed.
+
+The payload:
 
 ```json
 {
-  "required_status_checks": {"strict": false, "contexts": ["<check>", "<check>"]},
+  "required_status_checks": {"strict": false, "checks": [{"context": "<check>"}, {"context": "<check>", "app_id": <id>}]},
   "enforce_admins": true,
   "required_pull_request_reviews": null,
   "restrictions": null,
@@ -30,15 +40,17 @@ The payload, with the config's required checks as GitHub shows them (the same na
 }
 ```
 
+When the current protection already ties a check of the same name to an `app_id`, keep that `app_id` in its entry. Without one, GitHub picks the app that recently provided the check.
+
 With no required checks in the config (`none` or empty), set `"required_status_checks": null` and keep the rest.
 
-A PUT replaces the whole protection: any current setting the payload doesn't name is turned off. Show each one in the table as dropped. That includes required reviews, a required check the config doesn't list, `strict: true`, push restrictions and the other settings from section 1.
+A PUT replaces the whole protection: any current setting the payload doesn't name is turned off. Show each one in the table as dropped. That includes required reviews, a required check the config doesn't list, a check's tie to an app, push restrictions and the other settings from section 1.
 
 The table for the owner, one row per setting:
 
 | Setting | Now | Proposed |
 | --- | --- | --- |
-| Required checks | <names, or none> | <names from the config, or none> |
+| Required checks | <names with their app ids, or none> | <names from the config with kept app ids, each flagged when not seen on the branch, or none> |
 | Branch must be up to date before merging | <on/off> | off |
 | Required reviews | <count, or none> | none (dropped, when there were some) |
 | Admins held to the same rules | <on/off> | on |
@@ -52,15 +64,17 @@ Done when the table covers every current setting and every proposed one.
 ## 3. Apply, after a yes
 
 ```
-gh api -X PUT repos/{owner}/{repo}/branches/<branch>/protection --input - <<'EOF'
+gh api -X PUT repos/{owner}/{repo}/branches/<branch>/protection --input - <<'EOF' &&
 <the payload from section 2>
 EOF
 gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true
 ```
 
+The `&&` stops a refused PUT from still turning auto-merge on.
+
 Then run section 1's two commands again. The read-back matches when:
 
-- `required_status_checks.contexts` holds exactly the proposed names and `strict` is false, or `required_status_checks` is absent when none were proposed;
+- `required_status_checks.checks` holds exactly the proposed names, each with the `app_id` that was kept, and `strict` is false, or `required_status_checks` is absent when none were proposed;
 - `required_pull_request_reviews` and `restrictions` are absent;
 - `enforce_admins.enabled` is true; `allow_force_pushes.enabled` and `allow_deletions.enabled` are false;
 - `allow_auto_merge` prints `true`.
@@ -71,7 +85,9 @@ Done when the read-back matches, or a command was refused.
 
 ## 4. When GitHub refuses
 
-A 403 or 404 from the PUT or the PATCH, such as `Resource not accessible by integration`, means this session can't change the settings; cloud sessions often can't. Quote GitHub's message, then give the owner the web settings. When the message says the plan doesn't include branch protection for this repo, say so: the web settings won't offer it either.
+A 403 or 404 from the PUT or the PATCH, such as `Resource not accessible by integration`, means this session can't change the settings; cloud sessions often can't. Quote GitHub's message, then give the owner the web settings.
+
+A 422 (`Validation Failed`) means the payload is wrong. Fix it from GitHub's message and try once more; when it fails again, quote the message and give the web settings. When the message says the plan doesn't include branch protection for this repo, say so: the web settings won't offer it either.
 
 On github.com, in the repo:
 

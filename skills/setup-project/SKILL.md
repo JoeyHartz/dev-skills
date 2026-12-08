@@ -69,9 +69,10 @@ Branch protection is the backstop for the hooks and for ship: it holds even when
 
    With no required checks in the config, propose the rest and tell the owner that ship won't merge by itself: it stops at every pull request until the config names a check.
 4. Read the current protection with `gh api repos/{owner}/{repo}/branches/<default branch>/protection`. A 404 that says `Branch not protected` means there is none.
+   List the check runs on the branch's latest commit too, and flag each config check name that isn't there: a wrong name blocks every merge, admins included.
 5. Show the owner current against proposed, one row per setting, with each current setting the change would drop marked as dropped. Show the exact commands you will run.
 6. Ask: "Apply these settings to <branch> now?" Run the commands only after a yes. On anything else, leave the settings as they are.
-7. After a yes, apply with `gh api -X PUT … --input -` and `gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true`, then read the protection again and compare it with the proposal.
+7. After a yes, apply with `gh api -X PUT … --input -` and, only once it succeeds, `gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true`, then read the protection again and compare it with the proposal.
 8. When GitHub refuses, quote its message and give the owner the web settings from the reference, with the check names filled in.
 
 Done when the owner said yes and the read-back matches the proposal, or the owner said no, or the owner has the web settings or, on another host, the settings in words.
