@@ -158,3 +158,92 @@ From the build:
 - The scenario fixtures (a stateful fake gh in Python, a bare origin per case, cases A, B, C2, D1, D2 and D3) were in this session's scratch folder and are gone. Rebuild them from the description in this phase's pull request if ship changes.
 - `skills/ship/SKILL.md` is at about 11,990 bytes against a 12,000 cap. New detail goes in `references/`.
 - `claude plugin validate .` passes, with one warning: there is no plugin icon.
+
+## Phase 3: The git, prompt and stop hooks, and branch protection
+
+- Date: 2026-12-08
+- Pull request: #8 (https://github.com/JoeyHartz/dev-skills/pull/8)
+- Status: DONE
+
+### Shipped
+
+- A git hook (`hooks/git-guard.sh`, PreToolUse on Bash) blocks force pushes (`--force`, `-f`, `--force-with-lease`, `--force-if-includes`, `--mirror`, `+refspec`, a REST ref PATCH with `force=true`), branch deletion (`git branch -d/-D`, `push --delete/-d/--prune`, `:branch`, a REST DELETE of `git/refs/heads/`) and pull request merges outside ship (`gh pr merge`, a REST PUT to `pulls/<n>/merge`). Each block says what to do instead. Ship's `merge-pr.sh` still merges. Quoted text, comments and heredoc bodies are skipped.
+- A prompt hook (`hooks/prompt-route.sh`) adds one line naming the skill for a prompt that reads like a release, a bug, a plan or a new idea, from the table in `rules/skill-routes.md`. It never blocks.
+- A stop hook (`hooks/stop-check.sh`) refuses, once, to end a build session whose newest ledger shows a task dispatched but not complete, or no `Verify:` line. It lets the session end on a `STATUS: BLOCKED` or `STATUS: NEEDS_OWNER` line, after ship's status, or on the second try.
+- build writes `Verify: <one line of verify's result>` to its ledger.
+- Session start names the progress log, its latest entry and that entry's status.
+- setup-project step 5 shows the branch protection settings (required checks from the config, confirmed against what GitHub reports; admins held to them; no force pushes; no deletions; no required reviews; auto-merge allowed), current against proposed, and the exact `gh api` commands. It applies them only after the owner says yes, and gives the web settings when GitHub refuses.
+- `hooks/lib.sh` holds the hooks' shared pure-bash JSON helpers.
+- Version 0.6.0.
+
+### Rulings
+
+From the plan:
+
+- Ruling: git-guard matches the `Bash` tool and exits at once when the command has neither the word `git` nor `gh` — the hook `if` field is best-effort and misses `/usr/bin/git` and `sudo git` — one fast bash run per Bash call.
+- Ruling: git-guard blocks pull request merges only; `git merge`, `git pull` and a direct push to the default branch stay allowed — Builder's call 1 keeps local merges for build; branch protection refuses a direct push to a protected branch — on an unprotected repo an agent could push to main directly.
+- Ruling: ship's merge is told apart by the command: merge-pr.sh's own `gh api` call runs inside the script, where the hook never looks — an agent can't merge by accident — an agent that calls merge-pr.sh outside ship merges after the checks pass, which is still safe.
+- Ruling: git-guard also blocks `--force-with-lease`, `--force-if-includes`, `--mirror`, `+refspec`, `--prune` and `:branch` pushes — each force-pushes or deletes a remote branch — a lease push the environment would allow is refused; the owner does it by hand.
+- Ruling: git-guard leaves `reset --hard`, `clean`, `checkout .` and `restore .` alone, unlike the mattpocock source — Decision 7 lists force pushes, branch deletion and merges only — a lost uncommitted change isn't caught.
+- Ruling: git-guard doesn't look inside `bash -c`, `eval`, `$( )` inside double quotes, or other scripts (`shortcut:` in the script) — it guards against mistakes; branch protection is the backstop — a wrapped force push gets through on an unprotected branch.
+- Ruling: every hook fails open — a broken hook must never stop every command or session — a parsing bug turns a guard off silently.
+- Ruling: hooks parse JSON in pure bash through `hooks/lib.sh` (first matching key, `\uXXXX` left as written) — no jq or python, so the hooks run wherever Claude Code does — a nested key with the same name could be read instead; none of the fields read is nested.
+- Ruling: git-guard blocks with exit 2 and a stderr line — both forms reach Claude, and exit 2 needs no JSON escaping — none.
+- Ruling: the routing table lives in `rules/skill-routes.md`, first match wins, release before bug before plan before new idea — a person edits a table more easily than a script — a prompt with two kinds gets only the first.
+- Ruling: prompt-route stays silent on slash commands and prompts that mention the Skill tool — the user already chose — none.
+- Ruling: stop-check judges only the newest ledger, and only when this session's transcript mentions that ledger's folder — an old ledger must not refuse every stop in the repo — a build whose transcript never names its ledger folder isn't checked, and a newer ledger from another session hides this one.
+- Ruling: stop-check reads the status line from `last_assistant_message` and also accepts ship's ledger status — the transcript may lag the current turn — none.
+- Ruling: `Verify:` presence is enough; stop-check doesn't compare its time with later tasks — the brief names "no Verify: line" — a build that verified, then changed code, ends without a second verify.
+- Ruling: the progress-log line comes from the config's `Progress log:` pattern and picks the last match in sorted order — mtimes are equal in a fresh clone — two programs logged at once show only the later-named one.
+- Ruling: the protection proposal is required checks with `strict: false`, no required reviews, `enforce_admins: true`, no force pushes, no deletions, plus `allow_auto_merge: true` — Decision 1 rules out reviews, ship doesn't merge the base in, and the session's token is usually the owner's — the owner must lift protection to merge past a broken check.
+- Ruling: setup-project step 5 is skill text, not a change to this repo's branch protection, so this phase doesn't stop for the owner; the scenario applies nothing to a real repo — this phase changes no setting — if ship reads the new step as a protection change, it stops with NEEDS_OWNER.
+- Ruling: no new config field — the settings come from `Default branch` and `Required checks on pull requests` — none.
+- Ruling: tasks ran in order, with no parallel groups — tasks 2 to 4 all edit `hooks/hooks.json` — a slower session.
+- Ruling: the version goes to 0.6.0 — three new hooks and a new setup step — none.
+
+From the build:
+
+- Ruling: the `\\` placeholder in json_string is `$'\x02'` — bash uses `\x01` internally — none.
+- Ruling: git-guard skips git global options and gh flags more widely than the plan lists (`--git-dir .git`, `gh pr --repo o/r merge`) — those still run the blocked subcommand — none.
+- Ruling: abbreviated long options (`--mirr`, `--del`) and wrappers with their own options (`sudo -u x`, `env -i`, `timeout -k 5 60`, `xargs -n1`) get through — it guards against mistakes, and branch protection is the backstop — a rare spelling slips past on an unprotected branch.
+- Ruling: the git-guard scan walks the text in chunks — a per-character walk took 9.8 s on 66 KB against the 10 s timeout — a command past about 100 KB may still time out and is then allowed (`shortcut:` in the script).
+- Ruling: git-guard drops leading `if`, `while`, `until`, `do`, `then`, `else`, `elif`, `{`, `!`, `time`, `nohup`, `xargs` and `timeout <duration>` — reviews showed `for …; do git push -f; done` and `if git push --force …; then` got through — a runner not on the list still hides the command.
+- Ruling: git-guard skips heredoc bodies and `#` comments — scanning them blocked doc text naming `git push --force`, and an apostrophe hid every later line — a command fed to a shell through a heredoc isn't inspected.
+- Ruling: git-guard blocks a REST force push (`gh api -X PATCH …/git/refs/heads/… -F force=true`); GraphQL merges stay out of scope — Global constraint 6 forbids force pushes by any route, and cloud sessions refuse GraphQL — a GraphQL merge outside a cloud session gets through.
+- Ruling: prompt-route matches only the first 2,000 characters, and drops a word cut in half at the edge (`shortcut:` in the hook) — whole-prompt matching took 21 s on a 320 KB paste — a request whose kind shows only after a long paste gets no line.
+- Ruling: stop-check counts Task and Verify lines only at a line start, as build writes them — the plan says "line starting" — a ledger written as bullets isn't checked.
+- Ruling: a ledger whose last ship status is `Ship: STATUS: DONE` may end even with no `Verify:` line, and a ship status counts only while no later `Task` line follows it — a shipped pre-0.6.0 ledger was refused, and a stale BLOCKED turned the hook off during a resume — a resume that writes no new Task line after a stale BLOCKED can still end unverified.
+- Ruling: stop-check refuses once a turn in the owning session that ends without a status line while work is open, including a question to the owner mid-build — the brief asks it to refuse an unfinished build, and the second try ends — one extra round-trip on such turns; a separate session that only reads a build's ledger folder can get one stray reminder.
+- Ruling: the git-guard merge message and the stop-check no-Verify message name the skill in backticks, unlike the plan's wording — AGENTS.md fixes that form — none.
+- Ruling: the routing words "spec", "brief", "error" and "slow" stay — the hint is one line and the table is editable — a wrong hint on some ordinary prompts.
+- Ruling: the hooks' trim and lib-loading preambles stay repeated in each hook — two lines each — a change to them touches four files.
+- Ruling: the protection payload sends required checks as `checks: [{context}]`, keeping any `app_id` the current protection set, not `contexts` — `contexts` is closing down, and a PUT with it drops a check's source app — none.
+- Ruling: step 5 confirms the config's check names against the default branch's check runs and commit statuses before proposing — a wrong name with `enforce_admins` blocks every merge — names from a workflow that runs only on pull requests read as unconfirmed.
+- Ruling: a 422 retry runs without asking only when the fix leaves every row the owner saw unchanged; otherwise the owner is asked again; the PUT and the auto-merge PATCH are joined with `&&` — nothing the owner didn't see gets applied — none.
+- Ruling: setup-project's question is "Apply these settings to <branch>, and allow auto-merge on the repo, now?" — the scenario showed auto-merge is a repo setting the plan's question left out — none.
+- Ruling: with no required checks, the payload sends `required_status_checks: null`, and the step says ship won't merge by itself — GitHub needs the key — none.
+- Ruling: step 5 covers classic branch protection only, not rulesets — the REST route is the classic one — a repo protected only by rulesets reads as unprotected; the owner sees the proposal first.
+- Ruling: setup-project's step 4 summary comes after step 5, so it names step 5's outcome — none.
+- Ruling: hooks/lib.sh sets `LC_ALL=C` for every hook — CI's C.UTF-8 locale made json_string ~20x slower on escape-heavy input (fix round 1) — none; matching is ASCII-only.
+- Ruling: the hook scenarios ran in real `claude -p --plugin-dir .` sessions on a practice repo with a local bare origin; the setup-project scenario was a fresh subagent with a fake gh, stopped at the owner question — no owner and no real repo — the apply, read-back and refusal paths (steps 7 and 8) show any slip only on first real use.
+
+### Parked or left over
+
+- git-guard gaps, all on the "mistakes, not adversaries" side: ANSI-C quoting (`git push $'--force'`), `$( )` inside double quotes, a trailing slash on the merge path, `"force": true` inside a PATCH `--input` body, a heredoc end word that starts with a digit (`<<1`), and options on the dropped wrappers.
+- git-guard's scan is slow on one long unquoted word: a 60 KB word took 7 s on the session machine, near the 10 s timeout (a timeout lets the command through). The `shortcut:` comment names about 100 KB; a faster scan is the upgrade if real commands get near that size.
+- No hook has run on bash 3.2 (stock macOS); they avoid 3.2 gaps by reading only. A Mac run of `bash tests/run.sh` would settle it.
+- context.sh: the Phase heading keeps trailing spaces, and a Status ending in "." prints "..". `json_escape` covers only five characters.
+- prompt-route's suite doesn't cover an apostrophe phrase, words at the prompt's edges, or embedded quotes and newlines (they work by hand).
+- The stop-check test for a missing `lib.sh` passes even without its guard line.
+- setup-project step 5: the web settings labels weren't checked against a live GitHub page, and rulesets aren't covered.
+- Earlier phases' parked items still open: the runner's untested behaviors (`--to`, missing-gh exit 66, pulling between phases, the last `STATUS:` line, the brief's own progress-log path), a draft opened on an early stop staying a draft, and a CI re-run writing no `Ship: round` line.
+
+### For the next phase
+
+- Every build session now meets the stop hook: write `Verify: <one line>` to the ledger after verify, and end an early stop with a `STATUS: BLOCKED` or `STATUS: NEEDS_OWNER` line, or the session is refused once.
+- git-guard blocks `git branch -d` too, so a task-branch cleanup after a worktree merge is refused; build and ship don't call for one. A runner or retro step that needs to delete a branch leaves it for the owner.
+- To route a new kind of prompt, add a row to `rules/skill-routes.md`; `tests/test-prompt-route.sh` checks each routed skill exists.
+- Hooks share `hooks/lib.sh` (`hook_input`, `json_string`, `json_true`, `json_escape`). A new hook sources it by a path relative to itself and exits 0 if that fails; copy `tests/test-stop-check.sh` or `tests/test-git-guard.sh` for its tests, including the hooks.json registration check.
+- Five hooks now exist, the cap in Decision 7: a new behavior goes in an existing hook or a skill.
+- This repo's own `main` isn't protected by this phase. Running setup-project step 5 here is the owner's call.
+- After this phase, superpowers can be removed.

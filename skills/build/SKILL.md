@@ -20,6 +20,7 @@ Ledger lines:
 - `Ruling: <what> — <why> — <cost if wrong>` for every call the plan didn't settle.
 - `Task <N>: parked — <finding> — Ruling: <why the code stands>`.
 - `Task <N>: minor — <one line>` for findings left to the final review.
+- `Verify: <one line of verify's result>` once verify has reported.
 
 Work straight through every task. Stop the session early only for one of these four:
 
@@ -67,9 +68,9 @@ Done when the review's Must and Should findings are fixed or carry a Ruling in t
 
 ## 4. Verify
 
-Call the Skill tool with `verify`, even when an implementer or you already ran the tests: it decides which checks the whole diff needs and writes the report the pull request carries. It chooses the checks from the config's Checks and Features sections and reports what ran. When the project has living docs and the plan's docs close-out task didn't already run them clean, run the config's docs commands now.
+Call the Skill tool with `verify`, even when an implementer or you already ran the tests: it decides which checks the whole diff needs and writes the report the pull request carries. It chooses the checks from the config's Checks and Features sections and reports what ran. When the project has living docs and the plan's docs close-out task didn't already run them clean, run the config's docs commands now. Write `Verify: <one line of verify's result>` to the ledger; the stop hook refuses to end the session without it.
 
-Done when verify's report, in its `Verified: / Stopped at: / Not run:` form, shows every chosen check passed, or names what couldn't run here and why.
+Done when verify's report, in its `Verified: / Stopped at: / Not run:` form, shows every chosen check passed, or names what couldn't run here and why, and the ledger has its `Verify:` line.
 
 ## 5. Ship and hand off
 

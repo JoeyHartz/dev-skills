@@ -34,3 +34,8 @@ The 0.4.0 skills use:
 The 0.5.0 skills use:
 
 - `skills/ship/`: PostHog (writing-pr-descriptions: lead with the need from a source and never invent one, about 150 words above collapsed blocks, one fact per bullet, state what wasn't checked, keep the repo's template headings), mattpocock (pr: evidence before and after, merge danger as a one-way or two-way door and its blast radius), superpowers (finishing-a-development-branch: run the checks on the tree you integrate, never force-push a rejected push, remove only worktrees you made and never with `--force`, leave the branch).
+
+The 0.6.0 hooks use:
+
+- `hooks/git-guard.sh`: mattpocock (git-guardrails-claude-code: a PreToolUse hook on Bash that blocks dangerous git commands with exit 2).
+- `hooks/` and `skills/setup-project/`: the Claude Code hooks documentation (PreToolUse, UserPromptSubmit and Stop input and output).
