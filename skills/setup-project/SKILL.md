@@ -31,7 +31,7 @@ Write the full draft first, with each filled field from step 1. Then ask about t
 
 Two sections always need the owner's confirmation, even when you could infer them:
 
-- **Workflow:** merge policy, plan review, and the changes that always wait for the owner.
+- **Workflow:** merge policy and merge method, plan review, and the changes that always wait for the owner.
 - **Versioning:** the scheme. Recommend `size` for sites and apps nobody else builds on, and `semver` for anything other code or people depend on, such as a library, a plugin others install, or a public data feed.
 
 For the feature map, propose features from the folder structure and spec names, and show the owner which files and specs you put under "shared". Mark the map as a draft the audit skill will check.

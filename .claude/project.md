@@ -39,7 +39,8 @@
 - Plans: docs/plans
 - Progress log: docs/specs/<date>-<program>-progress.md
 - Plan review: pr
-- Merge: wait (the owner merges until the ship skill exists; then auto)
+- Merge: auto
+- Merge method: merge
 - Changes that always wait for the owner: changing .github/workflows or branch protection; removing or renaming a skill; a change that breaks existing .claude/project.md files
 - Fix rounds before stopping on a failing check: 3
 - Model tiers: strongest for skill design, hooks and anything that merges, pushes or deletes; mid-tier for references, templates, docs and mechanical edits

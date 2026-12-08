@@ -29,7 +29,7 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 
 - Set up the test environment: <command, or none>
 - Tear it down: <command, or none>
-- Required checks on pull requests: <list the CI job names that must pass>
+- Required checks on pull requests: <the CI check names that must pass; with none, ship never merges by itself>
 
 ## Domain and docs
 
@@ -53,7 +53,8 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 - Plans: <directory>
 - Progress log: <path or pattern, for example docs/specs/<program>-progress.md>
 - Plan review: <pr (the plan is reviewed in the pull request) | pause (wait for approval before building)>
-- Merge: <auto (merge when every required check passes) | wait (a person merges)>
+- Merge: <auto (ship merges when every required check passes) | wait (a person merges)>
+- Merge method: <merge | squash | rebase> (how ship merges; merge when left out)
 - Changes that always wait for the owner: <none, or a list such as "deleting stored data", "changing permissions">
 - Fix rounds before stopping on a failing check: <3>
 - Model tiers: <for example "strongest for data models and security; mid-tier for mechanical edits">
@@ -61,7 +62,7 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 ## Versioning
 
 - Scheme: <size | semver>
-- Release version lives in: <file paths>
+- Release version lives in: <file paths, or none>
 - Release trigger: <for example "a change to VERSION on main">
 - Size rules (scheme: size):
   - Major: substantial changes that significantly touch every aspect of the release.
