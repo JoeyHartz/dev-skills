@@ -31,17 +31,17 @@ Ways to build it, best first:
 7. A loop over many random inputs, for "sometimes wrong output".
 8. A bisect script, when the bug appeared between a known good and a known bad state.
 9. An old-versus-new diff: the same input through both versions, outputs compared.
-10. The human-in-the-loop script, last: when only a person can trigger it, copy [scripts/hitl-loop.sh](scripts/hitl-loop.sh) to a scratch folder, edit its steps, and run it. The person answers in their terminal and you read the captured values.
+10. The human-in-the-loop script, last: when only a person can trigger it, copy [scripts/hitl-loop.sh](scripts/hitl-loop.sh) to a scratch folder and edit its steps. The person runs it, not you: it reads their answers from a terminal, and your own shell has none, so it stops at the first prompt. Ask them to run it in their terminal (in Claude Code, `!` before the command runs it there) and paste back the `--- Captured ---` block, then read it.
 
 Then tighten it. Make it run in seconds. Make it deterministic: pin the clock, seed randomness, keep the network out. Make it assert this symptom, not "it didn't crash", so it can fail on this bug and pass once it's fixed.
 
 **Sometimes fails.** Raise the rate until it fails often enough to debug: loop it many times, run copies in parallel, add load. When a test passes and fails on the same code, follow [flaky-and-slow.md](../testing/references/flaky-and-slow.md).
 
-**Hard limit:** no change to production code until one command reproduces the symptom and has been run in this session with its output read. Build that command first. When no command can be built, stop and say what was tried and what is needed: access to an environment that shows it, a captured artifact (a log, a recording, a request dump), or permission to add temporary logging where it happens.
+**Hard limit:** no change to production code until one command reproduces the symptom and has been run in this session with its output read. Build that command first. When no command can be built, stop and say what was tried and what is needed: access to an environment that shows it, a captured artifact (a log, a recording, a request dump), or permission to add temporary logging where it happens. Inside a build there is no person to ask: report BLOCKED with what was tried and what is needed, including when only a person could run the reproduction.
 
 Redact secrets in every command, output and artifact you show: write `<REDACTED>` in their place, and read credentials from the environment rather than typing them into the command.
 
-Done when the command has run in this session, its output shows the symptom, and a second run shows it again.
+Done when the command has run in this session, its output shows the symptom, and a second run shows it again. For the human-in-the-loop script, a run by the person counts when you have read its captured block.
 
 ## 3. Shrink it
 
@@ -82,7 +82,7 @@ Done when one hypothesis's prediction came true and the cause is a line or a val
 
 If no honest seam exists (a test there would pass while the real bug still happens), say so. That is a finding about the design: name it in the report.
 
-Each change made to make the symptom go away counts as a fix attempt. When one fails, go back to step 4 with what it showed. After the third fails, stop fixing: write what each attempt showed and which assumption of the design keeps breaking, and take that to the owner. Inside a build, report BLOCKED with it.
+Each change made in this step to make the symptom go away, after a hypothesis was confirmed in step 5, counts as a fix attempt, whether it was kept or tried and undone. Probes in step 5 that were undone don't count. When one fails, go back to step 4 with what it showed. After the third fails, stop fixing: write what each attempt showed and which assumption of the design keeps breaking, and take that to the owner. Inside a build, report BLOCKED with it.
 
 Done when the reproducing command passes, the regression test failed before the fix and passes after it, and the config's checks for the changed files pass.
 

@@ -37,7 +37,7 @@ Done when you have the first real error, the lines around it, and the command th
 | Class | Signal in the log | First action |
 | --- | --- | --- |
 | Code regression | A test assertion fails with a diff, in a test the change could reach | Reproduce it locally with that one test |
-| Flaky test | It failed here and passed on the same code elsewhere (the default branch, an earlier run of this commit) | Get its failure rate, then follow [flaky-and-slow.md](../../testing/references/flaky-and-slow.md) |
+| Flaky test | It failed and passed on the same commit: a re-run, or another job that ran the same test on that commit. Failing on the pull request while passing on the default branch is different code, and points to a regression | Get its failure rate, then follow [flaky-and-slow.md](../../testing/references/flaky-and-slow.md) |
 | Lint or types | The linter, formatter or type checker reports errors | Run the same tool locally, on the changed files |
 | Snapshot | A stored snapshot or visual comparison differs | Read the diff and decide whether the intended behavior changed. Never accept a snapshot to make it pass |
 | Setup or dependency | Installing packages, pulling images, or a setup step failed | Compare the dependency and environment files against the last green run |

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Human-in-the-loop reproduction script, for a symptom only a person can trigger.
 #
-# Copy this file to a scratch folder, edit the steps between the markers, and run it.
-# The person answers in their terminal: each step waits for them, and each answer is
-# read from their input.
+# Copy this file to a scratch folder and edit the steps between the markers. The person
+# runs it, not the agent: it reads their answers from a terminal, and an agent's shell has
+# none, so there it stops at the first prompt. Ask the person to run it in their own
+# terminal (in Claude Code, `!` before the command runs it there) and paste back the
+# "--- Captured ---" block. Each step waits for them; each answer is read from their input.
 #
 #   step "<instruction>"        shows the instruction and waits for Enter
 #   capture VAR "<question>"    shows the question and reads one line into VAR
