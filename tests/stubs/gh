@@ -1,7 +1,20 @@
 #!/usr/bin/env bash
-# Stub gh for tests: logs every call to $STUB_DIR/gh.calls and answers only `gh api .../pulls/<N>`,
-# one line of $STUB_DIR/gh.pull-<N> per call, repeating the last line once the file runs out.
-# It ignores --jq: each line is the already-filtered answer. Anything else is refused.
+# Stub gh for tests: logs every call to $STUB_DIR/gh.calls, one line per call, and answers `gh api`
+# calls from files in $STUB_DIR. It ignores --jq: each answer is the already-filtered output.
+# Anything with no answer file is refused with exit 1.
+#
+# Two shapes of answer file:
+# - gh.pull-<N> answers a GET of .../pulls/<N>: one line per call, repeating the last line once
+#   the file runs out.
+# - gh.route-<METHOD>-<slug> answers any other call, and a GET of .../pulls/<N> with no
+#   gh.pull-<N>. METHOD is the value of -X or --method, upper-cased; otherwise POST when -f, -F,
+#   --field, --raw-field or --input appears; otherwise GET. The slug is the path argument with a
+#   leading / and repos/<a>/<b>/ removed, anything from ? on removed, and every / turned into _.
+#   So `gh api -X PUT "repos/{owner}/{repo}/pulls/7/merge" -f sha=abc` reads
+#   gh.route-PUT-pulls_7_merge. The file holds one or more answers separated by a line that is
+#   exactly --8<--; call k prints answer k, and once they run out the last repeats. An answer whose
+#   first line is `EXIT <n>` prints its remaining lines to stderr and exits n.
+# Both shapes keep their call count in <file>.count.
 if [ -z "${STUB_DIR:-}" ]; then
   echo "stub gh: STUB_DIR is not set" >&2
   exit 97
@@ -14,19 +27,72 @@ refuse() {
   exit 1
 }
 
-if [ "${1:-}" = "api" ] && [[ "${2:-}" =~ /pulls/([0-9]+)$ ]]; then
-  pull="${BASH_REMATCH[1]}"
-  answers="$STUB_DIR/gh.pull-$pull"
-  [ -s "$answers" ] || refuse "$@"
-  count_file="$answers.count"
-  count=0
+# next_call <answer file>: prints how many calls the file has answered before, and counts this one.
+next_call() {
+  local count_file="$1.count" count=0
   [ -f "$count_file" ] && count="$(tr -d '[:space:]' < "$count_file")"
+  echo $(( count + 1 )) > "$count_file"
+  echo "$count"
+}
+
+[ "${1:-}" = "api" ] || refuse "$@"
+
+# One pass over the arguments after `api`: the method, whether a field is sent, and the path,
+# which is the first argument that is neither an option nor an option's value.
+method=""
+fields=0
+path=""
+args=("${@:2}")
+i=0
+while [ "$i" -lt "${#args[@]}" ]; do
+  arg="${args[$i]}"
+  value=""
+  case "$arg" in
+    -X|--method|-f|-F|--field|--raw-field|--jq|-q|-H|--header|--input|-t|--template|--cache|-p|--preview|--hostname)
+      i=$(( i + 1 ))
+      value="${args[$i]:-}"
+      ;;
+    --*=*) value="${arg#*=}"; arg="${arg%%=*}" ;;
+    -*) ;;
+    *) [ -z "$path" ] && path="$arg" ;;
+  esac
+  case "$arg" in
+    -X|--method) method="$(printf '%s' "$value" | tr '[:lower:]' '[:upper:]')" ;;
+    -f|-F|--field|--raw-field|--input) fields=1 ;;
+  esac
+  i=$(( i + 1 ))
+done
+if [ -z "$method" ]; then
+  if [ "$fields" -eq 1 ]; then method=POST; else method=GET; fi
+fi
+
+slug="${path#/}"
+[[ "$slug" =~ ^repos/[^/]+/[^/]+/ ]] && slug="${slug#"${BASH_REMATCH[0]}"}"
+slug="${slug%%\?*}"
+slug="${slug//\//_}"
+
+if [ "$method" = "GET" ] && [[ "$slug" =~ ^pulls_([0-9]+)$ ]] && [ -s "$STUB_DIR/gh.pull-${BASH_REMATCH[1]}" ]; then
+  answers="$STUB_DIR/gh.pull-${BASH_REMATCH[1]}"
+  count="$(next_call "$answers")"
   lines="$(grep -c '' "$answers")"
   k=$(( count + 1 ))
   [ "$k" -gt "$lines" ] && k="$lines"
   sed -n "${k}p" "$answers"
-  echo $(( count + 1 )) > "$count_file"
   exit 0
 fi
 
-refuse "$@"
+answers="$STUB_DIR/gh.route-$method-$slug"
+[ -n "$path" ] && [ -s "$answers" ] || refuse "$@"
+count="$(next_call "$answers")"
+total="$(awk '$0 == "--8<--" { n++ } END { print n + 1 }' "$answers")"
+k=$(( count + 1 ))
+[ "$k" -gt "$total" ] && k="$total"
+answer="$(awk -v k="$k" '$0 == "--8<--" { n++; next } n + 1 == k' "$answers")"
+if [[ "$answer" =~ ^EXIT\ ([0-9]+)($'\n'|$) ]]; then
+  code="${BASH_REMATCH[1]}"
+  rest="$(printf '%s\n' "$answer" | sed '1d')"
+  [ -n "$rest" ] && printf '%s\n' "$rest" >&2
+  exit "$code"
+fi
+[ -n "$answer" ] && printf '%s\n' "$answer"
+exit 0
