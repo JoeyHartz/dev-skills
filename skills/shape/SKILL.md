@@ -1,0 +1,72 @@
+---
+name: shape
+description: Use when the user brings a new feature, change or idea to work out before building; when they say grill me, grill with docs, stress-test this, spec, brief or "let's figure this out"; and before planning anything that needs more than one session.
+---
+
+# Shape
+
+Turn an idea into a brief a builder can follow without guessing. You grill the owner with the project's docs open: facts are your job, decisions are theirs. The output is a phased brief, saved in the repo, with every decision the owner made and every term settled in the glossary.
+
+Read `.claude/project.md` first. It names the glossary, decision records, voice file and the Workflow paths (where specs, plans and the progress log live). When it has no Workflow section, ask the owner to run `/dev-skills:setup-project` before step 4. When the project has no glossary, the first round of step 2 asks to create one at `CONTEXT.md`.
+
+## 1. Read before you ask
+
+Read the glossary, the decision records the idea touches, any earlier brief or progress log for the same program, and the code the idea would change. Dispatch an Explore subagent for a wide search; ask it for conclusions with file paths, not file dumps.
+
+Write down three lists in your working notes:
+
+- **Known:** facts the code and docs settle, each with where it came from.
+- **Frontier:** questions only the owner can answer: goals, priorities, trade-offs, wording people will read, what's out of scope.
+- **Conflicts:** places where the idea contradicts the glossary, a decision record or the code as built.
+- **Found along the way:** bugs or gaps in the code near the idea that the owner didn't mention. Each becomes a question: fix it in this program, or leave it?
+
+Done when every question you were about to ask has been checked against the code and docs, and only owner decisions remain on the frontier.
+
+## 2. Grill the frontier
+
+Ask in rounds of up to four questions, most consequential first. For each one:
+
+```
+❓ <the question, in the project's words>
+➡️ Recommended: <your answer, and one line of why>
+```
+
+One decision per question: split "who can cancel, and how do they prove it?" into two. Word each question so "yes" accepts your recommended answer. Use AskUserQuestion when the answers fit choices; plain text otherwise.
+
+After each round:
+
+- Move answered items off the frontier and add the new questions the answers opened.
+- When a term is settled or changes meaning, update the glossary entry now, in the glossary's own format. A term the idea uses that the glossary lacks is a question.
+- When the owner decides something that's hard to reverse or that a future reader would question, draft a decision record in the project's format (context, decision, consequences) and show it.
+- When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
+
+Done when the frontier is empty and the owner confirms there's nothing left to decide.
+
+## 3. Check it from the builder's seat
+
+Dispatch a fresh subagent with no history from this conversation. Give it the draft brief (step 4's shape, filled so far), the glossary path and the config path, and the prompt in [builder-check.md](references/builder-check.md).
+
+Bring back only the questions where a wrong guess would matter. Answer the ones the code settles yourself; put the rest to the owner as one more round of step 2.
+
+Done when the builder-check's questions are each answered, by you with a source or by the owner.
+
+## 4. Write the brief
+
+Use the template in [brief-template.md](references/brief-template.md). Save it where the config's Workflow section says specs and briefs live, named `<date>-<program>-design.md`, and create the progress log beside it from [progress-log-template.md](references/progress-log-template.md).
+
+- Number every point, so plans and reviews can cite them.
+- Keep the owner's decisions apart from the calls the builder may make. Each owner decision says what and why.
+- Name anti-goals: what this program deliberately won't do.
+- Each phase is one session and one pull request, sized so one session's context can plan, build and review it. Each ends on a "Done when" a person can check.
+- Global constraints are the rules every phase obeys. Plans copy them word for word, and every review checks against them.
+- Words people will read (labels, messages, emails) are written out in full, following the voice file.
+
+Done when the brief is saved, every frontier answer appears in it, and the glossary and decision records changed in step 2 are saved too.
+
+## 5. Confirm and hand off
+
+Show the owner the phase list with each "Done when", and the anti-goals. Ask one question: is this the program to build?
+
+On yes, commit the brief, progress log, glossary and decision records on a branch and open a pull request titled `Brief: <program>`. Then say what comes next: planning phase 1. Call the Skill tool with `plan` when the owner wants to continue in this session; otherwise give the kickoff line from the brief's How to work section.
+
+Done when the brief is in a pull request and the owner has the next step.

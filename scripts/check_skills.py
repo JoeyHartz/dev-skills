@@ -7,7 +7,7 @@ Checks:
 - every relative link in a skill's Markdown files points to a file or folder that exists
 - every "Skill tool with `name`" call names a skill in skills/
 - plugin.json and marketplace.json parse and carry the same version
-- hook scripts pass `bash -n`
+- hook scripts and skill scripts pass `bash -n`
 """
 import json
 import re
@@ -86,7 +86,8 @@ def check_manifests(problems):
 
 
 def check_hooks(problems):
-    for script in sorted((ROOT / "hooks").glob("*.sh")):
+    scripts = sorted((ROOT / "hooks").glob("*.sh")) + sorted(ROOT.glob("skills/*/scripts/*.sh"))
+    for script in scripts:
         result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
         if result.returncode != 0:
             problems.append(f"{script.relative_to(ROOT)}: {result.stderr.strip()}")
