@@ -96,6 +96,51 @@ check_eq "allows invalid JSON" "0||" "$(guard_raw '{"tool_input":{"command": git
 check_eq "force wins over deletion in one push" "2|$force_msg|" "$(guard 'git push -d -f origin b')"
 check_eq "the first blocking command wins" "2|$delete_msg|" "$(guard 'git branch -D x && gh pr merge 3')"
 
+# Fix round 1: shell comments, keywords and wrappers, heredocs, a REST force push, and the options skipped beyond the brief.
+blocks "$force_msg" \
+  $'# Push it, it\'s ready\ngit push --force origin b' \
+  $'git status # what\'s this\ngit push -f' \
+  'for b in a c; do git push -f origin $b; done' \
+  'if true; then git push -f; fi' \
+  'if false; then :; else git push -f; fi' \
+  'if false; then :; elif git push -f; then :; fi' \
+  '{ git push -f; }' \
+  '! git push -f' \
+  'time git push -f' \
+  'nohup git push -f' \
+  'timeout 60 git push -f' \
+  $'cat > a.md <<EOF\nIt\'s done\nEOF\ngit push --force' \
+  $'cat > a.md << "EOF"\ntext\nEOF\ngit push --force' \
+  $'cat > a.md <<-EOF\n\tgit status\n\tEOF\ngit push --force' \
+  $'cat <<A <<B\nA\ngit status\nB\ngit push -f' \
+  'gh api -X PATCH repos/o/r/git/refs/heads/main -f sha=abc -F force=true' \
+  'gh api --method patch repos/o/r/git/refs/heads/main -F force=TRUE' \
+  'git --git-dir .git push -f' \
+  $'git push \\\n  --force origin b'
+
+blocks "$delete_msg" \
+  'xargs git branch -D < list' \
+  $'git branch -D old  # don\'t keep'
+
+blocks "$merge_msg" \
+  'gh api -XPUT repos/o/r/pulls/3/merge' \
+  'gh -R o/r pr merge 3' \
+  'gh pr --repo o/r merge 3' \
+  'gh api -X PUT repos/o/r/pulls/3/merge?x=1'
+
+allows \
+  'git push origin b  # no --force here' \
+  $'# git push -f\ngit status' \
+  'echo a#b git' \
+  $'cat >> CHANGELOG.md <<\'EOF\'\n- The hook blocks `git push --force` and `gh pr merge`.\nEOF' \
+  $'cat > notes.md <<\'EOF\'\ngit push --force is blocked\nEOF' \
+  $'cat > notes.md <<EOF\ngit push --force is blocked\nEOFX\nstill the body: git push -f' \
+  $'git commit -m "$(cat <<\'EOF\'\nfix: git push -f is blocked\n\nEOF\n)"' \
+  'git log <<< "git push -f"' \
+  'gh api -X PATCH repos/o/r/git/refs/heads/main -f sha=abc' \
+  'gh api -X PATCH repos/o/r/git/refs/heads/main -F force=false' \
+  $'git status \\\n push -f'
+
 guard_without_lib_allows() {
   local copy="$T_TMP/no-lib/hooks" out code
   mkdir -p "$copy"
