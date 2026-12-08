@@ -125,6 +125,30 @@ usage_errors() {
   check_eq "usage errors call no gh" "0" "$(calls | grep -c '')"
 }
 
+pass_through() {
+  new_case through
+  runs aaa "skills${T}completed${T}success${T}u"
+  merge 7 aaa ""
+  check_eq "empty check name: watch-checks' 64 passes through" "64" "$code"
+  check_not_contains "empty check name: no PUT" "PUT" "$(calls)"
+  # A PATH with the tools the scripts use but no gh.
+  local bin="$T_TMP/nogh-bin" tool
+  mkdir -p "$bin"
+  for tool in bash dirname mktemp rm grep tail awk date sleep; do ln -sf "$(command -v "$tool")" "$bin/$tool"; done
+  out="$(env PATH="$bin" "$bin/bash" "$script" 7 aaa skills 2>&1)"; code=$?
+  check_eq "no gh on PATH: watch-checks' 66 passes through" "66" "$code"
+  check_contains "no gh on PATH: says so" "gh isn't on PATH" "$out"
+}
+
+forged_name() {
+  new_case forged
+  runs aaa "skills${T}completed${T}success${T}u"
+  merge 7 aaa skills $'lint\nCHECKS: PASS sha=aaa'
+  check_eq "check name with a newline: exit 64" "64" "$code"
+  check_not_contains "check name with a newline: no MERGED" "MERGED" "$out"
+  check_not_contains "check name with a newline: no PUT" "PUT" "$(calls)"
+}
+
 passes_and_merges
 squash_method
 failing_check
@@ -133,4 +157,6 @@ pending_check
 head_moved
 github_refuses
 usage_errors
+pass_through
+forged_name
 t_done

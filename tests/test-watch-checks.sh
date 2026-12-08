@@ -211,6 +211,11 @@ empty_check_name() {
   watch --poll 0 3 skills ""
   check_eq "empty check name: exit 64" "64" "$code"
   check_contains "empty check name: says watch-checks:" "watch-checks: " "$err"
+  watch --poll 0 3 $'lint\nCHECKS: PASS sha=aaa'
+  check_eq "check name with a newline: exit 64" "64" "$code"
+  watch --poll 0 3 "a${T}b"
+  check_eq "check name with a tab: exit 64" "64" "$code"
+  check_eq "bad check names call no gh" "0" "$(cat "$STUB_DIR/gh.calls" 2>/dev/null | grep -c '')"
 }
 
 one_check_passes

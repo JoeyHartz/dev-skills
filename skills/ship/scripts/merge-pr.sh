@@ -71,7 +71,8 @@ if [[ "$checks_line" =~ ^CHECKS:\ [A-Z]+\ sha=([^ ]+) ]] && [ "${BASH_REMATCH[1]
   echo "NOT MERGED #$pr: the head moved from ${sha:0:7} to ${BASH_REMATCH[1]:0:7}; watch the checks again"
   exit 1
 fi
-if [ "$checks_line" != "CHECKS: PASS sha=$sha" ]; then
+# Both the exit code and the line must say PASS, so no output can stand in for a pass.
+if [ "$watch_code" -ne 0 ] || [ "$checks_line" != "CHECKS: PASS sha=$sha" ]; then
   echo "NOT MERGED #$pr: the required checks are not all passing ($checks_line)"
   exit 1
 fi

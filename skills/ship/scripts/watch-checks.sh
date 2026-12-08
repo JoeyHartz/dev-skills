@@ -59,6 +59,8 @@ esac
 [ "${#checks[@]}" -gt 0 ] || { echo "watch-checks: name at least one required check" >&2; usage >&2; exit 64; }
 for name in "${checks[@]}"; do
   [ -n "$name" ] || { echo "watch-checks: a check name is empty" >&2; usage >&2; exit 64; }
+  # A newline or tab would let a name forge an output line or field.
+  case $name in *$'\n'*|*$'\t'*) echo "watch-checks: a check name has a newline or tab" >&2; usage >&2; exit 64 ;; esac
 done
 command -v gh >/dev/null || { echo "watch-checks: gh isn't on PATH" >&2; exit 66; }
 
