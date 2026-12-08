@@ -224,11 +224,13 @@ From the build:
 - Ruling: with no required checks, the payload sends `required_status_checks: null`, and the step says ship won't merge by itself — GitHub needs the key — none.
 - Ruling: step 5 covers classic branch protection only, not rulesets — the REST route is the classic one — a repo protected only by rulesets reads as unprotected; the owner sees the proposal first.
 - Ruling: setup-project's step 4 summary comes after step 5, so it names step 5's outcome — none.
+- Ruling: hooks/lib.sh sets `LC_ALL=C` for every hook — CI's C.UTF-8 locale made json_string ~20x slower on escape-heavy input (fix round 1) — none; matching is ASCII-only.
 - Ruling: the hook scenarios ran in real `claude -p --plugin-dir .` sessions on a practice repo with a local bare origin; the setup-project scenario was a fresh subagent with a fake gh, stopped at the owner question — no owner and no real repo — the apply, read-back and refusal paths (steps 7 and 8) show any slip only on first real use.
 
 ### Parked or left over
 
 - git-guard gaps, all on the "mistakes, not adversaries" side: ANSI-C quoting (`git push $'--force'`), `$( )` inside double quotes, a trailing slash on the merge path, `"force": true` inside a PATCH `--input` body, a heredoc end word that starts with a digit (`<<1`), and options on the dropped wrappers.
+- git-guard's scan is slow on one long unquoted word: a 60 KB word took 7 s on the session machine, near the 10 s timeout (a timeout lets the command through). The `shortcut:` comment names about 100 KB; a faster scan is the upgrade if real commands get near that size.
 - No hook has run on bash 3.2 (stock macOS); they avoid 3.2 gaps by reading only. A Mac run of `bash tests/run.sh` would settle it.
 - context.sh: the Phase heading keeps trailing spaces, and a Status ending in "." prints "..". `json_escape` covers only five characters.
 - prompt-route's suite doesn't cover an apostrophe phrase, words at the prompt's edges, or embedded quotes and newlines (they work by hand).
