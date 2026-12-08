@@ -25,7 +25,7 @@ Every status line below ends ship, wherever it comes: write `Ship: <the status l
 
 Run alone, ship gathers the material itself: the commits, the diff, and any issue or request the branch names.
 
-Resuming, when the caller says so or the ledger holds `Ship:` lines for this branch: run step 1, find the open pull request as step 4 does (update its description if the material changed), count the rounds the ledger holds, and start at step 5. An earlier `Ship: STATUS:` line other than DONE doesn't stop you.
+Resuming, when the caller says so or the ledger holds `Ship:` lines for this branch: run steps 1 to 4 as usual, then step 5, counting the rounds the ledger holds. An earlier `Ship: STATUS:` line other than DONE doesn't stop you.
 
 ## 1. Read the config and check the branch is ready
 
@@ -78,6 +78,7 @@ It can run for an hour. Run it in the background where your tools allow. Where t
 It follows the head and prints one line per check, then a `CHECKS:` line. First compare the line's sha with `git rev-parse HEAD`. When they differ, run `git fetch origin <branch>`:
 
 - The remote branch is your head: GitHub hadn't caught up with the push. Watch again; not a wait and not a fix round.
+- The remote branch is behind your head: push, then watch again; not a fix round.
 - The remote branch has commits your head lacks: someone else pushed code this session didn't verify. Stop: `STATUS: NEEDS_OWNER pull request #<n>: its head <sha7> has commits this session didn't verify`.
 
 When the shas match, act on the last line:
