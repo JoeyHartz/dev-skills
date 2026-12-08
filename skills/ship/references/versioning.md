@@ -25,9 +25,13 @@ A non-zero exit means the branch changed a version file. Leave every file as it 
 
 The first level is the step from the base's version to the branch's. When the two levels differ, the description shows it and review decides.
 
-Also read each version file on the base's current head: `git show origin/<base>:<file>`. When the base released after the branch forked, its version is newer than the merge base's. Step 5 bumps from it.
+Then check whether the base released after the branch forked: compare each release version file, and the Version column of the Features table in `.claude/project.md`, on `origin/<base>` (`git show origin/<base>:<file>`) with the merge base's. When any holds a different version, change nothing and stop; the branch can't bump from the base's version without bringing the base in. Ship's step 8 items 3 and 4 follow, as for every status line:
 
-Done when you know whether the branch already changed a version file, and what each file holds on the base's head.
+`STATUS: NEEDS_OWNER branch <branch>: the base released <version> after this branch forked; bring the base into the branch, then ship again`
+
+Use the base's release version. When only a feature moved, name the feature and its version.
+
+Done when you know whether the branch already changed a version file, and the base's versions match the merge base's, or you printed the stop.
 
 ## 3. Pick the level
 
@@ -58,7 +62,7 @@ Done when every touched feature has a level and the release level is the largest
 
 ## 5. Bump
 
-The arithmetic, from `X.Y.Z`. `<old>` is the version on the branch, unless the base's current version (step 2) is newer: then `<old>` is the base's, and the bump starts from it, so the branch never repeats a release number the base already used.
+The arithmetic, from `X.Y.Z`:
 
 - major: `X+1.0.0`
 - minor: `X.Y+1.0`
@@ -67,7 +71,7 @@ The arithmetic, from `X.Y.Z`. `<old>` is the version on the branch, unless the b
 1. Write the new release version into every file the config names. Change only the version, not the formatting around it.
 2. Write each touched feature's new version where the config keeps it, such as the Version column of the Features table.
 3. Read the files back: every release version file holds the same new version.
-4. When the repo keeps a changelog, add a heading for the new version in the file's own format, above the newest entry (the base's, when the base moved), with the changes a person will notice. Follow the entries already there for date, wording and order.
+4. When the repo keeps a changelog, add a heading for the new version in the file's own format, above the last one, with the changes a person will notice. Follow the entries already there for date, wording and order.
 5. Commit only these files: `chore: release <version>`.
 
 The line for the description is:
