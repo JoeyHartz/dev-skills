@@ -190,6 +190,8 @@ run_retro() {
     say "$stop"
     exit 2
   fi
+  # Trailing whitespace would otherwise turn "pr=none " into a stop.
+  status=${status%"${status##*[![:space:]]}"}
   say "Retro after phase $n: $status"
   case $status in
     "STATUS: DONE pr=none") say "The retro after phase $n proposed no changes."; return 0 ;;
@@ -200,7 +202,19 @@ run_retro() {
         *) wait_merged "$retro_pr"; return 0 ;;
       esac
       ;;
+    # Every proposal waits for the owner: running the retro again would only stop again.
+    "STATUS: NEEDS_OWNER retro of pull request #"*)
+      say "Stopping. The retro after phase $n left proposals for you; read them in $out, act on them, then run this script again to carry on from phase $((n + 1))."
+      exit 2
+      ;;
   esac
+  # A pull request other than the phase's is the retro's own, still open: running the retro
+  # again would open a second one.
+  local re='pull request #([0-9]+)'
+  if [[ $status =~ $re ]] && [ "${BASH_REMATCH[1]}" != "$pr" ]; then
+    say "Stopping. The retro's pull request #${BASH_REMATCH[1]} needs you. Merge or close it, then run this script again to carry on from phase $((n + 1))."
+    exit 2
+  fi
   say "$stop"
   exit 2
 }
