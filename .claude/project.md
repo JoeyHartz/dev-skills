@@ -1,0 +1,63 @@
+# Project config
+
+<!-- Read by the dev-skills plugin. Keep facts here; keep instructions in the skills. -->
+
+## Project
+
+- Name: dev-skills
+- Kind: library (a Claude Code plugin other repos install)
+- Languages and frameworks: Markdown skills; Bash for hooks and scripts; Python 3.12 standard library for checks
+- Who reads the docs: the owner (Joey Hartz, not a developer by trade) and coding agents
+- Default branch: main
+- Issue tracker: GitHub Issues in JoeyHartz/dev-skills
+
+## Checks
+
+| Layer | Command | Proves | Enough for | Time |
+| --- | --- | --- | --- | --- |
+| Static | `python3 scripts/check_skills.py` | frontmatter, size caps, links, skill calls, matching manifest versions, script syntax | every change | seconds |
+| Unit | `bash tests/run.sh` (once phase 1 creates it) | hook output and scripts behave, using stub `claude` and `gh` | hooks, scripts | seconds |
+| Full | the two rows above, then `claude plugin validate .` | the plugin loads | releases, manifests | seconds |
+
+- Set up the test environment: none
+- Tear it down: none
+- Required checks on pull requests: `skills` (the Check workflow)
+
+## Domain and docs
+
+- Glossary: none; AGENTS.md and the skills' own words. The design doc (README.md links it) explains the terms.
+- Voice and tone: AGENTS.md, "Writing a skill"
+- Decision records: none
+- Developer reference: README.md, AGENTS.md
+- Living docs: none
+- Prose that no check covers, to sweep after a change: README.md, AGENTS.md, CHANGELOG.md, CREDITS.md, skills/setup-project/references/project-template.md
+- Generated files, never edited by hand: none
+
+## Workflow
+
+- Specs and briefs: docs/specs
+- Plans: docs/plans
+- Progress log: docs/specs/<date>-<program>-progress.md
+- Plan review: pr
+- Merge: wait (the owner merges until the ship skill exists; then auto)
+- Changes that always wait for the owner: changing .github/workflows or branch protection; removing or renaming a skill; a change that breaks existing .claude/project.md files
+- Fix rounds before stopping on a failing check: 3
+- Model tiers: strongest for skill design, hooks and anything that merges, pushes or deletes; mid-tier for references, templates, docs and mechanical edits
+
+## Versioning
+
+- Scheme: semver
+- Release version lives in: .claude-plugin/plugin.json and .claude-plugin/marketplace.json (always equal)
+- Release trigger: a merge to main that changes the version
+- Semver rules: major for a change that breaks existing .claude/project.md files or skill names; minor for a new skill, hook or config section; patch for fixes and wording.
+
+## Features
+
+none (a plugin with no end-to-end suite; every check runs on every change)
+
+## Stack notes
+
+- The skills must work in any language and codebase: a fact about one project belongs in that project's .claude/project.md, never in a skill.
+- Scripts use `gh api` (GitHub's REST API), not GraphQL commands such as `gh pr view`: cloud sessions refuse GraphQL.
+- `claude -p` runs headless sessions for tests; `--plugin-dir .` loads this checkout instead of the installed plugin.
+- The superpowers and mattpocock plugins are still installed while this program runs; their skills may load in test sessions.
