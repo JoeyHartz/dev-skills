@@ -1,0 +1,70 @@
+# Brief template
+
+Copy into `<specs directory>/<date>-<program>-design.md`. Every section is required; write `none` rather than deleting one. Number points so plans and reviews can cite them ("Decision 4", "Constraint 2").
+
+````markdown
+# <Program name>
+
+Status: <shaping | approved | building | done>
+Progress log: <path to the progress log beside this file>
+
+## Goal
+
+<Two or three sentences: who this is for, what they can do afterwards that they can't now, and why it matters now.>
+
+## Decisions already made
+
+Owner decisions. A plan or a builder never reopens these; a conflict with the code is a question for the owner.
+
+1. **<Decision>.** <What, and why.>
+2. ...
+
+## Builder's calls
+
+Choices left to the plan and the builder, with any limits on them.
+
+1. <For example: "table layout for the import preview, as long as it works at phone width">
+
+## Anti-goals
+
+What this program deliberately won't do, so nobody builds it by accident.
+
+1. <For example: "no bulk delete from an import">
+
+## How to work
+
+<Copy from the defaults below and adjust. This is what each phase session reads first.>
+
+Each phase is one session and one pull request. In order:
+
+1. **Plan.** Call the Skill tool with `plan` for the phase. The plan names this brief as its Spec, copies Global constraints word for word, and reads the progress log's "For the next phase" first.
+2. **Build.** Call the Skill tool with `build` with the plan. Subagents write the code; the session coordinates, reviews and verifies.
+3. **Finish.** Open the pull request, write the progress log entry, and print the status line.
+
+Sizing: one task is one reviewable change (a data change, a route, a screen, an email). Each task lists the exact names, keys, routes and wording it creates, starts with a failing check, and updates the docs for what it changed.
+
+If a session runs long: past about 70% of the context before the final review, finish the task in progress, open the pull request as a draft, and write the progress log entry so the next session can resume.
+
+## Domain words
+
+New or changed glossary terms this program uses. Already saved to the glossary during shaping.
+
+| Word | Meaning | Changes to existing entries |
+| --- | --- | --- |
+| **<Term>** | <meaning> | <New, or what it replaces or narrows> |
+
+## Phases
+
+In order; each builds on the ones before.
+
+1. **<Phase name>.** <What it builds, in enough detail that the plan only adds how. Names the screens, data, routes, emails and wording.>
+   - Done when: <a check a person can run or see>
+2. ...
+
+## Global constraints
+
+Every phase plan copies this section word for word into its Global Constraints, and every task review checks against it.
+
+1. <For example: "Every new string a visitor reads follows docs/voice.md.">
+2. <For example: "Nothing in this program deletes stored data without an Erasure request.">
+````

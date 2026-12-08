@@ -2,6 +2,14 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.3.0 (2026-12-08)
+
+- shape skill: grill the owner with the docs open (facts are the agent's job, decisions the owner's), a builder-check from a fresh subagent, and a phased brief with its progress log.
+- plan skill: one plan per phase from the brief, the progress log and the code as built; fixed names, shapes and wording; model tier per task; parallel groups only with fixed interfaces and disjoint files; Review Focus and Rulings.
+- build skill: one fresh implementer per task, a task review and fix loop, a ledger of Rulings in git's own folder, four stop conditions, parallel groups in worktrees, a whole-branch review, verify, the progress log entry, the pull request and a status line.
+- `run-phases.sh`: runs a brief's phases one fresh `claude -p` session at a time, waiting for each pull request to merge.
+- The hygiene check also syntax-checks skill scripts.
+
 ## 0.2.0 (2026-12-08)
 
 - testing skill: the test value gate, honest outcomes, determinism rules, and a reference for flaky and slow tests.

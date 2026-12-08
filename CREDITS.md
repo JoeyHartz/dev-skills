@@ -20,3 +20,9 @@ The 0.2.0 skills use:
 - `skills/testing/`: PostHog (writing-tests gate, determinism rules, tests that guard nothing; fixing-flaky-tests; maintaining-python-tests), superpowers (writing-good-tests: name the break, independent expected values, mock checks, mutation check), mattpocock (tdd: tautological tests, vertical slices, mock at system boundaries).
 - `skills/verify/`: superpowers (verification-before-completion: the claim-to-evidence table), PostHog (verifying-changes: cheapest sufficient layer, mixed diffs take the highest layer).
 - `skills/review/`: mattpocock (code-review: spec axis, parallel fresh reviewers, 400-word briefs), ponytail (ponytail-review: concrete case for every finding, four-part findings, verdict line), PostHog (qa-team independence; review-hog lenses and validation criteria, precision over recall), superpowers (task reviewer: missing, extra, misunderstood; receiving-code-review).
+
+The 0.3.0 skills use:
+
+- `skills/shape/`: mattpocock (grill-with-docs and grilling: frontier rounds with a recommended answer, facts found rather than asked, glossary and ADRs updated as terms settle; to-spec: the brief's sections), superpowers (brainstorming: the builder-check prompt).
+- `skills/plan/`: superpowers (writing-plans: a plan is the decisions the implementer can't make alone, Global Constraints, Interfaces, the self-review), mattpocock (to-tickets: vertical slices, expand and contract).
+- `skills/build/`: superpowers (subagent-driven-development: the ledger, Rulings, stop conditions, implementer statuses, files instead of pasted history, explicit models, task brief and review package scripts, the fix loop and scoped re-review).

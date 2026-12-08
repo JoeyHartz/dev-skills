@@ -23,11 +23,26 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/testing/` | Decides whether a test should exist, where it goes, and how to make it honest and deterministic. |
 | `skills/verify/` | Picks the cheapest checks that are enough, runs them, and reports exactly what ran. |
 | `skills/review/` | Independent lens reviewers, then a validator that drops noise; also how to act on review comments. |
-| `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, links, manifests, hook syntax. |
+| `skills/shape/` | Grills the owner with the project's docs open, then writes a phased brief and its progress log. |
+| `skills/plan/` | Turns one phase into a plan: fixed names, shapes and wording, tasks with model tiers, Review Focus and Rulings. |
+| `skills/build/` | Runs a plan with one fresh subagent per task, a review after each, a ledger of Rulings, verify, and the pull request. Its `scripts/run-phases.sh` runs a whole brief, one new session per phase. |
+| `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, links, manifests, script syntax. |
 
 ## Status
 
-Version 0.2.0 adds the quality gates (testing, verify, review) to the foundation (house rules, hooks, setup-project, hygiene check). Next: shape, plan and build; then ship with auto-merge; then the rest of the 16 skills in the design doc.
+Version 0.3.0 adds the workflow (shape, plan, build and the phase runner) to the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: ship with auto-merge, debugging and branch protection; then the rest of the 16 skills in the design doc.
+
+## Running a program of phases
+
+After `shape` writes a brief and it's merged, run every phase unattended, one fresh session each:
+
+In a Claude Code session, ask to run the brief's phases automatically. The build skill prints the command with the script's installed path; run it in a terminal at the repo root:
+
+```bash
+bash <plugin folder>/skills/build/scripts/run-phases.sh docs/specs/<date>-<program>-design.md
+```
+
+Each session plans and builds its phase, opens a pull request, writes the progress log entry and prints a status line. The script waits for the pull request to merge, then starts the next phase. It stops when a phase is blocked or needs you; fix that, run it again, and it carries on from the progress log. `--help` lists the options.
 
 ## Developing
 
