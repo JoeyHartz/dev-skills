@@ -5,7 +5,7 @@ description: Use when carrying out an implementation plan or a phase plan; when 
 
 # Build
 
-Carry out a plan with subagents. You are the controller: you dispatch one fresh implementer per task, review each task, rule on what the plan didn't settle, verify, and open the pull request. You write no feature code yourself; that keeps your context for coordination across the whole phase.
+Carry out a plan with subagents. You are the controller: you dispatch one fresh implementer per task, review each task, rule on what the plan didn't settle, verify, and hand the branch to ship. You write no feature code yourself; that keeps your context for coordination across the whole phase.
 
 Read `.claude/project.md` first: Checks for commands, Workflow for model tiers, merge policy and the changes that always wait for the owner, Domain and docs for the docs steps.
 
@@ -71,21 +71,20 @@ Call the Skill tool with `verify`, even when an implementer or you already ran t
 
 Done when verify's report, in its `Verified: / Stopped at: / Not run:` form, shows every chosen check passed, or names what couldn't run here and why.
 
-## 5. Open the pull request and hand off
+## 5. Ship and hand off
 
-1. **Progress log.** Append this phase's entry using the template in [progress-log-template.md](../shape/references/progress-log-template.md), creating the log from that template when it doesn't exist yet: what shipped, every Ruling from the ledger, what's parked, and what the next phase must know. Commit it on the branch.
-2. **Pull request.** Push and open it. The description has: what a person can now do, the Rulings, what's parked, verify's report word for word, and anything that waits for the owner. Mark it draft when you stopped early.
-3. **Status line.** End your final message with exactly one of these lines, alone on the last line:
+1. **Progress log.** Append this phase's entry using the template in [progress-log-template.md](../shape/references/progress-log-template.md), creating the log from that template when it doesn't exist yet: what shipped, every Ruling from the ledger, what's parked, and what the next phase must know. Write `Pull request: pending`, and `Status: DONE` when the work is complete, or the stop reason when you stopped early. Commit it on the branch. Leave the Status as written: the entry reaches the default branch only through the merge.
+2. **Ship.** Call the Skill tool with `ship`. Hand it the description material (what a person can now do, the Rulings, what's parked, verify's report word for word, and anything that waits for the owner), the progress log's `Pull request:` line to fill, whether you stopped early, the base branch when it isn't the default, and the ledger. Ship opens the pull request. When you stopped early it opens a draft and stops there; otherwise it watches the checks, fixes failures and merges.
+3. **Status line.** End your final message with ship's status line, alone on the last line. When you stopped early, ship stops after opening the draft; print your own line instead, one of:
 
 ```
-STATUS: DONE pr=<number>
 STATUS: BLOCKED <one line: what stops the work>
 STATUS: NEEDS_OWNER <one line: the decision needed>
 ```
 
-The phase runner reads this line. When there's no runner, it tells the owner the same thing.
+Ship's lines take the same three shapes, starting `STATUS: DONE pr=<number>`, `STATUS: BLOCKED` or `STATUS: NEEDS_OWNER`. The phase runner reads this line. When there's no runner, it tells the owner the same thing.
 
-Done when the pull request is open, the progress log entry is in it, and the status line is printed.
+Done when ship has finished, the progress log entry is in the pull request, and the status line is printed.
 
 ## Running phases automatically
 
