@@ -95,4 +95,4 @@ When the owner asks to run a brief's phases automatically, give them the command
 bash <this skill's folder>/scripts/run-phases.sh <brief path>
 ```
 
-It starts each phase with `claude -p` in a fresh session, waits for the pull request to merge, pulls the default branch, and starts the next. It stops on any status other than DONE, and carries on from the progress log when run again. Run it with `--help` for its options. It runs outside this session on purpose: each phase gets a whole context of its own.
+It starts each phase with `claude -p` in a fresh session, waits for the pull request to merge, pulls the default branch, and starts the next. After each merged phase it runs a retro session and waits for the retro's pull request to merge too; `--no-retro` skips it. It stops on any status other than DONE, and carries on from the progress log when run again. Run it with `--help` for its options. It runs outside this session on purpose: each phase gets a whole context of its own.
