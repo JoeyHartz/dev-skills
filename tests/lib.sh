@@ -46,14 +46,15 @@ check_not_contains() {
   esac
 }
 
+# Signing is off for this one commit, so a machine that signs commits by default still gets a repo.
 t_git_repo() {
-  mkdir -p "$1"
-  git -C "$1" init -q -b main
-  git -C "$1" config user.name "dev-skills tests"
-  git -C "$1" config user.email "tests@example.invalid"
-  printf 'practice\n' > "$1/README.md"
-  git -C "$1" add README.md
-  git -C "$1" commit -q -m "practice"
+  mkdir -p "$1" &&
+    git -C "$1" init -q -b main &&
+    git -C "$1" config user.name "dev-skills tests" &&
+    git -C "$1" config user.email "tests@example.invalid" &&
+    printf 'practice\n' > "$1/README.md" &&
+    git -C "$1" add README.md &&
+    git -C "$1" -c commit.gpgsign=false commit -q -m "practice"
 }
 
 t_done() {

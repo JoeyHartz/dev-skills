@@ -5,9 +5,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh" || exit 1
 hook="$DEV_SKILLS_ROOT/hooks/context.sh"
 
 session_start_without_config() {
-  local dir="$T_TMP/empty" out
+  local dir="$T_TMP/empty" out code
   mkdir -p "$dir"
-  out="$(CLAUDE_PROJECT_DIR="$dir" bash "$hook" SessionStart)"
+  out="$(CLAUDE_PROJECT_DIR="$dir" bash "$hook" SessionStart)"; code=$?
+  check_eq "SessionStart hook exits 0" "0" "$code"
   if printf '%s' "$out" | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; assert "House rules" in c and "setup-project" in c' 2>"$T_TMP/py.err"; then
     ok "SessionStart without a config: JSON with the house rules and setup-project"
   else
@@ -18,9 +19,10 @@ session_start_without_config() {
 }
 
 subagent_start_with_config() {
-  local dir="$T_TMP/configured" out
+  local dir="$T_TMP/configured" out code
   mkdir -p "$dir/.claude" && touch "$dir/.claude/project.md"
-  out="$(CLAUDE_PROJECT_DIR="$dir" bash "$hook" SubagentStart)"
+  out="$(CLAUDE_PROJECT_DIR="$dir" bash "$hook" SubagentStart)"; code=$?
+  check_eq "SubagentStart hook exits 0" "0" "$code"
   if printf '%s' "$out" | python3 -c 'import json,sys; d=json.load(sys.stdin)["hookSpecificOutput"]; assert d["hookEventName"]=="SubagentStart" and "Project config" in d["additionalContext"]' 2>"$T_TMP/py.err"; then
     ok "SubagentStart with a config: JSON naming SubagentStart and the project config"
   else
@@ -79,10 +81,55 @@ claude_stub_replays_answer() {
   unset STUB_DIR
 }
 
+t_done_fails_on_a_failure_or_no_checks() {
+  local code
+  printf 'source "%s/tests/lib.sh" || exit 1\nok one\nnot_ok two "detail"\nt_done\n' "$DEV_SKILLS_ROOT" > "$T_TMP/one-failure.sh"
+  bash "$T_TMP/one-failure.sh" > "$T_TMP/one-failure.out" 2>&1; code=$?
+  check_eq "t_done exits 1 after one not_ok" "1" "$code"
+  check_contains "t_done counts the failure" "1 passed, 1 failed" "$(cat "$T_TMP/one-failure.out")"
+  printf 'source "%s/tests/lib.sh" || exit 1\nt_done\n' "$DEV_SKILLS_ROOT" > "$T_TMP/no-checks.sh"
+  bash "$T_TMP/no-checks.sh" > /dev/null 2>&1; code=$?
+  check_eq "t_done exits 1 when no check ran" "1" "$code"
+}
+
+run_sh_fails_when_one_file_fails() {
+  local suite="$T_TMP/suite/tests" out code
+  mkdir -p "$suite"
+  cp "$DEV_SKILLS_ROOT/tests/run.sh" "$suite/"
+  printf 'source "%s/tests/lib.sh" || exit 1\nok fine\nt_done\n' "$DEV_SKILLS_ROOT" > "$suite/test-a-pass.sh"
+  printf 'source "%s/tests/lib.sh" || exit 1\nnot_ok broken "the detail"\nt_done\n' "$DEV_SKILLS_ROOT" > "$suite/test-b-fail.sh"
+  printf 'echo "not ok - hidden"\nexit 0\n' > "$suite/test-c-exits-0.sh"
+  out="$(bash "$suite/run.sh" 2>&1)"; code=$?
+  check_eq "run.sh exits 1 when one file fails" "1" "$code"
+  check_contains "run.sh names the failing file" "FAIL tests/test-b-fail.sh" "$out"
+  check_contains "run.sh indents the failing file's output" "  not ok - broken" "$out"
+  check_contains "run.sh fails a file that prints not ok but exits 0" "FAIL tests/test-c-exits-0.sh" "$out"
+  check_contains "run.sh counts files" "3 test files: 1 passed, 2 failed" "$out"
+}
+
+t_git_repo_commits_when_signing_is_on() {
+  local repo="$T_TMP/signed" code
+  printf '[commit]\n\tgpgsign = true\n[gpg]\n\tprogram = false\n' > "$T_TMP/signing.gitconfig"
+  GIT_CONFIG_GLOBAL="$T_TMP/signing.gitconfig" t_git_repo "$repo" > /dev/null 2>&1; code=$?
+  check_eq "t_git_repo succeeds with commit signing on" "0" "$code"
+  check_eq "t_git_repo makes one commit" "1" "$(git -C "$repo" rev-list --count HEAD 2>/dev/null)"
+}
+
+t_git_repo_reports_failure() {
+  local code
+  printf 'not a folder\n' > "$T_TMP/a-file"
+  t_git_repo "$T_TMP/a-file" > /dev/null 2>&1; code=$?
+  check_not_contains "t_git_repo returns non-zero when a step fails" "|0|" "|$code|"
+}
+
 session_start_without_config
 subagent_start_with_config
 stubs_refuse_without_stub_dir
 gh_stub_refuses_without_answer
 gh_stub_replays_pull_answers
 claude_stub_replays_answer
+t_done_fails_on_a_failure_or_no_checks
+run_sh_fails_when_one_file_fails
+t_git_repo_commits_when_signing_is_on
+t_git_repo_reports_failure
 t_done

@@ -19,7 +19,8 @@ for path in "$tests_dir"/test-*.sh; do
     [ "$keep" -eq 1 ] || continue
   fi
   total=$((total + 1))
-  if output="$(bash "$path" 2>&1)"; then
+  # A printed "not ok" fails the file even when it exits 0, so a broken t_done can't hide a failure.
+  if output="$(bash "$path" 2>&1)" && ! printf '%s\n' "$output" | grep -q '^not ok - '; then
     passed=$((passed + 1))
     printf 'PASS tests/%s\n' "$name"
   else
