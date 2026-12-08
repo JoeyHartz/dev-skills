@@ -7,7 +7,7 @@ Read this at ship's step 2. It picks the level from the config's rules, edits ev
 Read the Versioning section of the branch's `.claude/project.md`: the scheme, `Release version lives in`, the release trigger, and the size or semver rules. Read the Features section for a feature map with a Version column.
 
 - **No release version.** The field is missing, empty or `none`: change nothing. The line is `Version: none (the config names no release version).`
-- **Not major.minor.patch.** Read the version in each file. When one isn't three whole numbers joined by dots, change nothing and go back to ship's step 2 with the version and the file.
+- **Not major.minor.patch.** Read the version in each file. When one isn't three whole numbers joined by dots, change nothing and go back to ship's step 2 with the version and the file; it stops with `STATUS: NEEDS_OWNER pull request #<n>: the version <version> in <file> isn't major.minor.patch`.
 
 Done when you have each version file and the version it holds, or the `none` line.
 
@@ -25,13 +25,13 @@ A non-zero exit means the branch changed a version file. Leave every file as it 
 
 The first level is the step from the base's version to the branch's. When the two levels differ, the description shows it and review decides.
 
-Then check whether the base released after the branch forked: compare each release version file, and the Version column of the Features table in `.claude/project.md`, on `origin/<base>` (`git show origin/<base>:<file>`) with the merge base's. When any holds a different version, change nothing and stop; the branch can't bump from the base's version without bringing the base in. Ship's step 8 items 3 and 4 follow, as for every status line:
+Then check whether the base released after the branch forked: compare each release version file, and the Version column of the Features table in `.claude/project.md`, on `origin/<base>` (`git show origin/<base>:<file>`) with the merge base's. When any holds a different version, change nothing and go back to ship's step 2; the branch can't bump from the base's version without bringing the base in. Ship stops with:
 
-`STATUS: NEEDS_OWNER branch <branch>: the base released <version> after this branch forked; bring the base into the branch, then ship again`
+`STATUS: NEEDS_OWNER pull request #<n>: the base released <version> after this branch forked; bring the base into the branch, then ship again`
 
 Use the base's release version. When only a feature moved, name the feature and its version.
 
-Done when you know whether the branch already changed a version file, and the base's versions match the merge base's, or you printed the stop.
+Done when you know whether the branch already changed a version file, and the base's versions match the merge base's, or you went back to ship's step 2.
 
 ## 3. Pick the level
 

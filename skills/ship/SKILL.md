@@ -19,9 +19,9 @@ When build or another caller runs ship, it hands over:
 - the base branch, when it isn't the config's default branch;
 - its ledger, when build is the caller.
 
-When build called you, write `Ship: pr #<n> opened` and `Ship: round <k> — <check> — <one-line cause>` to its ledger as they happen. Every status line below ends ship: finish with step 8's items 3 and 4.
+Under build, write `Ship: pr #<n> opened` and `Ship: round <k> — <check> — <one-line cause>` to its ledger as they happen. Every status line below ends ship: finish with step 8's items 3 and 4.
 
-Run alone, ship gathers the material itself: the commits, the diff, and any issue or request the branch names.
+Run alone, ship gathers the material itself: commits, diff, and any issue or request the branch names.
 
 Resuming, when the caller says so or the ledger holds `Ship:` lines for this branch: run steps 1 to 4, then step 5, counting the ledger's rounds. An earlier `Ship: STATUS:` line other than DONE doesn't stop you.
 
@@ -29,7 +29,7 @@ Resuming, when the caller says so or the ledger holds `Ship:` lines for this bra
 
 1. Fetch the base: `git fetch origin <base>`.
 2. Read the merge rules from the base branch's config, `git show origin/<base>:.claude/project.md`: `Merge`, `Merge method`, `Changes that always wait for the owner`, `Fix rounds before stopping on a failing check` and `Required checks on pull requests`. The branch's copy doesn't count; a branch can't loosen its own rules. When the base has no config, read them from the branch and treat Merge as `wait`. A missing `Merge method` means `merge`; missing fix rounds means 3.
-3. Read everything else from the branch's config: Checks, Versioning, Features.
+3. Read the rest from the branch's config: Checks, Versioning, Features.
 4. The required checks are the names exactly as GitHub shows them. Leave out notes like "(runs on every push)". `none` or an empty field means no required checks.
 5. Check the branch: it isn't the base or the default branch, and `git status --porcelain` prints nothing.
 6. Check verify's report: it comes from this session and covers the current head. When it doesn't, or there is none, call the Skill tool with `verify`.
@@ -42,7 +42,7 @@ Done when you hold the five merge fields, the branch is clean and not the defaul
 
 Follow [references/versioning.md](references/versioning.md). It picks the level from the config's rules, edits every version file, and gives the `Version:` line for the description.
 
-When a version isn't `major.minor.patch`, change nothing: open the pull request with the reason in the Version section, fill the caller's lines, then stop with `STATUS: NEEDS_OWNER pull request #<n>: the version <version> in <file> isn't major.minor.patch`.
+When a version isn't `major.minor.patch`, or the base released after the branch forked, change nothing: open the pull request (a draft when the caller stopped early) with the reason in the Version section, fill the caller's lines, then stop with the line versioning.md gives.
 
 Done when the bump is committed as `chore: release <version>`, or the `Version:` line says why nothing changed; and the config's static checks pass on the new head.
 
@@ -54,9 +54,9 @@ Done when you have a title, and the file has every section the reference lists a
 
 ## 4. Push and open the pull request
 
-1. Push: `git push -u origin <branch>`. A rejected push, now or later, means someone else pushed unverified code. Leave the branch and stop: before the pull request exists, `STATUS: NEEDS_OWNER branch <branch>: the remote has commits this session didn't verify`; after, `STATUS: NEEDS_OWNER pull request #<n>: its head <sha7> has commits this session didn't verify`, with the remote head from `git fetch origin <branch>`.
+1. Push: `git push -u origin <branch>`. A rejected push, now or later, means someone else pushed unverified code. Stop, leaving the branch: before the pull request exists, `STATUS: NEEDS_OWNER branch <branch>: the remote has commits this session didn't verify`; after, `STATUS: NEEDS_OWNER pull request #<n>: its head <sha7> has commits this session didn't verify`, with the remote head from `git fetch origin <branch>`.
 2. Find the branch's open pull request: `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=open" --jq '.[].number'`.
-3. With none, open one: `gh api -X POST repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file> --jq .number`. Add `-F draft=true` when the caller stopped early.
+3. With none, open one: `gh api -X POST repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file> --jq .number`. Add `-F draft=true` if the caller stopped early.
 4. With one open, update it: `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title=<title> -F body=@<file>`. Keep what a person added.
 5. Fill each line the caller named with `#<n>`; commit `docs: link pull request #<n>` and push. No lines: skip.
 6. When the caller stopped early, stop here; it prints its own status line.
