@@ -67,7 +67,7 @@ What the 0.3.0 work left for this program, from its two end-to-end test runs:
 ## Phase 2: ship, with automatic versioning
 
 - Date: 2026-12-08
-- Pull request: pending
+- Pull request: #7 (https://github.com/JoeyHartz/dev-skills/pull/7)
 - Status: DONE
 
 ### Shipped
