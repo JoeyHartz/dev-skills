@@ -7,7 +7,7 @@ hook="$DEV_SKILLS_ROOT/hooks/git-guard.sh"
 
 force_msg="dev-skills blocked a force push. Push without --force; if the push is refused, fetch and merge the remote branch, or stop and tell the owner."
 delete_msg="dev-skills blocked deleting a branch. Leave the branch in place; the owner or the host removes it after the merge."
-merge_msg="dev-skills blocked a pull request merge outside ship. Call the Skill tool with ship: it merges with skills/ship/scripts/merge-pr.sh once the required checks pass."
+merge_msg='dev-skills blocked a pull request merge outside ship. Call the Skill tool with `ship`: it merges with skills/ship/scripts/merge-pr.sh once the required checks pass.'
 
 # Feeds the raw text $1 to the hook; prints "<exit code>|<stderr>|<stdout>".
 guard_raw() {
@@ -152,6 +152,11 @@ blocks "$force_msg" \
 allows \
   $'cat <<EOF\ngit push -f\nEOF' \
   $'(( n = 1 << 3 ))\ncat <<EOF\ngit push -f\nEOF'
+
+# Branch review: a guarded command right after if.
+blocks "$force_msg" 'if git push --force origin main; then echo ok; fi'
+blocks "$delete_msg" 'if ! git branch -D old; then echo kept; fi'
+blocks "$merge_msg" 'if gh pr merge 3 --squash; then echo merged; fi'
 
 guard_without_lib_allows() {
   local copy="$T_TMP/no-lib/hooks" out code

@@ -3,7 +3,7 @@
 # Allow = exit 0 with no output. Block = exit 2 with one message line on stderr.
 # Pure bash 3.2 (stock macOS): no jq, python, ${var,,}, mapfile or associative arrays.
 # It fails open: anything it can't read or parse is allowed, and branch protection is the backstop.
-# Leading VAR=value words and the words sudo, command, env, exec, while, until, do, then, else, elif, {, !, time, nohup,
+# Leading VAR=value words and the words sudo, command, env, exec, if, while, until, do, then, else, elif, {, !, time, nohup,
 # xargs, and timeout with its duration, are dropped before the command is matched.
 # Comments and heredoc bodies are skipped: they are text, not commands.
 # shortcut: it reads only the top-level command line. Commands inside `bash -c '...'` or `eval`, or a $( ) or
@@ -22,7 +22,7 @@ export LC_ALL
 
 force_msg="dev-skills blocked a force push. Push without --force; if the push is refused, fetch and merge the remote branch, or stop and tell the owner."
 delete_msg="dev-skills blocked deleting a branch. Leave the branch in place; the owner or the host removes it after the merge."
-merge_msg="dev-skills blocked a pull request merge outside ship. Call the Skill tool with ship: it merges with skills/ship/scripts/merge-pr.sh once the required checks pass."
+merge_msg="dev-skills blocked a pull request merge outside ship. Call the Skill tool with \`ship\`: it merges with skills/ship/scripts/merge-pr.sh once the required checks pass."
 
 block_msg=""
 # Regexes live in variables so bash 3.2 and 5 read them the same way.
@@ -143,7 +143,7 @@ check_simple() {
   local name
   while [ "$#" -gt 0 ]; do
     case "${1##*/}" in
-      sudo|command|env|exec|while|until|do|then|else|elif|'{'|'!'|time|nohup|xargs) shift ;;
+      sudo|command|env|exec|if|while|until|do|then|else|elif|'{'|'!'|time|nohup|xargs) shift ;;
       timeout) shift; [ "$#" -gt 0 ] && shift ;;
       *) [[ $1 =~ $assign_re ]] && shift || break ;;
     esac
@@ -188,6 +188,8 @@ end_simple() {
 # scan <command>: splits the command into simple commands with a quote-aware scan, fills the array
 # words for each, and calls check_simple on it. Returns 1 at the first one that blocks.
 # Bash's ${var:i:1} costs time in proportion to the whole string, so it walks the text in short chunks.
+# shortcut: the scan grows faster than linear (many backslash escapes are the worst case), so a command past
+# about 100 KB may hit the hook's timeout and is then allowed; upgrade the scan if real commands get that large.
 # A backslash, a $ or a < waits for the next character in the escape, dollar and lt states, so no step looks ahead.
 # A # that starts a word skips to the end of the line. A heredoc body (<<WORD, <<-WORD, <<'WORD', <<"WORD")
 # is skipped from the end of the operator's line to the line that is exactly WORD (after leading tabs for <<-).
