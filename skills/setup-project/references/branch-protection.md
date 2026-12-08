@@ -1,6 +1,6 @@
 # Branch protection
 
-Read this at setup-project's step 5. It holds the payload, the commands, how to read what GitHub sends back, and the web settings to give the owner when GitHub refuses the change. `gh api` fills `{owner}` and `{repo}` from the current repo; replace `<branch>` with the config's `Default branch`.
+Read this at setup-project's step 5. It holds the payload, the commands, how to read what GitHub sends back, and the web settings to give the owner when GitHub refuses the change. `gh api` fills `{owner}` and `{repo}` from the current repo, so show and run the commands with those placeholders as written; replace `<branch>` with the config's `Default branch`.
 
 ## 1. Read the current settings
 
@@ -10,7 +10,7 @@ gh api repos/{owner}/{repo} --jq .allow_auto_merge
 ```
 
 - **200:** the branch has protection. Note each setting it holds: `required_status_checks` (its `checks`, each a `context` name with its `app_id`, and `strict`), `required_pull_request_reviews`, `enforce_admins.enabled`, `restrictions`, `allow_force_pushes.enabled`, `allow_deletions.enabled`, and any other setting that is on, such as `required_linear_history`, `required_conversation_resolution` or `lock_branch`. `required_signatures` has its own endpoints, so the PUT leaves it as it is: show it as unchanged.
-- **404 with `Branch not protected`:** the branch has no protection. Show every current setting as "none".
+- **404 with `Branch not protected`:** the branch has no protection. Show required checks and required reviews as none, admins held to the same rules as off, and force pushes and deletion as allowed.
 - **404 with `Not Found`, or 403:** the branch name is wrong, or this session can't read the settings. Check the branch name against `git ls-remote --symref origin HEAD`. When the name is right, treat it as a refusal (section 4).
 
 Done when you hold every current setting, or know the branch has none, or have a refusal.
@@ -32,7 +32,7 @@ The payload:
 
 ```json
 {
-  "required_status_checks": {"strict": false, "checks": [{"context": "<check>"}, {"context": "<check>", "app_id": <id>}]},
+  "required_status_checks": {"strict": false, "checks": [{"context": "<check>"}]},
   "enforce_admins": true,
   "required_pull_request_reviews": null,
   "restrictions": null,
@@ -41,7 +41,7 @@ The payload:
 }
 ```
 
-When the current protection already ties a check of the same name to an `app_id`, keep that `app_id` in its entry. Without one, GitHub picks the app that recently provided the check.
+Add one `{"context": "<check>"}` entry per check. When the current protection already ties a check of the same name to an `app_id`, keep it in that check's entry: `{"context": "<check>", "app_id": <id>}`. Without one, GitHub picks the app that recently provided the check.
 
 With no required checks in the config (`none` or empty), set `"required_status_checks": null` and keep the rest.
 
@@ -60,9 +60,13 @@ The table for the owner, one row per setting:
 | Auto-merge on the repo | <allowed/off> | allowed |
 | <any other current setting> | on | dropped |
 
+Leave out the last row when nothing else is dropped, and write "No current setting is dropped." under the table instead.
+
 Done when the table covers every current setting and every proposed one.
 
 ## 3. Apply, after a yes
+
+Run these only after the owner answers yes to "Apply these settings to <branch>, and allow auto-merge on the repo, now?"
 
 ```
 gh api -X PUT repos/{owner}/{repo}/branches/<branch>/protection --input - <<'EOF' &&
@@ -71,7 +75,7 @@ EOF
 gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true
 ```
 
-The `&&` stops a refused PUT from still turning auto-merge on.
+The `&&` stops a refused PUT from still turning auto-merge on. It goes on the heredoc's first line, after `<<'EOF'`, not after the closing `EOF`.
 
 Then run section 1's two commands again. The read-back matches when:
 

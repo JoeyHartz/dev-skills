@@ -58,7 +58,7 @@ Run each command in the Checks section, cheapest first. A check that needs somet
 Branch protection is the backstop for the hooks and for ship: it holds even when an agent ignores the rules. The payload, the commands, how to read GitHub's answers and the web settings are in [references/branch-protection.md](references/branch-protection.md); read it now.
 
 1. Check the remote. When it isn't GitHub, list the settings below in words for the owner to set in the host's own settings, and stop here.
-2. Read the settings from the config: `Default branch` and `Required checks on pull requests`.
+2. Read the settings from the config: `Default branch` and `Required checks on pull requests`, with the check names as the reference's section 2 says.
 3. Propose, for the default branch:
    - the required checks from the config must pass, and a branch doesn't have to be up to date first;
    - auto-merge is allowed on the repo;
@@ -68,10 +68,10 @@ Branch protection is the backstop for the hooks and for ship: it holds even when
    - admins are held to the same rules.
 
    With no required checks in the config, propose the rest and tell the owner that ship won't merge by itself: it stops at every pull request until the config names a check.
-4. Read the current protection with `gh api repos/{owner}/{repo}/branches/<default branch>/protection`. A 404 that says `Branch not protected` means there is none.
-   List the check runs on the branch's latest commit too, and flag each config check name that isn't there: a wrong name blocks every merge, admins included.
-5. Show the owner current against proposed, one row per setting, with each current setting the change would drop marked as dropped. Show the exact commands you will run.
-6. Ask: "Apply these settings to <branch> now?" Run the commands only after a yes. On anything else, leave the settings as they are.
+4. Read the current protection and the repo's auto-merge setting, as the reference's section 1 says. A 404 that says `Branch not protected` means there is none.
+   List the check runs and commit statuses on the branch's latest commit too, and flag each config check name that isn't there: a wrong name blocks every merge, admins included.
+5. Show the owner current against proposed, one row per setting, with each current setting the change would drop marked as dropped. Show the exact commands you will run, with `{owner}/{repo}` as written.
+6. Ask: "Apply these settings to <branch>, and allow auto-merge on the repo, now?" Run the commands only after a yes. On anything else, leave the settings as they are.
 7. After a yes, apply with `gh api -X PUT … --input -` and, only once it succeeds, `gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true`, then read the protection again and compare it with the proposal.
 8. When GitHub refuses, quote its message and give the owner the web settings from the reference, with the check names filled in.
 
