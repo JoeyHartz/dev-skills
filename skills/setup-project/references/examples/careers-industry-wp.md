@@ -39,7 +39,7 @@ A filled config for [careers-industry-wp](https://github.com/JoeyHartz/careers-i
   - Stamp a checked page: `cd docs/site && node scripts/stamp.mjs {page}`; for a code note, `npm run stamp-notes -- {id}`
   - Regenerate agent docs: `cd docs/site && npm run agents`
   - Unit extractors: PHP `docs/site/scripts/units/php-units.php`; JavaScript `js-units.mjs`; Python `py-units.py`; shell `sh-units.mjs`; YAML `yml-units.mjs`
-  - Exclude from coverage: open question for the owner (vendored scripts under `careers-industry/assets/`)
+  - Exclude from coverage: careers-industry/assets/js/qr.js (a bundled third-party QR code library; the project's own code calls it but does not maintain it)
 - Prose that no check covers, to sweep after a change: `docs/site/src/content/docs/` overviews, tours, lessons and quizzes; `docs/site/src/data/glossary.json`; `docs/*.md`; the READMEs; CONTEXT.md
 - Generated files, never edited by hand: `docs/agents/`: `cd docs/site && npm run agents`
 
@@ -57,9 +57,8 @@ A filled config for [careers-industry-wp](https://github.com/JoeyHartz/careers-i
 ## Versioning
 
 - Scheme: size
-- Release version lives in: VERSION, careers-industry/style.css, careers-industry-core/careers-industry-core.php
+- Release version lives in: VERSION. The release workflow stamps it into the theme and plugin headers inside the release zip only, so the headers in the repo stay behind; leave them alone.
 - Release trigger: a change to VERSION on main
-- Open question for the owner: VERSION reads 1.54.0 while the theme and plugin headers read 1.5.1. Confirm which one is the release version.
 
 ## Features
 
