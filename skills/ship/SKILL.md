@@ -138,7 +138,7 @@ Done when the script printed `MERGED`, or a status line from this step is printe
 1. Remove the worktree (`git rev-parse --show-toplevel`) only when it sits under `<git common dir>/dev-skills/wt/`: run `git worktree remove <path>` from outside it. When git refuses, it holds files that exist nowhere else: leave it and name them. Leave any other worktree.
 2. Leave the branch and stay where you are; switching branches and pulling are the caller's job.
 3. Under build, write `Ship: <the status line>` to the ledger first.
-4. End your final message with the status line, alone on the last line. After a merge it is `STATUS: DONE pr=<n>`.
+4. End your final message with the status line, alone on the last line. After a merge it is `STATUS: DONE pr=<n>`. Just before it, unless the caller is retro or the session's prompt says `run-phases.sh started this session`, write: `Next: run /dev-skills:retro <n> in a fresh session, to turn this merge's lessons into checks and standards.`
 
 Done when, under build, the ledger holds that line, and the status line ends the message.
 
