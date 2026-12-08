@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop hook: refuses to end a build session whose ledger shows a task dispatched but not complete,
-# or no Verify: line, unless the session ends on a STATUS: BLOCKED or STATUS: NEEDS_OWNER line.
+# or no Verify: line, unless the session ends on a STATUS: BLOCKED or STATUS: NEEDS_OWNER line or ship has written its status.
 # Allow = exit 0 with no output. Refuse = exit 0 and {"decision":"block","reason":"..."} on stdout.
 # Pure bash 3.2 (stock macOS): no jq, python, ${var,,}, mapfile or associative arrays.
 # It fails open: anything it can't read or parse means no output.
@@ -47,9 +47,11 @@ last="$(json_string last_assistant_message)" || last=""
 case "$nl$last" in
   *"${nl}STATUS: BLOCKED"* | *"${nl}STATUS: NEEDS_OWNER"*) exit 0 ;;
 esac
-ship="$(grep '^Ship: STATUS:' "$ledger" 2>/dev/null | tail -n 1)"
+# The last ship status counts only while no Task line follows it: a build resumed after ship stopped
+# is held to its ledger again. A DONE status means the phase shipped, even from a ledger with no Verify: line.
+ship="$(awk '{ sub(/\r$/, "") } /^Ship: STATUS:/ { last = $0 } /^Task / { last = "" } END { print last }' "$ledger" 2>/dev/null)"
 case "$ship" in
-  "Ship: STATUS: BLOCKED"* | "Ship: STATUS: NEEDS_OWNER"*) exit 0 ;;
+  "Ship: STATUS: DONE"* | "Ship: STATUS: BLOCKED"* | "Ship: STATUS: NEEDS_OWNER"*) exit 0 ;;
 esac
 
 # 6. Every dispatched task needs a later completion, and the ledger needs a Verify: line.
@@ -69,7 +71,7 @@ if [ -n "$open" ]; then
   reason="dev-skills: the build ledger $ledger shows $tasks dispatched but not complete. Finish and review it, or end with a STATUS: BLOCKED or STATUS: NEEDS_OWNER line that says why."
 fi
 if ! grep -q '^Verify: ' "$ledger" 2>/dev/null; then
-  verify="dev-skills: the build ledger $ledger has no Verify: line. Call the Skill tool with verify and write its result to the ledger, or end with a STATUS: BLOCKED or STATUS: NEEDS_OWNER line that says why."
+  verify="dev-skills: the build ledger $ledger has no Verify: line. Call the Skill tool with \`verify\` and write its result to the ledger, or end with a STATUS: BLOCKED or STATUS: NEEDS_OWNER line that says why."
   reason="${reason:+$reason }$verify"
 fi
 [ -n "$reason" ] || exit 0

@@ -18,7 +18,7 @@ open_msg() {
   printf 'dev-skills: the build ledger %s shows %s dispatched but not complete. Finish and review it, or end with a STATUS: BLOCKED or STATUS: NEEDS_OWNER line that says why.' "$1" "$2"
 }
 verify_msg() {
-  printf 'dev-skills: the build ledger %s has no Verify: line. Call the Skill tool with verify and write its result to the ledger, or end with a STATUS: BLOCKED or STATUS: NEEDS_OWNER line that says why.' "$1"
+  printf 'dev-skills: the build ledger %s has no Verify: line. Call the Skill tool with `verify` and write its result to the ledger, or end with a STATUS: BLOCKED or STATUS: NEEDS_OWNER line that says why.' "$1"
 }
 
 # Writes the ledger at $1 from the remaining arguments, one line each.
@@ -100,9 +100,19 @@ stop_reasons() {
   write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)" \
     "Ship: STATUS: NEEDS_OWNER the workflow change waits"
   allows "a last Ship: STATUS: NEEDS_OWNER ledger line" "$(stop "done")"
-  write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)" \
-    "Ship: STATUS: BLOCKED checks fail" "Ship: STATUS: DONE pr=4"
-  refuses "an earlier Ship: STATUS: BLOCKED line doesn't count" "$(open_msg "$ledger" "Task 2") $(verify_msg "$ledger")" "$(stop "done")"
+  write_ledger "$ledger" "BASE abc1234" "Task 1: dispatched (strongest, base abc1234)" \
+    "Task 1: complete (abc1234..def5678, review clean)" "Ship: STATUS: DONE pr=4"
+  allows "a shipped build with no Verify line" "$(stop "done")"
+  write_ledger "$ledger" "BASE abc1234" "Ship: STATUS: BLOCKED checks fail" "Ship: STATUS: DONE pr=4"
+  allows "a last Ship: STATUS: DONE after an earlier BLOCKED" "$(stop "done")"
+  write_ledger "$ledger" "BASE abc1234" "Task 4: dispatched (strongest, base abc1234)" \
+    "Task 4: complete (abc1234..def5678, review clean)" "Verify: Verified: static, unit" \
+    "Ship: STATUS: BLOCKED x" "Task 5: dispatched (strongest, base def5678)"
+  refuses "a Ship: STATUS: BLOCKED line that a later task superseded" "$(open_msg "$ledger" "Task 5")" "$(stop "done")"
+  write_ledger "$ledger" "BASE abc1234" "Task 4: dispatched (strongest, base abc1234)" \
+    "Task 4: complete (abc1234..def5678, review clean)" "Ship: STATUS: DONE pr=4" \
+    "Task 5: dispatched (strongest, base def5678)"
+  refuses "a Ship: STATUS: DONE line that a later task superseded" "$(open_msg "$ledger" "Task 5") $(verify_msg "$ledger")" "$(stop "done")"
 }
 
 not_this_build() {
