@@ -26,7 +26,7 @@ Quality, through these lenses:
 - Tests: each new test fails without the change and checks behavior, not
   implementation; no test was weakened to pass.
 - Standards: the project's conventions and its words (.claude/project.md names
-  the glossary and voice file), comments that say why, docs updated for what
+  the review standards file, the glossary and the voice file), comments that say why, docs updated for what
   changed.
 
 Each finding: severity (Must = wrong or unsafe; Should = a real problem with a

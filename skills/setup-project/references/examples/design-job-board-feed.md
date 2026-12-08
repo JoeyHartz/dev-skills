@@ -31,6 +31,7 @@ A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-
 - Glossary: none yet (README.md defines the terms in use)
 - Voice and tone: none
 - Decision records: none
+- Review standards: none
 - Developer reference: README.md, ROUTINE.md, config/criteria.md
 - Living docs: none
 - Prose that no check covers, to sweep after a change: README.md, ROUTINE.md, NOTICE.md, config/criteria.md

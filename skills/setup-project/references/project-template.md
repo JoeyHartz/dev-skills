@@ -36,6 +36,7 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 - Glossary: <path, for example CONTEXT.md>
 - Voice and tone: <path to the file that governs text people read, or none>
 - Decision records: <directory, for example docs/adr/>
+- Review standards: <path to the judgment rules reviewers enforce, for example docs/review-standards.md, or none>
 - Developer reference: <path, or none>
 - Living docs: <none, or the commands below>
   - Index units: <command>
