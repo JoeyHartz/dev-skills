@@ -162,7 +162,7 @@ From the build:
 ## Phase 3: The git, prompt and stop hooks, and branch protection
 
 - Date: 2026-12-08
-- Pull request: pending
+- Pull request: #8 (https://github.com/JoeyHartz/dev-skills/pull/8)
 - Status: DONE
 
 ### Shipped
