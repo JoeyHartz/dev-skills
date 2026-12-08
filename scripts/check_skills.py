@@ -5,6 +5,7 @@ Checks:
 - each skills/<name>/SKILL.md has frontmatter with `name` equal to its folder and a `description`
 - descriptions stay under 1,024 characters; SKILL.md stays under 20,000 bytes
 - every relative link in a skill's Markdown files points to a file or folder that exists
+- every "Skill tool with `name`" call names a skill in skills/
 - plugin.json and marketplace.json parse and carry the same version
 - hook scripts pass `bash -n`
 """
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_SKILL_BYTES = 20_000
 MAX_DESCRIPTION = 1024
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
+SKILL_CALL = re.compile(r"Skill tool with `([a-z0-9-]+)`")
 
 
 def frontmatter(text):
@@ -57,6 +59,9 @@ def check_skills(problems):
         if size > MAX_SKILL_BYTES:
             problems.append(f"{rel}: {size} bytes (max {MAX_SKILL_BYTES}); move detail into references/")
         for md in folder.rglob("*.md"):
+            for called in SKILL_CALL.findall(md.read_text(encoding="utf-8")):
+                if not (ROOT / "skills" / called / "SKILL.md").exists():
+                    problems.append(f"{md.relative_to(ROOT)}: calls missing skill '{called}'")
             for target in LINK.findall(md.read_text(encoding="utf-8")):
                 if "://" in target or target.startswith("mailto:"):
                     continue

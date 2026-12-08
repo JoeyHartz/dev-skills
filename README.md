@@ -20,11 +20,14 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `rules/house-rules.md` | Rules that hold in every session and subagent. The hooks load them; there is nothing to copy. |
 | `hooks/` | At session start and subagent start, adds the house rules and says whether the repo has a config yet. |
 | `skills/setup-project/` | Writes or updates `.claude/project.md`. The template and two filled examples are in its `references/`. |
+| `skills/testing/` | Decides whether a test should exist, where it goes, and how to make it honest and deterministic. |
+| `skills/verify/` | Picks the cheapest checks that are enough, runs them, and reports exactly what ran. |
+| `skills/review/` | Independent lens reviewers, then a validator that drops noise; also how to act on review comments. |
 | `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, links, manifests, hook syntax. |
 
 ## Status
 
-Version 0.1.0 is the foundation: house rules, hooks, setup-project and the hygiene check. Next, in order: testing, verify and review; then shape, plan and build; then the rest of the 16 skills in the design doc.
+Version 0.2.0 adds the quality gates (testing, verify, review) to the foundation (house rules, hooks, setup-project, hygiene check). Next: shape, plan and build; then ship with auto-merge; then the rest of the 16 skills in the design doc.
 
 ## Developing
 
