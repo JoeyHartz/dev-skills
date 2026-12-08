@@ -55,7 +55,7 @@ The file holds the body only, since ship sends it as is. The title goes in its o
 
 </details>
 
-## <a section the caller handed over, under the name it gave>
+## <the caller's section name>
 
 - <its items, as the caller gave them>
 ```
@@ -64,7 +64,7 @@ A section the caller hands over by name, such as retro's "Proposals for the owne
 
 Leave out the Fix rounds, Rulings and Parked blocks when there are none. Under any heading with nothing to say, write `- None.`; that is a full answer, not a gap.
 
-When the repo has a pull request template (in the GitHub case, `.github/pull_request_template.md`), keep every `##` heading it has, in its order. Put each of the sections above under the heading that fits, and add the ones that fit nowhere after them.
+When the repo has a pull request template (in the GitHub case, `.github/pull_request_template.md`), keep every `##` heading it has, in its order. Put each of the sections above under the heading that fits, and add the ones that fit nowhere after them. A section the caller handed over stays under its own heading, after the template's.
 
 ## Title
 
