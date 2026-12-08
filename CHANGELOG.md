@@ -2,6 +2,13 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.7.0 (2026-12-08)
+
+- retro skill (`/dev-skills:retro [<pr>]`, started by hand): reads a merged pull request's comments, review findings, ledger, progress log and fix rounds, and turns each lesson into the cheapest change that stops it happening again: a check, a review standard, a house rule, a skill step or a pointer. It makes at most five changes, proposes them as a new pull request through ship, and lists CI, branch protection and merge-rule proposals for the owner instead of changing them.
+- `run-phases.sh` runs a retro session after each merged phase and waits for the retro's pull request to merge before the next phase. `--no-retro` skips it.
+- `Review standards` config field (Domain and docs, after `Decision records`; a missing field means `none`): the file of judgment rules that review and build's task reviewer enforce.
+- ship prints `Next: run /dev-skills:retro <n> in a fresh session, ...` after a merge, and places sections a caller hands over (retro's "Proposals for the owner" and "For dev-skills") in the pull request description.
+
 ## 0.6.0 (2026-12-08)
 
 - Git hook (`hooks/git-guard.sh`, before a Bash command runs): blocks force pushes, branch deletion and pull request merges outside ship, and says what to do instead. It skips quoted text, comments and heredoc bodies, and ship's `merge-pr.sh` still works.
