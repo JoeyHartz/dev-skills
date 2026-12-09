@@ -51,7 +51,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 2: design's Explore and Critique
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #37
 - Status: DONE
 
 ### Shipped
