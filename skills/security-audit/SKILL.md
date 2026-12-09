@@ -76,9 +76,9 @@ Done when every threat has its Assessment line, and every kept finding has all f
 
 ## 5. Prove each finding
 
-For each finding, call the Skill tool with `testing` to write a test in its own new test file. Name it in the project's test-file pattern with the run's head sha7 and the threat id, for example `test_security_<sha7>_t2_<slug>`, so two runs never collide and fixing one finding commits only its own test. The test goes through the real entry point and asserts the safe behavior (the other account gets refused, the input is escaped). Run only that file, with the command in the config's `Checks` row for the layer that runs tests (unit or feature), where the runner allows one file. Confirm it fails for the reason the finding gives, and quote the one failing assertion line from the run.
+For each finding, call the Skill tool with `testing` to write a test in its own new test file. Name it in the project's test-file pattern with the run's head sha7 and the threat id, for example `test_security_<sha7>_t2_<slug>`, so runs on different commits never collide and each fix commits only its own test. When a run on the same commit left a stash, restore it first, or drop it once the owner agrees. The test goes through the real entry point and asserts the safe behavior (the other account gets refused, the input is escaped). Run only that file, with the command in the config's `Checks` row for the layer that runs tests (unit or feature), where the runner allows one file. Confirm it fails for the reason the finding gives, and quote the one failing assertion line from the run.
 
-A test that passes means the finding is wrong: fix the trace, or drop the finding and its test.
+An unapproved fork gets no reproducer files. A test that passes means the finding is wrong: fix the trace, or drop the finding and its test.
 
 Reproducer tests stay uncommitted, set aside in a named stash until their fix, so the default branch never carries a failing test and the working tree stays clean for verify and ship. At the end of this step, when there are reproducer files, set them aside as git-steps.md says, naming each path. With no reproducer files, skip the stash. The report's `Reproducers:` line prints this run's exact stash message and any earlier one.
 
