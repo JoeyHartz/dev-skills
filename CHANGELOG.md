@@ -5,6 +5,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 ## 0.16.0 (2026-12-09)
 
 - Tests: the voice scenario gains an Audit scenario (`build-audit.sh`, `run-audit.sh`, prompts 3 and 4, a voice file): a big practice repo with 25 breaking strings on two screens and a small one with 5, and a check sequence that tests a built voice check against its baseline. It needs the Audit job of phase 2; on the base it shows the control run.
+- Voice: two new references. `copy-deck.md` is the copy deck's shape: when Audit writes one (more than one screen or 20 strings), its path (`<Specs and briefs>/<date>-copy-<scope>.md`), the template with its fixed "How to read this deck" paragraph, To confirm, one section per screen with only the fields that change, and the `Draft:` link. `voice-check.md` is how to build the voice check: when to offer it, which voice file rules are mechanical, the rule ids, the `voice-check-baseline.txt` format that may only shrink, the three messages and exit codes, and the `Voice check` and `Static (voice)` config lines.
 
 ## 0.15.0 (2026-12-09)
 
