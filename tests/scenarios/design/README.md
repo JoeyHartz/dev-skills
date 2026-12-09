@@ -28,7 +28,7 @@ Run 1 (`/dev-skills:design Set up a design file for this project.` plus answers)
 - One commit, `docs: design file`, holding only the design file (the run starts alone on branch `work`, not the default branch).
 - `.claude/project.md` untouched.
 
-`check.sh <scratch dir>` covers: the file exists; its headings and their order; the Patrons and Staff rows; `src/tokens.css` named; none of `#1d2a24`, `#fbfaf6`, `#2f6b4f`, `0.25rem`, `0.5rem`, `4px`, `Georgia`; the three report lines in the run's final text; the last commit subject; the config unchanged since `start-sha.txt`. It prints one `ok:` or `FAIL:` line per check and exits 1 on any FAIL. It doesn't cover the wording of the rules, the table cells or the `For the owner:` items beyond the three lines; read those in the run.
+`check.sh <scratch dir>` covers: the file exists; its headings and their order; the Patrons and Staff rows; `src/tokens.css` named; none of `#1d2a24`, `#fbfaf6`, `#2f6b4f`, `#f1efe8`, `#16201b`, `1rem`, `0.25rem`, `0.5rem`, `4px`, `Georgia`; the three config lines as whole items at or after `For the owner:` in the run's final text; the last commit subject; the config unchanged since `start-sha.txt`. It prints one `ok:` or `FAIL:` line per check and exits 1 on any FAIL. It doesn't cover the wording of the rules, the table cells or the `For the owner:` items beyond the three lines; read those in the run.
 
 ## Control run
 
@@ -36,4 +36,7 @@ Before the design skill exists, `/dev-skills:design` doesn't resolve. The contro
 
 ## Results
 
-Control run: see the Task 3 record.
+- Control run on the base (no design skill): check.sh 3 ok, 8 FAIL. The session wrote `docs/design.md` in its own shape, copied token values, made no commit and tried to edit `.claude/project.md`.
+- Pressure runs with the skill: check.sh 11 ok, in the first round and again after the review fixes, when the gap line marked a hand-worked contrast claim Unproven.
+
+Commit `8a60ebe` holds the full record.
