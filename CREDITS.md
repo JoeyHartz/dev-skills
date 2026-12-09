@@ -47,3 +47,7 @@ The 0.7.0 skills use:
 The 0.8.0 skill uses:
 
 - `skills/security-audit/`: PostHog (security-audit: threat model before assessment, source-to-sink trace, exploit request, confidence scale and the 3/5 floor, the not-a-finding list, severity rubric, reproducer tests that fail before the fix).
+
+The 0.9.0 skills use:
+
+- `skills/domain-docs/`: mattpocock (domain-modeling: glossary rules, the three record tests; perfect-docs: one home per fact, one sense per term), PostHog (invariants page shape, locked decisions, COMPROMISES, things already tried).

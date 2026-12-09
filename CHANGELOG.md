@@ -2,6 +2,13 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.9.0 (2026-12-09)
+
+- domain-docs skill: keeps the glossary, decision records, invariants, locked decisions, shortcut log and tried-already log current, in the project's own formats. A glossary term has one meaning: a clash asks the owner, a synonym goes to the term's avoid list, a rename moves the old word there. A decision record is written only when the choice is hard to reverse, surprising and a real trade-off; otherwise a `No record:` line names the failing tests. A changed decision amends its record in place under a dated banner, and a locked one waits for the owner. Invariants carry `Kept by` and `Limit`. Locked decisions are written only after the owner's yes. The shortcut log is the `shortcut:` markers plus a file for shortcuts no code line carries. Files are created only when the first entry is needed, and the skill ends with a fixed report.
+- Four config fields in Domain and docs, after `Review standards`: `Invariants`, `Locked decisions`, `Shortcut log`, `Tried already`. A missing field means `none`, so existing configs keep working.
+- shape hands settled terms and hard-to-reverse decisions to domain-docs, and reads the locked decisions and tried-already log first.
+- Prompt hook route `a domain docs change`: words like glossary, decision record, adr, invariant, locked decision and tried already point to `domain-docs`.
+
 ## 0.8.2 (2026-12-09)
 
 - Stop hook: a build session can end its turn to wait for a background subagent. build writes `Background <label>: dispatched` to its ledger before a background dispatch and `Background <label>: returned` when the report arrives; while any label is still out, the hook doesn't refuse. Before, it refused once at every turn that ended while a background subagent ran.
