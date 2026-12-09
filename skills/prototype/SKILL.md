@@ -119,12 +119,12 @@ When no variant wins: `- Winner: none`, `- Why:` gives the reason, and `- Rewrit
 5. Go back: `git switch <starting branch>`, or `git switch --detach <sha>` when it was `detached`. Carried changes come back with you. Leave `prototype/<slug>` in place; the owner may delete it.
 6. Print the answer block, with `Kept on:` filled in, as text in your reply.
 
-Done when `prototype/<slug>` holds the commit with the answer block, the starting branch (or the detached sha) is checked out at the sha from step 2, `git status --porcelain` matches step 2's output (in a fresh session, lists only the `Carried:` paths), the push happened only after a yes, and the answer block is printed in your reply.
+Done when `prototype/<slug>` holds the commit with the answer block, the starting branch (or the detached sha) is checked out at the sha from step 2, `git status --porcelain` matches step 2's output (in a fresh session, lists only the `Carried:` paths), and the push happened only after a yes.
 
 ## 6. Hand off the winner
 
 - **Winner `none`:** print the answer block, or return it to the caller, and stop. Nothing goes to plan.
 - **A caller handed you the question** (shape, or another skill): return the answer block to the caller and stop.
-- **A person asked:** print `Next: planning the rewrite of <winner>.`, then call the Skill tool with `plan`, giving the answer block as the request. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
+- **A person asked:** print `Next: planning the rewrite of <winner>.`, then call the Skill tool with `plan`, giving the answer block as the request, to be quoted whole in the plan's Spec. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
 
-Done when the caller holds the answer block, or the `Next:` line is printed and plan has been called with the block, or the block with `Winner: none` is printed as the last thing.
+Done when the caller holds the answer block, or the `Next:` line is printed and plan has been called with the block, which its Spec quotes, or the block with `Winner: none` is printed as the last thing.
