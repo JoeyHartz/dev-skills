@@ -42,7 +42,7 @@ This phase's own constraints:
     - `<path>: step '<heading text>' has no 'Done when'`
     - `<path>: a model-invoked skill's description starts with 'Use ', saying when to use it`
     - `<path>: a hand-started skill's description is one line of at most 200 characters (<n> now)`
-  - Route row: Kind `a skill change`, Skill `writing-skills`, Words `write a skill, writing a skill, new skill, edit the skill, change the skill, test the skill, tighten the skill, skill description, writing skills`.
+  - Route row: Kind `a skill change`, Skill `writing-skills`, Words `write a skill, writing a skill, write a new skill, edit the skill, tighten the skill, the skill's description, writing skills`.
 - **Data shapes.**
   - The test record, in the commit message body of the commit that adds or changes the skill (written to a file outside the repo and passed with `-F`), and printed as the skill's last output:
     ```
@@ -210,7 +210,7 @@ None: tasks run in order.
 - Consumes: the route table format and `matches` / `silent` helpers.
 - Produces: the `a skill change` row (Names) and AGENTS.md's section (Wording).
 
-- [ ] **Step 1: Failing check.** In `routes()`: `matches "Write a skill for changelog entries" "a skill change" writing-skills`; `matches "Tighten the skill description for ship" "a skill change" writing-skills`; `matches "I have an idea for a new skill" "a skill change" writing-skills`; `matches "The ship skill is broken" "a bug" debugging`; `silent "Call the Skill tool with build" "List the skills in this repo"` (the first is silent by the existing Skill-tool rule; keep it only if it holds today).
+- [ ] **Step 1: Failing check.** In `routes()`: `matches "Write a skill for changelog entries" "a skill change" writing-skills`; `matches "Tighten the skill description for ship" "a skill change" writing-skills`; `matches "I have an idea: write a new skill for releases" "a skill change" writing-skills`; `silent "Add a new skill field to the user profile" "Add skill description to the resume model" "test the skill endpoint" "Let's add a new skill to the character class" "Change the skill level enum"`; `matches "The ship skill is broken" "a bug" debugging`; `silent "Call the Skill tool with build" "List the skills in this repo"` (the first is silent by the existing Skill-tool rule; keep it only if it holds today).
 - [ ] **Step 2: Run** `bash tests/run.sh prompt-route`. Expected: the new `matches` fail.
 - [ ] **Step 3: Implement.** Add the row after `a prototype`. Replace AGENTS.md's "Writing a skill" bullets with the section in Wording.
 - [ ] **Step 4: Run** `bash tests/run.sh` and `python3 scripts/check_skills.py`. Expected: pass.

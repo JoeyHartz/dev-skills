@@ -66,11 +66,6 @@ routes() {
   matches "Try a few layouts for the home page" "a prototype" prototype
   matches "Prototype a new feature for exports" "a prototype" prototype
   matches "The prototype is broken" "a bug" debugging
-  matches "Write a skill for changelog entries" "a skill change" writing-skills
-  matches "Tighten the skill description for ship" "a skill change" writing-skills
-  matches "I have an idea for a new skill" "a skill change" writing-skills
-  matches "The ship skill is broken" "a bug" debugging
-  silent 'Call the Skill tool with `build`' "List the skills in this repo"
   matches "Can you do a mock-up of the settings page" "a prototype" prototype
   matches "Show me a few layouts for the dashboard" "a prototype" prototype
   matches "Check for prototype pollution in the merge helper" "a security audit" security-audit
@@ -80,6 +75,16 @@ routes() {
     "Fix the typo in skills/prototype/SKILL.md" "Add function prototypes to the header file" \
     "Render the mesh as a wireframe" "Implement the mockup from the design file" \
     "Delete the old prototype branch"
+  matches "Write a skill for changelog entries" "a skill change" writing-skills
+  matches "Tighten the skill description for ship" "a skill change" writing-skills
+  matches "I have an idea: write a new skill for releases" "a skill change" writing-skills
+  matches "The ship skill is broken" "a bug" debugging
+  # Skill as a domain term (skill trees, resumes, a skills API) is not a request to write a skill.
+  silent "Add a new skill field to the user profile" "Add skill description to the resume model" "test the skill endpoint" \
+    "Change the skill level enum"
+  # "Let's add" is an idea for shape, not a skill change.
+  matches "Let's add a new skill to the character class" "a new idea" shape
+  silent 'Call the Skill tool with `build`' "List the skills in this repo"
 }
 
 no_match() {
