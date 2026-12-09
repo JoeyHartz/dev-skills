@@ -31,7 +31,7 @@ Never switch branches. Read a prototype winner with `git show '<branch>:<path>'`
 
 6. **Shape.** Call the Skill tool with `shape`, with the deck's path, saying design is the caller and the idea is to make or repair the design system's tokens from the deck. When no one is there to answer, say the owner isn't there. A headless run writes the deck and still calls shape.
 
-**Token source.** An existing one is `existing`, and the deck extends it. With none, propose the format the platform reads and the code already uses for any shared value, at a path the deck proposes (`proposed`); that path is a `To confirm` item.
+**Token source.** An existing one is `existing`, and the deck extends it. With none, propose the format the platform reads and the code already uses for any shared value, at a path the deck proposes (`proposed`). Either way, the path is a `To confirm` item, as token-deck.md's To confirm says.
 
 ## No code yet
 
