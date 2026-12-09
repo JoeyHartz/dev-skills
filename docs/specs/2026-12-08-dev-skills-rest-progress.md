@@ -771,7 +771,7 @@ From the build:
 ## Phase 11: chaining
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #28
 - Status: DONE
 
 ### Shipped
