@@ -17,7 +17,7 @@ Read `.claude/project.md` first: `Languages and frameworks`, `Checks` and the de
 - The switcher never shows in a production build. Gate it on the project's own dev-only check; if there is none, on the switch being present.
 - The skill never picks the winner. The owner picks; when no one can answer, the run stops at the hand-over.
 
-Resuming: when the owner's answer comes for a prototype already built on `prototype/<slug>`, go on from step 4's pick without rebuilding. A fresh session reads the starting branch, its sha and the carried paths from the `Started from:` and `Carried:` lines of the work-in-progress commit (`git log prototype/<slug>`); when they are missing, ask the owner.
+Resuming: when the owner's answer comes for a prototype already built on `prototype/<slug>`, go on from step 4's pick without rebuilding. First `git switch prototype/<slug>` (carried changes come along); when several `prototype/*` branches exist and the owner named none, ask which. A fresh session then reads the starting branch, its sha and the carried paths from the `Started from:` and `Carried:` lines of the work-in-progress commit (`git log prototype/<slug>`); when they are missing, ask the owner.
 
 ## 1. State the question and pick the kind
 
@@ -63,7 +63,7 @@ Every file the prototype creates carries `prototype` in its name and sits next t
 
 Run it once yourself: start it with the project's usual command, or open the file, and see that it loads and each variant renders (for logic, each walkthrough runs to its end). Then stop what you started. Remove any file that run created and that isn't a prototype file (a log, a cache), naming each.
 
-Commit the prototype's own files: `git add -- <each file it created or changed>`, then `git commit` with the message `prototype: <question> (work in progress)` and a body of two lines: `Started from: <branch or "detached"> at <full sha>` and `Carried: <paths | none>`.
+Commit the prototype's own files: `git add -- <each file it created or changed>`, then `git commit --only -m <message> -- <those paths>`, so nothing else in the index goes in. The message is `prototype: <question> (work in progress)` with a body of two lines: `Started from: <branch or "detached"> at <full sha>` and `Carried: <paths | none>`.
 
 Done when the reference's last "Done when" holds, you have the one command, URL or file that opens the prototype, and `git status --porcelain` lists only the carried paths.
 
@@ -87,7 +87,7 @@ When changes were carried in step 2, add one line after it: `Your uncommitted ch
 
 Then stop for the owner's answer. A headless run, with no one to answer, ends here, on `prototype/<slug>`, with the work-in-progress commit.
 
-When the owner asks for changes (a new variant, a mix such as "B's layout with A's header", a missing case in a walkthrough), make them on the branch, keep the header line in step, run it again, commit them the same way, and hand it over again. Repeat until the owner picks a winner or says none wins.
+When the owner asks for changes (a new variant, a mix such as "B's layout with A's header", a missing case in a walkthrough), make them on the branch, keep the header line in step, run it again, commit them the same way (`--only`, prototype paths only), and hand it over again. Repeat until the owner picks a winner or says none wins.
 
 Done when the owner has named a winner, with any parts kept from other variants and their reasons, or said none wins and why; or, in a headless run, the hand-over is the last thing printed.
 
@@ -109,7 +109,7 @@ Prototype answer
 When no variant wins: `- Winner: none`, `- Why:` gives the reason, and `- Rewrite: none`.
 
 1. Stage any prototype file changed since the last commit, by name: `git add -- <paths>`. Never a carried path.
-2. Commit with the message `prototype: <question>`; its body holds the header line, then the answer block. Add `--allow-empty` when nothing changed since the work-in-progress commit. The commit can't hold its own sha, so its `Kept on:` line reads `prototype/<slug>` alone.
+2. Commit with `git commit --only -m <message> -- <those paths>`, or `git commit --allow-empty --only -m <message>` when nothing changed since the last commit. The message is `prototype: <question>`; its body holds the header line, then the answer block. The commit can't hold its own sha, so its `Kept on:` line reads `prototype/<slug>` alone.
 3. Ask: `Push prototype/<slug> to origin so it outlives this session?` Only on yes, run `git push -u origin prototype/<slug>`. Without an answer, it stays local. When the push fails, report git's error in one line, write `local only`, and go on; never retry with force.
 4. Fill in the printed block's `Kept on:` line: the commit's short sha (`git rev-parse --short=7 HEAD`), and `pushed to origin` or `local only`.
 5. Go back: `git switch <starting branch>`, or `git switch --detach <sha>` when it was `detached`. Carried changes come back with you. Leave `prototype/<slug>` in place; the owner may delete it.
@@ -119,7 +119,7 @@ Done when `prototype/<slug>` holds the commit with the answer block, the startin
 ## 6. Hand off the winner
 
 - **Winner `none`:** print the answer block, or return it to the caller, and stop. Nothing goes to plan.
-- **A caller handed you the question** (shape, or another skill): return the answer block to the caller and stop. Shape takes Winner and Why as the owner's decision and puts the `Kept on:` line in the brief beside it.
+- **A caller handed you the question** (shape, or another skill): return the answer block to the caller and stop.
 - **A person asked:** print the answer block, then `Next: planning the rewrite of <winner>.` and call the Skill tool with `plan`, giving the answer block as the request. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
 
 Done when the caller holds the answer block, or plan has been called with it, or the block with `Winner: none` is printed as the last thing.
