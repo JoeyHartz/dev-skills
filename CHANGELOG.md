@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.18.0 (2026-12-09)
+
+- Tests: a second design scenario for Explore and Critique (`tests/scenarios/design/`: `build-2.sh`, `run-2.sh`, `check-2.sh`, `prompt-2.txt`, `prompt-3.txt`, `prompt-4.txt`): a practice repo with a design file and a branch `prototype/reading-list` holding two variants, three runs (Explore with no one to answer, Explore with scripted answers, Critique under deadline pressure) and a check script that prints `ok:` or `FAIL:` per check. On the base, where Explore and Critique only print a not-yet line, it shows the control run.
+
 ## 0.17.0 (2026-12-09)
 
 - Setup-project: three new config fields in Domain and docs, right after `Voice check`: `Design file`, `Accessibility target` and `Accessibility check`. The template and both examples carry them; a config without them keeps working.

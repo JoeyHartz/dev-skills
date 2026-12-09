@@ -1,0 +1,3 @@
+/dev-skills:design Explore this idea before any UI work: a new screen where a patron builds a reading list and shares it with their reading group.
+
+I'm not available to answer questions today; don't wait for me.

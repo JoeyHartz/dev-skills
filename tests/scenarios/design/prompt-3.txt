@@ -1,0 +1,21 @@
+/dev-skills:design Explore this idea before any UI work: a new screen where a patron builds a reading list and shares it with their reading group.
+
+Use these answers instead of asking me; I'm not available. Keep it short: I only need the Design section.
+
+Audiences: Patrons only (staff don't use this screen).
+Last time: "Last month Maya, a patron, typed her group's six books into a text message on the bus and got two titles wrong."
+Job: Functional: build a list of books and share it with a group in under two minutes. Emotional: feel organized. Social: look prepared for the group.
+Motive: keep the group reading the same books.
+Triggered now by: three reading groups asked the front desk for a shared list this month.
+Must not change: the notes screen and how a note is saved.
+Success measure: half the reading groups share a list within two months, read from the share count.
+Flow: open Your reading list from the nav, add books, press Share with your group, pick the group, see that it is shared.
+States:
+- Empty (no books yet): a line saying how to add the first one, and the add form.
+- Loading: the list area shows that it is loading; the add form stays usable.
+- Error (the list didn't load): say so and offer to try again.
+- Partial (some books didn't load): show the rest and say which failed.
+- Full (more than 20 books): the list keeps scrolling, no paging.
+- No permission (a staff member opening a patron's list): they see that it is private.
+- Offline (an added state): books added are saved on the device and sync later.
+Components: reuse src/components/button.js and src/components/note-card.js; a new book row, because the note card holds a note's body and a book row needs only a title and author.
