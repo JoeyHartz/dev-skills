@@ -21,6 +21,8 @@ prompt="$(json_string prompt)" || exit 0
 # The user already chose a skill (a slash command) or named the Skill tool.
 trimmed="${prompt#"${prompt%%[![:space:]]*}"}"
 case "$trimmed" in /*) exit 0 ;; esac
+# A background subagent's report arrives as a prompt; routing its words adds a hint to every report.
+case "$trimmed" in "<task-notification>"*) exit 0 ;; esac
 case "$prompt" in *"Skill tool"*) exit 0 ;; esac
 
 # Matching is byte-wise (lib.sh sets LC_ALL=C); the letters a-z are the only ones that join a word.

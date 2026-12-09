@@ -2,6 +2,12 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.7.1 (2026-12-09)
+
+- `run-phases.sh`: a retro that stops after the last phase no longer says to carry on from a phase that doesn't exist; it says nothing is left to run.
+- Prompt hook: a background subagent's report no longer gets a "reads like a bug" or "new idea" hint.
+- retro: resuming an open retro pull request stops when the session must push to another named branch; the stop when a check also fails on the default branch prints the "For dev-skills" list and outside comments, and names the branch to return to; every line of a quoted outside comment stays in its quote; lesson lines keep their one-line shape.
+
 ## 0.7.0 (2026-12-08)
 
 - retro skill (`/dev-skills:retro [<pr>]`, started by hand): reads a merged pull request's comments, review findings, ledger, progress log and fix rounds, and turns each lesson into the cheapest change that stops it happening again: a check, a review standard, a house rule, a skill step or a pointer. It makes at most five changes, proposes them as a new pull request through ship, and lists CI, branch protection and merge-rule proposals for the owner instead of changing them.

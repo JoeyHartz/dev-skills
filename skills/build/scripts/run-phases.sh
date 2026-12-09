@@ -168,7 +168,10 @@ run_retro() {
   local rargs=(-p "$(retro_prompt_for "$n" "$name" "$pr")" --permission-mode "$mode" -n "Retro after phase $n: $name")
   [ -z "$model" ] || rargs+=(--model "$model")
   [ ${#extra[@]} -eq 0 ] || rargs+=("${extra[@]}")
-  local stop="Stopping. Finish the retro by hand (/dev-skills:retro $pr), then run this script again to carry on from phase $((n + 1))."
+  # After the last phase there is no phase to carry on from.
+  local next=", then run this script again to carry on from phase $((n + 1))."
+  [ "$n" -lt "$to" ] || next=". Phase $n was the last; nothing is left to run."
+  local stop="Stopping. Finish the retro by hand (/dev-skills:retro $pr)$next"
 
   if [ -n "$(git status --porcelain)" ]; then
     say "The working tree has uncommitted changes before the retro after phase $n. Commit or stash them, then run this script again."
@@ -204,7 +207,7 @@ run_retro() {
       ;;
     # Every proposal waits for the owner: running the retro again would only stop again.
     "STATUS: NEEDS_OWNER retro of pull request #"*)
-      say "Stopping. The retro after phase $n left proposals for you; read them in $out, act on them, then run this script again to carry on from phase $((n + 1))."
+      say "Stopping. The retro after phase $n left proposals for you; read them in $out, act on them$next"
       exit 2
       ;;
   esac
@@ -212,7 +215,7 @@ run_retro() {
   # again would open a second one.
   local re='pull request #([0-9]+)'
   if [[ $status =~ $re ]] && [ "${BASH_REMATCH[1]}" != "$pr" ]; then
-    say "Stopping. The retro's pull request #${BASH_REMATCH[1]} needs you. Merge or close it, then run this script again to carry on from phase $((n + 1))."
+    say "Stopping. The retro's pull request #${BASH_REMATCH[1]} needs you. Merge or close it$next"
     exit 2
   fi
   say "$stop"

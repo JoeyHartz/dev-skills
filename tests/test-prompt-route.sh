@@ -47,6 +47,11 @@ routes() {
 no_match() {
   silent "the errors page" "debug the bugfix-branch script" \
     "/dev-skills:plan phase 3" "  /review" 'Call the Skill tool with `plan`' ""
+  # A background subagent's report arrives as a prompt; its words are the subagent's, not a request.
+  silent "<task-notification>
+<status>completed</status>
+<result>Fixed the failing test; found a bug in the parser.</result>
+</task-notification>"
   check_eq "silent: missing field" "0|" "$(route_raw '{"other":"broken"}')"
   check_eq "silent: invalid JSON" "0|" "$(route_raw 'not json {{')"
   check_eq "silent: empty input" "0|" "$(route_raw '')"

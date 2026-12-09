@@ -388,6 +388,28 @@ to_option() {
   check_contains "--to 1: says it's done" "Done: phases 1 to 1." "$out"
 }
 
+retro_stops_after_last_phase() {
+  new_case retrolast
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
+  echo 'STATUS: BLOCKED retro: something' > "$STUB_DIR/claude.2.out"
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.3.out"
+  echo 'STATUS: NEEDS_OWNER retro of pull request #11: 1 proposals wait for the owner, listed above' > "$STUB_DIR/claude.4.out"
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.5.out"
+  echo 'STATUS: NEEDS_OWNER pull request #21 is ready' > "$STUB_DIR/claude.6.out"
+  echo MERGED > "$STUB_DIR/gh.pull-11"
+  local all=""
+  run_phases "$work" "$brief" --to 1 --poll 0; all="$all$out"
+  check_contains "retro stopped after the last phase: finish by hand, nothing after" \
+    "Finish the retro by hand (/dev-skills:retro 11). Phase 1 was the last; nothing is left to run." "$out"
+  run_phases "$work" "$brief" --to 1 --poll 0; all="$all$out"
+  check_contains "retro proposals after the last phase: nothing after" \
+    "act on them. Phase 1 was the last; nothing is left to run." "$out"
+  run_phases "$work" "$brief" --to 1 --poll 0; all="$all$out"
+  check_contains "retro pull request after the last phase: nothing after" \
+    "Merge or close it. Phase 1 was the last; nothing is left to run." "$out"
+  check_not_contains "retro stopped after the last phase: no phase past the last" "carry on from phase 2" "$all"
+}
+
 # gh_missing: a PATH with every command but gh, so the check can't find a real gh either.
 gh_missing() {
   new_case nogh
@@ -443,4 +465,5 @@ dry_run_names_retro
 to_option
 gh_missing
 last_status_wins
+retro_stops_after_last_phase
 t_done
