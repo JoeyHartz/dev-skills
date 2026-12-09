@@ -17,7 +17,14 @@ Skip:
 - tests and their fixtures;
 - docs and specs.
 
-For a prototype's provisional values, read the winning variant's files on its branch, never switching to it. The variant's files are the ones the caller names; else the files the prototype's commits changed, `git diff --name-only '<current branch>'...'<branch>'`, keeping only the winning variant's where the file names or the prototype's header line tell the variants apart. Read each with `git show '<branch>:<path>'`, the branch in single quotes, and write its places as `'<branch>':<path>:<line>`, as the file reads on that branch. Inventory the current branch's tracked files too, their places written `<path>:<line>`.
+For a prototype's provisional values, read the winning variant's files on its branch, never switching to it. The variant's files are the ones the caller names. Else:
+
+1. List the files the prototype's commits changed: `git diff --name-only '<base>'...'<branch>'`. `<base>` is the current branch step 1 noted; with a detached HEAD, the sha on the `Started from:` line of the prototype's work-in-progress commit (`git log '<branch>'`), else `HEAD`.
+2. Drop the switcher bar's files and every file the prototype's header line marks as its own scaffolding: their styling is throwaway.
+3. Keep the winning variant's files, where the file names or the header line tell the variants apart. From a host page the variants share, keep only the changed lines the winning variant uses.
+4. When nothing tells the variants apart, ask the owner, in shape's format, with a recommended answer from the facts: `❓ Which files on '<branch>' are the winning variant's?` Write no deck and call no shape until it is answered. With no one to answer, put the question under `For the owner:` and go to the report.
+
+Read each with `git show '<branch>:<path>'`, the branch in single quotes, and write its places as `'<branch>':<path>:<line>`, as the file reads on that branch. Inventory the current branch's tracked files too, their places written `<path>:<line>`.
 
 Find each place with `grep -n`, so its line number is the file's own.
 
@@ -65,9 +72,9 @@ The group's canonical value is the most used. On a tie, it is the one a token al
 
 Check drift when the start is `a system with gaps or drift`, and for a prototype's provisional values when a token source exists. Read every token's value in each theme the source defines. Then sort each found value:
 
-- equal to a token's value in every theme: `### Hard-coded values that match a token`, with that token;
-- equal to a token's value in some themes only: `### Hard-coded values that match a token`, its Token to use cell reading `<token> (<the themes it matches>) only`, and a To confirm item asking what the place should use in the other themes, with a recommended answer from the tokens the source holds;
+- equal to a token's value in every theme the place applies in (a value inside a theme-only block, such as a dark-mode media query, applies in that theme alone): `### Hard-coded values that match a token`, with that token;
+- equal to a token's value in some of the themes the place applies in: `### Hard-coded values that match a token`, its Token to use cell reading `<token> (<the themes it matches>) only`, and a To confirm item asking what the place should use in the other themes, with a recommended answer from the tokens the source holds;
 - a near-duplicate of a token's value: `### Near-duplicates of a token`, with the nearest token and its value;
 - matching no token, near or equal: the tier tables, as a proposed new token.
 
-A token that no tracked file references, outside the source and the files Where to look skips (docs and specs, earlier decks among them), goes under `### Tokens nobody uses`, with the line that defines it.
+A token is used when a tracked file references it, outside the source and the files Where to look skips (docs and specs, earlier decks among them), or when another token in the source that is itself used references it. A token that isn't used goes under `### Tokens nobody uses`, with the line that defines it.

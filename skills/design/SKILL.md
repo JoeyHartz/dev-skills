@@ -116,7 +116,7 @@ Read [references/system.md](references/system.md) and follow it. It gives the fo
 3. Write the deck only, at the path token-deck.md gives, in its shape: copy its headings, lines and paragraph exactly.
 4. Call shape on the deck, as system.md's Shape step says, even with no one to answer. Put shape's open questions, uncommitted files and next step under `For the owner:` inside the report block.
 
-Done when the deck is written with shape called on it, or system.md's nothing-to-change, phase 4 or unanswered line is ready for the report; and `git status` shows no changed file but the deck.
+Done when the deck is written with shape called on it, or a line or question that leaves no deck, as system.md's Done when lists, is ready for the report; and `git status` shows no changed file but the deck.
 
 ## 6. Report and commit
 

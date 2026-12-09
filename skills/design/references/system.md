@@ -24,7 +24,7 @@ Never switch branches. Read a prototype winner with `git show '<branch>:<path>'`
 1. **Inventory.** List every place as [inventory.md](inventory.md) says: where to look, what counts, what never counts, same value and near-duplicates.
 2. **Drift.** For `a system with gaps or drift`, and for a prototype's provisional values when a token source exists, sort each found value as inventory.md's Drift says.
 3. **Tiers.** Group what's left into Raw values, Roles and Component tokens, as [token-deck.md](token-deck.md)'s The tiers says. Every place lands on exactly one row.
-4. **To confirm.** List each near-duplicate group, the naming scheme, a proposed token source's path, and each name or role you're unsure of, each with its recommended answer, as token-deck.md's Filling it in says. A `frontend-design` skill listed in the session may inform these recommended answers; it adds no rule.
+4. **To confirm.** List the decisions token-deck.md's Filling it in names under To confirm, each with its recommended answer. A `frontend-design` skill listed in the session may inform these recommended answers; it adds no rule.
 5. **Deck.** Write the deck at the path and in the shape token-deck.md gives. **Nothing to change:** when the inventory finds no value written out and drift finds no token nobody uses, write no deck, call no shape, and put this line under `For the owner:`, copied exactly with its slot filled in:
 
    `Every value in <scope> already uses a token; no token deck needed.`
@@ -66,4 +66,4 @@ A deck path already taken gets token-deck.md's earlier-deck line.
 
 ## Done when
 
-The deck is written at its path with shape called on it; or the nothing-to-change line, the phase 4 line, or the question and its unanswered line are ready for the report; and `git status` shows no changed file but the deck.
+The deck is written at its path with shape called on it; or the nothing-to-change line, the phase 4 line, the adopt-or-build question and its unanswered line, or inventory.md's question about the winning variant's files is ready for the report; and `git status` shows no changed file but the deck.
