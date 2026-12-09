@@ -462,7 +462,7 @@ From the build:
 ## Phase 7: living-docs
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #18 (https://github.com/JoeyHartz/dev-skills/pull/18)
 - Status: DONE
 
 ### Shipped
