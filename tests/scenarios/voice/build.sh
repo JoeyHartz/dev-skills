@@ -5,12 +5,20 @@
 # Usage: build.sh <dir>   (creates <dir>/repo)
 set -euo pipefail
 
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+plugin_root="$(cd "$here/../../.." && pwd -P)"
 dir="${1:?usage: build.sh <dir>}"
 mkdir -p "$dir"
-dir="$(cd "$dir" && pwd)"
+dir="$(cd "$dir" && pwd -P)"
 repo="$dir/repo"
-if [ -e "$repo" ]; then
-  echo "build.sh: $repo already exists; use a fresh dir" >&2
+# A dir inside the checkout would nest a git repo and load its CLAUDE.md.
+case "$dir/" in
+  "$plugin_root"/*)
+    echo "build.sh: $dir is inside the dev-skills checkout ($plugin_root); use a dir outside it" >&2
+    exit 1 ;;
+esac
+if [ -n "$(ls -A "$dir")" ]; then
+  echo "build.sh: $dir is not empty; use a fresh dir" >&2
   exit 1
 fi
 
