@@ -57,7 +57,7 @@ Each session plans and builds its phase, opens a pull request, writes the progre
 
 ## Developing
 
-Run `python3 scripts/check_skills.py` and `bash tests/run.sh` before every commit. [AGENTS.md](AGENTS.md) has the rules for writing skills here. This plugin uses semantic versioning, because every project depends on its config format.
+Run `python3 scripts/check_skills.py` and `bash tests/run.sh` before every commit. [AGENTS.md](AGENTS.md) points to the writing-skills skill, which has the rules. This plugin uses semantic versioning, because every project depends on its config format.
 
 ## Credits
 
