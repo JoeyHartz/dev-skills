@@ -14,6 +14,8 @@ Checks:
 - every "Skill tool with `name`" call names a skill in skills/
 - no skill command puts a placeholder inside a double-quoted -m/--message: the session fills it with
   someone's words, and backticks or $( ) in them run in the shell
+- no skill's git command puts a branch placeholder in double quotes: git allows $( ) and backticks
+  in a branch name, and double quotes still run them; single quotes never do
 - plugin.json and marketplace.json parse and carry the same version
 - hook scripts and skill scripts pass `bash -n`
 """
@@ -34,6 +36,7 @@ WHEN_TO_USE = re.compile(r"^Use (when|before|after) ")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 SKILL_CALL = re.compile(r"Skill tool with `([a-z0-9-]+)`")
 QUOTED_PLACEHOLDER = re.compile(r'(?:\s-m|--message)[ =]"[^"\n]*<[^>"\n]+>[^"\n]*"')
+QUOTED_BRANCH = re.compile(r'`git [^`\n]*"[^"`\n]*<[^>"`\n]*branch[^>"`\n]*>[^"`\n]*"')
 
 
 def frontmatter(text):
@@ -122,6 +125,11 @@ def check_skills(problems):
                     problems.append(
                         f"{md.relative_to(ROOT)}:{number}: placeholder inside a double-quoted -m; write the "
                         "message to a file outside the repo and pass -F <message file>, or single-quote a fixed value such as a date or sha"
+                    )
+                if QUOTED_BRANCH.search(line):
+                    problems.append(
+                        f"{md.relative_to(ROOT)}:{number}: branch placeholder inside double quotes in a git command; "
+                        "write '<branch>' in single quotes, with each ' in the name written as '\\''"
                     )
             for target in LINK.findall(md.read_text(encoding="utf-8")):
                 if "://" in target or target.startswith("mailto:"):

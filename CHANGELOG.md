@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- `scripts/check_skills.py` flags a skill's git command that puts a branch placeholder in double quotes, such as `git show "<branch>:<path>"`: git allows `$(...)` and backticks in a branch name, and double quotes still run them. The fix is single quotes, `'<branch>'`.
+
 ## 0.18.0 (2026-12-09)
 
 - Design: Critique runs (step 4), and the report step is now step 5. It sets the context first (the user, the job, where in the flow), then looks: with a browser the session can drive, screenshots of each variant or the built screen at each viewport and in each theme the design file lists, saved in a scratch folder outside the repository, with a first-impression pass and a keyboard pass; with none, `- Seen: none: no browser in this session`. It never switches branches: a variant off the working tree is served from a detached worktree in the scratch folder, a prototype's variants are opened through its switch, and a worktree Critique adds is removed on every path. Its block, `Critique round <n>:`, holds Context, at least three things that work, findings ranked P0 to P3 (what's wrong, the rule it breaks as a design-file rule, a Nielsen heuristic or a WCAG 2.2 criterion with number and level, why it matters to that user, the fix), the root cause, an Unproven list for every visual or interaction claim no screenshot or run showed, and the questions for the owner, ending on `❓ Which variant wins? You can also take parts from several.` with a recommended answer; the owner picks. Wording goes to the voice skill's Audit. A new reference, `critique.md`, holds the rules and the block. Three new hard limits: no screenshot in the repository, no unseen claim as fact, never pick the winner.
