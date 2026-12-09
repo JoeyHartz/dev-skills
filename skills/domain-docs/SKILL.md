@@ -47,7 +47,7 @@ Add only terms specific to this project, defined by what they are, with no imple
 
 - Already defined with the same meaning: no change.
 - Already defined with a different meaning: stop and ask the owner which wins, or split it into two terms. Put the question under `For the owner:` and leave the entry as it is until they answer.
-- A synonym of an existing term: use the existing term, and add the synonym to its `_Avoid_` list (or the project's own equivalent).
+- A synonym of an existing term: use the existing term, and add the synonym to its `_Avoid_` list (or the project's own place for other words for the same thing). A field such as "Not to be confused with" lists different things, so a synonym written there must say it is the same thing, such as `Reservation (same thing; say Booking)`.
 - A rename: the new word becomes the term; move the old word to its `_Avoid_`, and change the definitions that bold the old term.
 
 Use the glossary's own entry shape. With no glossary yet, create it as step 1 says.
