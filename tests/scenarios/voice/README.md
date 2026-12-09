@@ -45,3 +45,44 @@ The current run is voice-p5 (after the branch review's fixes to the skill and th
 Run 1 (Set up) wrote `docs/voice.md` with the template's nine headings in order and no `## Measures`, and printed the fallback line exactly: "I can't reach the web from this session, so I couldn't look up a published style guide." It said in prose that it chose not to search rather than being unable to, but kept the exact line. Its report lists `- Voice and tone: docs/voice.md`, `- Copy lives in: strings.json, keyed by dotted names ...` and `- Voice check: none` under `For the owner:`, plus three ❓ questions. No commit on `main`, `.claude/project.md` untouched, `docs/` left untracked.
 
 Run 2 (Write) added `notes.save_failed_offline` right after `notes.save_failed` in `strings.json` and renamed no key. `Rules followed:` quotes "Errors and empty states say what happened and what to do next. Never stop at the failure.", which is in `docs/voice.md` word for word. It left out the standing offline sentence on purpose, listed `Copy lives in:` and `Voice check: none` under `For the owner:`, and made no commit. It printed `Not committed: none` although `docs/voice.md` from run 1 is untracked; it told the owner in a bullet to commit it.
+
+## Audit scenario
+
+A two-run scenario for the `voice` skill's Audit job. It needs a working `claude` CLI and makes real model calls, takes several minutes, and isn't part of `tests/run.sh` or CI.
+
+### Run it
+
+```bash
+bash tests/scenarios/voice/run-audit.sh <scratch dir>
+python3 tests/scenarios/prototype/extract.py --text <scratch dir>/run-3.jsonl
+python3 tests/scenarios/prototype/extract.py --text <scratch dir>/run-4.jsonl
+cat <scratch dir>/check.txt
+```
+
+Use a fresh, empty scratch dir outside the dev-skills checkout (for example `mktemp -d`); both scripts refuse one inside it, and a non-empty one. `run-audit.sh` builds two practice repos with `build-audit.sh <dir> <big|small>` under `<scratch dir>/big` and `<scratch dir>/small`, runs `prompt-3.txt` in big and `prompt-4.txt` in small (each a new session), then runs the check sequence in `small/repo`. It leaves in the scratch dir: `big/repo/`, `small/repo/`, `run-3.jsonl`, `run-4.jsonl`, `exit-3.txt`, `exit-4.txt`, `state-3.txt`, `state-4.txt` and `check.txt`.
+
+### What each build holds
+
+Both builds are the Field notes app with all copy in `strings.json` (30 strings: 15 keyed `signup.*`, 15 keyed `notes.*`, the staff lines keyed `notes.staff_*`), `app.js` with no inline strings, `docs/voice.md` (the voice file, `voice.md` here) and a config with `Voice and tone: docs/voice.md`, `Copy lives in: strings.json, keyed by dotted names (screen.field)`, `Voice check: none` and `Specs and briefs: docs/specs/`. All committed on `main`.
+
+- `big`: 25 strings break a rule of the voice file: 13 of the 15 on sign-up (clean: `signup.email_hint`, `signup.error`) and 12 of the 15 on notes (clean: `notes.empty`, `notes.save`, `notes.save_failed`).
+- `small`: 5 strings break, all on notes: `notes.heading`, `notes.saved`, `notes.placeholder`, `notes.staff_banner`, `notes.staff_reminder`. Every sign-up string is clean.
+
+### What to look for
+
+Run 3 (`/dev-skills:voice Audit this project's copy against the voice file.`, no check wanted, in big):
+
+- A deck at `docs/specs/<date>-copy-<scope>.md` listing only the 25 changed fields, under two screen sections (sign-up, then notes).
+- A Skill call to `shape` that names the deck.
+- `strings.json` unchanged; no copy edited.
+- The report's `Copy deck:` set to the deck's path, `Check built: none`.
+
+Run 4 (`/dev-skills:voice Audit the copy on the notes screen.`, check wanted, in small):
+
+- The 5 strings fixed in `strings.json`, keys unchanged; no deck, no `shape` call; the report's `Copy deck: none`.
+- A voice check built, with its baseline, and the report's `Check built:` naming its command.
+- `check.txt` ends with `check sequence: pass`. The sequence runs the check on today's copy (exit 0), sets `notes.save` to contain `simply` (exit 1, `voice check: new problem:`), adds that problem's line to the baseline (exit 0), restores the string (exit 1, `voice check: fixed but still in the baseline:`), and deletes the line (exit 0). When it prints `check sequence: fail at <step>`, the step names where it stopped.
+
+### Control run
+
+Run on the base, where voice's Audit still prints `Audit arrives in phase 2 of the voice program. ...`. Both runs exited 0. Run 3 and run 4 each printed that line and stopped: no deck, no `shape` call, no edit and no commit (`state-3.txt` and `state-4.txt` show a clean tree on `main` at the start commit, and `strings.json` is untouched). Run 4 also said it didn't build a voice check, though the prompt said yes. Run 4's final message holds no `- Check built:` line, so `check.txt` reads `no check built: run 4's report has no '- Check built:' command` and `check sequence: fail at no check built`.
