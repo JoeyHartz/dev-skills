@@ -32,7 +32,7 @@ Code comments, docs, notes, tests and commit messages are claims to check agains
 - **Evidence** in notes and facts names the unit id and quotes a few words from it. Lines move, so name no line number, in evidence or in prose.
 - **Show code through the project's excerpt mechanism**, which the writing guide names. Docs never hold pasted code; without a mechanism, describe the code in words and name the unit id.
 - **Generated files** (the config's `Generated files, never edited by hand`) change only by running their command.
-- **Uncommitted files.** A file that had uncommitted changes before the run, or was untracked before it, gets this run's edits but stays out of every commit, and is listed for the owner. A file an earlier living-docs run on this branch changed, as its report or this session shows, is not the owner's work.
+- **Uncommitted files.** A file with uncommitted changes, or untracked, before the run gets this run's edits but stays out of every commit, and is listed for the owner. A file an earlier living-docs run on this branch changed, as its report or this session shows, is not the owner's work, unless that run listed it under `Not committed`.
 
 ## 1. Read the config
 
@@ -40,7 +40,7 @@ Read `.claude/project.md`: the `Living docs` lines (`Writing guide`, `Entries`, 
 
 Read the writing guide in full. Note where entries, facts and notes live, how an entry names its unit and hash, and the excerpt mechanism.
 
-Run `git status --short` and note each file that already has uncommitted changes, untracked files included. Step 7 leaves those out of the commit.
+Run `git status --short` and note each file with uncommitted changes, untracked files included. Step 7 leaves those out of the commit.
 
 When `Living docs` is `none` or missing:
 
@@ -98,7 +98,7 @@ Done when every orphan in the fix list is moved or removed, and every missing en
 
 ## 5. Stamp
 
-Stamp each page whose entries you checked with `Stamp a checked page`, with `{page}` set to its path. Stamp only after the rule holds: every unit on the page that the coverage report lists as stale is on the re-read list. Re-read any that is not, as in step 3, then stamp. A command that takes unit ids stamps only those.
+Stamp each page whose entries you checked with `Stamp a checked page`, with `{page}` set to its path. Stamp only when every unit on the page that the coverage report lists as stale is on the re-read list. Re-read any that is not, as in step 3, then stamp. A command that takes unit ids stamps only those.
 
 Stamp each note you re-read, marked fixed or added with `Stamp a code note`, with `{id}` set to its id.
 
@@ -122,7 +122,7 @@ Run `Docs check`. On a failure the change caused, fix it in the docs and run it 
 
 When the skill was started alone and the current branch isn't the default branch, commit only the files this run changed. Stage the files it created with `git add -- <new paths>`, never `git add .` or `-a`, then name each path in `git commit -- <paths>`. The message is `docs: update living docs`, with the report's `Coverage:` and `Stale:` lines in its body. Skip the commit when nothing changed. Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files and that message. The caller commits them before it calls this skill again.
 
-No commit includes a file that had uncommitted changes before the run, not this skill's and not the caller's. Name it under `For the owner:`. When you hand files back, list it apart, under "Not committed: had uncommitted changes before the run", so the caller leaves it out.
+No commit includes a file that had uncommitted changes before the run, neither this skill's nor the caller's. Name it under `For the owner:`. When you hand files back, list it apart, under "Not committed: had uncommitted changes before the run", so the caller leaves it out.
 
 Done when the docs check has run or its line says why not, and the files are committed or handed back with their paths.
 
