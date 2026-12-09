@@ -89,7 +89,9 @@ The hand-over is the last thing in your reply. Anything else you must say, such 
 
 Then stop for the owner's answer. A headless run, with no one to answer, ends here, on `prototype/<slug>`, with the work-in-progress commit.
 
-When the owner asks for changes (a new variant, a mix such as "B's layout with A's header", a missing case in a walkthrough), make them on the branch, keep the header line in step, run it again, commit them the same way (`--only`, prototype paths only), and hand it over again. Repeat until the owner picks a winner or says none wins.
+When the owner names a winner, even with parts from others ("B wins, keep A's header"), that is the pick: go to step 5. Build a mix only when the owner asks to see it first.
+
+When the owner asks for changes (a new variant, a mix the owner asks to see, a missing case in a walkthrough), make them on the branch, keep the header line in step, run it again, commit them the same way (`--only`, prototype paths only), and hand it over again. Repeat until the owner picks a winner or says none wins.
 
 Done when the owner has named a winner, with any parts kept from other variants and their reasons, or said none wins and why; or, in a headless run, the hand-over is the last thing printed.
 
@@ -115,15 +117,14 @@ When no variant wins: `- Winner: none`, `- Why:` gives the reason, and `- Rewrit
 3. Ask: `Push prototype/<slug> to origin so it outlives this session?` Only on yes, run `git push -u origin prototype/<slug>`. Without an answer, it stays local. When the push fails, report git's error in one line, write `local only`, and go on; never retry with force.
 4. Fill in the printed block's `Kept on:` line: the commit's short sha (`git rev-parse --short=7 HEAD`), and `pushed to origin` or `local only`.
 5. Go back: `git switch <starting branch>`, or `git switch --detach <sha>` when it was `detached`. Carried changes come back with you. Leave `prototype/<slug>` in place; the owner may delete it.
+6. Print the answer block, with `Kept on:` filled in, as text in your reply.
 
-Done when `prototype/<slug>` holds the commit with the answer block, the starting branch (or the detached sha) is checked out at the sha from step 2, `git status --porcelain` matches step 2's output (in a fresh session, lists only the `Carried:` paths), and the push happened only after a yes.
+Done when `prototype/<slug>` holds the commit with the answer block, the starting branch (or the detached sha) is checked out at the sha from step 2, `git status --porcelain` matches step 2's output (in a fresh session, lists only the `Carried:` paths), the push happened only after a yes, and the answer block is printed in your reply.
 
 ## 6. Hand off the winner
 
 - **Winner `none`:** print the answer block, or return it to the caller, and stop. Nothing goes to plan.
 - **A caller handed you the question** (shape, or another skill): return the answer block to the caller and stop.
-- **A person asked:**
-  1. Write, as text in your reply, the answer block with its `Kept on:` line filled in, then `Next: planning the rewrite of <winner>.` The owner reads only your text, never the commit or a tool's input, so a block passed only to plan goes unseen.
-  2. Then, in the same turn, call the Skill tool with `plan`, giving the answer block as the request. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
+- **A person asked:** print `Next: planning the rewrite of <winner>.`, then call the Skill tool with `plan`, giving the answer block as the request. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
 
-Done when the caller holds the answer block, or your text shows the block and the `Next:` line before plan is called with the block, or the block with `Winner: none` is printed as the last thing.
+Done when the caller holds the answer block, or the `Next:` line is printed and plan has been called with the block, or the block with `Winner: none` is printed as the last thing.
