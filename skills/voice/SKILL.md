@@ -19,7 +19,7 @@ Read `.claude/project.md` first, its Domain and docs section: `Voice and tone` n
 
 ## 1. Pick the job
 
-Run `git status --short` and note each file that already has uncommitted changes. Step 4 leaves those out of the commit.
+Run `git status --short` and note each file with uncommitted changes that were already there when the session began. Edits made earlier in this session, by any skill or task, don't count: they are the session's own work. Step 4 leaves the noted files out of the commit.
 
 Pick the job from the request:
 
@@ -50,15 +50,15 @@ Answers in the prompt, or passed on by a caller, count as the owner's: use them 
 
 When you can't look up the organization's published style guide, print the interview's fallback line that fits, copied exactly, even when the owner already named a guide: the first when the session has no web search or fetch tool, or the search was refused or failed; the second only after a search ran and found none. An owner who says their guide isn't online doesn't make the second line true.
 
-**Which file.** When the facts search found an existing voice or style guide (at the config's `Voice and tone` path, at `docs/voice.md`, or named like a voice, tone, style or copy guide), that is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. Otherwise write a new file at the config's `Voice and tone` path; when that is `none` or missing, at `docs/voice.md`.
+**Which file.** An existing guide to the words people read (voice, tone, copy, UI text or content style) is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. A file at the config's `Voice and tone` path or at `docs/voice.md` is that guide. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer; a guide to code style is never one. When the adopted file's path isn't the config's `Voice and tone`, propose that line under `For the owner:`. Otherwise write a new file at the config's `Voice and tone` path; when that is `none` or missing, at `docs/voice.md`.
 
 Use [references/voice-file-template.md](references/voice-file-template.md): every heading, in its order, with its tables. Write only what the owner answered, the default rules they kept, and the facts you found; a question no answer covers goes under `For the owner:` with its recommended answer, not into the file. A section the owner has nothing for holds the line `None yet.` Write `## Measures` only when the owner asked for measures. [references/example-voice-file.md](references/example-voice-file.md) shows a filled one: copy its structure, never its rules.
 
 Set up writes the voice file only; it changes no copy. When existing copy breaks the new rules, say under `For the owner:` that revising it is Audit's job, which arrives in phase 2 of the voice program; never offer Write for it.
 
-Once the voice file is written, Set up's report lists these lines under `For the owner:`, each written in full:
+Set up's report lists these lines under `For the owner:`, each written in full, whether or not a file was written:
 
-- `- Voice and tone: <path>`, when the config doesn't already name that path.
+- `- Voice and tone: <path>`, only once the voice file exists, and when the config doesn't already name that path.
 - `- Copy lives in: <the value you found>`, when the config lacks the field.
 - `- Voice check: none`, when the config lacks the field.
 
@@ -98,7 +98,7 @@ Voice:
 - Voice file: <path> (<written | updated | read>), or none (default rules), or none (not written yet)
 - Changed: <each string written or changed, as file and key, or none>
 - Rules followed: <for each string: "<the string>" follows "<the rule, quoted from the voice file or the default rules>", or none>
-- Not committed: <files this run edited that had uncommitted changes before the run, or none>
+- Not committed: <files this run edited that had uncommitted changes from before the session, or none>
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
@@ -111,6 +111,6 @@ Commit when you were started alone and the current branch isn't the default bran
 
 Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files in the reply above the report.
 
-A file this run edits that had uncommitted changes before the run still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line. When a caller started you, a file the caller changed earlier in the same session is its own work, not uncommitted changes from before the run: leave it off `Not committed:`, and the caller commits it.
+A file this run edits that had uncommitted changes from before the session (step 1's noted files) still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line. Edits made earlier in the same session, by any skill or task, are the session's own work, not the owner's uncommitted changes: leave them off `Not committed:`; the session or the caller commits them.
 
 Done when the report is printed last, and the changed files are committed or named for the caller or the owner.
