@@ -66,6 +66,15 @@ routes() {
   matches "Try a few layouts for the home page" "a prototype" prototype
   matches "Prototype a new feature for exports" "a prototype" prototype
   matches "The prototype is broken" "a bug" debugging
+  matches "Can you do a mock-up of the settings page" "a prototype" prototype
+  matches "Show me a few layouts for the dashboard" "a prototype" prototype
+  matches "Check for prototype pollution in the merge helper" "a security audit" security-audit
+  # Code talk about prototypes, mocks and layouts is not a request for a prototype.
+  silent "Add a method to Array.prototype" "Fix the prototype chain lookup in the serializer" \
+    "Mock up the API responses in the unit test" "Add layout options to the chart config" \
+    "Fix the typo in skills/prototype/SKILL.md" "Add function prototypes to the header file" \
+    "Render the mesh as a wireframe" "Implement the mockup from the design file" \
+    "Delete the old prototype branch"
 }
 
 no_match() {
