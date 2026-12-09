@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.15.0 (2026-12-09)
+
+- Voice: `skills/voice/references/` gains the voice file template, a filled example from another project, and the default copy rules used when a project has no voice file.
+
 ## 0.14.1 (2026-12-09)
 
 - Verify: an input you checked by hand that the tests don't cover (a reported bug's input, a space, a leading dash, a `%`) becomes a case in the project's test command before the report, or is listed under `Not run:` as not locked by a test when the project has no test command that can hold it. A request for a small diff doesn't leave the case out.
