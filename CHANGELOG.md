@@ -8,6 +8,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - Review standards: a shell command puts a value from the repo, the owner or another tool in single quotes, or passes it through a file or stdin.
 - Review standards: a step that starts a server, a worktree or other leftover clears an earlier run's first and removes its own on every path.
 - Review standards: a rule a skill's reference holds is stated in full only there; SKILL.md points to it.
+- Config: Stack notes say cloud sessions have Chromium and Playwright, so a scenario can give a nested run a browser.
 
 ## 0.18.0 (2026-12-09)
 
