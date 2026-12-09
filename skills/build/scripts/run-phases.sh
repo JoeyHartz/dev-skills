@@ -7,7 +7,11 @@
 # retro either proposes nothing ("STATUS: DONE pr=none") or opens a pull request,
 # which this script waits for too. Then it pulls the default branch and starts the
 # next phase. Any other status, a missing status, or a closed pull request stops the run.
+# Brief parsing and the session prompts come from program.sh, which next-step.sh shares.
 set -euo pipefail
+
+# shellcheck source=program.sh
+source "$(dirname "${BASH_SOURCE[0]}")/program.sh" 2>/dev/null || { echo "run-phases: can't read program.sh" >&2; exit 66; }
 
 usage() {
   cat <<'EOF'
@@ -61,37 +65,14 @@ done
 
 say() { printf '[run-phases %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
-# The progress log: the brief's "Progress log:" line, else <brief>-progress.md beside it.
-log_path=$(sed -n 's/^Progress log:[[:space:]]*//p' "$brief" | head -1 | sed 's/[`[:space:]]*$//; s/^`//')
-if [ -z "$log_path" ] || [ "${log_path#<}" != "$log_path" ]; then
-  log_path="${brief%-design.md}-progress.md"
-fi
+log_path=$(program_log_path "$brief")
 
-# Phase names: numbered bold items under "## Phases".
-phase_names=$(awk '
-  /^## Phases[[:space:]]*$/ { on = 1; next }
-  on && /^## / { exit }
-  on && /^[0-9]+\. \*\*/ {
-    n = $0; sub(/\..*/, "", n)
-    name = $0; sub(/^[0-9]+\. \*\*/, "", name); sub(/\*\*.*/, "", name); sub(/\.$/, "", name)
-    print n "\t" name
-  }
-' "$brief")
+phase_names=$(program_phases "$brief" || true)
 [ -n "$phase_names" ] || { echo "run-phases: no numbered phases under \"## Phases\" in $brief" >&2; exit 65; }
-last_phase=$(printf '%s\n' "$phase_names" | tail -1 | cut -f1)
-phase_name() { printf '%s\n' "$phase_names" | awk -F'\t' -v n="$1" '$1 == n { print $2 }'; }
+last_phase=$(program_last_phase "$brief")
+phase_name() { program_phase_name "$brief" "$1" || true; }
 
-# The next phase: one after the highest "## Phase <n>" entry whose Status is DONE.
-last_done() {
-  [ -f "$log_path" ] || { echo 0; return; }
-  awk '
-    /^## Phase [0-9]+/ { p = $3; sub(/[^0-9].*/, "", p); next }
-    /^## / { p = "" }
-    p != "" && /^[-*][[:space:]]*Status:[[:space:]]*DONE/ { if (p + 0 > best) best = p + 0 }
-    END { print best + 0 }
-  ' "$log_path"
-}
-[ -n "$from" ] || from=$(( $(last_done) + 1 ))
+[ -n "$from" ] || from=$(( $(program_last_done "$log_path") + 1 ))
 [ -n "$to" ] || to=$last_phase
 if [ "$from" -gt "$to" ]; then
   say "Nothing to run: the first phase to run is $from and the last is $to (progress log: $log_path)."
@@ -101,33 +82,6 @@ fi
 default_branch=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)
 [ -n "$default_branch" ] || default_branch=main
 run_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd)/dev-skills/runs/$(date '+%Y%m%d-%H%M%S')"
-
-prompt_for() {
-  local n=$1 name=$2
-  cat <<EOF
-Run phase $n ($name) of the program in $brief.
-
-Read .claude/project.md, then the brief's How to work section, then the whole progress log at $log_path.
-Call the Skill tool with \`plan\` for phase $n. Then call the Skill tool with \`build\` with that plan.
-
-run-phases.sh started this session; it runs the retro after each merge itself.
-You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only for one of build's four stop conditions.
-
-End your final message with build's status line, alone on the last line.
-EOF
-}
-
-retro_prompt_for() {
-  local n=$1 name=$2 pr=$3
-  cat <<EOF
-/dev-skills:retro $pr — the merged pull request of phase $n ($name) of the program in $brief. Progress log: $log_path.
-
-run-phases.sh started this session; it runs the retro after each merge itself.
-You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only where the retro skill says to.
-
-End your final message with the retro's status line, alone on the last line.
-EOF
-}
 
 # status_of <file>: the session's last status line, or nothing.
 status_of() {
@@ -165,7 +119,7 @@ pr_number() {
 # retro's own pull request, if it opened one. A retro's own merge gets no retro.
 run_retro() {
   local n=$1 name=$2 pr=$3 out code status retro_pr
-  local rargs=(-p "$(retro_prompt_for "$n" "$name" "$pr")" --permission-mode "$mode" -n "Retro after phase $n: $name")
+  local rargs=(-p "$(program_retro_prompt runner "$brief" "$log_path" "$n" "$name" "$pr")" --permission-mode "$mode" -n "Retro after phase $n: $name")
   [ -z "$model" ] || rargs+=(--model "$model")
   [ ${#extra[@]} -eq 0 ] || rargs+=("${extra[@]}")
   # After the last phase there is no phase to carry on from.
@@ -238,14 +192,14 @@ n=$from
 while [ "$n" -le "$to" ]; do
   name=$(phase_name "$n")
   [ -n "$name" ] || { echo "run-phases: the brief has no phase $n" >&2; exit 65; }
-  args=(-p "$(prompt_for "$n" "$name")" --permission-mode "$mode" -n "Phase $n: $name")
+  args=(-p "$(program_phase_prompt runner "$brief" "$log_path" "$n" "$name")" --permission-mode "$mode" -n "Phase $n: $name")
   [ -z "$model" ] || args+=(--model "$model")
   [ ${#extra[@]} -eq 0 ] || args+=("${extra[@]}")
 
   if [ "$dry" -eq 1 ]; then
     say "Would run phase $n: $name"
     printf '  claude -p <prompt> --permission-mode %s -n "Phase %s: %s"%s %s\n' "$mode" "$n" "$name" "${model:+ --model $model}" "${extra[*]:-}"
-    prompt_for "$n" "$name" | sed 's/^/  | /'
+    program_phase_prompt runner "$brief" "$log_path" "$n" "$name" | sed 's/^/  | /'
     [ "$retro" -eq 0 ] || say "Would run the retro after phase $n"
     n=$((n + 1))
     continue
