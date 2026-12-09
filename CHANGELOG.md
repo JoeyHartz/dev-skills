@@ -24,6 +24,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - README: "Carry on after a stop" restarts a chain with the prompt `next-step.sh` prints.
 - Chaining in another repo uses a committed copy of dev-skills at `.dev-skills/`, which the prompt reads before trying to clone; auto mode refuses `add_repo` there. The copy is refreshed by hand.
 - The chain scenario records its first two runs, and its blocked brief now stops inside build.
+- dev-skills is public, so a chained session with no `.dev-skills/` copy clones it first and attaches it with `add_repo` only when the clone fails; auto mode refused `add_repo` in a session another session started. A `.dev-skills/` copy is now optional, pins the version, and is refreshed by hand.
 
 ## 0.13.1 (2026-12-09)
 

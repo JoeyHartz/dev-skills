@@ -111,11 +111,12 @@ _program_chain_lines() {
   # by a shell and git allows & ; $ in branch names, so the branch is quoted. The URL comes
   # before --branch so a `Bash(git clone --depth 1 <url>:*)` allow rule matches both commands.
   [ -z "$branch" ] || clone="git clone --depth 1 $url --branch $(printf '%q' "$branch") /tmp/dev-skills || $clone"
-  # A repo's own copy comes first: outside dev-skills the auto-mode check refuses add_repo.
+  # A repo's own copy comes first, then the public clone; add_repo only when the clone fails,
+  # since auto mode refuses add_repo in a session another session started.
   cat <<EOF
 Chain: on
 This is a chained run: when this session ends, it schedules the next step itself ($1).
-When your skill list has no dev-skills skills, this session started without the dev-skills plugin. If this repo has a copy of dev-skills at \`.dev-skills/\`, call that folder DS. Otherwise attach its repo ($url) for reading with the add_repo tool, run \`$clone\`, and call /tmp/dev-skills DS. Wherever a step says "Call the Skill tool with \`<name>\`", read DS/skills/<name>/SKILL.md and follow it; that skill's folder is DS/skills/<name>.
+When your skill list has no dev-skills skills, this session started without the dev-skills plugin. If this repo has a copy of dev-skills at \`.dev-skills/\`, call that folder DS. Otherwise run \`$clone\` and call /tmp/dev-skills DS; only if that clone fails, attach its repo ($url) for reading with the add_repo tool and run it again. Wherever a step says "Call the Skill tool with \`<name>\`", read DS/skills/<name>/SKILL.md and follow it; that skill's folder is DS/skills/<name>.
 EOF
 }
 

@@ -48,7 +48,7 @@ Done when the script has run and you know which step comes next.
 2. Otherwise call `send_later` with `name` TASK, `at` AT, `initiation` `human_schedule`, and as `message` this text, with the origin URL, PROMPT pasted whole, the dev-skills folder's absolute path, and `<TASK>` filled in:
 
    ```
-   Chain: start <TASK>. Follow step 4 of <dev-skills folder>/skills/build/references/chaining.md: it checks this task, then calls create_session with source_url <origin URL>, title "<TASK>", and as prompt the text between the two --- lines, exactly. If that file is missing, re-run the clone line from this session's kickoff prompt (or use .dev-skills/ in this repo if it has one). If step 4 still can't be read, start nothing: send a push notification, print the text between the --- lines in a fenced block, and end with STATUS: NEEDS_OWNER chain: didn't start <TASK>: chaining.md can't be read; paste the prompt above in a new session
+   Chain: start <TASK>. Follow step 4 of <dev-skills folder>/skills/build/references/chaining.md: it checks this task, then calls create_session with source_url <origin URL>, title "<TASK>", and as prompt the text between the two --- lines, exactly. If that file is missing, use .dev-skills/ in this repo if it has one; otherwise re-run the clone line from this session's kickoff prompt, and only if it fails, attach dev-skills with add_repo and run it again. If step 4 still can't be read, start nothing: send a push notification, print the text between the --- lines in a fenced block, and end with STATUS: NEEDS_OWNER chain: didn't start <TASK>: chaining.md can't be read; paste the prompt above in a new session
    ---
    <PROMPT>
    ---

@@ -49,8 +49,8 @@ A chained cloud run (the README's "Running a chained program in the cloud") call
 
 1. List the entries:
    - always: `mcp__claude-code-remote__send_later`, `mcp__claude-code-remote__list_triggers`, `mcp__claude-code-remote__create_session`, `mcp__claude-code-remote__list_sessions`, `mcp__claude-code-remote__get_session`, `PushNotification`;
-   - only when the repo has no `.dev-skills/` copy and isn't dev-skills itself: `mcp__claude-code-remote__add_repo`, `Bash(git clone --depth 1 <url>:*)` and `Read(//tmp/dev-skills/**)`, with `<url>` the `repository` in the plugin's `.claude-plugin/plugin.json`.
-2. Tell the owner that `add_repo` lets any session in this repo attach any repo the owner can reach, with no prompt, and that `create_trigger`, `delete_trigger`, `update_trigger` and the environment tools are left out on purpose.
+   - only when the repo has no `.dev-skills/` copy and isn't dev-skills itself: `Bash(git clone --depth 1 <url>:*)` and `Read(//tmp/dev-skills/**)`, which the chain uses first, and `mcp__claude-code-remote__add_repo`, its fallback when the clone fails, with `<url>` the `repository` in the plugin's `.claude-plugin/plugin.json`.
+2. Tell the owner that `add_repo` is only the fallback when the clone fails, that it lets any session in this repo attach any repo the owner can reach, with no prompt, and that `create_trigger`, `delete_trigger`, `update_trigger` and the environment tools are left out on purpose.
 3. Ask this, copied exactly, with the list filled in: "I recommend allowing these tools in .claude/settings.json so a chained run doesn't stop at a permission prompt: <entries>. Add them now?" On anything but yes, leave the file as it is.
 4. After a yes, merge the entries into `permissions.allow` in `.claude/settings.json`, creating the file when it's missing. Keep every existing entry and key, add each entry once, and remove nothing.
 
