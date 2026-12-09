@@ -69,7 +69,7 @@ Done when the review's Must and Should findings are fixed or carry a Ruling in t
 
 ## 4. Verify
 
-Call the Skill tool with `verify`, even when an implementer or you already ran the tests: it decides which checks the whole diff needs and writes the report the pull request carries. It chooses the checks from the config's Checks and Features sections and reports what ran. When the project has living docs and the plan's docs close-out task didn't already run them clean, run the config's docs commands now. Write `Verify: <one line of verify's result>` to the ledger; the stop hook refuses to end the session without it.
+Call the Skill tool with `verify`, even when an implementer or you already ran the tests: it decides which checks the whole diff needs and writes the report the pull request carries. It chooses the checks from the config's Checks and Features sections and reports what ran. When the project has living docs and the plan's docs close-out task didn't already run them clean, call the Skill tool with `living-docs` now. Write `Verify: <one line of verify's result>` to the ledger; the stop hook refuses to end the session without it.
 
 Done when verify's report, in its `Verified: / Stopped at: / Not run:` form, shows every chosen check passed, or names what couldn't run here and why, and the ledger has its `Verify:` line.
 

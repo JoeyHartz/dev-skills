@@ -73,5 +73,5 @@ The five inputs most likely to break for real users that the spec doesn't spell 
 
 ### Task <last>: Docs close-out and the full suite
 
-<Only when the project has living docs: the config's index, coverage, stamp and regenerate commands until clean; the prose sweep; then the full suite.>
+<Only when the project has living docs: call the Skill tool with `living-docs` until its report shows the docs check passing; then the full suite.>
 ````

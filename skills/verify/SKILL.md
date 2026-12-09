@@ -21,7 +21,7 @@ Write down each claim you are about to make: "the tests pass", "the bug is fixed
 | Config change took effect | The specific value that should differ, observed in output (the setting's value, the model name in a response) | A 200 status; no errors |
 | A subagent finished | Its diff shows the change, and its tests ran | Its report says so |
 | Requirements met | Each requirement in the plan or spec, checked one by one | Tests passing |
-| Docs current | The project's docs check passes (when `.claude/project.md` lists living docs) | The prose was edited |
+| Docs current | The config's `Docs check` passes, or its coverage report shows no stale, orphan or missing entry for the units the change touched (when the config lists living docs) | The prose was edited |
 
 Done when every claim has a named piece of evidence.
 
