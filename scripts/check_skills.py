@@ -8,7 +8,8 @@ Checks:
   a hand-started skill's (`disable-model-invocation: true`) is one line of at most 200 characters
 - every numbered step (`## <n>. <name>`) has a "Done when" in its text, ### subheadings included;
   headings and lines inside fenced blocks don't count (a fence closes only on a bare line of the
-  same character, at least as long as the one that opened it)
+  same character, at least as long as the one that opened it); a fence that never closes is a
+  problem, since it would hide every later step
 - every relative link in a skill's Markdown files points to a file or folder that exists
 - every "Skill tool with `name`" call names a skill in skills/
 - no skill command puts a placeholder inside a double-quoted -m/--message: the session fills it with
@@ -52,13 +53,14 @@ def frontmatter(text):
 def unfenced(text):
     """The text with every fenced block removed, fence lines included. As in CommonMark, a block
     opens on three or more backticks or tildes and closes only on a bare line of the same
-    character at least as long, so a shorter or labelled inner fence stays inside it."""
-    kept, fence = [], None
-    for line in text.splitlines():
+    character at least as long, so a shorter or labelled inner fence stays inside it. Also
+    returns the line number of a fence that never closes, or None."""
+    kept, fence, opened = [], None, None
+    for number, line in enumerate(text.splitlines(), 1):
         if fence is None:
             opening = FENCE.match(line)
             if opening:
-                fence = opening.group(1)
+                fence, opened = opening.group(1), number
             else:
                 kept.append(line)
         else:
@@ -67,11 +69,14 @@ def unfenced(text):
                 marker = closing.group(1)
                 if marker[0] == fence[0] and len(marker) >= len(fence):
                     fence = None
-    return "\n".join(kept)
+    return "\n".join(kept), (opened if fence is not None else None)
 
 
 def check_steps(rel, text, problems):
-    for section in re.split(r"^## ", unfenced(text), flags=re.MULTILINE)[1:]:
+    body_text, unclosed = unfenced(text)
+    if unclosed is not None:
+        problems.append(f"{rel}:{unclosed}: a fence opened here never closes, so the step check can't see the lines after it")
+    for section in re.split(r"^## ", body_text, flags=re.MULTILINE)[1:]:
         heading, _, body = section.partition("\n")
         if STEP.match(heading) and "Done when" not in body:
             problems.append(f"{rel}: step '{heading.strip()}' has no 'Done when'")

@@ -2,6 +2,13 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.13.1 (2026-12-09)
+
+- `scripts/check_skills.py` flags a fenced block that never closes, naming its line. Before, it hid every later step from the `Done when` check.
+- AGENTS.md drops a sentence of history from "Writing a skill".
+- `docs/review-standards.md`: a skill change labelled `none — wording only` must not change what a session does.
+- This repo's `.claude/project.md` points its voice line at writing-skills' `rules.md` and lists the step, description and fence checks in the Static row.
+
 ## 0.13.0 (2026-12-09)
 
 - writing-skills skill: write or change a skill by evidence. Six steps: place it (a new skill, a change to one of the repo's own skills or its references, or a config fact), run the control (a fresh agent without the new guidance, under the same pressures as the pressure run), pick the form, write it, check it, then pressure-test, record and credit. The four forms are prohibition, recipe (also for a step nobody stated), template slot and conditional. References: `rules.md`, `testing.md` and `discipline.md`.

@@ -15,7 +15,7 @@
 
 | Layer | Command | Proves | Enough for | Time |
 | --- | --- | --- | --- | --- |
-| Static | `python3 scripts/check_skills.py` | frontmatter, size caps, links, skill calls, matching manifest versions, script syntax | every change | seconds |
+| Static | `python3 scripts/check_skills.py` | frontmatter, size caps, description form, a done-when in every numbered step, unclosed fences, links, skill calls, matching manifest versions, script syntax | every change | seconds |
 | Unit | `bash tests/run.sh` | hook output and scripts behave, using stub `claude` and `gh` | hooks, scripts | seconds |
 | Full | the two rows above, then `claude plugin validate .` | the plugin loads | releases, manifests | seconds |
 | Scenario | a nested `claude -p --plugin-dir . ... -- "/dev-skills:<skill> ..."` run on the skill's practice repos (see Stack notes) | the skill's steps work end to end in a real session | a change to what a skill's steps tell a session to do, including review fixes made after an earlier scenario run | minutes |
@@ -27,7 +27,7 @@
 ## Domain and docs
 
 - Glossary: none; AGENTS.md and the skills' own words. The design doc (README.md links it) explains the terms.
-- Voice and tone: AGENTS.md, "Writing a skill"
+- Voice and tone: skills/writing-skills/references/rules.md (read it before writing text in a skill)
 - Decision records: none
 - Review standards: docs/review-standards.md
 - Invariants: none
