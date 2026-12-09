@@ -15,7 +15,7 @@ The audit reads, tests and reports. It fixes nothing until the owner or the call
 
 The target is one of:
 
-- **A branch or pull request:** the diff against its base, with `git diff --merge-base <base>`. For a pull request, read its base and files through `gh api` (the REST API) only, then fetch its head with `git fetch origin pull/<n>/head:audit-pr-<n>` and check that branch out, so the tests in step 5 run against the pull request's code. When the working tree has changes, check it out in a separate worktree (`git worktree add`) instead.
+- **A branch or pull request:** the diff against its base, with `git diff --merge-base <base>`. For a pull request, read its base and files through `gh api` (the REST API) only, then fetch its head with `git fetch origin pull/<n>/head` and run `git checkout --detach FETCH_HEAD`, so the tests in step 5 run against the pull request's code. When the working tree has changes, use a separate worktree instead: `git worktree add --detach <dir> FETCH_HEAD`. No local branch is made, so a rebased or force-pushed pull request fetches cleanly the next time.
 - **A path:** every file under it.
 - **An area named in words** ("the export", "sign-in"): find its files by search, and list them.
 - **Nothing named:** the current branch against the default branch. When that diff is empty (you are on the default branch, or the branch has no changes), ask the owner what to audit; inside a build, with no one to ask, audit the whole repo and say so.
@@ -73,11 +73,11 @@ Done when every threat has its Assessment line, and every kept finding has all f
 
 ## 5. Prove each finding
 
-For each finding, call the Skill tool with `testing` to write a test that goes through the real entry point and asserts the safe behavior (the other account gets refused, the input is escaped). Run it with the command in the config's `Checks` row for the layer that runs tests (unit or feature), and confirm it fails for the reason the finding gives. Quote the one failing assertion line from the run.
+For each finding, call the Skill tool with `testing` to write a test in its own new test file, named after the finding (such as `f1-other-account-export`), so fixing one finding commits only its own test. The test goes through the real entry point and asserts the safe behavior (the other account gets refused, the input is escaped). Run it with the command in the config's `Checks` row for the layer that runs tests (unit or feature), and confirm it fails for the reason the finding gives. Quote the one failing assertion line from the run.
 
 A test that passes means the finding is wrong: fix the trace, or drop the finding and its test.
 
-Reproducer tests stay uncommitted, set aside in a named stash until their fix, so the default branch never carries a failing test and the working tree stays clean for verify and ship. At the end of the run, set them aside with `git stash push --include-untracked -m "security-audit reproducers" -- <paths>`. The report names the test paths, the stash, and how to restore it (`git stash pop` or `git stash apply`).
+Reproducer tests stay uncommitted, set aside in a named stash until their fix, so the default branch never carries a failing test and the working tree stays clean for verify and ship. At the end of the run, when there are reproducer files, set them aside with `git stash push --include-untracked -m "security-audit reproducers <branch> <date>" -- <paths>`. Name every path: with an empty path list the push takes the owner's own uncommitted work too, so with no reproducer files, skip the stash. When `git stash list` already shows a reproducer stash for this branch from an earlier run, leave it and say so in the report. The report names the test paths, the stash's exact name, and how to restore it (`git stash pop` or `git stash apply` with its `stash@{<n>}`).
 
 When no automated test can express a finding (it needs a second deployment, a real third-party service, a timing window), write `- Test: none — <why no test can run it>`, and its confidence is at most 3/5. When the config's `Checks` has no layer that runs tests, every finding gets `- Test: none — the project has no test runner`, and `Not checked:` says so.
 
@@ -137,7 +137,7 @@ Only when the owner or the calling skill asks for fixes, take one finding at a t
 3. Make the smallest fix from its `Fix` line.
 4. Run its test and confirm it now passes.
 5. Commit the fix and its test together.
-6. Set the tests of findings not being fixed aside again with `git stash push --include-untracked -m "security-audit reproducers" -- <paths>`, so verify runs on a clean tree.
+6. When findings not being fixed have tests, set those aside again with `git stash push --include-untracked -m "security-audit reproducers <branch> <date>" -- <paths>`, naming each path, so verify runs on a clean tree.
 7. Call the Skill tool with `verify` to run the checks.
 
 A finding that isn't fixed keeps its test in the named stash, and the report names both.
