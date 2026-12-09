@@ -5,6 +5,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 ## Unreleased
 
 - Review standards: a rule a skill's reference holds is stated in full only there; SKILL.md and the skill's other references point to it.
+- Review standards: a question template's recommended answer names each answer it can take, never a fixed one.
 
 ## 0.19.0 (2026-12-09)
 
