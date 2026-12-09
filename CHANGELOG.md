@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.7.2 (2026-12-09)
+
+- ship's `watch-checks.sh` and `merge-pr.sh` read options wherever they appear, also after the pull request and check names; after `--`, every word is a check name. Before, `watch-checks.sh 10 skills --max-wait 0` took `--max-wait` and `0` as check names and waited an hour, and a `--method` after the names fell back to `merge`.
+
 ## 0.7.1 (2026-12-09)
 
 - `run-phases.sh`: a retro that stops after the last phase no longer says to carry on from a phase that doesn't exist; it says nothing is left to run.

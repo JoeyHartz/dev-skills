@@ -11,6 +11,8 @@ usage() {
   cat <<'EOF'
 Usage: watch-checks.sh [options] <pr> <check> [<check>...]
 
+Options may also come after the names; after --, every word is a name.
+
 Run from inside the repository; gh reads the owner and name from its remote.
 Name each required check exactly as GitHub shows it, for example "e2e (chromium)".
 
@@ -33,6 +35,10 @@ EOF
 
 poll=30 max_wait=60 pr=""
 checks=()
+# Options may come before, between or after the pull request and check names; after --, every
+# word is a name. Stopping at the first name would turn a later "--max-wait 0" into two check
+# names that never report, and the script would wait out its full time.
+args=()
 while [ $# -gt 0 ]; do
   case $1 in
     --poll) [ $# -ge 2 ] || { echo "watch-checks: --poll needs a value" >&2; usage >&2; exit 64; }
@@ -40,13 +46,14 @@ while [ $# -gt 0 ]; do
     --max-wait) [ $# -ge 2 ] || { echo "watch-checks: --max-wait needs a value" >&2; usage >&2; exit 64; }
       max_wait=$2; shift 2 ;;
     -h|--help) usage; exit 0 ;;
-    --) shift; break ;;
+    --) shift; args+=("$@"); break ;;
     -*) echo "watch-checks: unknown option $1" >&2; usage >&2; exit 64 ;;
-    *) break ;;
+    *) args+=("$1"); shift ;;
   esac
 done
+set -- ${args[@]+"${args[@]}"}
 [ $# -ge 1 ] && { pr=$1; shift; }
-checks=("$@")
+checks=(${@+"$@"})
 for v in "$poll" "$max_wait"; do
   case $v in ''|*[!0-9]*) echo "watch-checks: --poll and --max-wait take whole numbers" >&2; usage >&2; exit 64 ;; esac
 done

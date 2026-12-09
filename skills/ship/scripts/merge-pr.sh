@@ -11,6 +11,8 @@ usage() {
   cat <<'USAGE'
 Usage: merge-pr.sh [--method merge|squash|rebase] <pr> <sha> <check> [<check>...]
 
+Options may also come after the names; after --, every word is a name.
+
 Run from inside the repository; gh reads the owner and name from its remote.
 <sha> is the head commit the checks were watched on. Name each required check exactly as
 GitHub shows it. With no required check, nothing proves the merge safe: a person merges.
@@ -31,16 +33,21 @@ USAGE
 fail_usage() { echo "merge-pr: $1" >&2; usage >&2; exit 64; }
 
 method=merge
+# Options may come before, between or after the pull request, sha and check names; after --,
+# every word is a name. Stopping at the first name would turn a later "--method squash" into two
+# check names, and the merge would be refused or made with the default method.
+args=()
 while [ $# -gt 0 ]; do
   case $1 in
     --method) [ $# -ge 2 ] || fail_usage "--method needs a value"
       method=$2; shift 2 ;;
     -h|--help) usage; exit 0 ;;
-    --) shift; break ;;
+    --) shift; args+=("$@"); break ;;
     -*) fail_usage "unknown option $1" ;;
-    *) break ;;
+    *) args+=("$1"); shift ;;
   esac
 done
+set -- ${args[@]+"${args[@]}"}
 case $method in
   merge|squash|rebase) ;;
   *) fail_usage "--method is merge, squash or rebase, not $method" ;;
@@ -59,7 +66,7 @@ shift 2
 
 # One poll, no waiting: the caller already watched the checks settle.
 set +e
-watch_out="$(bash "$(dirname "$0")/watch-checks.sh" --max-wait 0 "$pr" "$@")"
+watch_out="$(bash "$(dirname "$0")/watch-checks.sh" --max-wait 0 -- "$pr" "$@")"
 watch_code=$?
 set -e
 # watch-checks' own usage errors (64) and a missing gh (66) already printed why on stderr.
