@@ -4,7 +4,7 @@ Read this in step 7, when the person names findings to fix: "fix 2 and 5" after 
 
 ## The branch
 
-On the default branch, work on `audit-fix/<YYYY-MM-DD>`, made from it. On any other branch, commit the fixes there; the close then runs verify and stops without ship: ship could merge unfinished work. The config's `Default branch` names the default; when it's missing, use the remote's default.
+On the default branch, work on `audit-fix/<YYYY-MM-DD>`, made from it. On any other branch, commit the fixes there; the close then runs verify and stops without ship: ship could merge the person's unfinished work. The config's `Default branch` names the default; when it's missing, use the remote's default.
 
 Committing a path commits all of its working-tree content, so a person's uncommitted edits in that path would land in the fix commit. When the person saved this audit's report and it is still uncommitted, commit it first on this branch, because ship needs a clean tree: `git add -- <report path>`, then `git commit -m "docs: audit report <YYYY-MM-DD>" -- <report path>`. Then run `git status --porcelain` before the first fix and keep its list of changed paths.
 
@@ -49,7 +49,7 @@ Done when every named finding is `fixed`, `won't fix` or `blocked`.
 
 When no finding is `fixed`, skip verify and ship. Otherwise call the Skill tool with `verify`, then:
 
-- On a branch other than the default, stop without ship and say: "The fixes are on <branch>; ship it when the branch is ready."
+- When the loop started on a branch other than the default (not its own `audit-fix/` branch), stop without ship and say: "The fixes are on <branch>; ship it when the branch is ready."
 - When `git status --porcelain` still shows changes the loop didn't make, skip ship and print `ship skipped: uncommitted changes in <paths>`. Never stash or commit them.
 - Otherwise call the Skill tool with `ship`.
 

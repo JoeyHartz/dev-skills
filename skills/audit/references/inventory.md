@@ -9,7 +9,7 @@ Every deliberate shortcut carries a `shortcut: <the limit>, <when to upgrade>` m
 1. List the code markers in tracked files:
 
    ```
-   git grep -nE '(^[[:space:]]*|#|//|/?\*|--|;|<!--|""") ?shortcut:'
+   git grep -nE "(^[[:space:]]*|#|//|/?\*|--|;|<!--|\"\"\"|''') ?shortcut:"
    ```
 
    The prefix matches comment openers, ` * ` block comment lines, docstrings, and a line that starts with the marker. It keeps out most prose that only mentions the convention. Skip any hit that is still prose about it, in Markdown docs or skill text, and any hit that isn't a deferral, such as a settings key named `shortcut`.
@@ -39,13 +39,14 @@ bash <this skill's folder>/scripts/baseline.sh <file>
 It prints one row per baseline, `<label><TAB><now><TAB><max><TAB><rise|same|fell>`, then one `BASELINE:` line. Copy that last line into the report as `Baselines: <the BASELINE line>`, and act on it:
 
 - `BASELINE: PASS`: nothing more.
-- `BASELINE: RISE <labels>`: one Should fix finding per label that rose, Confirmed, with the priority the debt fits (`lean` when unsure). The case is the new matches. Quote up to 20 matching lines added since the default branch, then `and <n> more`:
+- `BASELINE: RISE <labels>`: one Should fix finding per label that rose, Confirmed, with the priority the debt fits (`lean` when unsure). The case is the new matches. Quote up to 20 matching lines added since the default branch, then `- and <n> more`. `<base>` is `<default>` when `git rev-parse -q --verify <default>` finds it, else `origin/<default>`. Run the diff on its own, into a scratch file outside the repo:
 
   ```
-  git diff -U0 --output-indicator-new='>' <default>... -- <pathspecs> ':(exclude,top,literal)<file>' | sed -n 's/^>//p' | grep -E -e '<regex>'
+  git diff --no-color --no-ext-diff -U0 --output-indicator-new='>' <base>... -- <pathspecs> ':(exclude,top,literal)<file>' > <scratch>/added.diff
+  sed -n 's/^>//p' <scratch>/added.diff | grep -E -e '<regex>'
   ```
 
-  When that prints nothing, quote the first 20 matches of `git grep -n -I -E -e '<regex>' -- <pathspecs> ':(exclude,top,literal)<file>'` instead. `-I` and the exclude make it count what `baseline.sh` counts: no binary files, and never the baseline file itself. Either way, the evidence quotes the command you ran. `<default>` is the config's `Default branch`, or the remote's default when it's missing.
+  When the diff exits non-zero (no such branch, or no merge base in a shallow clone), write `Added lines unknown: <git's error>`; then, or when no added line matches, quote the first 20 matches of `git grep -n -I -E -e '<regex>' -- <pathspecs> ':(exclude,top,literal)<file>'` instead, labelled `first matches, not only new ones`. `-I` and the exclude make it count what `baseline.sh` counts: no binary files, and never the baseline file itself. Either way, the evidence quotes the command you ran. `<default>` is the config's `Default branch`, or the remote's default when it's missing.
 - `BASELINE: FELL <labels>`: one `For the owner:` line per label, `lower <label> to <now>`.
 - `BASELINE: ERROR <reason>`: no finding; add `fix <file>: <reason>` under `For the owner:`.
 

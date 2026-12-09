@@ -12,7 +12,7 @@ The audit reads and reports. It fixes only the findings the person names afterwa
 
 The arguments are an optional area, then an optional `fix <numbers>`: `/dev-skills:audit [<area>] [fix <numbers>]`. The area is a feature from the config's map, a path, or words ("the export"); with none, the target is the whole repo. `fix <numbers>` refers to a report already in this session.
 
-**Hard limit:** the audit changes no tracked file and makes no commit outside the fix loop. Experiments (a quick script, a sample input) go in a scratch folder outside the repo instead. Each reviewer may run its area's existing tests and checks, and only those. A failure that comes from a shared resource (a port, a database, a lock, a file another run writes) is not evidence until it is rerun alone. No living docs command runs (index, coverage, stamp, docs check).
+**Hard limit:** the audit changes no tracked file and makes no commit outside the fix loop. Experiments (a quick script, a sample input) go in a scratch folder outside the repo instead. Each reviewer may run its area's existing tests and checks, and only those. A failure that comes from a shared resource (a port, a database, a lock, a file another run writes) is not evidence until it is rerun alone. Outside the fix loop, no living docs command runs (index, coverage, stamp, docs check).
 
 ## 1. Pin the target and the load
 
