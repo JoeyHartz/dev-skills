@@ -23,7 +23,7 @@ Read with catalog.md; this file adds what is specific to Cloudflare Workers.
 
 ## Data leaks
 
-- The Cache API storing a signed-in response under a shared key. `caches.default` keys on the URL, and Cloudflare's cache doesn't split entries by `Vary: Cookie`. The next visitor gets the first user's page. Safe: don't cache responses that depend on the session, or put the account in the cache key. Look for `cache.put()` after code that reads a cookie or an `Authorization` header.
+- The Cache API storing a signed-in response under a shared key. `caches.default` keys on the URL, and the Cache API doesn't split entries by `Vary: Cookie`. It never stores a response with `Set-Cookie`, so the risk is a signed-in page sent without one, with it removed before `cache.put()`, or marked `Cache-Control: private=Set-Cookie`, which drops the header and caches the body. The next visitor gets the first user's page. Safe: don't cache responses that depend on the session, or put the account in the cache key. Look for `cache.put()` after code that reads a cookie or an `Authorization` header, and for `private=Set-Cookie`.
 
 ## Web boundary
 
