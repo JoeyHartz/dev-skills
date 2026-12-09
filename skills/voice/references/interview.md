@@ -85,4 +85,4 @@ Ask about success measures per audience only when the owner asks for them.
 
 Fill the file only from the owner's answers, the default rules they kept, and the facts you found. A template slot no answer fills (a tone scale, the one reader, a rule of your own) stays out of the file; put its question, with your recommended answer, under `For the owner:`.
 
-The Examples come from the sample of existing copy: each row quotes a string as it is today and the same string fixed by the rules above. Set up writes the voice file only; it changes no copy. Revising existing copy is Audit's job, which arrives in phase 2 of the voice program.
+The Examples come from the sample of existing copy: each row quotes a string as it is today and the same string fixed by the rules above. Set up writes the voice file only; it changes no copy. Revising existing copy is Audit's job.
