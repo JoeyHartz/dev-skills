@@ -44,7 +44,9 @@ Run each command fresh, cheapest first, so a cheap failure stops you early. Read
 
 When a check cannot run here (Docker, a secret or a service is missing), it has not run. Say so, say what it needs, and leave it for CI.
 
-Done when every command has either run with its output read, or is listed as not run with the reason.
+When you ran the code by hand on an input the tests don't cover (a reported bug's input, or an edge case such as a space, a leading dash or a `%`), add that input as a case in the test command the project already runs, then run that command again. Call the Skill tool with `testing` to write it. The case is part of the fix, so a request for a small diff doesn't leave it out. Only when the project has no test command that can hold it, list it under `Not run:` as `not locked by a test: <input>`, with why.
+
+Done when every command has either run with its output read, or is listed as not run with the reason, and every input you checked by hand is a test case that ran or is listed as not locked by a test.
 
 ## 4. Report
 
