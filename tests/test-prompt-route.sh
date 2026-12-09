@@ -82,6 +82,7 @@ routes() {
   matches "the error message shows a stack trace" "a bug" debugging
   matches "The save error is broken" "a bug" debugging
   matches "Write a skill for error message wording" "a skill change" writing-skills
+  matches "the voice file upload fails" "a bug" debugging
   silent "Copy the file to the build folder" "Add a copy constructor"
   matches "Tighten the skill description for ship" "a skill change" writing-skills
   matches "I have an idea: write a new skill for releases" "a skill change" writing-skills

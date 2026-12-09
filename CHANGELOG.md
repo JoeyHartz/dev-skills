@@ -4,7 +4,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## 0.15.0 (2026-12-09)
 
-- Hooks: the prompt hook routes copy requests (wording, reword, user-facing copy, microcopy, voice file, button labels) to the voice skill. The row sits between the release and bug rows, so "the error message wording" routes to voice but "the error message shows a stack trace" still routes to debugging.
+- Hooks: the prompt hook routes copy requests (wording, reword, user-facing copy, microcopy, button labels) to the voice skill. The row sits between the release and bug rows, so "the error message wording" routes to voice but "the error message shows a stack trace" still routes to debugging.
 - Voice: a new skill, `voice`. Set up writes or updates the project's voice file (default `docs/voice.md`) through a four-round interview, each question with a recommended answer. Write adds or changes up to 20 strings on one screen, following the voice file or, with none, the default copy rules, and quotes the rule each string follows. It never edits `.claude/project.md`: the `Voice and tone`, `Copy lives in` and `Voice check` lines go under `For the owner:` in its report. Audit says it arrives in phase 2.
 - Voice: `skills/voice/references/` gains the voice file template, a filled example from another project, and the default copy rules used when a project has no voice file.
 - Config: two new optional lines in Domain and docs, right after `Voice and tone`: `Copy lives in` (where the strings people read are defined and how each is keyed, or `scattered`) and `Voice check` (the command that checks copy against the voice file, or `none`). A config without them keeps working with every skill.
