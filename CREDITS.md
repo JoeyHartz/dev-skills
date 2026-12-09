@@ -4,7 +4,7 @@ dev-skills adapts ideas and wording from these projects, each under the MIT Lice
 
 | Project | Copyright | What dev-skills takes |
 | --- | --- | --- |
-| [PostHog](https://github.com/PostHog/posthog) (outside `ee/`) | PostHog Inc. | Test value gate, review validator, path-scoped rules, enforcement tags, untrusted-text rules, ratchet baselines |
+| [PostHog](https://github.com/PostHog/posthog) (outside `ee/`) | PostHog Inc. | Test value gate, review validator, path-scoped rules, enforcement tags, untrusted-text rules, ratchet baselines, default copy rules |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Dietrich Gebert | Smallest-complete-change rules, the `shortcut:` marker, injecting rules into subagents |
 | [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | Evidence before claims, planning and subagent-driven build, skill-testing method, session-start hook pattern |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | Matt Pocock | Per-repo setup config, grilling, specs and slices, domain glossary and ADRs, writing for agents |
@@ -71,3 +71,7 @@ The 0.13.0 skill uses:
 The 0.14.0 change uses:
 
 - `skills/build/scripts/` and `skills/build/references/chaining.md`: no outside source. The scheduling and session tools are the platform's, used as their own descriptions say.
+
+The 0.15.0 skill uses:
+
+- `skills/voice/`: PostHog (writing-user-facing-copy: sentence case, one direct tone, plain language, no editorializing, no punchy or clever lines, no em-dashes, errors that say what to do next, feature names as people see them).

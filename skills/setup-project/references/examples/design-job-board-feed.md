@@ -30,6 +30,8 @@ A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-
 
 - Glossary: none yet (README.md defines the terms in use)
 - Voice and tone: none
+- Copy lives in: scattered (the site's pages and the pipeline's scripts)
+- Voice check: none
 - Decision records: none
 - Review standards: none
 - Invariants: none

@@ -7,6 +7,7 @@ The prompt hook reads this table. When a prompt contains one of a row's words, t
 | a skill change | `writing-skills` | write a skill, writing a skill, write a new skill, edit the skill, tighten the skill, the skill's description, writing skills |
 | a security audit | `security-audit` | security audit, security review, threat model, vulnerability, vulnerabilities, security hole, exploit, xss, sql injection, idor, prototype pollution |
 | a release | `ship` | ship it, release, merge the pull request, open a pull request, open a pr, bump the version, cut a release |
+| a copy change | `voice` | wording, reword, rewording, user-facing copy, microcopy, voice and tone, error message wording, button label, button labels, copy deck |
 | a bug | `debugging` | bug, broken, crash, crashes, error, fails, failing, failed, doesn't work, not working, regression, flaky, slow |
 | a plan | `plan` | plan the, write a plan, break it into tasks, break this into tasks, phase plan |
 | a domain docs change | `domain-docs` | glossary, decision record, decision records, adr, adrs, invariant, invariants, locked decision, locked decisions, tried already, tried-already |

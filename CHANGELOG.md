@@ -2,6 +2,17 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.15.0 (2026-12-09)
+
+- Hooks: the prompt hook routes copy requests (wording, reword, user-facing copy, microcopy, button labels) to the voice skill. The row sits between the release and bug rows, so "the error message wording" routes to voice but "the error message shows a stack trace" still routes to debugging.
+- Voice: a new skill, `voice`. Set up writes or updates the project's voice file (default `docs/voice.md`) through a four-round interview, each question with a recommended answer. Write adds or changes up to 20 strings on one screen, following the voice file or, with none, the default copy rules, and quotes the rule each string follows. It never edits `.claude/project.md`: the `Voice and tone`, `Copy lives in` and `Voice check` lines go under `For the owner:` in its report. Audit says it arrives in phase 2.
+- Voice: a request that names strings to fix and also asks for a voice file runs Set up, then Write, with one report whose `Job:` line reads `Set up, then Write`. Run with no one to answer, Set up never waits: it writes the file from what was answered and lists the rest under `For the owner:`.
+- Voice: `skills/voice/references/` gains the voice file template, a filled example from another project, and the default copy rules used when a project has no voice file.
+- Config: two new optional lines in Domain and docs, right after `Voice and tone`: `Copy lives in` (where the strings people read are defined and how each is keyed, or `scattered`) and `Voice check` (the command that checks copy against the voice file, or `none`). A config without them keeps working with every skill.
+- Tests: the voice scenario scripts fail loudly: a missing `claude`, a run that left no session id, a config line the between-runs step couldn't change, a scratch dir inside the checkout or not empty each stop with a named message; each run's exit status goes in `exit-1.txt` and `exit-2.txt`; the config edit works with GNU and BSD `sed`.
+- Setup-project: step 1 finds where copy lives and whether a voice check exists. When `Voice and tone` is none and the repo has strings people read, step 2 offers to run the voice skill's Set up, and on yes writes the config lines voice returns into the draft.
+- Shape: in step 2, when the frontier has wording people read and the config has no voice file, or the idea adds an audience the voice file doesn't name, shape calls voice for Set up before writing the brief's wording; voice's `For the owner:` items become questions in the next round.
+
 ## 0.14.1 (2026-12-09)
 
 - Verify: an input you checked by hand that the tests don't cover (a reported bug's input, a space, a leading dash, a `%`) becomes a case in the project's test command before the report, or is listed under `Not run:` as not locked by a test when the project has no test command that can hold it. A request for a small diff doesn't leave the case out.

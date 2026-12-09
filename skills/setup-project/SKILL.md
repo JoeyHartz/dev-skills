@@ -21,6 +21,7 @@ Read what exists. Settle every field you can from the repo itself:
 - CI workflows, for the commands CI actually runs and the job names a pull request must pass.
 - Test folders and spec files, for the feature map.
 - A glossary (`CONTEXT.md`, `GLOSSARY.md`), a voice or style file, decision records (`docs/adr/`), invariants, locked decisions, a shortcut log, a tried-already log, specs, plans and progress logs.
+- Where the strings people read are defined and how each is keyed, or `scattered`, for `Copy lives in`; and a command that checks copy against the voice file, for `Voice check`.
 - For living docs: a docs index, coverage or stamp command, and a writing guide for docs entries.
 - Version files and how releases are triggered.
 
@@ -35,9 +36,11 @@ Two sections always need the owner's confirmation, even when you could infer the
 - **Workflow:** merge policy and merge method, plan review, and the changes that always wait for the owner.
 - **Versioning:** the scheme. Recommend `size` for sites and apps nobody else builds on, and `semver` for anything other code or people depend on, such as a library, a plugin others install, or a public data feed.
 
+When `Voice and tone` is none and the repo has strings people read, ask this, copied exactly: `This repo has text people read but no voice file. Run the voice skill's Set up now to write one?` On yes, call the Skill tool with `voice`, saying setup-project is the caller. Write each config line under its report's `For the owner:` into the draft, and ask the owner each other item there as a question. When its report says `- Voice file: none (not written yet)`, tell the owner no voice file was written yet; its round 1 questions are among those items. When the owner answers voice's questions, call the Skill tool with `voice` again with those answers, saying setup-project is the caller, and handle its report the same way.
+
 For the feature map, propose features from the folder structure and spec names, and show the owner which files and specs you put under "shared". Mark the map as a draft with this line, copied exactly: `Draft map, to confirm with the owner.` The audit skill checks it later.
 
-Done when the draft holds every field from step 1 and every answer the owner gave, each field still unanswered is listed as open, and Workflow and Versioning carry the owner's confirmation.
+Done when the draft holds every field from step 1 and every answer the owner gave, each field still unanswered is listed as open, Workflow and Versioning carry the owner's confirmation, and the voice offer, when its condition held, was asked, with voice's config lines in the draft or the owner's no.
 
 ## 3. Prove the commands run
 
@@ -67,9 +70,9 @@ Done when the owner doesn't chain, said no, or `.claude/settings.json` holds eve
    This repo uses the dev-skills plugin. Its config is `.claude/project.md`: read it before running any dev-skills skill, and update it with the setup-project skill when commands, paths or policies change.
    ```
 
-3. Commit both files, and `.claude/settings.json` when step 4 changed it, on a branch and open a pull request.
+3. Commit both files, `.claude/settings.json` when step 4 changed it, and the voice file when voice's report says `written` or `updated` on its `Voice file:` line, on a branch and open a pull request. Stage each file you commit with `git add -- <path>` first, since a new voice file isn't tracked yet, then run `git commit -- <those paths>`. Leave out each file on voice's `Not committed:` line, and tell the owner which files those are.
 
-Done when `.claude/project.md`, the agent file with its `## dev-skills` block and any `.claude/settings.json` step 4 changed are committed on a branch, and the pull request is open.
+Done when `.claude/project.md`, the agent file with its `## dev-skills` block, any `.claude/settings.json` step 4 changed and any voice file step 2 wrote are committed on a branch, and the pull request is open.
 
 ## 6. Protect the default branch
 

@@ -1,0 +1,23 @@
+/dev-skills:voice Set up a voice file for this project.
+
+Use these answers instead of asking me; I'm not available.
+
+Round 1, audiences and speaker:
+- Audiences: library patrons are the main audience; library staff are the second.
+- Speaker: "we", meaning Riverside Library.
+- Formality: friendly and plain, not chatty and not stiff.
+
+Round 2, style guide and shared screens:
+- Style guide: AP style; you won't find our own guide online.
+- When audiences share a screen, patrons come first, then staff.
+
+Round 3, per audience:
+- Patrons: main action is to sign up and save notes about books they read. They should feel welcome and sure their notes are safe. Tone: warm, plain, short. Never: hype, blame, library jargon.
+- Staff: main action is to read patrons' notes and fix sign-up problems. They should feel they can find things fast. Tone: neutral and exact. Never: jokes, patron-facing cheer.
+
+Round 4, follow-ups:
+- Names to keep consistent: the app is "Field notes" (not "Field Notes" or "the notes app"); say "note", not "entry".
+- Standing sentence for offline saves: "Your note is saved on this device and will sync when you're back online."
+- Reading level: grade 8.
+- No accent words in headings.
+- No success measures.

@@ -76,6 +76,14 @@ routes() {
     "Render the mesh as a wireframe" "Implement the mockup from the design file" \
     "Delete the old prototype branch"
   matches "Write a skill for changelog entries" "a skill change" writing-skills
+  matches "Fix the wording on the sign-up page" "a copy change" voice
+  matches "reword the error message" "a copy change" voice
+  matches "Change the button label on checkout" "a copy change" voice
+  matches "the error message shows a stack trace" "a bug" debugging
+  matches "The save error is broken" "a bug" debugging
+  matches "Write a skill for error message wording" "a skill change" writing-skills
+  matches "the voice file upload fails" "a bug" debugging
+  silent "Copy the file to the build folder" "Add a copy constructor"
   matches "Tighten the skill description for ship" "a skill change" writing-skills
   matches "I have an idea: write a new skill for releases" "a skill change" writing-skills
   matches "The ship skill is broken" "a bug" debugging
