@@ -66,6 +66,11 @@ routes() {
   matches "Try a few layouts for the home page" "a prototype" prototype
   matches "Prototype a new feature for exports" "a prototype" prototype
   matches "The prototype is broken" "a bug" debugging
+  matches "Write a skill for changelog entries" "a skill change" writing-skills
+  matches "Tighten the skill description for ship" "a skill change" writing-skills
+  matches "I have an idea for a new skill" "a skill change" writing-skills
+  matches "The ship skill is broken" "a bug" debugging
+  silent 'Call the Skill tool with `build`' "List the skills in this repo"
   matches "Can you do a mock-up of the settings page" "a prototype" prototype
   matches "Show me a few layouts for the dashboard" "a prototype" prototype
   matches "Check for prototype pollution in the merge helper" "a security audit" security-audit
