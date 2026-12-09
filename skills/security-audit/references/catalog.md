@@ -56,7 +56,7 @@ Usually the class with the highest impact in an app with more than one account.
   - an authorization code that works twice or for another client;
   - more scope granted at the token step than was asked for;
   - an account linked by an unverified email at the identity provider, so an attacker who registered the victim's email first takes the account.
-- Email verification and password reset tokens that aren't random from a secure source, single-use, short-lived, kept out of URLs that reach logs or the `Referer` header, and free of a found/not-found oracle.
+- Email verification and password reset tokens that aren't random from a secure source, single-use, short-lived, and free of a found/not-found oracle. The token sits in the emailed link by design; the finding is the page that uses it leaking it onward: a GET that consumes it while the page loads third-party resources (so `Referer` carries it), or the token written to logs, analytics or error reports.
 - Two-factor sign-in:
   - enrolling, disabling or resetting it without passing it first;
   - a code check with no attempt limit and lockout (here a missing rate limit is a finding);
@@ -68,7 +68,7 @@ Usually the class with the highest impact in an app with more than one account.
 ## Data leaks
 
 - Personal data, tokens or secrets written to logs, sent to an error reporter, or returned in error pages.
-- Secrets in URL query strings, which reach proxy logs, browser history, `Referer`, analytics and error reports. OAuth `code` and `state` count.
+- A secret in a URL query string that goes on to reach `Referer` sent to a third party, analytics, error reports or logs. OAuth `code` and `state` belong in the callback URL; the finding is when the callback page passes them on to one of those places.
 - Session tokens kept in browser storage that scripts can read, where a reachable XSS can take them.
 - OAuth tokens, integration credentials or webhook secrets stored unencrypted.
 - Weak crypto: ECB mode, a fixed IV, tokens minted from a non-cryptographic random source.
