@@ -35,7 +35,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/debugging/` | Reproduces a bug with one command before any fix, tests ranked hypotheses one at a time, and reports a failing CI check in a fixed shape. |
 | `skills/ship/` | Bumps the version by the config's rules, writes the pull request description, watches the required checks, fixes failures, and merges through the REST API when the config allows. Its scripts are `watch-checks.sh` and `merge-pr.sh`. |
 | `skills/retro/` | Run by hand after a merge: turns the merged pull request's lessons into checks, review standards and rules, proposed as a new pull request. |
-| `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, links, manifests, script syntax. |
+| `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, step done-whens, description form, links, manifests, script syntax. |
 | `tests/` | `bash tests/run.sh` runs every test for the hooks and scripts, with stub `claude` and `gh`; CI runs it too. |
 
 ## Status

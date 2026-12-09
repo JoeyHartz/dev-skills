@@ -37,6 +37,8 @@ Two sections always need the owner's confirmation, even when you could infer the
 
 For the feature map, propose features from the folder structure and spec names, and show the owner which files and specs you put under "shared". Mark the map as a draft the audit skill will check.
 
+Done when the draft holds every field from step 1 and every answer the owner gave, each field still unanswered is listed as open, and Workflow and Versioning carry the owner's confirmation.
+
 ## 3. Prove the commands run
 
 Run each command in the Checks section, cheapest first. A check that needs something unavailable here (Docker, a secret, a running service) stays in the file with a note saying what it needs. Done when every command has either run and passed, or carries a note saying why it could not run.
@@ -53,6 +55,8 @@ Run each command in the Checks section, cheapest first. A check that needs somet
    ```
 
 3. Commit both files on a branch and open a pull request. After step 5, summarize: which fields came from the repo, which the owner answered, which commands ran, what is still open, and step 5's outcome.
+
+Done when `.claude/project.md` and the agent file with its `## dev-skills` block are committed on a branch, and the pull request is open.
 
 ## 5. Protect the default branch
 

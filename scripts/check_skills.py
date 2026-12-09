@@ -4,6 +4,10 @@
 Checks:
 - each skills/<name>/SKILL.md has frontmatter with `name` equal to its folder and a `description`
 - descriptions stay under 1,024 characters; SKILL.md stays under 20,000 bytes
+- a model-invoked skill's description starts with "Use ", saying when to use it; a hand-started
+  skill's (`disable-model-invocation: true`) is one line of at most 200 characters
+- every numbered step (`## <n>. <name>`) has a "Done when" in its text, ### subheadings included;
+  headings and lines inside fenced blocks don't count
 - every relative link in a skill's Markdown files points to a file or folder that exists
 - every "Skill tool with `name`" call names a skill in skills/
 - no skill command puts a placeholder inside a double-quoted -m/--message: the session fills it with
@@ -20,6 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MAX_SKILL_BYTES = 20_000
 MAX_DESCRIPTION = 1024
+MAX_HAND_DESCRIPTION = 200
+STEP = re.compile(r"^\d+\.")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 SKILL_CALL = re.compile(r"Skill tool with `([a-z0-9-]+)`")
 QUOTED_PLACEHOLDER = re.compile(r'(?:\s-m|--message)[ =]"[^"\n]*<[^>"\n]+>[^"\n]*"')
@@ -37,6 +43,28 @@ def frontmatter(text):
         if sep and not line.startswith(" "):
             fields[key.strip()] = value.strip().strip('"')
     return fields
+
+
+def unfenced(text):
+    """The text with every fenced block (``` or ~~~) removed, fence lines included."""
+    kept, fence = [], None
+    for line in text.splitlines():
+        marker = line.lstrip()[:3]
+        if fence is None and marker in ("```", "~~~"):
+            fence = marker
+        elif fence is not None:
+            if marker == fence:
+                fence = None
+        else:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def check_steps(rel, text, problems):
+    for section in re.split(r"^## ", unfenced(text), flags=re.MULTILINE)[1:]:
+        heading, _, body = section.partition("\n")
+        if STEP.match(heading) and "Done when" not in body:
+            problems.append(f"{rel}: step '{heading.strip()}' has no 'Done when'")
 
 
 def check_skills(problems):
@@ -58,6 +86,15 @@ def check_skills(problems):
             problems.append(f"{rel}: missing description")
         elif len(description) > MAX_DESCRIPTION:
             problems.append(f"{rel}: description is {len(description)} characters (max {MAX_DESCRIPTION})")
+        if description and fields.get("disable-model-invocation") == "true":
+            if len(description) > MAX_HAND_DESCRIPTION:
+                problems.append(
+                    f"{rel}: a hand-started skill's description is one line of at most "
+                    f"{MAX_HAND_DESCRIPTION} characters ({len(description)} now)"
+                )
+        elif description and not description.startswith("Use "):
+            problems.append(f"{rel}: a model-invoked skill's description starts with 'Use ', saying when to use it")
+        check_steps(rel, text, problems)
         size = len(text.encode("utf-8"))
         if size > MAX_SKILL_BYTES:
             problems.append(f"{rel}: {size} bytes (max {MAX_SKILL_BYTES}); move detail into references/")

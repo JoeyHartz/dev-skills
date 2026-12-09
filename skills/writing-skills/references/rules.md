@@ -23,7 +23,7 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 ## Body
 
 - Each step is a numbered heading, `## <n>. <name>`.
-- `[check]` Each step ends on a `Done when`: compare `grep -n '^## [0-9]' <SKILL.md>` with `grep -n 'Done when' <SKILL.md>`; each step's line range holds one.
+- `[check]` Each step ends on a `Done when`: compare `grep -n '^## [0-9]' <SKILL.md>` with `grep -n 'Done when' <SKILL.md>`; each step's line range holds one, ignoring lines inside fenced blocks.
 - A `Done when` is met by something the session leaves behind: a file, a commit, a command's output or a tool call.
 - "Print X" just before a tool call in the same step is a target, not a `Done when`: headless runs go straight to the tool call.
 - A `Done when` or loop that depends on an optional config line says what done means when that line is `none`.

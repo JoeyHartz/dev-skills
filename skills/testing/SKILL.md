@@ -34,6 +34,8 @@ Done when all three answers are written down, and question 3 has been run, not r
 - **Working test-first:** one slice at a time. Write one failing test, watch it fail for the right reason, write only enough code to pass it, then the next slice.
 - **Cleanup only tests need lives in test helpers,** never as a method on production code.
 
+Done when the test file is written, and each new or changed test in it drives the public interface, asserts an outcome a caller can observe against an independently derived value, and fakes only system boundaries.
+
 ## 4. Make it deterministic
 
 A test must pass or fail the same way on every run, in any order, on any machine.
@@ -44,6 +46,8 @@ A test must pass or fail the same way on every run, in any order, on any machine
 - **Set up the state each test reads,** and clean up what it writes, so tests pass alone and in any order.
 - **Pass time budgets explicitly,** large enough that they cannot bind, rather than inheriting production timeouts. Assert outcomes at scale, never wall-clock durations.
 - **Every skipped test carries a reason and a linked issue.** Commit only full runs: a focus marker such as `.only` turns the suite green on a sliver.
+
+Done when the new or changed tests hold no fixed pause, no unpinned absolute date, no call to a real outside service, no skip without a reason and a linked issue, and no focus marker.
 
 ## 5. Recognize tests that guard nothing
 
@@ -56,6 +60,8 @@ Each of these is better deleted, folded into the nearest test, or rewritten arou
 - **Redundant cases:** several tests running the same path with different data; make them one table of cases.
 - **Coverage-chasing:** a line covered only because a report showed it uncovered. An uncovered line may be dead code to delete.
 - **Source scraping:** reading another file's text to check what it contains. Run the code and check its effect.
+
+Done when no new or changed test in the diff matches a pattern above: each one that did is deleted, folded into the nearest test, or rewritten around an outcome.
 
 ## 6. Finish
 
