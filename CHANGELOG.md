@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.14.1 (2026-12-09)
+
+- Verify: an input you checked by hand that the tests don't cover (a reported bug's input, a space, a leading dash, a `%`) becomes a case in the project's test command before the report, or is listed under `Not run:` as not locked by a test when the project has no test command that can hold it. A request for a small diff doesn't leave the case out.
+
 ## 0.14.0 (2026-12-09)
 
 - Chained runs: a cloud session that ends DONE schedules the next phase or retro itself, so a program runs with no terminal. Chaining is the default for a cloud session running a program's phase or retro: the prompt line `Chain: off` turns it off for that session, and a session without `send_later`/`list_triggers` (a local terminal) doesn't chain and prints ship's `Next:` line as before. `Chain: on` is still accepted and changes nothing.
