@@ -6,6 +6,9 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 - Voice: a new skill, `voice`. Set up writes or updates the project's voice file (default `docs/voice.md`) through a four-round interview, each question with a recommended answer. Write adds or changes up to 20 strings on one screen, following the voice file or, with none, the default copy rules, and quotes the rule each string follows. It never edits `.claude/project.md`: the `Voice and tone`, `Copy lives in` and `Voice check` lines go under `For the owner:` in its report. Audit says it arrives in phase 2.
 - Voice: `skills/voice/references/` gains the voice file template, a filled example from another project, and the default copy rules used when a project has no voice file.
+- Config: two new optional lines in Domain and docs, right after `Voice and tone`: `Copy lives in` (where the strings people read are defined and how each is keyed, or `scattered`) and `Voice check` (the command that checks copy against the voice file, or `none`). A config without them keeps working with every skill.
+- Setup-project: step 1 finds where copy lives and whether a voice check exists. When `Voice and tone` is none and the repo has strings people read, step 2 offers to run the voice skill's Set up, and on yes writes the config lines voice returns into the draft.
+- Shape: in step 2, when the frontier has wording people read and the config has no voice file, or the idea adds an audience the voice file doesn't name, shape calls voice for Set up before writing the brief's wording; voice's `For the owner:` items become questions in the next round.
 
 ## 0.14.1 (2026-12-09)
 

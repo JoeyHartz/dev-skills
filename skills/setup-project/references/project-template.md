@@ -35,6 +35,8 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 
 - Glossary: <path, for example CONTEXT.md>
 - Voice and tone: <path to the file that governs text people read, or none>
+- Copy lives in: <where the strings people read are defined, and how each is keyed; or scattered>
+- Voice check: <the command that checks copy against the voice file, or none>
 - Decision records: <directory, for example docs/adr/>
 - Review standards: <path to the judgment rules reviewers enforce, for example docs/review-standards.md, or none>
 - Invariants: <path to the rules the code depends on, for example docs/invariants.md, or none>

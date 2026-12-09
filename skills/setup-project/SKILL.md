@@ -21,6 +21,7 @@ Read what exists. Settle every field you can from the repo itself:
 - CI workflows, for the commands CI actually runs and the job names a pull request must pass.
 - Test folders and spec files, for the feature map.
 - A glossary (`CONTEXT.md`, `GLOSSARY.md`), a voice or style file, decision records (`docs/adr/`), invariants, locked decisions, a shortcut log, a tried-already log, specs, plans and progress logs.
+- Where the strings people read are defined and how each is keyed, or `scattered`, for `Copy lives in`; and a command that checks copy against the voice file, for `Voice check`.
 - For living docs: a docs index, coverage or stamp command, and a writing guide for docs entries.
 - Version files and how releases are triggered.
 
@@ -34,6 +35,8 @@ Two sections always need the owner's confirmation, even when you could infer the
 
 - **Workflow:** merge policy and merge method, plan review, and the changes that always wait for the owner.
 - **Versioning:** the scheme. Recommend `size` for sites and apps nobody else builds on, and `semver` for anything other code or people depend on, such as a library, a plugin others install, or a public data feed.
+
+When `Voice and tone` is none and the repo has strings people read, ask this, copied exactly: `This repo has text people read but no voice file. Run the voice skill's Set up now to write one?` On yes, call the Skill tool with `voice`, saying setup-project is the caller, and write each config line under its report's `For the owner:` into the draft.
 
 For the feature map, propose features from the folder structure and spec names, and show the owner which files and specs you put under "shared". Mark the map as a draft with this line, copied exactly: `Draft map, to confirm with the owner.` The audit skill checks it later.
 
