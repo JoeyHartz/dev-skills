@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.11.1 (2026-12-09)
+
+- audit's fix loop: a `tested` finding's new test is written through the testing skill, and when the project has living docs and a fix changed code, the loop calls living-docs before verify, as build does.
+
 ## 0.11.0 (2026-12-09)
 
 - audit skill: started by hand with `/dev-skills:audit [<area>] [fix <numbers>]`. A read-only health report of a repo or one area: it changes no tracked file and makes no commit outside the fix loop. Fresh reviewers read each area, in parallel, for six things in order: correct, safe, holds under load, tested, fast, lean. A validator keeps only findings with a concrete case, each labelled Confirmed (a run, with its output) or Plausible (a traced path). The report keeps at most 20, ranked Must fix, Should fix and Nice to have; a finding whose consequence is negligible at the assumed load goes to Nice to have. It lists what is done well and ends with a verdict, the parts not checked and proposals for the owner. A clean audit says `Healthy. Nothing to fix.`

@@ -18,6 +18,7 @@
 | Static | `python3 scripts/check_skills.py` | frontmatter, size caps, links, skill calls, matching manifest versions, script syntax | every change | seconds |
 | Unit | `bash tests/run.sh` | hook output and scripts behave, using stub `claude` and `gh` | hooks, scripts | seconds |
 | Full | the two rows above, then `claude plugin validate .` | the plugin loads | releases, manifests | seconds |
+| Scenario | a nested `claude -p --plugin-dir . ... -- "/dev-skills:<skill> ..."` run on the skill's practice repos (see Stack notes) | the skill's steps work end to end in a real session | a change to what a skill's steps tell a session to do, including review fixes made after an earlier scenario run | minutes |
 
 - Set up the test environment: none
 - Tear it down: none
@@ -69,4 +70,6 @@ none (a plugin with no end-to-end suite; every check runs on every change)
 - `claude -p` runs headless sessions for tests; `--plugin-dir .` loads this checkout instead of the installed plugin.
 - In a `claude -p` scenario run, put `--` before the prompt when it follows `--allowedTools`, or the prompt is read as a tool name. Add `--output-format stream-json --verbose` to see the run's tool calls, not only its final message.
 - In a nested `claude -p` run against another repo, run git as `git -C <root> ...`: the session's git check refuses `cd <root> && git ...`.
+- Scenario fixtures (practice-repo builders, fake `gh`, prompts, extract scripts) live in `tests/scenarios/<skill>/`, committed with the phase, not in the session's scratch folder, so a later session can re-run the scenario. `tests/run.sh` runs only `tests/test-*.sh`, so they don't run in CI.
+- Nested `claude -p` runs: `--permission-mode acceptEdits` with a narrow `--allowedTools` list works; `bypassPermissions` is refused; edits under `.claude/` and writes under `.git/` are refused. A run that dispatches subagents needs `Agent` in `--allowedTools` (Claude Code 2.1.340 names the tool `Agent`, not `Task`).
 - Phases run in Claude Code cloud sessions. The superpowers and mattpocock plugins are still installed while this program runs; their skills may load in test sessions.

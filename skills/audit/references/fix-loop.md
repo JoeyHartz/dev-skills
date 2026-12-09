@@ -38,7 +38,7 @@ Take the named findings in report order. For each:
 6. **Fix** with the smallest change the finding names.
 7. **Run the cheapest check that proves it**, from the config's Checks:
    - A correct or load finding: the new test, then the layer that covers the changed files.
-   - A `tested` finding: the new test is the fix. It must pass, and it must fail when the logic it guards is broken on purpose; then restore that logic.
+   - A `tested` finding: the new test is the fix; write it with the Skill tool `testing`. It must pass, and it must fail when the logic it guards is broken on purpose; then restore that logic.
    - A lean, `fast`, feature map gap or baseline rise finding: the existing checks pass, and the inventory command or the finding's evidence command shows the gap gone.
 8. **Commit** by path: `git add -- <path>` for each new file, then `git commit -m "fix: <the finding's title> (audit finding <n>)" -- <paths>`. One commit per finding.
 9. Set it to `fixed <sha7>` and print the table.
@@ -47,7 +47,7 @@ Done when every named finding is `fixed`, `won't fix` or `blocked`.
 
 ## Close
 
-When no finding is `fixed`, skip verify and ship. Otherwise call the Skill tool with `verify`, then:
+When no finding is `fixed`, skip verify and ship. Otherwise, when the config lists living docs and a fix changed code, call the Skill tool with `living-docs` and commit what it writes. Then call the Skill tool with `verify`, then:
 
 - When the loop started on a branch other than the default (not its own `audit-fix/` branch), stop without ship and say: "The fixes are on <branch>; ship it when the branch is ready."
 - When `git status --porcelain` still shows changes the loop didn't make, skip ship and print `ship skipped: uncommitted changes in <paths>`. Never stash or commit them.
