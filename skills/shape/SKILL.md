@@ -38,7 +38,7 @@ After each round:
 - Move answered items off the frontier and add the new questions the answers opened.
 - When a term is settled or changes meaning, or the owner decides something hard to reverse, call the Skill tool with `domain-docs` with the terms and decisions. It updates the glossary and decision records in the project's own formats and says which choices need no record.
 - A term the idea uses that the glossary lacks is a question.
-- Each `For the owner:` item domain-docs returns (a glossary clash, a proposed lock, a refused config line, a locked decision it couldn't change, code that still assumes an old decision) becomes a question in the next round.
+- Each `For the owner:` item domain-docs returns (a glossary clash, a proposed lock, a refused config line, a locked decision it couldn't change, code that still assumes an old decision, a file proposed for a `none` field, a file left uncommitted, and any other item) becomes a question in the next round.
 - When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
 
 Done when the frontier is empty and the owner confirms there's nothing left to decide.
@@ -68,6 +68,6 @@ Done when the brief is saved, every frontier answer appears in it, and every fil
 
 Show the owner the phase list with each "Done when", and the anti-goals. Ask one question: is this the program to build?
 
-On yes, commit the brief, the progress log and the files domain-docs changed (glossary, decision records, invariants, locked decisions, tried-already log, `.claude/project.md`) on a branch and open a pull request titled `Brief: <program>`. Then say what comes next: planning phase 1. Call the Skill tool with `plan` when the owner wants to continue in this session; otherwise give the kickoff line from the brief's How to work section.
+On yes, commit the brief, the progress log and the files domain-docs changed (glossary, decision records, invariants, locked decisions, tried-already log, `.claude/project.md`) on a branch and open a pull request titled `Brief: <program>`. Leave out each file domain-docs listed as not committed because it had uncommitted changes before its run, and tell the owner which files those are. Then say what comes next: planning phase 1. Call the Skill tool with `plan` when the owner wants to continue in this session; otherwise give the kickoff line from the brief's How to work section.
 
 Done when the brief is in a pull request and the owner has the next step.
