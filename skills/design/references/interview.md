@@ -65,6 +65,7 @@ After each round, wait for the answers. When no one is there to answer, never wa
 | The themes and how each is switched | `## Themes` |
 | The maturity, the tokens' path and naming, the components' and patterns' paths, the rules for using them | `## Design system` |
 | The accessibility target and check | the config, through `For the owner:`; the file holds only the fixed line in `## Accessibility` |
+| An existing design file's other accessibility rules | `## Principles` or `## Standing design decisions`, in the file's own words |
 | The principles, each with its why | `## Principles` |
 | The standing decisions | `## Standing design decisions` (`\| Decision \| Why \| Decided \|`) |
 | The open questions | `## Open questions` |
