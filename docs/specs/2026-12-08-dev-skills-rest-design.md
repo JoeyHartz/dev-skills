@@ -1,11 +1,11 @@
 # dev-skills: the rest of the set
 
-Status: approved
+Status: building (phase 11 added 2026-12-09)
 Progress log: docs/specs/2026-12-08-dev-skills-rest-progress.md
 
 ## Goal
 
-dev-skills 0.3.0 has the foundation (house rules, hooks, setup-project), the quality gates (testing, verify, review) and the workflow (shape, plan, build, the phase runner). This program adds the rest of the 16-skill set from the design doc (README.md links it), so a change can go from idea to merged pull request, version bump and retro with no step done by hand, and so the superpowers and mattpocock plugins can be removed. After phase 3, superpowers can go; after the last phase, mattpocock can go.
+dev-skills 0.3.0 has the foundation (house rules, hooks, setup-project), the quality gates (testing, verify, review) and the workflow (shape, plan, build, the phase runner). This program adds the rest of the 16-skill set from the design doc (README.md links it), so a change can go from idea to merged pull request, version bump and retro with no step done by hand, and so the superpowers and mattpocock plugins can be removed. After phase 3, superpowers can go; after phase 10, mattpocock can go. Phase 11, added after the first ten shipped, lets cloud sessions start the next phase on their own.
 
 ## Decisions already made
 
@@ -27,6 +27,11 @@ Joey's decisions. A plan or a builder never reopens these; a conflict with the c
 14. **The required checks come from the config's "Required checks on pull requests" line.** A config with no required checks listed means ship stops with NEEDS_OWNER rather than merging unchecked.
 15. **The runner waits for each retro's pull request to merge** before starting the next phase, so each phase works under the rules the last retro added. Retro prints a status line like build's.
 16. **Phase 7's scenario runs in careers-industry-wp on a local throwaway branch,** with a copy of the example config, never pushed.
+17. **Cloud sessions chain themselves with one-time scheduled tasks.** When a chained phase session ends DONE (merged), it schedules its retro; when a retro ends DONE (nothing to change, or its own pull request merged), it schedules the next phase; after the last phase's retro, it schedules nothing and says the program is done. Each is a one-time scheduled task a few minutes ahead, never a recurring one.
+18. **Chaining is opt-in per run.** Joey turns it on in the first kickoff prompt of a run; every scheduled prompt carries it forward. A session started without it behaves as today.
+19. **The chain stops at the first status other than DONE,** schedules nothing, and makes sure Joey is notified (push notification) with the status line. Joey answers in a session he starts, which picks the chain back up when it ends DONE. To stop a run, Joey deletes the pending scheduled task.
+20. **One pending task per run.** Before scheduling, a session checks the scheduled task list and doesn't add a second task for the same run and step.
+21. **When the scheduled task can't be created** (the tool is missing, or the call is refused), the session ends `STATUS: NEEDS_OWNER` with the exact next prompt for Joey to paste.
 
 ## Builder's calls
 
@@ -34,6 +39,7 @@ Joey's decisions. A plan or a builder never reopens these; a conflict with the c
 2. File layout inside each skill's `references/` and `scripts/`.
 3. Which upstream passages to adapt for each skill, within the sources each phase names.
 4. Whether a small skill's guidance lives in SKILL.md or a reference, within the 20,000-byte cap.
+5. Where the chaining steps live (a small skill that build and retro call, or a shared reference), as long as the next-step logic and the kickoff prompts have one source that `run-phases.sh` uses too.
 
 ## Anti-goals
 
@@ -93,6 +99,10 @@ In order; each builds on the ones before.
    - Done when: a scenario run answers a layout question with two variants in a practice page and ends by handing the winner to plan.
 10. **writing-skills.** Rules for writing and testing these skills, so the set can grow without the design doc: the description says when to use the skill; match the form to the failure (prohibitions only for discipline failures, recipes for output shape); test a prohibition against a no-guidance control first; pressure scenarios; size caps and the hygiene check; credit sources. AGENTS.md's "Writing a skill" section becomes a pointer to it. A last task checks the whole set against it and fixes what it finds. Sources: superpowers `skills/writing-skills` and `tests/writing-skills`; mattpocock `skills/productivity/writing-for-agents`; PostHog's skill handbook (search `.agents/` for it).
     - Done when: a scenario run writes a new practice skill that passes the hygiene check and comes with a control run and a pressure run; every existing skill passes the new rules. After this phase, mattpocock can be removed.
+
+11. **Cloud sessions start the next one on their own.** Decisions 17 to 21. A script (tested with stubs, like the runner) reads the brief, the progress log and the last status line, and prints the next step: a phase, a retro, done, or stop, with its kickoff prompt; `run-phases.sh` takes its prompts from the same source. build's and retro's last steps, when chaining is on, create the one-time scheduled task with that prompt, named `<program>: phase <n>` or `<program>: retro after phase <n>`, with push notifications on. The kickoff prompt Joey pastes to start a chained run goes in README.md. Before building, confirm in a real cloud session what a fired session gets: this repo attached, the dev-skills plugin at its current version, and permission to schedule the next task; record what you find as Rulings, and design around any gap. Sources: the scheduling tools' own descriptions in the session; `skills/build/scripts/run-phases.sh` as built.
+    - Before testing, Joey creates an empty repo `JoeyHartz/dev-skills-sandbox` and attaches it. The scenario runs a two-phase toy brief there; nothing in it touches this repo's default branch.
+    - Done when: in the sandbox, after Joey starts phase 1, phase 1, its retro, phase 2 and its retro run and merge with no other session started by hand; a planted BLOCKED in a second run stops the chain, schedules nothing and notifies Joey; and the next-step script's tests pass in CI.
 
 ## Global constraints
 
