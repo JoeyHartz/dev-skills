@@ -1,6 +1,6 @@
 # dev-skills: design and accessibility
 
-Status: shaping
+Status: approved
 Progress log: docs/specs/2026-12-09-design-skills-progress.md
 
 ## Goal
