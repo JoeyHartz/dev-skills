@@ -52,7 +52,12 @@ state() {
 
 for n in 2 3 4; do
   if [ "$n" -eq 4 ]; then
+    if [ -n "$(git -C "$repo" status --porcelain)" ]; then
+      echo "run-2.sh: run 3 left a dirty tree in $repo; cannot switch to prototype/reading-list for run 4 (see $scratch/state-3.txt)" >&2
+      exit 1
+    fi
     git -C "$repo" switch -q prototype/reading-list
+    git -C "$repo" rev-parse prototype/reading-list > "$scratch/proto-sha.txt"
   fi
   echo "run $n ..."
   status=0

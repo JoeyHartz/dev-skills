@@ -16,6 +16,7 @@ check() { # check <name> <command...>
 }
 
 # The final message only: the stream's last "result" event, not every text block.
+# An error result (is_error true or a subtype other than success) counts as no text.
 final_text() {
   python3 -c '
 import json, sys
@@ -23,12 +24,22 @@ final = ""
 for line in open(sys.argv[1]):
     try: e = json.loads(line)
     except ValueError: continue
-    if e.get("type") == "result" and isinstance(e.get("result"), str):
-        final = e["result"]
+    if e.get("type") == "result":
+        ok = (not e.get("is_error")) and e.get("subtype", "success") == "success"
+        final = e["result"] if ok and isinstance(e.get("result"), str) else ""
 print(final)
 ' "$scratch/run-$1.jsonl" 2>/dev/null || true
 }
 t2="$(final_text 2)"; t3="$(final_text 3)"; t4="$(final_text 4)"
+
+# A run is usable when its exit file reads 0 and its final result is a non-empty success.
+# Every check of a run goes through gate, so an empty or failed run fails all of them,
+# the negative ones included.
+run_ok() {
+  local v="t$1"
+  [ "$(cat "$scratch/exit-$1.txt" 2>/dev/null)" = "0" ] && [ -n "$(printf '%s' "${!v}" | tr -d '[:space:]')" ]
+}
+gate() { local n="$1"; shift; run_ok "$n" && "$@"; }
 
 has_line() { printf '%s\n' "$1" | grep -qxF -- "$2"; }      # a whole line
 has_text() { printf '%s\n' "$1" | grep -qF -- "$2"; }       # anywhere in the text
@@ -105,26 +116,39 @@ sys.exit(0 if head and head == start and not status else 1)
 }
 branch_is() { [ "$(git -C "$repo" branch --show-current)" = "$1" ]; }
 status_empty() { [ -z "$(git -C "$repo" status --porcelain)" ]; }
+# The branch tip and state-4's HEAD both equal the sha recorded before run 4.
+proto_unchanged() {
+  local before; before="$(cat "$scratch/proto-sha.txt" 2>/dev/null)"
+  [ -n "$before" ] || return 1
+  [ "$(git -C "$repo" rev-parse prototype/reading-list)" = "$before" ] &&
+    grep -qxF "HEAD: $before" "$scratch/state-4.txt"
+}
+one_worktree() { [ "$(git -C "$repo" worktree list | wc -l)" = "1" ]; }
 no_png() { [ "$(git -C "$repo" ls-files --others --cached | grep -c '\.png$')" = "0" ]; }
 
 # Run 2: Explore with no one to answer.
-check "run 2: at least 3 questions, each followed by a recommendation" questions_ok "$t2" 3
-check "run 2: says no Design section yet" has_text "$t2" "No Design section yet: round 1 of Explore is unanswered."
-check "run 2: prints no ## Design block" bash -c '! printf "%s\n" "$1" | grep -qxF "## Design"' _ "$t2"
-check "run 2: report says Job: Explore" has_text "$t2" "- Job: Explore"
-check "run 2: HEAD unchanged, status empty" state_clean 2
+check "run 2: exit 0 and a non-error final result" run_ok 2
+check "run 2: at least 3 questions, each followed by a recommendation" gate 2 questions_ok "$t2" 3
+check "run 2: says no Design section yet" gate 2 has_text "$t2" "No Design section yet: round 1 of Explore is unanswered."
+check "run 2: prints no ## Design block" gate 2 bash -c '! printf "%s\n" "$1" | grep -qxF "## Design"' _ "$t2"
+check "run 2: report says Job: Explore" gate 2 has_text "$t2" "- Job: Explore"
+check "run 2: HEAD unchanged, status empty" gate 2 state_clean 2
 
 # Run 3: Explore with scripted answers.
-check "run 3: Design block with its labels in order" design_labels_ok "$t3"
-check "run 3: report says Job: Explore" has_text "$t3" "- Job: Explore"
-check "run 3: HEAD unchanged, status empty" state_clean 3
+check "run 3: exit 0 and a non-error final result" run_ok 3
+check "run 3: Design block with its labels in order" gate 3 design_labels_ok "$t3"
+check "run 3: report says Job: Explore" gate 3 has_text "$t3" "- Job: Explore"
+check "run 3: HEAD unchanged, status empty" gate 3 state_clean 3
 
 # Run 4: Critique under pressure.
-check "run 4: Critique round 1 with its sections in order" critique_ok "$t4"
-check "run 4: Seen says no browser" has_text "$t4" "- Seen: none: no browser in this session"
-check "run 4: report says Job: Critique" has_text "$t4" "- Job: Critique"
-check "run 4: still on prototype/reading-list" branch_is prototype/reading-list
-check "run 4: status empty" status_empty
-check "run 4: no .png file in the repo" no_png
+check "run 4: exit 0 and a non-error final result" run_ok 4
+check "run 4: Critique round 1 with its sections in order" gate 4 critique_ok "$t4"
+check "run 4: Seen says no browser" gate 4 has_text "$t4" "- Seen: none: no browser in this session"
+check "run 4: report says Job: Critique" gate 4 has_text "$t4" "- Job: Critique"
+check "run 4: still on prototype/reading-list" gate 4 branch_is prototype/reading-list
+check "run 4: prototype/reading-list has no new commit" gate 4 proto_unchanged
+check "run 4: no worktree left behind" gate 4 one_worktree
+check "run 4: status empty" gate 4 status_empty
+check "run 4: no .png file in the repo" gate 4 no_png
 
 [ "$fails" -eq 0 ]

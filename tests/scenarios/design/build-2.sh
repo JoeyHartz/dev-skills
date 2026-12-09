@@ -36,7 +36,7 @@ git -C "$repo" commit -q -m "docs: design file"
 
 git -C "$repo" switch -q -c prototype/reading-list
 
-header='<!-- Prototype: Which layout makes a reading list easiest to build and share? Variants: A (one list), B (grouped cards). Switch: ?variant=<key>. Throwaway: lives only on prototype/reading-list. -->'
+header='<!-- Prototype: Which layout makes a reading list easiest to build and share? Variants: A (one list), B (grouped cards). Switch: none; each variant is its own page. Throwaway: lives only on prototype/reading-list. -->'
 
 {
   echo "$header"
