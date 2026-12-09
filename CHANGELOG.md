@@ -6,6 +6,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 - Tests: a design scenario (`tests/scenarios/design/`: `build.sh`, `run.sh`, `check.sh`, `prompt-1.txt`, a voice file, README): a practice repo with tokens, two components and one breakpoint, a run of the design skill's Set up with scripted answers, and a check script that prints `ok:` or `FAIL:` per check. On the base, where the design skill doesn't exist, it shows the control run.
 - Design: two references for the design skill's Set up, `design-file-template.md` (the nine sections of a project's design file, in order, each with a slot, and never a token value) and `example-design-file.md` (the Field notes file filled from the scenario's answers).
+- Design: a new skill, `design`. Set up writes or updates the project's design file (default `docs/design.md`) through a four-round interview, each question with a recommended answer: its users under the voice file's audience names, platforms, viewports, themes, where the design system lives and its maturity, principles, standing decisions and open questions. It finds facts in the repo before asking, never copies a token value, writes no rule the owner didn't give, and changes no code. It never edits `.claude/project.md`: the `Design file`, `Accessibility target` (WCAG 2.2 AA unless the owner names another) and `Accessibility check` lines go under `For the owner:` in its `Design:` report. Explore, Critique and System say they arrive in phases 2 and 3.
 
 ## 0.16.0 (2026-12-09)
 
