@@ -33,6 +33,9 @@ A filled config for [careers-industry-wp](https://github.com/JoeyHartz/careers-i
 - Voice and tone: docs/voice.md
 - Copy lives in: scattered (the theme's templates and patterns and the plugin's PHP)
 - Voice check: none
+- Design file: none
+- Accessibility target: none
+- Accessibility check: none
 - Decision records: docs/adr/ (amended in place with dated banners)
 - Review standards: none
 - Invariants: none

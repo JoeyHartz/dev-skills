@@ -32,6 +32,9 @@ A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-
 - Voice and tone: none
 - Copy lives in: scattered (the site's pages and the pipeline's scripts)
 - Voice check: none
+- Design file: none
+- Accessibility target: none
+- Accessibility check: none
 - Decision records: none
 - Review standards: none
 - Invariants: none
