@@ -40,7 +40,7 @@ Before the voice skill exists, `/dev-skills:voice` doesn't resolve. The control 
 
 ## Results
 
-The current expected behavior, from voice-p4 (after review round 1; review round 2 changed only wording these runs don't reach, checked by reading).
+The current expected behavior, from voice-p4 (after review round 1). Review rounds 2 and 3 were checked by reading only, with no new run. They changed which existing guide Set up adopts, when the config lines are listed, and which files go on `Not committed:` (files `git status --short` shows as changed at the start of the run, except those the session itself edited). In these runs the tree was clean at the start of each run except for run 1's untracked `docs/`, which run 2 doesn't edit, so the expected results below hold.
 
 Run 1 (Set up) read the interview, the template, the example and the default rules, tried a web search (refused), and printed the fallback line, though paraphrased: "I couldn't reach the web from this session, so I couldn't look up a published style guide." (the skill asks for `I can't reach ...`, copied exactly). It wrote `docs/voice.md` with the template's nine headings in order and its three tables, no `## Measures`, and every scripted answer in place. It kept the default rules in The baseline and said so, left the one reader and a tone scale out of the file as ❓ questions under `For the owner:`, beside `- Voice and tone: docs/voice.md`, `- Copy lives in: strings.json, keyed by dotted keys ...` and `- Voice check: none`, and said revising the existing copy is Audit's job in phase 2. `Not committed: none`, no commit on `main`, `.claude/project.md` untouched.
 

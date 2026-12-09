@@ -19,7 +19,7 @@ Read `.claude/project.md` first, its Domain and docs section: `Voice and tone` n
 
 ## 1. Pick the job
 
-Run `git status --short` and note each file with uncommitted changes that were already there when the session began. Edits made earlier in this session, by any skill or task, don't count: they are the session's own work. Step 4 leaves the noted files out of the commit.
+At the start of the run, run `git status --short` and note every file it shows as changed, except the files this session itself edited, as its own tool calls show. The noted files hold someone else's uncommitted work, such as the owner's edits between turns. Step 4 leaves them out of the commit.
 
 Pick the job from the request:
 
@@ -98,7 +98,7 @@ Voice:
 - Voice file: <path> (<written | updated | read>), or none (default rules), or none (not written yet)
 - Changed: <each string written or changed, as file and key, or none>
 - Rules followed: <for each string: "<the string>" follows "<the rule, quoted from the voice file or the default rules>", or none>
-- Not committed: <files this run edited that had uncommitted changes from before the session, or none>
+- Not committed: <files this run edited that step 1 noted, or none>
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
@@ -111,6 +111,6 @@ Commit when you were started alone and the current branch isn't the default bran
 
 Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files in the reply above the report.
 
-A file this run edits that had uncommitted changes from before the session (step 1's noted files) still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line. Edits made earlier in the same session, by any skill or task, are the session's own work, not the owner's uncommitted changes: leave them off `Not committed:`; the session or the caller commits them.
+A file step 1 noted still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line. A file this session itself edited before the run isn't noted: the session or the caller commits it.
 
 Done when the report is printed last, and the changed files are committed or named for the caller or the owner.
