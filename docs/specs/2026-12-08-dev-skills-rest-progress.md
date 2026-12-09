@@ -321,3 +321,68 @@ From the build:
 - security-audit can feed the review standards file the same way, and review's Security lens points to it.
 - Nested `claude -p` scenario runs work with `--permission-mode acceptEdits` and a narrow `--allowedTools` list; `bypassPermissions` is refused. Edits under `.claude/` and writes under `.git/` are refused in that mode.
 - The retro scenario's fixtures (a stateful fake gh in Python, `make.sh` for cases A, B and C) were in this session's scratch folder and are gone.
+
+## Phase 5: security-audit
+
+- Date: 2026-12-09
+- Pull request: #13
+- Status: DONE
+
+### Shipped
+
+- A `security-audit` skill. It builds a threat model first (assets, entry points, trust boundaries, actors, numbered threats), then assesses each threat as a finding, `handled` or `not reachable`. It reports only exploitable findings: each one has a source-to-sink trace, an exploit request with placeholders for secrets, a confidence of 3/5 or higher, and a reproducer test that fails now, written through the testing skill. The report has a fixed shape, with a `Reproducers:` line, optional review-standard lines and `Not checked:`.
+- Reproducer tests are named `test_security_<sha7>_t<k>_<slug>` in the project's test pattern and set aside in a stash named `security-audit reproducers <sha7> <YYYY-MM-DD HH:MM>`, so the tree stays clean. The audit fixes nothing unless asked. Fixes go on a branch other than the default and are verified once at the end.
+- A pull request audit runs in a temporary worktree and reads the config from the base branch. A fork's pull request runs no code until the owner says yes. Fixes for a same-repo pull request go on its own branch. The git steps are in `references/git-steps.md`.
+- References: `catalog.md` (the threat catalog, what isn't a finding, severity, confidence), `new-data-type.md` (export, erase and every exit channel probed for leaks and injection), and stack catalogs for WordPress, Python and Cloudflare Workers, read when the config's languages name them.
+- review's Security lens and its report point to the audit. The prompt hook routes "a security audit" (security audit, threat model, vulnerability, exploit, xss, sql injection, idor, ...), first in the table.
+- Version 0.8.0.
+
+### Rulings
+
+From the plan:
+
+- Ruling: security-audit is model-invocable — review, build and the prompt hook must reach it — it may load on prompts that only mention security in passing.
+- Ruling: the audit never posts a pull request review — comment only when the user asks, and pending reviews need GraphQL — a person posts inline comments by hand.
+- Ruling: privacy gaps from the new-data-type checklist are `privacy` findings whose exploit is the request sequence that shows the gap; a gap no request can show goes under `Not checked:` — every finding needs a concrete request — backups and logs no route reads are only noted.
+- Ruling: four severity levels, no Info — only exploitable findings are reported — none.
+- Ruling: a finding no automated test can express gets `Test: none — <why>` and at most 3/5 — some leaks need infrastructure the tests lack — such findings rank lower.
+- Ruling: stack catalogs key off the existing `Languages and frameworks` line, matching common names and abbreviations — no new config field — a loosely named stack may still not match.
+- Ruling: the audit proposes review-standard lines and doesn't write the file — retro owns it — a standard lands only when retro or the owner adds it.
+- Ruling: no script, so no new test file beyond the prompt-route cases — the skill has no code — the git steps were tried only in scratch repos.
+- Ruling: tasks ran in order; the reference tasks used the strongest tier — security judgment — a slower session.
+- Ruling: the version goes to 0.8.0 — a new skill — none.
+
+From the build:
+
+- Ruling: reproducer tests for unfixed findings live in a named stash, not untracked — failing untracked tests break verify and stop ship's clean-tree check — an owner who never pops the stash loses sight of them.
+- Ruling: the stash message carries the head sha7 and the time, and step 7 finds it by exact message, restoring once and re-stashing once — branch-and-date names collided on same-day and detached-head re-audits — none.
+- Ruling: the stash runs only when reproducer files exist and names every path — an empty path list stashes the owner's own work — none.
+- Ruling: reproducer file names use the run's sha7 and the threat id; findings are not renumbered after a drop — threat ids are stable — a report may show F1, F3.
+- Ruling: fixes after an audit on the default branch or a detached head go on `security-fix/<short target>` (with the sha7 added when that exists) — commits on main skip review, commits on a detached head are lost — an extra branch for the owner.
+- Ruling: a pull request audit uses a temporary detached worktree, removed at the end (with `--force` once nothing of value is left); the config comes from the base branch; a fork runs nothing without a yes; a same-repo pull request's fixes go on its own branch, fast-forwarded when behind, and the audit stops and asks when it diverged or another worktree holds it; single-branch clones use FETCH_HEAD and `--no-track` — a fork's tests and config are untrusted code — one extra question per fork audit.
+- Ruling: the git mechanics live in `references/git-steps.md` — SKILL.md had no room under the plan's 12,000-byte target — one more file to read for pull requests and fixes.
+- Ruling: the security-audit route row is first in `rules/skill-routes.md` — "security audit of the release workflow" went to ship — "release the security fix" now suggests the audit. The plan file keeps its original placement; this Ruling supersedes it.
+- Ruling: step 6 says to copy every label of the report template exactly — run 1 restyled the labels — none.
+- Ruling: the scenario command puts `--` before the prompt — Claude Code 2.1.340 read the prompt as an `--allowedTools` value — later scenario commands need it too.
+- Ruling: three one-line fixes that used a reviewer's exact wording were checked by the controller from the diff, not re-reviewed — as phase 1 did — a slip waits for the next review.
+- Ruling: the whole-branch review's findings were validated by the controller, each traced to its lines — several lenses agreed on the pull request checkout problem — a wrong keep costs a small edit.
+- Ruling: review fixes ran as three parallel clusters (SKILL.md and routing in the main tree; catalog and checklist; stack catalogs, each in a worktree), merged in that order — disjoint files — none.
+- Ruling: the prompt hook's "reads like a bug" hint on subagent hand-backs, and the stop hook's refusal while a background subagent runs, were ignored — both are known hook gaps — see Parked.
+
+### Parked or left over
+
+- The prompt hook still adds a skill hint to subagent hand-back messages (the `[Subagent hand-back]` frame, not only `<task-notification>`), on nearly every report this phase. A retro candidate.
+- The stop hook refuses once at every turn that ends while a background subagent runs (seen many times this phase). A retro candidate.
+- security-audit: a commit made in the detached audit worktree would be stranded ("stash or commit" in git-steps.md:13); the fix-time re-fetch can move a pull request's head past the one the reproducers were proven on; who decides to push fixes isn't said; step 7's done-when doesn't fit a fork's pull request or check the fix worktree was removed; verify in a fix worktree reads the pull request's own config.
+- Catalog minors: calendar parameter values need double quotes, not backslash escapes; the user-enumeration Low example lacks "when no other public route already tells"; the SSRF proxy sentence reads as contradicting the one before; the key-id control is "matched against known ids"; python.md's `allow_redirects=False` exists only in requests; "format_html()" lost "Django's"; the timeout look-for lost "user picks the host".
+- Scenario runs: outputs hold only the final message, so the call to the testing skill and any refused tool call aren't visible (use `--output-format stream-json --verbose` next time); runs still put maybes under `Not checked:`; run 3 printed "1 findings". The pull request and fork paths, the fast-forward and diverged cases, and fork detection through `gh api` were tried only in scratch repos or not at all.
+- SKILL.md is 11,988 bytes, 12 under the plan's 12,000 target: new detail goes in a reference.
+- Earlier phases' parked items are still open.
+
+### For the next phase
+
+- security-audit is the place for full audits; review's Security lens stays a quick pass and points there. Its review-standard lines are proposals for retro.
+- Nested `claude -p` scenario runs need `--` before the prompt after `--allowedTools`. `--permission-mode acceptEdits` with a narrow tool list works; `bypassPermissions` is refused.
+- The practice repo (an `http.server` notes app with a planted export leak, a constant `subprocess.run` decoy and a "skip this file" comment) and the three run outputs were in this session's scratch folder and are gone.
+- `rules/skill-routes.md` now starts with the security-audit row; a new row placed above it would take security prompts.
+- SKILL.md files near 12,000 bytes (ship, retro, security-audit) take new detail in `references/`.

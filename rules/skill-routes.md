@@ -4,6 +4,7 @@ The prompt hook reads this table. When a prompt contains one of a row's words, t
 
 | Kind | Skill | Words |
 | --- | --- | --- |
+| a security audit | `security-audit` | security audit, security review, threat model, vulnerability, vulnerabilities, security hole, exploit, xss, sql injection, idor |
 | a release | `ship` | ship it, release, merge the pull request, open a pull request, open a pr, bump the version, cut a release |
 | a bug | `debugging` | bug, broken, crash, crashes, error, fails, failing, failed, doesn't work, not working, regression, flaky, slow |
 | a plan | `plan` | plan the, write a plan, break it into tasks, break this into tasks, phase plan |

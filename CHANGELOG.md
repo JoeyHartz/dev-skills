@@ -2,6 +2,13 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.8.0 (2026-12-09)
+
+- security-audit skill: builds a threat model first (assets, entry points, trust boundaries, actors), then assesses each threat. It reports only exploitable findings, each with a source-to-sink trace, an exploit request, a confidence of 3/5 or higher and a test that fails on the current code. Reproducer tests stay in a named stash until their fix is committed. A pull request audit uses a temporary worktree, reads the config from the base branch, and runs nothing from a fork without the owner's yes. It fixes only when asked, on a branch other than the default, and posts nothing to GitHub. Fixes for a pull request from this repo go on its own branch; a fork's pull request gets the report only.
+- A new-data-type checklist runs when the target adds a kind of stored data. Stack catalogs for WordPress, Python and Cloudflare Workers load when the config's `Languages and frameworks` names them; other repos use the general catalog.
+- review's Security lens and its report now point to the security-audit skill for a full audit.
+- Prompt hook route `a security audit`: words like security audit, threat model, vulnerability, exploit, xss, sql injection and idor point to `security-audit`. The row is first in the table, so an audit prompt that also says release or bug still routes to the audit.
+
 ## 0.7.2 (2026-12-09)
 
 - ship's `watch-checks.sh` and `merge-pr.sh` read options wherever they appear, also after the pull request and check names; after `--`, every word is a check name. Before, `watch-checks.sh 10 skills --max-wait 0` took `--max-wait` and `0` as check names and waited an hour, and a `--method` after the names fell back to `merge`.

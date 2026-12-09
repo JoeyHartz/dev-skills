@@ -42,10 +42,16 @@ routes() {
   matches "I have an idea for exports" "a new idea" shape
   matches "Please write a plan for phase 2" "a plan" plan
   matches "Release the fix for the broken page" "a release" ship
+  matches "Can you do a security audit of the export" "a security audit" security-audit
+  matches "There's a security hole in the broken login" "a security audit" security-audit
+  matches "Threat model the new webhook" "a security audit" security-audit
+  # The audit row sits first, so a release or bug word later in the prompt doesn't win.
+  matches "Do a security audit of the release workflow" "a security audit" security-audit
+  matches "Run a threat model before we ship it" "a security audit" security-audit
 }
 
 no_match() {
-  silent "the errors page" "debug the bugfix-branch script" \
+  silent "the errors page" "the vulnerable-looking helper" "debug the bugfix-branch script" \
     "/dev-skills:plan phase 3" "  /review" 'Call the Skill tool with `plan`' ""
   # A background subagent's report arrives as a prompt; its words are the subagent's, not a request.
   silent "<task-notification>

@@ -1,7 +1,7 @@
 {
   "name": "dev-skills",
-  "version": "0.7.2",
-  "description": "Joey Hartz's language-neutral development skills for Claude Code: setup, shaping, planning, building, testing, review and shipping.",
+  "version": "0.8.0",
+  "description": "Joey Hartz's language-neutral development skills for Claude Code: setup, shaping, planning, building, testing, review, security audits and shipping.",
   "author": {
     "name": "Joey Hartz",
     "url": "https://github.com/JoeyHartz"

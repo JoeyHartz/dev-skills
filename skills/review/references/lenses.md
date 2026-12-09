@@ -34,6 +34,8 @@ Wrong results and broken logic: edge cases real inputs hit (empty, zero, one, th
 
 Missing permission or ownership checks (including on update, delete, bulk and export paths, not only create and read), injection into HTML, SQL, shell, email headers, CSV or calendar files, secrets in code or logs, personal data reaching a page, feed, response or email it should not, unsafe redirects, and writes that can lose or corrupt data: no transaction, a destructive step that is not idempotent, a swallowed error.
 
+This lens is a quick pass. For a full audit of a change or an area, the security-audit skill builds a threat model and proves each finding with an exploit and a failing test.
+
 ## Lens: Reliability and scale
 
 Judge against the project's real load (state the load you assumed): check-then-write races, the same work done twice by two requests or two scheduled runs, a query per item in a loop, lists or memory that only grow, external calls with no timeout or failure handling, side effects such as emails sent before the write they announce is committed, or sent twice on retry.

@@ -19,11 +19,12 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | --- | --- |
 | `rules/house-rules.md` | Rules that hold in every session and subagent. The hooks load them; there is nothing to copy. |
 | `rules/skill-routes.md` | The words that make the prompt hook suggest a skill. Edit it to route a new kind of request. |
-| `hooks/` | At session start and subagent start, adds the house rules, says whether the repo has a config yet, and names the latest progress-log entry. Before a Bash command runs, blocks force pushes, branch deletion and pull request merges outside ship. Suggests a skill for each prompt that reads like an idea, a bug, a plan or a release, and refuses to end a build session whose ledger shows work not complete or not verified. |
+| `hooks/` | At session start and subagent start, adds the house rules, says whether the repo has a config yet, and names the latest progress-log entry. Before a Bash command runs, blocks force pushes, branch deletion and pull request merges outside ship. Suggests a skill for each prompt that reads like an idea, a bug, a plan, a release or a security audit, and refuses to end a build session whose ledger shows work not complete or not verified. |
 | `skills/setup-project/` | Writes or updates `.claude/project.md` and, after a yes, protects the default branch. The template and two filled examples are in its `references/`. |
 | `skills/testing/` | Decides whether a test should exist, where it goes, and how to make it honest and deterministic. |
 | `skills/verify/` | Picks the cheapest checks that are enough, runs them, and reports exactly what ran. |
 | `skills/review/` | Independent lens reviewers, then a validator that drops noise; also how to act on review comments. |
+| `skills/security-audit/` | Builds a threat model, then reports only exploitable findings, each with an exploit request and a test that fails before the fix. |
 | `skills/shape/` | Grills the owner with the project's docs open, then writes a phased brief and its progress log. |
 | `skills/plan/` | Turns one phase into a plan: fixed names, shapes and wording, tasks with model tiers, Review Focus and Rulings. |
 | `skills/build/` | Runs a plan with one fresh subagent per task, a review after each, a ledger of Rulings, verify, and the pull request. Its `scripts/run-phases.sh` runs a whole brief, one new session per phase. |
@@ -35,7 +36,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 
 ## Status
 
-Version 0.7.0 adds the retro skill, the runner's retro step after each merge and the `Review standards` config field, on top of the git, prompt and stop hooks and setup-project's branch protection step, the ship skill with automatic versioning (build ends by calling it), the debugging skill, the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: security-audit.
+Version 0.8.0 adds the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: domain-docs.
 
 ## Running a program of phases
 
