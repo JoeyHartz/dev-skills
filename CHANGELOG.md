@@ -4,6 +4,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## Unreleased
 
+- Tests: the design scenario has a System fixture (`tests/scenarios/design/build-3.sh`, `build-4.sh`, `run-3.sh`, `check-3.sh`): a Shift board repo that hard-codes 25 colour and spacing places and a Field notes repo with drift, run with no one to answer. The control run on the base, where System only prints a not-yet line, fails every deck check.
 - `scripts/check_skills.py` flags a skill's git command that puts a branch placeholder in double quotes, such as `git show "<branch>:<path>"`: git allows `$(...)` and backticks in a branch name, and double quotes still run them. The fix is single quotes, `'<branch>'`.
 - Review standards: a shell command puts a value from the repo, the owner or another tool in single quotes, or passes it through a file or stdin.
 - Review standards: a step that starts a server, a worktree or other leftover clears an earlier run's first and removes its own on every path.
