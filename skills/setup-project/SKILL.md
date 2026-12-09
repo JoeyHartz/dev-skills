@@ -70,7 +70,7 @@ Done when the owner doesn't chain, said no, or `.claude/settings.json` holds eve
    This repo uses the dev-skills plugin. Its config is `.claude/project.md`: read it before running any dev-skills skill, and update it with the setup-project skill when commands, paths or policies change.
    ```
 
-3. Commit both files, `.claude/settings.json` when step 4 changed it, and the voice file when voice's report says `written` or `updated` on its `Voice file:` line, on a branch and open a pull request. Leave out each file on voice's `Not committed:` line, and tell the owner which files those are.
+3. Commit both files, `.claude/settings.json` when step 4 changed it, and the voice file when voice's report says `written` or `updated` on its `Voice file:` line, on a branch and open a pull request. Stage each file you commit with `git add -- <path>` first, since a new voice file isn't tracked yet, then run `git commit -- <those paths>`. Leave out each file on voice's `Not committed:` line, and tell the owner which files those are.
 
 Done when `.claude/project.md`, the agent file with its `## dev-skills` block, any `.claude/settings.json` step 4 changed and any voice file step 2 wrote are committed on a branch, and the pull request is open.
 

@@ -6,7 +6,7 @@ Read this at Set up. Facts are found, decisions are asked: look up what the repo
 
 Find these before round 1, and write each down with where it came from:
 
-- **An existing guide to the words people read** (voice, tone, copy, UI text or content style) is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. A file at the config's `Voice and tone` path or at `docs/voice.md` is that guide. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer; a guide to code style is never one. When the adopted file's path isn't the config's `Voice and tone`, propose that line under `For the owner:`. Read it, and ask only about what it lacks or what the owner wants changed.
+- **An existing guide to the words people read** (voice, tone, copy, UI text or content style). SKILL.md step 2's "Which file" says which file that is and when to ask before rewriting it. Read it, and ask only about what it lacks or what the owner wants changed.
 - **The organization:** who the product speaks for, from the README, the page titles, the footer or the license.
 - **Its country and language:** from the copy itself, its spelling, and its date and time formats.
 - **Where copy lives and how it's keyed:** the files where the strings people read are defined, and how each is named (a key such as `checkout.pay_failed`, an id, a label in a template). When strings sit across many code files with no one place, the value is `scattered`. This is the `Copy lives in` value.
@@ -23,13 +23,13 @@ Ask in rounds, in the order below, each question in shape's format, copied:
 
 One decision per question. Word each so "yes" accepts your recommended answer. Base each recommendation on the facts you found. Skip a question the prompt, a caller or an existing voice file already answers.
 
-After each round, wait for the answers. When no one answers, stop where SKILL.md's step 2 says.
+After each round, wait for the answers. When no one is there to answer, never wait: SKILL.md's step 2 says what to write and report.
 
 ## Round 1: audiences and speaker
 
 - Who the audiences are, main audience first.
 - Who is speaking: "we", the organization by name, or a person.
-- The formality baseline. Recommend the default rules in [default-rules.md](default-rules.md) at the formality the existing copy shows. An answer that names a formality and rejects none of the default rules keeps them all; say so under `For the owner:` as `Kept dev-skills' default copy rules in The baseline; name any to drop.`
+- The formality baseline. Recommend the default rules in [default-rules.md](default-rules.md) at the formality the existing copy shows. An answer that names a formality and rejects none of the default rules keeps them all; say so under `For the owner:` with this line, copied exactly: `Kept dev-skills' default copy rules in The baseline; name any to drop.`
 - The house style guide.
 - The one reader to write for: the person in the main audience who knows least.
 

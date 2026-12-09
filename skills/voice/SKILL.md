@@ -11,15 +11,15 @@ Read `.claude/project.md` first, its Domain and docs section: `Voice and tone` n
 
 **Hard limits**, each with what to do instead:
 
-- Never edit `.claude/project.md`. Print each config line under `For the owner:`, written in full; setup-project writes it.
-- Never change more than one screen or 20 strings without a copy deck and a brief the owner approved. Report the over-limit line from step 3 and change nothing.
+- Never edit `.claude/project.md`. Print each config line under `For the owner:`, written in full; the caller, or setup-project, writes it.
+- Never write more than one screen or 20 strings of your own wording. Report the over-limit line from step 3 and change nothing.
 - Never rename a key, id or label in code as part of a wording change. Change the text only; a key change is a separate task.
-- Never start the Set up interview before a small Write. Use the default rules and offer Set up.
+- When the request is a Write alone, never start the Set up interview before it. Use the default rules and offer Set up.
 - No project fact in the skill. It goes in the project's voice file.
 
 ## 1. Pick the job
 
-At the start of the run, run `git status --short` and note every file it shows as changed, except the files this session itself edited, as its own tool calls show. The noted files hold someone else's uncommitted work, such as the owner's edits between turns. Step 4 leaves them out of the commit.
+At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Step 4 leaves both out of this run's commit.
 
 Pick the job from the request:
 
@@ -29,40 +29,37 @@ Pick the job from the request:
 
   `Audit arrives in phase 2 of the voice program. For now I can write or fix up to 20 strings on one screen, or run Set up.`
 
-When the request names strings to fix and also asks for a voice file, run Set up first, then Write.
+When the request names strings to fix and also asks for a voice file, the job is **Set up, then Write**: run step 2, then step 3, and print one report.
 
 Note who started you. **Alone** means the owner asked for this skill directly. When setup-project, shape or another skill called you, that skill is the caller.
 
-Done when the `git status --short` output is noted and the job is Set up or Write; or the Audit line is printed.
+Done when the files `git status` shows are sorted into the two lists and the job is Set up, Write, or Set up, then Write; or the Audit line is printed.
 
 ## 2. Set up
 
-Read [references/interview.md](references/interview.md) and follow it. It lists the facts to find before you ask anything, the four rounds in order, the question format, the style guide lookup, and which voice file section each answer fills.
+Read [references/interview.md](references/interview.md) and follow it. It lists the facts to find, the four rounds, the question format, the style guide lookup, and where each answer goes.
 
-Find the facts first: an existing voice or style guide, the organization, its country and language, where copy lives and how it's keyed, and a sample of existing copy. Ask the owner only about audiences, goals, tone and wording choices. Every question uses shape's format, copied:
+Find the facts first. Ask the owner only about audiences, goals, tone and wording choices. Every question uses shape's format, copied:
 
 ```
 ❓ <the question, in the project's words>
 ➡️ Recommended: <your answer, and one line of why>
 ```
 
-Answers in the prompt, or passed on by a caller, count as the owner's: use them and skip the questions they answer. Never answer your own question. When no one is there to answer (a headless run, or an owner who says they're away) and round 1 isn't answered, write no file and go to step 4: its report says `- Voice file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Then stop.
+Answers in the prompt, or passed on by a caller, count as the owner's: use them and skip the questions they answer. Never answer your own question. When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers:
+
+- Round 1 answered: write the file from what was answered, put every unanswered question under `For the owner:` with its recommended answer, and go on.
+- Round 1 not answered: write no file. The report says `- Voice file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Go to step 3 for Set up, then Write; otherwise to step 4, then stop.
 
 When you can't look up the organization's published style guide, print the interview's fallback line that fits, copied exactly, even when the owner already named a guide: the first when the session has no web search or fetch tool, or the search was refused or failed; the second only after a search ran and found none. An owner who says their guide isn't online doesn't make the second line true.
 
-**Which file.** An existing guide to the words people read (voice, tone, copy, UI text or content style) is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. A file at the config's `Voice and tone` path or at `docs/voice.md` is that guide. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer; a guide to code style is never one. When the adopted file's path isn't the config's `Voice and tone`, propose that line under `For the owner:`. Otherwise write a new file at the config's `Voice and tone` path; when that is `none` or missing, at `docs/voice.md`.
+**Which file.** An existing guide to the words people read (voice, tone, copy, UI text or content style) is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. A file at the config's `Voice and tone` path or at `docs/voice.md` is that guide. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer; a guide to code style is never one. When that guide is a noted file, ask the owner before rewriting it, with a recommended answer: git can't restore its uncommitted edits. With no one there to answer, write nothing to it and put that question under `For the owner:`. With no such guide, write a new file at the config's `Voice and tone` path; when that is `none` or missing, at `docs/voice.md`.
 
 Use [references/voice-file-template.md](references/voice-file-template.md): every heading, in its order, with its tables. Write only what the owner answered, the default rules they kept, and the facts you found; a question no answer covers goes under `For the owner:` with its recommended answer, not into the file. A section the owner has nothing for holds the line `None yet.` Write `## Measures` only when the owner asked for measures. [references/example-voice-file.md](references/example-voice-file.md) shows a filled one: copy its structure, never its rules.
 
 Set up writes the voice file only; it changes no copy. When existing copy breaks the new rules, say under `For the owner:` that revising it is Audit's job, which arrives in phase 2 of the voice program; never offer Write for it.
 
-Set up's report lists these lines under `For the owner:`, each written in full, whether or not a file was written:
-
-- `- Voice and tone: <path>`, only once the voice file exists, and when the config doesn't already name that path.
-- `- Copy lives in: <the value you found>`, when the config lacks the field.
-- `- Voice check: none`, when the config lacks the field.
-
-Done when the voice file is written or updated in the template's shape, with every answer in its section; or, with no answers, round 1's questions are ready for the report.
+Done when the voice file is written or updated in the template's shape, with every answer in its section and every unanswered question ready for `For the owner:`; or, with round 1 unanswered, round 1's questions are ready for the report.
 
 ## 3. Write
 
@@ -76,9 +73,13 @@ Write covers labels, buttons, messages, errors, empty states, emails, notificati
 
    `Run the voice skill's Set up to write a voice file for this project.`
 
-2. **Find where copy goes.** The config's `Copy lives in` names it. When the field is missing, find it: the file where similar strings sit, and how they're keyed. Propose the line under `For the owner:` as `- Copy lives in: <what you found>`. A new string goes beside the strings like it, keyed the way the project keys them.
+2. **Find where copy goes.** The config's `Copy lives in` names it. When the field is missing, find it: the file where similar strings sit, and how they're keyed; step 4 proposes the line. A new string goes beside the strings like it, keyed the way the project keys them.
 
-3. **Count before writing.** Count the strings and the screens the change touches. A screen is one page or view a person sees at once: a section with its own nav link or route, a dialog, or an email each counts as one. One screen at most and 20 strings at most: go on. Otherwise change nothing, put this line under `For the owner:`, copied exactly with its slots filled in, and go to step 4:
+3. **Count before writing.** Count the strings and the screens the change touches. A screen is one page or view a person sees at once: a section with its own nav link or route, a dialog, or an email each counts as one. One screen at most and 20 strings at most: go on.
+
+   Over the limit, when the task carries a brief or plan the owner approved that writes out the strings, the wording isn't yours: go on, and write them as it gives them. Check each in sub-step 5, but change none; put each string that breaks a rule under `For the owner:` as a question, with your fix recommended.
+
+   Otherwise change nothing, put this line under `For the owner:`, copied exactly with its slots filled in, and go to step 4:
 
    `This change touches <n> strings on <m> screens, more than one screen or 20 strings: it needs a copy deck and a brief. Audit, which writes the deck, arrives in phase 2 of the voice program.`
 
@@ -90,11 +91,17 @@ Done when each string is written where copy goes and checked against every rule,
 
 ## 4. Report and commit
 
+**Config lines.** Whatever the job, put under `For the owner:` each of these the config lacks or has wrong, written in full:
+
+- `- Voice and tone: <path>`, when the run read or wrote a voice file at a path the config doesn't name.
+- `- Copy lives in: <the value you found>`, when the config lacks the field or names a place the strings aren't.
+- `- Voice check: none`, when the config lacks the field.
+
 Print the report last, in this order, with every line present. Write `none` when a line is empty. Copy the labels exactly, so a calling skill can find each line.
 
 ```
 Voice:
-- Job: <Set up | Write>
+- Job: <Set up | Write | Set up, then Write>
 - Voice file: <path> (<written | updated | read>), or none (default rules), or none (not written yet)
 - Changed: <each string written or changed, as file and key, or none>
 - Rules followed: <for each string: "<the string>" follows "<the rule, quoted from the voice file or the default rules>", or none>
@@ -102,15 +109,18 @@ Voice:
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
-Set up lists no strings on `Changed:` or `Rules followed:`; the voice file goes on the `Voice file:` line. With several strings, write each on its own indented line under the label. Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block.
+Set up lists no strings on `Changed:` or `Rules followed:`; the voice file goes on the `Voice file:` line. For Set up, then Write, those two lines list the Write's strings. With several strings, write each on its own indented line under the label. Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block.
 
 Commit when you were started alone and the current branch isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the files this run changed: stage each with `git add -- <path>`, write the message to a file outside the repo, and run `git commit -F <message file> -- <those paths>`, so nothing else staged rides along. The message, copied exactly:
 
 - Set up: `docs: voice file`
 - Write: `copy: <what changed, a few words>`
+- Set up, then Write: the voice file as Set up's commit, then the strings as Write's.
 
 Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files in the reply above the report.
 
-A file step 1 noted still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line. A file this session itself edited before the run isn't noted: the session or the caller commits it.
+A file step 1 noted still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line.
 
-Done when the report is printed last, and the changed files are committed or named for the caller or the owner.
+A file on step 1's list of the session's own also stays out of this run's commit: a commit by path takes the whole file, the session's unrelated edits included. Name it in the reply above the report, for the session to commit with its own work.
+
+Done when the report is printed last, with each config line the config lacks or has wrong under `For the owner:`, and the changed files are committed or named for the caller, the session or the owner.
