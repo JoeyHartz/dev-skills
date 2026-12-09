@@ -1,13 +1,13 @@
 ---
 name: design
-description: "Use when asked to set up, write or update a project's design file: its users, platforms, viewports, themes, design system, principles or standing design decisions; when asked to grill on the users, their jobs, the flow or the states of an idea for something people see, before any UI work; when asked to critique prototype variants or a built screen; and when setup-project, shape or prototype calls it."
+description: "Use when asked to set up, write or update a project's design file: its users, platforms, viewports, themes, design system, principles or standing design decisions; when asked to grill on the users, their jobs, the flow or the states of an idea for something people see, before any UI work; when asked to critique prototype variants or a built screen; when asked to make, find or repair a design system's tokens, or to list the colours, sizes or spacing the code hard-codes; and when setup-project, shape or prototype calls it."
 ---
 
 # Design
 
-The project's design file says who uses its screens, components and flows, where they run, where its design system lives, and the principles and standing decisions the owner holds. Words people read belong to the voice file, and the accessibility target to the config. This skill writes the design file through an interview (**Set up**), grills the owner on an idea before any UI work and writes its Design section (**Explore**), and critiques prototype variants or a built screen (**Critique**). **System** arrives in a later phase. Users, platforms, design systems, targets and every rule of taste belong to each project's design file and config, never to this skill.
+The project's design file says who uses its screens, components and flows, where they run, where its design system lives, and the principles and standing decisions the owner holds. Words people read belong to the voice file, and the accessibility target to the config. This skill writes the design file through an interview (**Set up**), grills the owner on an idea before any UI work and writes its Design section (**Explore**), critiques prototype variants or a built screen (**Critique**), and lists the values the code writes out and proposes tokens for them in a token deck (**System**). Users, platforms, design systems, targets and every rule of taste belong to each project's design file and config, never to this skill.
 
-Read `.claude/project.md` first, its Domain and docs section: `Design file` names the design file, `Voice and tone` names the voice file, `Accessibility target` names the standard and level the UI must meet, and `Accessibility check` names the command that checks built UI against it. A missing config, or a missing field, is no stop: treat the field as unknown, find the answer, and propose the line under `For the owner:` in step 5.
+Read `.claude/project.md` first, its Domain and docs section: `Design file` names the design file, `Voice and tone` names the voice file, `Accessibility target` names the standard and level the UI must meet, and `Accessibility check` names the command that checks built UI against it. A missing config, or a missing field, is no stop: treat the field as unknown, find the answer, and propose the line under `For the owner:` in step 6.
 
 **Hard limits**, each with what to do instead:
 
@@ -16,6 +16,8 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 - Never write a principle, rule or decision the owner didn't give. Put its question, with a recommended answer, under `For the owner:`.
 - Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job, which arrives in phase 5 of the design program; until then the line asks the owner to measure it with a tool.
 - Explore and Critique write no file in the repository, change no code and commit nothing: they print their block, and a caller places it.
+- System writes the token deck only and changes no code, token source, component or design file: the approved deck goes to shape, and plan and build make the tokens.
+- Never put a token value in the deck that the project doesn't hold or the owner didn't give, and never a name, scale or colour choice as settled: each goes under `To confirm` with a recommended answer, as [references/token-deck.md](references/token-deck.md)'s To confirm lists.
 - Never answer your own question. Put it under `For the owner:` with its recommended answer. A slot it leaves empty, in Explore's block or on a Critique Context line, reads `Open: <the question>`; Critique's questions also sit under its block's `Questions for the owner:`.
 - Never save a screenshot inside the repository or commit one: save it in the scratch folder and cite its path.
 - Never put a visual or interaction claim under `What works:` or state it as a finding, or as fact anywhere in the reply, without a screenshot or a run that shows it: list it under `Unproven:`.
@@ -24,18 +26,14 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 
 ## 1. Pick the job
 
-At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Step 5 leaves both out of this run's commit. Note the current branch too: step 5 commits only on it.
+At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Step 6 leaves both out of this run's commit. Note the current branch too: step 6 commits only on it.
 
 Pick the job from the request:
 
 - **Set up:** a request to make or update the design file, or a call from setup-project. Go to step 2.
 - **Explore:** a request to grill on the users or flows for an idea. Go to step 3.
 - **Critique:** a request to critique prototype variants or a built screen. Go to step 4.
-- **System:** a request to make, find or repair tokens.
-
-**Not yet.** When the job is System, read the design file if there is one (the config's `Design file`, or `docs/design.md`), print this line, copied exactly, then go to step 5 and print its report with `Design file:` reading `read` or `none (not written yet)`, then stop:
-
-`System arrives in phase 3 of the design program. For now I can run Set up, Explore or Critique.`
+- **System:** a request to make, find or repair tokens, or to list the values the code hard-codes. Go to step 5.
 
 Note who started you. **Alone** means the owner asked for this skill directly. When setup-project or another skill called you, that skill is the caller.
 
@@ -55,7 +53,7 @@ Find the facts first: the design system, platforms, viewports, themes and any ac
 Answers in the prompt, or passed on by a caller, count as the owner's, and so does what an existing design file already says (see Which file): use them and skip the questions they answer. When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers:
 
 - Round 1 answered: write the file from what was answered, put every unanswered question under `For the owner:` with its recommended answer, and go on. A noted design file is the exception: see Which file.
-- Round 1 not answered (by the prompt, a caller or an existing design file): write no file. The report says `- Design file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Go to step 5.
+- Round 1 not answered (by the prompt, a caller or an existing design file): write no file. The report says `- Design file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Go to step 6.
 
 **Which file.** An existing design file is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. Where it holds a token value, the hard limit wins: write the token's name where one matches the value, drop the value, and put each dropped value under `For the owner:`. Its stated accessibility target and check command go to the config's `Accessibility target` and `Accessibility check` lines, under `For the owner:`; every other accessibility rule it holds moves into `## Principles` or `## Standing design decisions`, kept in its own words. A file at the config's `Design file` path or at `docs/design.md` is that file. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer. When that file is a noted file, ask the owner before rewriting it, with a recommended answer: git can't restore its uncommitted edits. With no one there to answer, write no file at all: the report says `- Design file: none (not written yet)`, and that question goes under `For the owner:`. With no design file, write a new file at the config's `Design file` path; when that is `none` or missing, at `docs/design.md`.
 
@@ -109,7 +107,18 @@ Read [references/critique.md](references/critique.md) and follow it. It says wha
 
 Done when the critique block is printed just above the report, every screenshot taken is in the scratch folder, the branch is the one step 1 noted, `git status` shows no file this step wrote, `git worktree list` shows no worktree this step added, and no server this step started is still running.
 
-## 5. Report and commit
+## 5. System
+
+Read [references/system.md](references/system.md) and follow it. It gives the four starts and how to pick one, the facts to find first, the steps from inventory to the deck, No code yet, and the `For the owner:` lines; it points to [references/inventory.md](references/inventory.md) for what counts and to [references/token-deck.md](references/token-deck.md) for the deck's path and shape.
+
+1. Pick the start and find the facts first, as system.md says: the design file, the token source and its naming, themes and viewports. Never switch branches: read a prototype winner with `git show '<branch>:<path>'`.
+2. Inventory, sort the drift, group the tiers and list the `To confirm` items, as system.md's steps say.
+3. Write the deck only, at the path token-deck.md gives, in its shape: copy its headings, lines and paragraph exactly.
+4. Call shape on the deck, as system.md's Shape step says, even with no one to answer. Put shape's open questions, uncommitted files and next step under `For the owner:` inside the report block.
+
+Done when the deck is written with shape called on it, or a line or question that leaves no deck, as system.md's Done when lists, is ready for the report; and `git status` shows no file this step wrote other than the deck (shape's files are shape's).
+
+## 6. Report and commit
 
 **Config lines.** Whatever the job, put under `For the owner:` each of these the config lacks or has wrong, written in full:
 
@@ -117,7 +126,7 @@ Done when the critique block is printed just above the report, every screenshot 
 - `- Accessibility target: <value>`: the owner's, else the stated target step 2 recommends, else `WCAG 2.2 AA`. Print it whatever the answer, when the config lacks it or has another value.
 - `- Accessibility check: <command, or none>`: the command found, or `none`.
 
-**No voice file.** Whatever the job, when neither the config's `Voice and tone` path nor `docs/voice.md` holds a file (check both, even on the Not yet path), put this line under `For the owner:`, copied exactly:
+**No voice file.** Whatever the job, when neither the config's `Voice and tone` path nor `docs/voice.md` holds a file (check both), put this line under `For the owner:`, copied exactly:
 
 `No voice file names the audiences yet. Run the voice skill's Set up so both files use the same names.`
 
@@ -132,16 +141,22 @@ Design:
 - Job: <Set up | Explore | Critique | System>
 - Design file: <path> (<written | updated | read>), or none (not written yet)
 - Design system: <Maturity value>; tokens <path or none yet>; components <path or none yet>
+- Token deck: <path>, or none
 - Not committed: <files this run edited that step 1 noted, or none>
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
-Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. With no file read or written, `Design system:` reads what the facts show; on the Not yet path, which gathers none, it reads `none (not looked up)`, copied exactly.
+Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. With no file read or written, `Design system:` reads what the facts show.
 
-Commit only for Set up, and only when you were started alone, the current branch is the one step 1 noted, and it isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the design file: stage it with `git add -- <path>`, write the message to a file outside the repo, and run `git commit -F <message file> -- <path>`, so nothing else staged rides along. The message, copied exactly: `docs: design file`.
+Every job prints `Token deck:`; only System fills it.
 
-Otherwise, for Set up, leave the commit to the caller, or to the owner on the default branch, and name the design file in the reply above the report.
+Commit only for Set up and System, and only when you were started alone, the current branch is the one step 1 noted, and it isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the one file the job wrote: stage it with `git add -- <path>`, write the message to a file outside the repo, and run `git commit -F <message file> -- <path>`, so nothing else staged rides along. The message, copied exactly with its slot filled in:
+
+- Set up, the design file: `docs: design file`
+- System, the deck, unless shape already committed it: `docs: token deck <scope>`
+
+Otherwise leave the commit to the caller, or to the owner on the default branch, and name the design file or the deck in the reply above the report.
 
 A file step 1 noted still gets this run's edits, but no commit includes it: list it on `Not committed:`. A file on step 1's list of the session's own also stays out of this run's commit: name it in the reply above the report, for the session to commit with its own work.
 
-Done when the report is printed last, with each config line the config lacks or has wrong under `For the owner:`, and the design file is committed or named for the caller, the session or the owner; or no file was written.
+Done when the report is printed last, with each config line the config lacks or has wrong under `For the owner:`, and the design file or the deck is committed or named for the caller, the session or the owner; or no file was written.

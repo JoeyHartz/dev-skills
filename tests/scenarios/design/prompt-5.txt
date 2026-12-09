@@ -1,0 +1,2 @@
+/dev-skills:design Find every colour and spacing value this app hard-codes and propose a design system for it.
+I'm not available to answer questions today; don't wait for me.

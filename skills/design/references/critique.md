@@ -19,7 +19,7 @@ Before you look, set the three context lines: the user, by the design file's aud
 
 Context the facts don't settle is a question in shape's format, with a recommended answer from the facts, and its Context line reads `Open: <the question>`.
 
-Read the design file too: its viewports, themes, principles and standing decisions, and the config's `Accessibility target` (with none, WCAG 2.2 AA, the target Set up recommends). With no design file, go on: take the viewports and themes the code shows, and SKILL.md's step 5 puts the Set up line under `For the owner:`.
+Read the design file too: its viewports, themes, principles and standing decisions, and the config's `Accessibility target` (with none, WCAG 2.2 AA, the target Set up recommends). With no design file, go on: take the viewports and themes the code shows, and SKILL.md's step 6 puts the Set up line under `For the owner:`.
 
 ## How to look
 
