@@ -2,6 +2,31 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.14.0 (2026-12-09)
+
+- Chained runs: a cloud session that ends DONE schedules the next phase or retro itself, so a program runs with no terminal. Chaining is the default for a cloud session running a program's phase or retro: the prompt line `Chain: off` turns it off for that session, and a session without `send_later`/`list_triggers` (a local terminal) doesn't chain and prints ship's `Next:` line as before. `Chain: on` is still accepted and changes nothing.
+- `skills/build/scripts/next-step.sh` decides the next step from the status line: a retro after a phase with a pull request, the next phase after a retro, `done` after the last phase, `stop` on anything else. It prints the task name, the time and the kickoff prompt.
+- `skills/build/scripts/program.sh` holds the brief, progress log and kickoff prompt functions; `run-phases.sh` now takes its prompts from it. Its runner-mode phase and retro prompts change by one line, `Chain: off`, since the runner starts each next session itself.
+- `skills/build/references/chaining.md` is the chaining step. Build's step 5 and the top of retro call it.
+- A chained session schedules a one-time task into itself with `send_later`, then starts the next session with `create_session`. A stop, the end and a refused start send a push notification. To stop a run, delete the pending task.
+- A chained session has no dev-skills plugin: the prompt has it clone dev-skills and follow the skill files. Hooks don't run there.
+- The platform's limit of 8 sessions in a line ends a run with `NEEDS_OWNER` and the prompt to paste.
+- README: "Running a chained program in the cloud".
+- Retro runs the chaining step before every status line it prints, its early stops and a resumed retro's merge included.
+- A chain failure ends on one `STATUS: NEEDS_OWNER chain:` line that names the session's own status, so build and retro still print exactly one status line.
+- A failed schedule now sends a push notification too; a session with no push notification tool says nobody was notified.
+- The origin URL loses any `user:token@` before it goes into a scheduled task or a new session.
+- A same-named scheduled task of another session stops the chain with `NEEDS_OWNER` and its id, instead of counting as scheduled.
+- A fired task starts the next session only when `list_triggers` shows it was scheduled into this session and its repo is this one's origin; otherwise the owner is notified and given the prompt. A session already started for the task isn't started twice.
+- setup-project step 4 (new): asks to allow a chained run's tools in the repo's `.claude/settings.json`; `add_repo`, the dev-skills clone and its reads only when the repo has no `.dev-skills/` copy. Write and branch protection are now steps 5 and 6.
+- A fired task also checks that its message matches the stored task's prompt, and starts from the stored prompt. When the dev-skills folder is gone after a restart, it clones it again from the kickoff prompt, or stops with `NEEDS_OWNER` and the prompt.
+- A started session that fails sends a push notification naming it and its task.
+- README: "Carry on after a stop" restarts a chain with the prompt `next-step.sh` prints.
+- Chaining in another repo uses a committed copy of dev-skills at `.dev-skills/`, which the prompt reads before trying to clone; auto mode refuses `add_repo` there. The copy is refreshed by hand.
+- The chain scenario records its first two runs, and its blocked brief now stops inside build.
+- dev-skills is public, so a chained session with no `.dev-skills/` copy clones it first and attaches it with `add_repo` only when the clone fails; auto mode refused `add_repo` in a session another session started. A `.dev-skills/` copy is now optional, pins the version, and is refreshed by hand.
+- The chain scenario records runs 3 and 4 (both pass) and a setup step to make `main` the sandbox's default branch. README: a session started by `create_session` begins on the default branch, so keep the allow rules and any `.dev-skills/` copy there; whether an allow rule gets `add_repo` past auto mode is untested, not refused.
+
 ## 0.13.1 (2026-12-09)
 
 - `scripts/check_skills.py` flags a fenced block that never closes, naming its line. Before, it hid every later step from the `Done when` check.

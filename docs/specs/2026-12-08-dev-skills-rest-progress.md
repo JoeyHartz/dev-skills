@@ -767,3 +767,51 @@ From the build:
 - Writing or changing any skill now goes through `writing-skills`; its record goes in the commit body. A wording-only change records `none — wording only`, and review checks that label.
 - `rules/skill-routes.md` order is now: a skill change, security audit, release, bug, plan, domain docs change, living docs update, prototype, new idea.
 - `tests/scenarios/writing-skills/run.sh <scratch dir>` takes about 15 minutes. Read it with `tests/scenarios/prototype/extract.py --text` and `state.txt`.
+
+## Phase 11: chaining
+
+- Date: 2026-12-09
+- Pull request: #28
+- Status: DONE
+
+### Shipped
+
+- Cloud sessions start the next step on their own. When a phase or a retro of a brief ends `STATUS: DONE`, the session runs `skills/build/scripts/next-step.sh`, schedules a one-time task into itself with `send_later` (named `<program>: phase <n>` or `<program>: retro after phase <n>`, 5 minutes ahead), and when it fires, checks the stored task and starts the next session with `create_session`. Any other status schedules nothing, sends a push notification and stops. The steps are in `skills/build/references/chaining.md`.
+- Chaining is the default for a cloud session running a phase or retro of a brief. `Chain: off` in the prompt turns it off; `run-phases.sh` adds that line itself; a session without the scheduling tools ends as before, with ship's `Next:` line.
+- `skills/build/scripts/program.sh` is the one source for brief parsing, the DONE rule (`program_status_pr`) and the kickoff prompts; `run-phases.sh` and `next-step.sh` both use it.
+- A session without the plugin uses a `.dev-skills/` copy in its repo if there is one, else clones the public dev-skills repo, and uses `add_repo` only if the clone fails.
+- setup-project offers allow rules for the chain's tools in the project's `.claude/settings.json`; dev-skills' own `.claude/settings.json` allows the six it needs.
+- README section "Running a chained program in the cloud"; `tests/scenarios/chain/` (toy program, setup script, results); version 0.14.0.
+- Sandbox: phase 1, its retro, phase 2 and its retro merged sandbox PRs #2, #3, #4 and #5, each step started by the step before, ending `Chain: toy is done` with a push. A planted BLOCKED run stopped inside build, scheduled nothing, sent a push and printed `Chain: stopped`.
+
+### Rulings
+
+- Plan Rulings 1–15 (docs/plans/2026-12-08-dev-skills-rest-phase-11-chaining.md) stand, except where superseded below: 2 (the plugin repo is now cloned, not attached), 7 (an existing same-named task counts only when its persistent session is this session), 10 and 11 (chaining is now the default, not opt-in).
+- Ruling: next-step.sh and run-phases.sh share one DONE rule: the trimmed line is exactly `STATUS: DONE pr=<n>`, `pr=#<n>` or `pr=none`; `STATUS: DONE pr=12 (merged)` stops both — one source — an odd DONE line stops the run and the owner restarts it.
+- Ruling: Task 5's fixture files were written alongside Tasks 1 to 4; Tasks 2 and 3 ran in parallel, Task 2 in a worktree — disjoint files — none.
+- Ruling: Task 1 fix round 1, Task 3 fix round 1 and Task 4 (docs only) were checked by the controller from short diffs — the whole-branch review ran after — a slip waits for that review.
+- Ruling: a resumed build runs the chain step only when its ledger has no `Chain:` line — a fired task no longer shows as enabled — a session that died between scheduling and the ledger write schedules again.
+- Ruling: the status line goes to next-step.sh in single quotes, each `'` written `'\''`; tool calls come first and the `Chain:` and status lines print last; a failure path prints one `STATUS: NEEDS_OWNER chain: …` line ending `(session ended <status>)` instead of two status lines — none.
+- Ruling: the fired task is checked before anything starts: a task of that name with this session as its persistent session, whose stored prompt equals the message, from this checkout's origin (userinfo stripped); then `list_sessions` (paged) for a session already titled for the step — evidence: `send_later` tasks list with `persistent_session_id` and `derived_state.prompt` — a renamed task stops the chain with a push.
+- Ruling: every stop notifies: failed scheduling, a failed check, a failed child session (on a child-session event) and a missing PushNotification tool (said in the last message); retro's chain step covers all its exits — none.
+- Ruling: the clone line puts the URL before `--branch`, quotes the branch, and falls back to the default branch when the pinned one is gone — one allow rule matches it — a run may switch to the default branch's skills.
+- Ruling: whole-branch review: 5 lenses; kept and fixed A–L and N (retro exits, push on failed schedule, one status line, fired-task checks and dedupe, URL credentials, same-named tasks, dead children, missing push tool, resume route, one DONE rule, vanishing branch, unquoted branch); a re-review's Must was settled by evidence and its four smaller findings fixed.
+- Ruling: Task 2 parked — run-phases.sh through a symlink exits 66 with a clear message — portable symlink resolution costs more than the case.
+- Ruling: owner decisions this session: dev-skills is public (history scanned: no secrets; the email shows only as commit author); chaining is the default; setup-project offers the chain's allow rules; dev-skills allows the six chain tools; the sandbox got allow rules and a `.dev-skills/` copy on main.
+- Ruling: auto mode refused `add_repo` in sessions started by other sessions, and refused my first attempt to write the allow rules; nothing was routed around a refusal. Whether an allow rule gets `add_repo` past auto mode is untested: the sandbox's default branch was the stray `claude/allow-trigger-tools-1796807905`, so sessions loaded that branch's settings.
+- Ruling: the sandbox runs had two touches: I nudged the phase 1 retro once after committing `.dev-skills/` (it had stopped without the skills), and a message typed into phase 2 started its retro early (the session deleted its own task, so nothing ran twice) — the done-when's "no other session started by hand" held; two sessions were prodded.
+- Ruling: scenario runs 1 and 2 failed (no skills; a stop before build) and led to the `.dev-skills/` route and the redesigned blocked brief.
+
+### Parked or left over
+
+- For the owner: set the sandbox's default branch to `main` and delete the stray branches `claude/allow-trigger-tools-1796807905` and `claude/toy-phase-1-greet` (this session's proxy refuses repo settings and branch deletes). Sandbox draft PR #1 is the planted stop and can be closed.
+- Platform gap to report: sessions started with `create_session` don't get the synced plugin, so hooks don't run there.
+- Phase 2 printed ship's `Next:` line beside the `Chain:` line (its `.dev-skills/` copy predated chaining by default); check it in the next chained run.
+- The sandbox retro proposed a dev-skills change: a by-hand check of a bug-shaped input becomes a test case before ship, or is parked with the reason.
+- Minors: leading zeros in `--delay`/`--phase`; tests check parts of the chain prompts, not the whole; `2>/dev/null` on run-phases.sh's source line hides a program.sh syntax error; README's kickoff prompt is a hand copy of program.sh's.
+- No sandbox run has used the public clone path or chaining by default yet; the lineage limit (8 sessions in a line) ends a long run with `NEEDS_OWNER` and the prompt to paste.
+
+### For the next phase
+
+- A chained cloud run needs: the brief, the scheduling tools allowed (setup-project offers them), and either the plugin, a `.dev-skills/` copy, or network access to clone dev-skills. Keep allow rules and any copy on the default branch.
+- To stop a run, delete its scheduled task. To pick up after a stop, see README "Carry on after a stop".

@@ -32,7 +32,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/shape/` | Grills the owner with the project's docs open, then writes a phased brief and its progress log. |
 | `skills/prototype/` | Builds a throwaway prototype on a `prototype/<slug>` branch to answer one design question: variants inside the real page with a switcher, or a self-contained page over a pure state module. The owner picks; the answer goes to plan for a proper rewrite. |
 | `skills/plan/` | Turns one phase into a plan: fixed names, shapes and wording, tasks with model tiers, Review Focus and Rulings. |
-| `skills/build/` | Runs a plan with one fresh subagent per task, a review after each, a ledger of Rulings, verify, and the pull request. Its `scripts/run-phases.sh` runs a whole brief, one new session per phase. |
+| `skills/build/` | Runs a plan with one fresh subagent per task, a review after each, a ledger of Rulings, verify, and the pull request. Its `scripts/run-phases.sh` runs a whole brief, one new session per phase. Its `scripts/next-step.sh` picks the next step of a chained run. |
 | `skills/debugging/` | Reproduces a bug with one command before any fix, tests ranked hypotheses one at a time, and reports a failing CI check in a fixed shape. |
 | `skills/ship/` | Bumps the version by the config's rules, writes the pull request description, watches the required checks, fixes failures, and merges through the REST API when the config allows. Its scripts are `watch-checks.sh` and `merge-pr.sh`. |
 | `skills/retro/` | Run by hand after a merge: turns the merged pull request's lessons into checks, review standards and rules, proposed as a new pull request. |
@@ -41,7 +41,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 
 ## Status
 
-Version 0.13.0 adds the writing-skills skill, the last of the set. Version 0.12.0 added the prototype skill. Version 0.11.0 added the audit skill. Version 0.10.0 added the living-docs skill. Version 0.9.0 added the domain-docs skill. Version 0.8.0 added the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check).
+Version 0.14.0 lets cloud sessions start the next phase on their own. Version 0.13.0 added the writing-skills skill, the last of the set. Version 0.12.0 added the prototype skill. Version 0.11.0 added the audit skill. Version 0.10.0 added the living-docs skill. Version 0.9.0 added the domain-docs skill. Version 0.8.0 added the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check).
 
 ## Running a program of phases
 
@@ -54,6 +54,55 @@ bash <plugin folder>/skills/build/scripts/run-phases.sh docs/specs/<date>-<progr
 ```
 
 Each session plans and builds its phase, opens a pull request, writes the progress log entry and prints a status line. The script waits for the pull request to merge, then runs a retro session on the merge, waits for the retro's pull request to merge, and starts the next phase. `--no-retro` skips the retro. It stops when a phase is blocked or needs you; fix that, run it again, and it carries on from the progress log. `--help` lists the options.
+
+## Running a chained program in the cloud
+
+`run-phases.sh` needs a terminal. A chained run needs none: each cloud session starts the next one when it ends.
+
+Chaining is the default. A cloud session that runs a phase of a program, or the retro after one, chains at its end. To turn it off for one session, put the line `Chain: off` in its prompt. `run-phases.sh` puts that line in its own prompts, since it starts each next session itself. A session without the scheduling tools (`send_later`, `list_triggers`), such as a local terminal session, doesn't chain, and a build of a plan with no brief never does.
+
+To start a chained run, open a cloud session on the repo and paste this, with `<n>`, `<name>`, `<brief>` and `<log>` filled in. `<brief>` is the brief's path; `<log>` is its progress log:
+
+```text
+Run phase <n> (<name>) of the program in <brief>.
+
+Chain: on
+This is a chained run: when this session ends, it schedules the next step itself (build's step 5).
+When your skill list has no dev-skills skills, this session started without the dev-skills plugin. If this repo has a copy of dev-skills at `.dev-skills/`, call that folder DS. Otherwise run `git clone --depth 1 https://github.com/JoeyHartz/dev-skills /tmp/dev-skills` and call /tmp/dev-skills DS; only if that clone fails, attach its repo (https://github.com/JoeyHartz/dev-skills) for reading with the add_repo tool and run it again. Wherever a step says "Call the Skill tool with `<name>`", read DS/skills/<name>/SKILL.md and follow it; that skill's folder is DS/skills/<name>.
+
+Read .claude/project.md, then the brief's How to work section, then the whole progress log at <log>.
+Call the Skill tool with `plan` for phase <n>. Then call the Skill tool with `build` with that plan.
+
+You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only for one of build's four stop conditions.
+
+End your final message with build's status line, alone on the last line.
+```
+
+The `Chain: on` line changes nothing now that chaining is the default, but this prompt keeps it, and its next line has the fallback for a session without the plugin, which a hand-written prompt lacks. When a chained session ends with a DONE status, it runs `next-step.sh` and schedules a one-time task for five minutes later, named `<program>: phase <n>` or `<program>: retro after phase <n>`. When the task fires, that session starts the next session with `create_session`. The steps are in [skills/build/references/chaining.md](skills/build/references/chaining.md). The chain alternates: phase, retro, next phase, and so on to the last phase.
+
+**What a chained session gets.** It gets the repo, push access, the scheduling tools and push notifications. It doesn't get the dev-skills plugin, so the prompt has it follow the skill files from a copy of dev-skills: the repo's `.dev-skills/` copy if it has one, else a fresh clone. dev-skills is public, so the clone needs no access and gets the current version. Only when the clone fails does the session attach dev-skills with `add_repo`. Hooks don't run there. A task that starts a fresh session gets no repo and no tools, which is why the chain doesn't use one. A session started by `create_session` begins on the repo's default branch, so keep the allow rules (and any `.dev-skills/` copy) on the default branch.
+
+**Chaining in another repo.** dev-skills is a public repo, so a chained session in any repo clones the current version itself; it uses `add_repo` only when that clone fails, since auto mode refuses `add_repo` in a session another session started. A copy committed at `.dev-skills/` is optional: the prompt reads it before cloning, so it pins the run to that version.
+
+```bash
+git clone --depth 1 https://github.com/JoeyHartz/dev-skills .dev-skills && rm -rf .dev-skills/.git
+```
+
+The copy doesn't update itself: refresh it by hand the same way when dev-skills changes.
+
+**Allowing the chain's tools.** Setup-project offers to add the tools a chained run calls to `permissions.allow` in the repo's `.claude/settings.json`, so the run doesn't stop at a permission prompt. For a repo set up before this, run setup-project again or add them by hand from its step 4. In a repo with no `.dev-skills/` copy, the entries include the clone and reads of `/tmp/dev-skills`, which the chain uses first, and `add_repo`, its fallback when the clone fails. Auto mode refused `add_repo` in sessions started by another session; whether an allow rule changes that is untested (the test's sessions started on a branch without the rule).
+
+**To stop a run,** delete the pending scheduled task named `<program>: ...`. Nothing else is scheduled.
+
+**What notifies you.** A push notification arrives when the run stops (a status other than DONE), when the last phase is done, when a session can't schedule or start the next one, and when a started session fails. Each new session is a child of the last. The platform allows 8 in a line, so a run stops after about 8 steps with `NEEDS_OWNER` and the prompt to paste. Paste it in a new session to start a fresh line. A session with no push notification tool says so in its last message.
+
+**Carry on after a stop.** Fix what stopped the run, then print the next prompt at the repo root, with the brief, the step that last finished DONE (`phase` or `retro`), its phase number and its pull request (`none` after a retro with no changes):
+
+```bash
+bash <dev-skills>/skills/build/scripts/next-step.sh <brief> --after <phase|retro> --phase <n> --status 'STATUS: DONE pr=<n>'
+```
+
+Paste the lines after `PROMPT:` in a new cloud session, and the chain carries on from there.
 
 ## Developing
 

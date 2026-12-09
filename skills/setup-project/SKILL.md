@@ -43,7 +43,20 @@ Done when the draft holds every field from step 1 and every answer the owner gav
 
 Run each command in the Checks section, cheapest first. A check that needs something unavailable here (Docker, a secret, a running service) stays in the file with a note saying what it needs. Done when every command has either run and passed, or carries a note saying why it could not run.
 
-## 4. Write
+## 4. Allow a chained run's tools
+
+A chained cloud run (the README's "Running a chained program in the cloud") calls tools that otherwise stop it at a permission prompt. A permission rule applies only to sessions in the repo whose `.claude/settings.json` holds it.
+
+1. List the entries:
+   - always: `mcp__claude-code-remote__send_later`, `mcp__claude-code-remote__list_triggers`, `mcp__claude-code-remote__create_session`, `mcp__claude-code-remote__list_sessions`, `mcp__claude-code-remote__get_session`, `PushNotification`;
+   - only when the repo has no `.dev-skills/` copy and isn't dev-skills itself: `Bash(git clone --depth 1 <url>:*)` and `Read(//tmp/dev-skills/**)`, which the chain uses first, and `mcp__claude-code-remote__add_repo`, its fallback when the clone fails, with `<url>` the `repository` in the plugin's `.claude-plugin/plugin.json`.
+2. Tell the owner that `add_repo` is only the fallback when the clone fails, that it lets any session in this repo attach any repo the owner can reach, with no prompt, and that `create_trigger`, `delete_trigger`, `update_trigger` and the environment tools are left out on purpose.
+3. Ask this, copied exactly, with the list filled in: "I recommend allowing these tools in .claude/settings.json so a chained run doesn't stop at a permission prompt: <entries>. Add them now?" On anything but yes, leave the file as it is.
+4. After a yes, merge the entries into `permissions.allow` in `.claude/settings.json`, creating the file when it's missing. Keep every existing entry and key, add each entry once, and remove nothing.
+
+Done when the owner doesn't chain, said no, or `.claude/settings.json` holds every listed entry beside the entries it had before.
+
+## 5. Write
 
 1. Write `.claude/project.md`.
 2. Add this block to the repo's agent file. Edit whichever of `AGENTS.md` and `CLAUDE.md` holds the instructions; when `CLAUDE.md` only points to `AGENTS.md`, edit `AGENTS.md`. Replace an existing block rather than adding a second one.
@@ -54,11 +67,11 @@ Run each command in the Checks section, cheapest first. A check that needs somet
    This repo uses the dev-skills plugin. Its config is `.claude/project.md`: read it before running any dev-skills skill, and update it with the setup-project skill when commands, paths or policies change.
    ```
 
-3. Commit both files on a branch and open a pull request.
+3. Commit both files, and `.claude/settings.json` when step 4 changed it, on a branch and open a pull request.
 
-Done when `.claude/project.md` and the agent file with its `## dev-skills` block are committed on a branch, and the pull request is open.
+Done when `.claude/project.md`, the agent file with its `## dev-skills` block and any `.claude/settings.json` step 4 changed are committed on a branch, and the pull request is open.
 
-## 5. Protect the default branch
+## 6. Protect the default branch
 
 Branch protection is the backstop for the hooks and for ship: it holds even when an agent ignores the rules. The payload, the commands, how to read GitHub's answers and the web settings are in [references/branch-protection.md](references/branch-protection.md); read it now.
 

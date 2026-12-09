@@ -228,6 +228,10 @@ retro_after_each_phase() {
     "End your final message with the retro's status line, alone on the last line." "$second"
   check_contains "retro after each phase: phase prompt says the runner started it" \
     "run-phases.sh started this session; it runs the retro after each merge itself." "$first"
+  check_contains "retro after each phase: phase prompt turns chaining off" \
+    $'run-phases.sh started this session; it runs the retro after each merge itself.\nChain: off\n' "$first"
+  check_contains "retro after each phase: retro prompt turns chaining off" \
+    $'run-phases.sh started this session; it runs the retro after each merge itself.\nChain: off\n' "$second"
   check_contains "retro after each phase: third call is phase 2" "Phase 2: ship" "$third"
   check_contains "retro after each phase: waits for the retro's pull request" "Pull request #21 merged." "$out"
   check_contains "retro after each phase: last retro proposed nothing" \
@@ -304,6 +308,50 @@ retro_blocked_by_hand() {
   check_contains "retro blocked on the phase's own pull request: finish by hand" \
     "Stopping. Finish the retro by hand (/dev-skills:retro 11), then run this script again to carry on from phase 2." "$out"
   check_not_contains "retro blocked on the phase's own pull request: not the retro's pull request" "The retro's pull request" "$out"
+}
+
+# The DONE rule is program.sh's program_status_pr, the same one next-step.sh uses.
+phase_done_with_extra_text_stops() {
+  new_case phasemerged
+  echo 'STATUS: DONE pr=12 (merged)' > "$STUB_DIR/claude.1.out"
+  echo MERGED > "$STUB_DIR/gh.pull-12"
+  run_phases "$work" "$brief" --poll 0
+  check_eq "phase pr=12 (merged): exit 2" "2" "$code"
+  check_eq "phase pr=12 (merged): one claude call" "1" "$(claude_calls)"
+  check_eq "phase pr=12 (merged): gh never called" "no" "$([ -e "$STUB_DIR/gh.calls" ] && echo yes || echo no)"
+}
+
+phase_done_hash_pr() {
+  new_case phasehash
+  echo 'STATUS: DONE pr=#12' > "$STUB_DIR/claude.1.out"
+  echo MERGED > "$STUB_DIR/gh.pull-12"
+  run_phases "$work" "$brief" --to 1 --poll 0 --no-retro
+  check_eq "phase pr=#12: exit 0" "0" "$code"
+  check_contains "phase pr=#12: waits for pull request 12" "Pull request #12 merged." "$out"
+}
+
+retro_done_with_extra_text_stops() {
+  new_case retromerged
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
+  echo 'STATUS: DONE pr=21 (merged)' > "$STUB_DIR/claude.2.out"
+  echo MERGED > "$STUB_DIR/gh.pull-11"
+  echo MERGED > "$STUB_DIR/gh.pull-21"
+  run_phases "$work" "$brief" --poll 0
+  check_eq "retro pr=21 (merged): exit 2" "2" "$code"
+  check_eq "retro pr=21 (merged): two claude calls" "2" "$(claude_calls)"
+  check_not_contains "retro pr=21 (merged): doesn't wait for it" "Pull request #21 merged." "$out"
+  check_contains "retro pr=21 (merged): finish by hand" "Finish the retro by hand (/dev-skills:retro 11)" "$out"
+}
+
+retro_done_hash_pr() {
+  new_case retrohash
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
+  echo 'STATUS: DONE pr=#21' > "$STUB_DIR/claude.2.out"
+  echo MERGED > "$STUB_DIR/gh.pull-11"
+  echo MERGED > "$STUB_DIR/gh.pull-21"
+  run_phases "$work" "$brief" --to 1 --poll 0
+  check_eq "retro pr=#21: exit 0" "0" "$code"
+  check_contains "retro pr=#21: waits for pull request 21" "Pull request #21 merged." "$out"
 }
 
 retro_none_trailing_space() {
@@ -458,6 +506,10 @@ retro_owner_proposals_stop
 retro_pr_needs_owner
 retro_blocked_by_hand
 retro_none_trailing_space
+phase_done_with_extra_text_stops
+phase_done_hash_pr
+retro_done_with_extra_text_stops
+retro_done_hash_pr
 retro_pr_closed
 no_retro_option
 phase_pr_not_a_number

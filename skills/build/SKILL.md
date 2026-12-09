@@ -34,7 +34,7 @@ Anything else becomes a Ruling and the work goes on.
 
 ## 1. Prepare
 
-1. Read the plan whole. If the ledger already exists, read it. When it has `Ship: STATUS: DONE pr=<n>`, print that line and stop. Otherwise resume from the first task not marked complete.
+1. Read the plan whole. If the ledger already exists, read it. When it has `Ship: STATUS: DONE pr=<n>`, print that line and stop; in a chained run ([chaining.md](references/chaining.md)'s "When it runs") whose ledger has no `Chain:` line yet, run step 5's Chain sub-step first. Otherwise resume from the first task not marked complete.
 2. Make sure you're on a branch for this phase, never the default branch. If the plan has parallel groups, the base branch is where group worktrees will merge.
 3. Run the config's static and unit checks once, so a failure you inherit isn't blamed on task 1.
 4. Write `BASE` to the ledger, and create a task list item per plan task.
@@ -85,8 +85,9 @@ STATUS: NEEDS_OWNER <one line: the decision needed>
 ```
 
 Ship's lines take the same three shapes, starting `STATUS: DONE pr=<number>`, `STATUS: BLOCKED` or `STATUS: NEEDS_OWNER`. The phase runner reads this line. When there's no runner, it tells the owner the same thing.
+4. **Chain.** When this session is a chained run (chaining is the default; [chaining.md](references/chaining.md)'s "When it runs" says when), follow chaining.md with `--after phase` before printing the status line. On a failure it ends with its own `STATUS: NEEDS_OWNER chain:` line in place of that status line, still the only one.
 
-Done when ship has finished, the progress log entry is in the pull request or ship's status line says why there is none, and one status line is printed.
+Done when ship has finished, the progress log entry is in the pull request or ship's status line says why there is none, exactly one status line is printed, and, in a chained run, the `Chain:` line is printed just before it or that line is chaining's `STATUS: NEEDS_OWNER chain:` line.
 
 ## Running phases automatically
 
@@ -97,3 +98,5 @@ bash <this skill's folder>/scripts/run-phases.sh <brief path>
 ```
 
 It starts each phase with `claude -p` in a fresh session, waits for the pull request to merge, pulls the default branch, and starts the next. After each merged phase it runs a retro session and waits for the retro's pull request to merge too; `--no-retro` skips it. It stops on any status other than DONE, and carries on from the progress log when run again. Run it with `--help` for its options. It runs outside this session on purpose: each phase gets a whole context of its own.
+
+In a cloud session, a chained run needs no terminal: each session schedules the next step itself and the next session starts on its own. README.md's "Running a chained program in the cloud" has the kickoff prompt to paste into the first session.
