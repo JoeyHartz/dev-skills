@@ -62,7 +62,7 @@ Then print one line:
 - `Feature map: <n> source files and <m> specs not in the map; <k> map entries match nothing.`, followed by the list: `- <path>, in no feature`, `- <spec>, in no feature's Specs`, `- <entry> (<feature>), matches nothing`.
 - `Feature map: complete.` when all three counts are 0.
 
-Gaps are one Should fix finding, priority `tested`, that points to this list. Propose the map rows to add under `For the owner:`.
+Gaps are one Should fix finding, priority `tested`, Confirmed, with `git ls-files` and this list as its evidence. Propose the map rows to add under `For the owner:`.
 
 ## Invariants with no keeper
 

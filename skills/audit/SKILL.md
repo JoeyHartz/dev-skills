@@ -54,7 +54,7 @@ Done when the four report lines are written, with the findings and `For the owne
 
 ## 5. Validate and rank
 
-Read [../review/references/validator.md](../review/references/validator.md). Send every reviewer finding to one fresh validator with that brief and the three audit-only rules below. With five or fewer findings, apply them yourself. Inventory findings (a baseline that rose, feature map gaps) come from commands and skip the validator.
+Read [../review/references/validator.md](../review/references/validator.md). Send every reviewer finding to one fresh validator with that brief and the three audit-only rules below. With five or fewer findings, apply them yourself. Inventory findings (a baseline that rose, feature map gaps) come from commands, so they skip the validator and are Confirmed, with the command and its list as evidence.
 
 - A lean finding needs no runtime trigger, only its concrete case: what is read, tested and fixed for nothing. A lean finding about a shallow module must pass the deletion test in area-reviewer.md.
 - A `tested` or `fast` finding is kept on its concrete case: what breaks with no check to see it, or how slow it is at the assumed load.
