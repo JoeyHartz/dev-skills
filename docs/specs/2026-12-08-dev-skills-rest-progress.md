@@ -457,4 +457,4 @@ From the build:
 - shape now calls domain-docs; a skill that settles terms or decisions can do the same with "Call the Skill tool with `domain-docs`".
 - The scenario fixture (`build.sh`, `prompt.txt`, three run streams and `extract.py`) was in this session's scratch folder and is gone. The pull request describes it.
 - `rules/skill-routes.md` order is now: security audit, release, bug, plan, domain docs change, new idea.
-- `skills/domain-docs/SKILL.md` is about 11,100 bytes; new detail goes in `references/`.
+- `skills/domain-docs/SKILL.md` is about 10,900 bytes; new detail goes in `references/`.
