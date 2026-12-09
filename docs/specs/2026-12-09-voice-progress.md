@@ -7,7 +7,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 1: Set up and Write
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #30
 - Status: DONE
 
 ### Shipped
