@@ -1,6 +1,6 @@
 # The Design section
 
-The Design section is the block Explore writes for one idea: who it is for, the job it does, its bounds, its flow, its states and its components. A caller, such as shape, places it in a brief under `## Design`; alone, Explore prints it just above the report. Explore fills every slot from `- Users and jobs:` through `- Components:`. shape fills `- Prototype:` and `- Critique rounds:`, in the forms under "The last two lines". When an earlier Design section for the idea has them, Explore copies those two lines as they are; otherwise it writes them as `none yet`.
+The Design section is the block Explore writes for one idea: who it is for, the job it does, its bounds, its flow, its states and its components. A caller, such as shape, places it in a brief under `## Design`; alone, Explore prints it just above the report. Explore fills every slot from `- Users and jobs:` through `- Components:`. shape fills `- Prototype:` and `- Critique rounds:`, in the forms under "The last two lines". When an earlier Design section for the idea has them, Explore copies the `- Prototype:` line and the `- Critique rounds:` line, with every `  - Round <n>` line under it, as they are; otherwise it writes them as `none yet`.
 
 The block goes into a committed brief, so it holds no real person's name: `- Last time:` keeps the owner's words with each real person's name replaced by their audience name (`a customer`).
 
@@ -36,7 +36,7 @@ Copy the labels exactly, in this order:
   - <path of an existing component>: reused
   - <name of a new component>: new. Why it's not enough: <the existing component checked, and why it doesn't serve>
 - Prototype: <an earlier section's line, else none yet>
-- Critique rounds: <an earlier section's line, else none yet>
+- Critique rounds: <an earlier section's line with its Round lines, else none yet>
 ```
 
 One line per audience under `- Users and jobs:` and `- Last time:`, and one per thing under `- Must not change:`. The flow has as many numbered steps as the idea has. A slot no answer fills reads `Open: <the question>`, and the question goes under `For the owner:` with its recommended answer.
@@ -73,3 +73,4 @@ An idea with nothing for people to see writes no block. Under `## Design` it wri
 - `none: copy only; the voice skill handles it.`
 - `none: a bug fix that restores the approved design.`
 - `none: no change to what people see.`
+- `none: a token deck is this brief's spec; design's System chose its values.`

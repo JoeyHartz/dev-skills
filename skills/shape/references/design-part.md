@@ -2,6 +2,8 @@
 
 Read this in step 2 when the idea may add or change a screen, layout, component or flow a person sees, and when plan calls you for a change's design part. The design part gets the idea a Design section and a prototype answer before the brief is written. For a UI idea the prototype is required, not recommended.
 
+Skip the design part when voice called you with a copy deck or design with a token deck: step 4 writes the deck's `none:` line in the brief's `## Design`.
+
 A **UI idea** is an idea whose change adds or changes a screen, layout, component or flow a person sees, and none of the nothing-to-see exemptions in design's [design-section.md](../../design/references/design-section.md) applies. design's Explore decides the exemption: its `none:` line means not a UI idea.
 
 Answers and a pick in the prompt, or passed on by a caller, count as the owner's: use them and skip the questions they answer.
@@ -12,7 +14,7 @@ Run these in order. Each design or prototype call says shape is the caller.
 
 1. **Set up, when there's no design file.** When neither the config's `Design file` path nor `docs/design.md` holds a file, call the Skill tool with `design` for Set up, saying shape is the caller. Each item under its report's `For the owner:` is a frontier question. When the owner answers them, call the Skill tool with `design` for Set up again with those answers, saying shape is the caller. Set up leaves the design file it writes uncommitted for you: step 5 commits it.
 2. **Explore.** Call the Skill tool with `design` for Explore, with the idea and every answer so far, saying shape is the caller. Each item under its report's `For the owner:` is a frontier question; when the owner answers, call Explore again with the answers. When Explore prints a `none:` line, the idea is not a UI idea: that line is the brief's `## Design`, and the design part ends here. Otherwise keep its Design section block for step 4.
-3. **Prototype.** Call the Skill tool with `prototype` with the question the Design section leaves: which layout or flow serves the job. Pass the Design section, and say shape is the caller. Pass a pick the owner gave in the prompt, too.
+3. **Prototype.** Call the Skill tool with `prototype` with the question the Design section leaves: which layout or flow serves the job. Pass the Design section, and say shape is the caller. Pass a pick the owner gave in the prompt, too, and the next round's number: 1 on the first call, else one more than the last round recorded. Name each file the design part and domain-docs left uncommitted (Set up's design file, the glossary, decision records) as paths to carry, since step 5 commits them.
 4. **Each round's critique.** Prototype critiques each round of variants itself and returns its answer block and each round's critique block. Don't call design's Critique a second time. Record each round as "The two lines" below says.
 
 Done when the brief's Design section is ready: Explore's `none:` line, or its block with `- Prototype:` and `- Critique rounds:` filled from prototype's answer; or, with no one to answer, the open questions are printed as "No one to answer" says.
@@ -23,7 +25,7 @@ Each question a critique block asks, other than which variant wins, is a frontie
 
 A pick closes the round. A question still unanswered when the owner picks is recorded as `not answered`, leaves the frontier, and the brief doesn't wait for it.
 
-When the owner asks for another round (a new variant, or a mix to see first), prototype builds it and critiques it as one more round. When prototype returns `Winner: none`, the layout question stays on the frontier: ask the owner what to try next, then call prototype again with the Design section, the owner's reasons and that answer. Number the rounds 1, 2 and on, in the order they ran across the whole design part.
+When the owner asks for another round (a new variant, or a mix to see first), prototype builds it and critiques it as one more round. When prototype returns `Winner: none`, the layout question stays on the frontier: ask the owner what to try next, then call prototype again with the Design section, the owner's reasons and that answer, as step 3 says. Number the rounds 1, 2 and on, in the order they ran across the whole design part; the round number you pass keeps prototype's critique blocks in step with it.
 
 ## The two lines
 
