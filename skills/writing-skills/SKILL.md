@@ -93,10 +93,11 @@ Credit any material the skill adapts from another project, by rules.md's Credit 
 
 Fill in `- Not tested:` (`none`, or each run not made and why), then commit:
 
-1. Write the commit message to a file outside the repository: a subject line in the project's commit style, a blank line, then the record from the notes file without its `Target:` and `Guess:` lines.
-2. `git add -- <each file created or changed>`, including fixtures and the credits file.
-3. `git commit -F <message file> -- <those paths>`.
+1. When the current branch is the default branch (the config's `Default branch`; with no config, the branch `origin/HEAD` names), create a branch for the skill first: `git switch -c skill/<name>`.
+2. Write the commit message to a file outside the repository: a subject line in the project's commit style, a blank line, then the record from the notes file without its `Target:` and `Guess:` lines.
+3. `git add -- <each file created or changed>`, including fixtures and the credits file.
+4. `git commit -F <message file> -- <those paths>`.
 
 Print the record, without its `Target:` and `Guess:` lines, as the last thing in your reply.
 
-Done when the commit exists with the record in its body (`git log -1 --format=%B` shows it), or a `No skill change:` line was printed in step 1 or 2.
+Done when the commit exists on a branch that isn't the default branch, with the record in its body (`git log -1 --format=%B` shows it), or a `No skill change:` line was printed in step 1 or 2.
