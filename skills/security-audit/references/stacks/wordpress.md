@@ -2,8 +2,6 @@
 
 Read with catalog.md; this file adds what is specific to WordPress.
 
-Each entry gives the trap, the safe form, and what to look for in the code to tell them apart.
-
 ## Access control
 
 - A nonce check used as the permission check. A nonce proves the request came from a page WordPress made for this user. It doesn't say the user may do the thing, and any signed-in user can get one from a page that prints it. Safe: `check_ajax_referer()` or `wp_verify_nonce()` together with `current_user_can()` on the specific object, such as `current_user_can( 'edit_post', $post_id )`. Look for a handler with a nonce check and no `current_user_can()` before the write.
@@ -21,12 +19,12 @@ Each entry gives the trap, the safe form, and what to look for in the code to te
 
 ## Sign-in and secrets
 
-- API keys and tokens stored in options and then returned by a handler that reads an option name from the request, or by a setting registered with `show_in_rest`. Safe: a constant in `wp-config.php` or an environment variable, and handlers that read only fixed option names. Look for `get_option()` with a name from the request.
+- API keys and tokens stored in options and then returned by a handler that reads an option name from the request. Safe: a constant in `wp-config.php` or an environment variable, and handlers that read only fixed option names. Look for `get_option()` with a name from the request.
 
 ## Data leaks
 
-- Post meta registered with `show_in_rest => true`. It is returned to anyone who can read the post, which for a published post is everyone. Look at `register_post_meta()`, `register_meta()` and `register_rest_field()` for private values.
-- The users endpoint, `/wp-json/wp/v2/users`, lists authors of published posts to anyone, with a slug that is often the login name. Fields added with `register_rest_field()` on users show there too. Look for added user fields and for author archives on a site where logins should stay private.
+- Post meta registered with `show_in_rest => true`. It is returned to anyone who can read the post, which for a published post is everyone. Safe: leave `show_in_rest` off for private meta, or limit the field's schema to the `edit` context, which needs edit rights. `auth_callback` guards writes, not reads. Look at `register_post_meta()`, `register_meta()` and `register_rest_field()` for private values.
+- The users endpoint, `/wp-json/wp/v2/users`, lists authors of published posts to anyone, with a slug that is often the login name. Fields added with `register_rest_field()` on users show there too. Safe: a `get_callback` that checks `current_user_can()` for each added field, and, where logins must stay private, removing the users routes for signed-out visitors through the `rest_endpoints` filter. Look for added user fields and for author archives on a site where logins should stay private.
 - Private, draft and password-protected posts. `get_post()` returns a post whatever its status, and reading `post_content` skips the password. Safe: check `current_user_can( 'read_post', $id )` and `post_password_required()` before printing. Look for a shortcode, block, feed, REST field or AJAX handler that loads a post by id from the request, or a query with `post_status` set to `any`, `private` or `draft`.
 
 ## Web boundary
