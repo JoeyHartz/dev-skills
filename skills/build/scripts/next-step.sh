@@ -61,9 +61,6 @@ log=$(program_log_path "$brief")
 [ -n "$phase" ] || phase=$(program_last_done "$log")
 program=$(program_name "$brief")
 
-# Trailing whitespace would otherwise turn "pr=none " into a stop.
-status=${status%"${status##*[![:space:]]}"}
-
 stop() {
   printf 'NEXT: stop\nREASON: %s\n' "${status:-no status line}"
   exit 2
@@ -78,18 +75,17 @@ at() {
 
 no_source="no \"repository\" in the plugin's .claude-plugin/plugin.json, so the prompt can't name it"
 
-case $status in "STATUS: DONE"*) ;; *) stop ;; esac
+pr=$(program_status_pr "$status") || stop
 
 if [ "$after" = phase ]; then
-  [[ $status =~ ^STATUS:\ DONE\ pr=#?([0-9]+)$ ]] || stop
-  pr=${BASH_REMATCH[1]}
+  # A phase's DONE names its pull request; pr=none is a retro's.
+  [ "$pr" != none ] || stop
   name=$(program_phase_name "$brief" "$phase") || fail 65 "no phase $phase under \"## Phases\" in $brief"
   prompt=$(program_retro_prompt chain "$brief" "$log" "$phase" "$name" "$pr") || fail 1 "$no_source"
   printf 'NEXT: retro %s pr=%s\nTASK: %s\nAT: %s\nPROMPT:\n%s\n' "$phase" "$pr" "$program: retro after phase $phase" "$(at)" "$prompt"
   exit 0
 fi
 
-[[ $status =~ ^STATUS:\ DONE\ pr=(none|[0-9]+)$ ]] || stop
 if [ "$phase" -ge "$last" ]; then
   printf 'NEXT: done\nREASON: phase %s was the last phase of %s\n' "$phase" "$brief"
   exit 0

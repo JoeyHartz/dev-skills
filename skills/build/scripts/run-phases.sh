@@ -108,13 +108,6 @@ wait_merged() {
   done
 }
 
-# pr_number <status line>: the value after "pr=" without a leading #; the caller checks it's digits.
-pr_number() {
-  local pr=${1#*pr=}
-  pr=${pr%% *}
-  printf '%s\n' "${pr#\#}"
-}
-
 # run_retro <n> <name> <pr>: one retro session for phase n's merged pull request, then the
 # retro's own pull request, if it opened one. A retro's own merge gets no retro.
 run_retro() {
@@ -147,18 +140,13 @@ run_retro() {
     say "$stop"
     exit 2
   fi
-  # Trailing whitespace would otherwise turn "pr=none " into a stop.
-  status=${status%"${status##*[![:space:]]}"}
   say "Retro after phase $n: $status"
+  if retro_pr=$(program_status_pr "$status"); then
+    [ "$retro_pr" != none ] || { say "The retro after phase $n proposed no changes."; return 0; }
+    wait_merged "$retro_pr"
+    return 0
+  fi
   case $status in
-    "STATUS: DONE pr=none") say "The retro after phase $n proposed no changes."; return 0 ;;
-    "STATUS: DONE pr="*)
-      retro_pr=$(pr_number "$status")
-      case $retro_pr in
-        ''|*[!0-9]*) ;;
-        *) wait_merged "$retro_pr"; return 0 ;;
-      esac
-      ;;
     # Every proposal waits for the owner: running the retro again would only stop again.
     "STATUS: NEEDS_OWNER retro of pull request #"*)
       say "Stopping. The retro after phase $n left proposals for you; read them in $out, act on them$next"
@@ -230,9 +218,9 @@ while [ "$n" -le "$to" ]; do
     *) say "Stopping. Answer or unblock it, then run this script again to carry on."; exit 2 ;;
   esac
 
-  pr=$(pr_number "$status")
+  pr=$(program_status_pr "$status") || pr=""
   case $pr in
-    ''|*[!0-9]*) say "Phase $n's status line names no pull request number. Read $out."; exit 2 ;;
+    ''|none) say "Phase $n's status line names no pull request number. Read $out."; exit 2 ;;
   esac
   wait_merged "$pr"
   [ "$retro" -eq 0 ] || run_retro "$n" "$name" "$pr"

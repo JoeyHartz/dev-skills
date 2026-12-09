@@ -118,6 +118,35 @@ after_retro_needs_owner() {
   check_eq "after retro needs owner: stop" "NEXT: stop" "$(line_of NEXT:)"
 }
 
+# The DONE rule is program_status_pr's; next-step.sh and run-phases.sh both use it.
+done_rule() {
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=12 (merged)"
+  check_eq "after phase pr=12 (merged): exit 2" "2" "$code"
+  check_eq "after phase pr=12 (merged): stop" "NEXT: stop" "$(line_of NEXT:)"
+  next_step "$brief" --after retro --phase 1 --status "STATUS: DONE pr=12 (merged)"
+  check_eq "after retro pr=12 (merged): exit 2" "2" "$code"
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=#12"
+  check_eq "after phase pr=#12: retro of pr 12" "NEXT: retro 1 pr=12" "$(line_of NEXT:)"
+  next_step "$brief" --after retro --phase 1 --status "STATUS: DONE pr=#12"
+  check_eq "after retro pr=#12: next phase" "NEXT: phase 2" "$(line_of NEXT:)"
+  next_step "$brief" --after phase --phase 1 --status "  STATUS: DONE pr=12"
+  check_eq "after phase, leading spaces: retro of pr 12" "NEXT: retro 1 pr=12" "$(line_of NEXT:)"
+
+  # shellcheck source=/dev/null
+  source "$scripts/program.sh"
+  local line got
+  for line in "STATUS: DONE pr=12:12" "STATUS: DONE pr=#12:12" " STATUS: DONE pr=12 :12" \
+    "STATUS: DONE pr=none:none" "STATUS: DONE pr=none  :none"; do
+    got=$(program_status_pr "${line%:*}") || got="(code $?)"
+    check_eq "program_status_pr '${line%:*}'" "${line##*:}" "$got"
+  done
+  for line in "STATUS: DONE pr=12 (merged)" "STATUS: DONE pr=" "STATUS: DONE pr=#none" \
+    "STATUS: DONE" "STATUS: DONE pr=12a" "STATUS: BLOCKED pr=12" "x STATUS: DONE pr=12" ""; do
+    got=$(program_status_pr "$line") && got="(code 0: $got)" || got="(code $?)"
+    check_eq "program_status_pr '$line': not DONE" "(code 1)" "$got"
+  done
+}
+
 after_retro_other_done() {
   next_step "$brief" --after retro --phase 1 --status "STATUS: DONE"
   check_eq "after retro, DONE with no pr: exit 2" "2" "$code"
@@ -235,7 +264,7 @@ plugin_source() {
   got="$(source "$plugin/skills/build/scripts/program.sh" &&
     program_phase_prompt chain "$brief" "$progress" 2 ship)"
   check_contains "plugin source: chain prompt clones without --branch" \
-    "git clone --depth 1 $url /tmp/dev-skills" "$got"
+    "run \`git clone --depth 1 $url /tmp/dev-skills\`, and call" "$got"
 
   t_git_repo "$plugin" >/dev/null
   git -C "$plugin" checkout -q -b feature-x
@@ -243,9 +272,20 @@ plugin_source() {
   check_eq "plugin source: branch feature-x" "$url feature-x" "$got"
   got="$(source "$plugin/skills/build/scripts/program.sh" &&
     program_phase_prompt chain "$brief" "$progress" 2 ship)"
-  check_contains "plugin source: chain prompt clones the branch" \
-    "git clone --depth 1 --branch feature-x $url /tmp/dev-skills" "$got"
-  check_contains "plugin source: chain prompt names the repo" "Attach its repo ($url) for reading" "$got"
+  check_contains "plugin source: chain prompt clones the branch, else the default branch" \
+    "\`git clone --depth 1 --branch feature-x $url /tmp/dev-skills || git clone --depth 1 $url /tmp/dev-skills\`" "$got"
+  check_contains "plugin source: chain prompt names the repo" "attach its repo ($url) for reading" "$got"
+
+  # git allows & ; $ in branch names; the clone line is run by a shell, so it's quoted.
+  git -C "$plugin" checkout -q -b 'fix&x'
+  got="$(source "$plugin/skills/build/scripts/program.sh" &&
+    program_phase_prompt chain "$brief" "$progress" 2 ship)"
+  check_contains "plugin source: a branch with & is quoted" \
+    "\`git clone --depth 1 --branch fix\\&x $url /tmp/dev-skills || git clone --depth 1 $url /tmp/dev-skills\`" "$got"
+  local clone
+  clone=$(printf '%s\n' "$got" | sed -n 's/.* run `\([^`]*\)`.*/\1/p')
+  check_eq "plugin source: the quoted branch reads back as one word" "fix&x" \
+    "$(eval "set -- ${clone%% || *}"; printf '%s' "$6")"
 
   git -C "$plugin" checkout -q main
   got="$(source "$plugin/skills/build/scripts/program.sh" && program_plugin_source)"
@@ -275,6 +315,11 @@ chain_prompts() {
   check_not_contains "chain phase prompt: no run-phases.sh" "run-phases.sh" "$phase"
   check_not_contains "chain retro prompt: no run-phases.sh" "run-phases.sh" "$retro"
   check_eq "chain phase prompt: line 3 is the marker" "Chain: on" "$(printf '%s\n' "$phase" | sed -n 3p)"
+  local url="https://github.com/JoeyHartz/dev-skills"
+  check_eq "chain prompt: the no-plugin line tries the repo's own copy first" \
+    "When your skill list has no dev-skills skills, this session started without the dev-skills plugin. If this repo has a copy of dev-skills at \`.dev-skills/\`, call that folder DS. Otherwise attach its repo ($url) for reading with the add_repo tool, run \`$(cd "$DEV_SKILLS_ROOT" && source "$scripts/program.sh" && _program_chain_lines x | sed -n 's/.* run `\([^`]*\)`.*/\1/p')\`, and call /tmp/dev-skills DS. Wherever a step says \"Call the Skill tool with \`<name>\`\", read DS/skills/<name>/SKILL.md and follow it; that skill's folder is DS/skills/<name>." \
+    "$(printf '%s\n' "$phase" | sed -n 5p)"
+  check_contains "chain retro prompt: reads the retro skill from DS" "(the plugin's folder, or DS)" "$retro"
 }
 
 after_phase_with_pr
@@ -287,6 +332,7 @@ after_retro_pr
 after_retro_of_last_phase
 after_retro_needs_owner
 after_retro_other_done
+done_rule
 phase_from_the_log
 double_dash
 at_time

@@ -71,6 +71,18 @@ program_name() {
   printf '%s\n' "$name"
 }
 
+# program_status_pr <status line>: for a DONE line, exactly "STATUS: DONE pr=<digits>" (a "#"
+# before the digits allowed) or "STATUS: DONE pr=none" once surrounding whitespace is trimmed,
+# prints the digits or "none" and returns 0; for any other line returns 1. next-step.sh and
+# run-phases.sh both decide DONE here, so they agree on every line.
+program_status_pr() {
+  local line=$1
+  line=${line#"${line%%[![:space:]]*}"}
+  line=${line%"${line##*[![:space:]]}"}
+  [[ $line =~ ^STATUS:\ DONE\ pr=(none|#?[0-9]+)$ ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[1]#\#}"
+}
+
 # program_plugin_source: "<clone url> <branch>" for the dev-skills copy this file is in. The
 # branch is empty unless the plugin root is a git checkout on a branch other than main, so a
 # chained session can load the same skills as the session that scheduled it.
@@ -94,11 +106,15 @@ _program_chain_lines() {
   src=$(program_plugin_source) || return 1
   url=${src%% *}
   branch=${src#* }
-  clone="git clone --depth 1${branch:+ --branch $branch} $url /tmp/dev-skills"
+  clone="git clone --depth 1 $url /tmp/dev-skills"
+  # The branch can be deleted mid-run, so fall back to the default branch. The line is run
+  # by a shell and git allows & ; $ in branch names, so the branch is quoted.
+  [ -z "$branch" ] || clone="git clone --depth 1 --branch $(printf '%q' "$branch") $url /tmp/dev-skills || $clone"
+  # A repo's own copy comes first: outside dev-skills the auto-mode check refuses add_repo.
   cat <<EOF
 Chain: on
 This is a chained run: when this session ends, it schedules the next step itself ($1).
-When your skill list has no dev-skills skills, this session started without the dev-skills plugin. Attach its repo ($url) for reading with the add_repo tool, run \`$clone\`, and wherever a step says "Call the Skill tool with \`<name>\`", read /tmp/dev-skills/skills/<name>/SKILL.md and follow it; that skill's folder is /tmp/dev-skills/skills/<name>.
+When your skill list has no dev-skills skills, this session started without the dev-skills plugin. If this repo has a copy of dev-skills at \`.dev-skills/\`, call that folder DS. Otherwise attach its repo ($url) for reading with the add_repo tool, run \`$clone\`, and call /tmp/dev-skills DS. Wherever a step says "Call the Skill tool with \`<name>\`", read DS/skills/<name>/SKILL.md and follow it; that skill's folder is DS/skills/<name>.
 EOF
 }
 
@@ -159,7 +175,7 @@ EOF
 Run the retro skill for pull request #$pr, the merged pull request of phase $n ($name) of the program in $brief. Progress log: $log.
 
 $chain
-The retro skill is started by hand, so the Skill tool can't load it: read skills/retro/SKILL.md in the dev-skills folder (the plugin's folder, or /tmp/dev-skills) and follow it, with \`$pr\` as its argument.
+The retro skill is started by hand, so the Skill tool can't load it: read skills/retro/SKILL.md in the dev-skills folder (the plugin's folder, or DS) and follow it, with \`$pr\` as its argument.
 
 You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only where the retro skill says to.
 
