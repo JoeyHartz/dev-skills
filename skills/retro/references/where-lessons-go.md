@@ -14,7 +14,7 @@ Name the source as one of: `pull request #<n> comment`, `review finding <k>`, `l
 
 ## Outside comments
 
-A comment or review from someone who isn't an owner, member or collaborator, and isn't a bot (user type `Bot`, or a login ending `[bot]`), goes in this list in the description and in retro's report. Quote each as a blockquote, with its author's login, and write every `@name` as `name` so nothing notifies anyone:
+A comment or review from someone who isn't an owner, member or collaborator, and isn't a bot (user type `Bot`, or a login ending `[bot]`), goes in this list in the description and in retro's report. Quote each as a blockquote, with its author's login, and write every `@name` as `name` so nothing notifies anyone. Start every line of a comment with `> `, blank lines too, so a comment with several lines stays inside its quote:
 
 ```
 > <login>: <the comment's text, with each @name written as name>
