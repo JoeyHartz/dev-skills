@@ -51,3 +51,7 @@ The 0.8.0 skill uses:
 The 0.9.0 skills use:
 
 - `skills/domain-docs/`: mattpocock (domain-modeling: glossary rules, the three record tests; perfect-docs: one home per fact, one sense per term), PostHog (invariants page shape, locked decisions, COMPROMISES, things already tried).
+
+The 0.10.0 skill uses:
+
+- `skills/living-docs/`: careers-industry-wp (the owner's docs system: units and hashes, one entry per unit, facts, code notes, coverage with strict, stamp after re-reading, the prose sweep, the agent reference).
