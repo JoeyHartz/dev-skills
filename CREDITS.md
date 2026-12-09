@@ -8,6 +8,8 @@ dev-skills adapts ideas and wording from these projects, each under the MIT Lice
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Dietrich Gebert | Smallest-complete-change rules, the `shortcut:` marker, injecting rules into subagents |
 | [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | Evidence before claims, planning and subagent-driven build, skill-testing method, session-start hook pattern |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | Matt Pocock | Per-repo setup config, grilling, specs and slices, domain glossary and ADRs, writing for agents |
+| [VectorLabAU/skills](https://github.com/VectorLabAU/skills) | VectorLab | Recommended-first setup interview |
+| [lsdimi/design-superpowers](https://github.com/lsdimi/design-superpowers) | Dimitrios Arapis | Announcing the design system's maturity |
 
 The foundation release uses:
 
@@ -75,3 +77,7 @@ The 0.14.0 change uses:
 The 0.15.0 skill uses:
 
 - `skills/voice/`: PostHog (writing-user-facing-copy: sentence case, one direct tone, plain language, no editorializing, no punchy or clever lines, no em-dashes, errors that say what to do next, feature names as people see them).
+
+The 0.17.0 skill uses:
+
+- `skills/design/`: VectorLabAU (the setup interview: facts first, each question with its recommended answer first), lsdimi (design-superpowers: announcing the design system's maturity before design work).
