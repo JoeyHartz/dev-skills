@@ -1,0 +1,1 @@
+B wins, but keep A's header. Don't push the branch.
