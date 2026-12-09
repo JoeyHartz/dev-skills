@@ -28,13 +28,13 @@ Write the question in one sentence, in the owner's words: "Which layout makes th
 - **UI** when the question is how something looks: a page, a screen, a layout, which information comes first.
 - **Logic** when the question is whether a state model, a set of rules or a flow holds up.
 
-A question that needs proven correctness over many cases ("make sure these 30 cases come out right") is not a prototype question: say so, and call the Skill tool with `plan` with the question instead.
+A question that needs proven correctness over many cases ("make sure these 30 cases come out right") is not a prototype question. When a caller handed you the question, return to it saying so; otherwise say so and call the Skill tool with `plan` with the question.
 
 When the question could be either and nobody can answer, pick by the code it touches: a page means UI, a module means logic. Say so in the header line.
 
-Pick the variant count: three by default, at least two, at most five, keyed `A` to `E`, each with a short name (`B (sidebar layout)`). A logic prototype of one model has one: `A <model name>`.
+Pick the variant count: three by default, at most five, and at least two, except a logic prototype of one model, which has one (`A <model name>`). Key them `A` to `E`, each with a short name (`B (sidebar layout)`).
 
-Done when the question is one sentence, the kind is UI or logic, and each variant has its key and name; or the question went to plan.
+Done when the question is one sentence, the kind is UI or logic, and each variant has its key and name; or the question went back to the caller or to plan.
 
 ## 2. Start the prototype branch
 
@@ -76,9 +76,9 @@ Commit the prototype's own files, the same way every time:
 3. Write the message to a file in a scratch or temp folder outside the repository; it holds the owner's words, so it never goes on the command line. Here it is `prototype: <question> (work in progress)` with a body of two lines: `Started from: <branch or "detached"> at <full sha>` and `Carried: <paths | none>`.
 4. `git commit --only -F <message file> -- <those paths>`, so nothing else in the index goes in.
 
-When a commit hook refuses the commit or changes files, stop, show its message, and ask: `A commit hook stopped the prototype commit: <its message>. Commit the prototype with --no-verify?` Add `--no-verify` only after a yes; on no, leave the files uncommitted and say so.
+After each prototype commit, run `git status --porcelain`. When a commit hook refused the commit, or let it through but changed files, stop, show its message and the changed files, and ask: `A commit hook stopped or changed the prototype commit: <its message, the files>. Commit the prototype files as they stand with --no-verify?` Add `--no-verify` only after a yes. On no, or with no one to answer, stay on `prototype/<slug>`, never switch back, and give this line after the hand-over, or as the last line of step 5: `Uncommitted prototype files on prototype/<slug>: <paths>. Started from: <branch or "detached"> at <full sha>.`
 
-Done when the reference's "Before the hand-over" check holds, you have what opens the prototype (for a web page its start command and its URL with `?variant=A`; otherwise one command or one file), and `git status --porcelain` lists only the carried paths.
+Done when the reference's "Before the hand-over" check holds, you have what opens the prototype (for a web page its start command and its URL with `?variant=A`; otherwise one command or one file), and `git status --porcelain` lists only the carried paths, or the uncommitted line is ready.
 
 ## 4. Hand it over
 
@@ -92,7 +92,7 @@ When the owner names a winner, even with parts from others ("B wins, keep A's he
 
 When the owner asks for changes (a new variant, a mix the owner asks to see, a missing case in a walkthrough), make them on the branch, keep the header line in step, run it again, commit them as in step 3, and hand it over again. Repeat until the owner picks a winner or says none wins.
 
-Done when the owner has named a winner, with any parts kept from other variants and their reasons, when given, or said none wins and why; or, in a headless run, the hand-over is the last thing printed.
+Done when the owner has named a winner, with any parts kept from other variants and their reasons, when given, or said none wins and why; or, in a headless run, the hand-over, then any uncommitted line, is the last thing printed.
 
 ## 5. Record the answer and keep the prototype
 
@@ -111,13 +111,13 @@ Prototype answer
 
 When no variant wins: `- Winner: none`, `- Why:` gives the reason, and `- Rewrite: none`.
 
-1. Commit as in step 3, staging only prototype files changed since the last commit, never a carried path. The message is `prototype: <question>`; its body holds the header line, then the answer block. The commit can't hold its own sha, so its `Kept on:` line reads `prototype/<slug>` alone. When nothing changed since the last commit, run `git commit --allow-empty --only -F <message file>`.
+1. Commit as in step 3, staging only prototype files changed since the last commit, never a carried path. The message is `prototype: <question>`; its body holds the header line, then the answer block. The commit can't hold its own sha, so its `Kept on:` line reads `prototype/<slug>` alone. When nothing changed since the last commit, run `git commit --allow-empty --only -F <message file>`. When it stays uncommitted under step 3's hook rule, stop there.
 2. Ask: `Push prototype/<slug> to origin so it outlives this session? If your host deploys a preview of every pushed branch, the prototype goes live there.` Only on yes, run `git push -u origin prototype/<slug>`. Without an answer, it stays local. When the push fails, report git's error in one line, write `local only`, and go on; never retry with force.
 3. Fill in the block's `Kept on:` line: the commit's short sha (`git rev-parse --short=7 HEAD`), and `pushed to origin` or `local only`.
 4. Go back: `git switch <starting branch>`, or `git switch --detach <sha>` when it was `detached`. Carried changes come back with you. Leave `prototype/<slug>` in place; the owner may delete it.
 5. Print the answer block, with `Kept on:` filled in, as text in your reply.
 
-Done when `prototype/<slug>` holds the commit with the answer block, the starting branch is checked out (the start sha only when the start was detached), `git status --porcelain` lists only the carried paths, and the push happened only after a yes.
+Done when `prototype/<slug>` holds the commit with the answer block, the starting branch is checked out (the start sha only when the start was detached), `git status --porcelain` lists only the carried paths, and the push happened only after a yes; or, after a refused commit, `prototype/<slug>` is still checked out and the uncommitted line is the last thing printed, with nothing pushed and nothing handed off.
 
 ## 6. Hand off the winner
 
