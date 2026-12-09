@@ -74,7 +74,7 @@ End with:
 - `Not checked:` anything that mattered and could not be checked.
 - When the change touches sign-in, permissions, secrets, personal data, a new kind of stored data or a new exit channel, add: `` Security: run a full audit (call the Skill tool with `security-audit`). ``
 
-With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked.
+With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked. Add the `Security:` line when its condition holds.
 
 This skill reports and changes no code. When the owner or the build skill asks for fixes, each fix goes through the testing and verify skills.
 
