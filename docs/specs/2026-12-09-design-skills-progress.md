@@ -7,7 +7,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 1: The design skill: Set up
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #35
 - Status: DONE
 
 ### Shipped
