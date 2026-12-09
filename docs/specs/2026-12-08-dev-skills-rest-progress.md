@@ -516,7 +516,7 @@ From the build:
 ## Phase 8: audit
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #20 (https://github.com/JoeyHartz/dev-skills/pull/20)
 - Status: DONE
 
 ### Shipped
