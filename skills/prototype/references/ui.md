@@ -40,9 +40,9 @@ Done when each variant has its key, name and file, and no two share a layout.
 
 ## The switch
 
-Keep the page's data loading, parameters and access checks above the switch, as they are. Only the part that renders changes per variant. Read the switch once: a missing or unknown key shows `A`.
+Keep the page's data loading, parameters and access checks above the switch, as they are. Only the part that renders changes per variant. Read the switch in one place, and again when it changes: a missing or unknown key shows `A`.
 
-On a web page, the switch reads the `variant` query parameter, and changing variant replaces it through the project's own router, so a variant survives a reload and can be shared as a link.
+On a web page, the switch reads the `variant` query parameter, and changing variant replaces it through the project's own router, or a reload with the new query parameter, so a variant survives a reload and can be shared as a link.
 
 Done when each key shows its variant, and a missing or unknown key shows `A`.
 
@@ -57,7 +57,7 @@ Add a small bar, fixed at the bottom centre of the screen, in one shared file na
 
 The bar never shows in a production build. Gate it on the project's own dev-only check; when the project has none, show it only when the switch is present.
 
-For anything other than a web page, the bar is optional; the header line's switch is enough.
+The bar is for web pages. A prototype that is not a web page is switched by its flag or environment variable alone, so the hand-over names only that.
 
 Done when the arrows and keys cycle through every variant and wrap, and the bar is hidden in a production build.
 
@@ -71,6 +71,6 @@ Done when no variant can change real data.
 
 ## Before the hand-over
 
-Start the page with the project's usual command and open each variant once. Note the URL or command the owner will use; the skill's step 4 hands it over.
+Start the page with the project's usual command and open each variant once. Note the URL or command the owner will use; for a web page, the URL carries `?variant=A`, so the bar shows even when the project has no dev-only check. The skill's step 4 hands it over.
 
 Done when every variant renders on the host page and you have the one command or URL that opens it.
