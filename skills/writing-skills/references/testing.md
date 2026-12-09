@@ -93,8 +93,21 @@ Skill test record: <name> (<new | changed>)
 - Control run: <as recorded> — passed
 - Pressure run: none — the control run passed
 - Hygiene: not run — nothing written
-- Not tested: none
+- Not tested: <none | what wasn't run, and why>
 No skill change: the control run already <does the target>.
+```
+
+When no control run could show the behavior (its tools were refused, or there is nowhere to run it), nothing is written in the repository either. The record is printed in this shape:
+
+```
+Skill test record: <name> (<new | changed>)
+- Failure: none — the control run was not made
+- Form: none
+- Control run: not made — <why>
+- Pressure run: none — the control run was not made
+- Hygiene: not run — nothing written
+- Not tested: the control run — <why>
+No skill change: no control run could show the behavior; <what would let one run>.
 ```
 
 Fixtures (practice-repo builders, prompts) go where the config says scenario fixtures live. With no such place, the prompts go in the test record: the task on the Control run line, the pressures on the Pressure run line.

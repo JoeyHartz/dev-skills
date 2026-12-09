@@ -43,9 +43,10 @@ Write the `- Control run:` line in the notes file, quoting what the agent did. W
 
 - **It failed:** go to step 3.
 - **It passed:** write nothing in the repository. Print the record with the control-passed lines from testing.md's "The test record", copied exactly, ending on the `No skill change:` line, and stop.
+- **No control run could show the behavior** (its tools were refused, or there is nowhere to run it): leave no file from this run in the repository. Print the record with the control-not-made lines from testing.md's "The test record", copied exactly, ending on the `No skill change:` line, and stop.
 - **The change doesn't alter what a session does** (a typo, a broken link, a size trim that keeps every rule): run no control. Write the four `none — wording only` lines from testing.md's "The test record", copied exactly, and go to step 4.
 
-Done when the notes file holds the `- Control run:` and `- Failure:` lines, quoting the agent or reading `none — wording only`; or the control-passed record is printed.
+Done when the notes file holds the `- Control run:` and `- Failure:` lines, quoting the agent or reading `none — wording only`; or the control-passed or control-not-made record is printed.
 
 ## 3. Pick the form
 
