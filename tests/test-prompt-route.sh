@@ -58,7 +58,7 @@ routes() {
   matches "Can you do a security audit of the export" "a security audit" security-audit
   matches "There's a security hole in the broken login" "a security audit" security-audit
   matches "Threat model the new webhook" "a security audit" security-audit
-  # The audit row sits first, so a release or bug word later in the prompt doesn't win.
+  # The audit row sits above the release and bug rows, so a release or bug word later in the prompt doesn't win.
   matches "Do a security audit of the release workflow" "a security audit" security-audit
   matches "Run a threat model before we ship it" "a security audit" security-audit
   matches "Prototype the settings page" "a prototype" prototype
@@ -79,6 +79,11 @@ routes() {
   matches "Tighten the skill description for ship" "a skill change" writing-skills
   matches "I have an idea: write a new skill for releases" "a skill change" writing-skills
   matches "The ship skill is broken" "a bug" debugging
+  # The skill-change row sits above the topic rows, so a release, bug or plan word in the prompt doesn't win.
+  matches "Write a skill for the release checklist" "a skill change" writing-skills
+  matches "Write a skill that catches flaky tests" "a skill change" writing-skills
+  matches "Tighten the skill so it handles the error case" "a skill change" writing-skills
+  matches "Edit the skill: plan the phase first" "a skill change" writing-skills
   # Skill as a domain term (skill trees, resumes, a skills API) is not a request to write a skill.
   silent "Add a new skill field to the user profile" "Add skill description to the resume model" "test the skill endpoint" \
     "Change the skill level enum"

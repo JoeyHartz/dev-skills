@@ -4,6 +4,7 @@ The prompt hook reads this table. When a prompt contains one of a row's words, t
 
 | Kind | Skill | Words |
 | --- | --- | --- |
+| a skill change | `writing-skills` | write a skill, writing a skill, write a new skill, edit the skill, tighten the skill, the skill's description, writing skills |
 | a security audit | `security-audit` | security audit, security review, threat model, vulnerability, vulnerabilities, security hole, exploit, xss, sql injection, idor, prototype pollution |
 | a release | `ship` | ship it, release, merge the pull request, open a pull request, open a pr, bump the version, cut a release |
 | a bug | `debugging` | bug, broken, crash, crashes, error, fails, failing, failed, doesn't work, not working, regression, flaky, slow |
@@ -11,5 +12,4 @@ The prompt hook reads this table. When a prompt contains one of a row's words, t
 | a domain docs change | `domain-docs` | glossary, decision record, decision records, adr, adrs, invariant, invariants, locked decision, locked decisions, tried already, tried-already |
 | a living docs update | `living-docs` | living docs, stale entry, stale entries, orphan entry, orphan entries, docs coverage, restamp, code note, code notes, agent reference |
 | a prototype | `prototype` | prototype it, prototype this, prototype the, prototype a, prototype some, prototyping the, mock up a, mock up some, a mock-up of, a mockup of, try a few layouts, show me a few layouts, a few layout options, layout variants |
-| a skill change | `writing-skills` | write a skill, writing a skill, write a new skill, edit the skill, tighten the skill, the skill's description, writing skills |
 | a new idea | `shape` | idea, new feature, what if, i want to add, let's add, could we add, spec, brief, grill me |
