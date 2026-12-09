@@ -9,7 +9,7 @@ A skill is guidance a fresh agent follows. It earns its place only by changing w
 
 Read `.claude/project.md` first. In its Checks section, the Static row is the hygiene check and the Scenario row is how to run a fresh agent; its Stack notes may say where scenario fixtures live. A missing config, or a missing field, is no stop: use rules.md's by-hand commands for the hygiene check, a subagent for each run, and the test record for the prompts.
 
-Keep one notes file for the whole run, in a scratch or temp folder outside the repository. Its first lines are `Target: <the file path the change goes in>`, `Guess: <the failure you expect>` and, when an installed skill covers part of the target, `Overlap: <skill> covers <part>`; under them sits the test record from [references/testing.md](references/testing.md), filled in as the steps go.
+Keep one notes file for the whole run, in a scratch or temp folder outside the repository. Its first lines are `Target: <the file path the change goes in>`, `Guess: <the failure you expect>` and, when an installed skill outside the repo covers part of the target, `Overlap: <skill> covers <part>`; under them sits the test record from [references/testing.md](references/testing.md), filled in as the steps go.
 
 **Hard limits**, each with what to do instead:
 
@@ -101,7 +101,7 @@ When it fails, fix the guidance and run it again, micro-testing the wording as t
 
 Credit any material the skill adapts from another project, by rules.md's Credit group.
 
-Fill in `- Not tested:` (`none`, or each run not made and why), then commit:
+Fill in `- Not tested:` (`none`, each run not made and why, or what still fails and why you stopped), then commit:
 
 1. When the current branch is the default branch, create a branch for the skill first: `git switch -c skill/<name>`. When that name is taken, use `skill/<name>-2`, then `-3`, and so on. The default branch is the config's `Default branch`; with no config or no such line, the branch `origin/HEAD` names; with no `origin/HEAD` either, `main`, then `master`, whichever exists first.
 2. Write the commit message to a file outside the repository: a subject line in the project's commit style, a blank line, then the record from the notes file without its `Target:`, `Guess:` and `Overlap:` lines.

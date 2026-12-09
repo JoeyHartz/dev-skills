@@ -45,7 +45,7 @@ For a recipe of output parts or a template slot, pressure is rarely the point. R
 
 Micro-test the wording when the form is a prohibition, or when the pressure run fails.
 
-1. Give each wording three or more runs that showed the behavior. A run whose tools were refused, or that never reached the step the rule guards, doesn't count. The no-guidance control is one of the wordings. So three control runs and three pressure runs that showed the behavior are a micro-test of one new wording. The `- Pressure run:` line says it was made: add `micro-test: <n> runs per wording` after the pressures.
+1. Give each wording three or more runs that showed the behavior. A run whose tools were refused, or that never reached the step the rule guards, doesn't count. The control run is one of the wordings. So three control runs and three pressure runs that showed the behavior are a micro-test of one new wording. The `- Pressure run:` line says it was made: add `micro-test: <n> runs per wording` after the pressures.
 2. Give every run the same task and the full skill the wording lives in, not the wording alone.
 3. Read every flagged line by hand. A quoted example or an echo of the template looks like a hit and isn't.
 4. Treat variance as a signal. Wording that works makes the runs converge on one shape. Runs that each read it differently mean the form is wrong; change the form before adding words.
@@ -75,9 +75,9 @@ Skill test record: <name> (<new | changed>)
 - Failure: <what agents do wrong without the guidance, one line, quoting the control run>
 - Form: <prohibition | recipe | template slot | conditional>
 - Control run: <the task, in one line> — <what the agent did, quoted> — <failed | passed>
-- Pressure run: <the pressures added> — <what the agent did, quoted> — <complied | failed>
+- Pressure run: <the pressures>[; micro-test: <n> runs per wording] — <what the agent did, quoted> — <complied | failed>
 - Hygiene: <the command run> — <its result line>
-- Not tested: <none | what wasn't run, and why>
+- Not tested: <none | what wasn't run, and why | what still fails, and why you stopped>
 ```
 
 A change that doesn't alter what a session does (a typo, a broken link, a size trim that keeps every rule) writes these four lines, and fills in `- Hygiene:` and `- Not tested:` as usual:

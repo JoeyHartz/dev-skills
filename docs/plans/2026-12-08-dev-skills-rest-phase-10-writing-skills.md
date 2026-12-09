@@ -50,9 +50,9 @@ This phase's own constraints:
     - Failure: <what agents do wrong without the guidance, one line, quoting the control run>
     - Form: <prohibition | recipe | template slot | conditional>
     - Control run: <the task, in one line> — <what the agent did, quoted> — <failed | passed>
-    - Pressure run: <the pressures added> — <what the agent did, quoted> — <complied | failed>
+    - Pressure run: <the pressures>[; micro-test: <n> runs per wording] — <what the agent did, quoted> — <complied | failed>
     - Hygiene: <the command run> — <its result line>
-    - Not tested: <none | what wasn't run, and why>
+    - Not tested: <none | what wasn't run, and why | what still fails, and why you stopped>
     ```
   - A change that doesn't alter what a session does (a typo, a broken link, a size trim that keeps every rule) writes `- Control run: none — wording only` and `- Pressure run: none — wording only`.
   - When the control run already does the target, nothing is written and the record is printed with `- Form: none`, `- Pressure run: none — the control run passed`, and the line `No skill change: the control run already <does the target>.`
