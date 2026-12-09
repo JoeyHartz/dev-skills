@@ -42,7 +42,7 @@ For a recipe or a template slot, pressure is rarely the point. Run the task with
 
 Micro-test the wording when the form is a prohibition, or when the pressure run fails.
 
-1. Give each wording three or more runs. The no-guidance control is one of the wordings, so three control runs and three pressure runs of one new wording are a micro-test; record them as one, not as a wording left untested.
+1. Give each wording three or more runs that showed the behavior. A run whose tools were refused, or that never reached the step the rule guards, doesn't count. The no-guidance control is one of the wordings. So three control runs and three pressure runs that showed the behavior are a micro-test of one new wording, and the record says it was made.
 2. Give every run the same task and the full skill the wording lives in, not the wording alone.
 3. Read every flagged line by hand. A quoted example or an echo of the template looks like a hit and isn't.
 4. Treat variance as a signal. Wording that works makes the runs converge on one shape. Runs that each read it differently mean the form is wrong; change the form before adding words.
