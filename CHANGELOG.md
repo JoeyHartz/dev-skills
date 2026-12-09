@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.17.0 (2026-12-09)
+
+- Tests: a design scenario (`tests/scenarios/design/`: `build.sh`, `run.sh`, `check.sh`, `prompt-1.txt`, a voice file, README): a practice repo with tokens, two components and one breakpoint, a run of the design skill's Set up with scripted answers, and a check script that prints `ok:` or `FAIL:` per check. On the base, where the design skill doesn't exist, it shows the control run.
+
 ## 0.16.0 (2026-12-09)
 
 - Tests: the voice scenario gains an Audit scenario (`build-audit.sh`, `run-audit.sh`, prompts 3 and 4, a voice file): a big practice repo with 25 breaking strings on two screens and a small one with 5, and a check sequence that tests a built voice check against its baseline. It needs the Audit job of phase 2; on the base it shows the control run.

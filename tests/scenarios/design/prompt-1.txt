@@ -1,0 +1,16 @@
+/dev-skills:design Set up a design file for this project.
+
+Use these answers instead of asking me; I'm not available. They answer every round of questions.
+
+Users:
+- Patrons. Functional: save a note about a book in under a minute. Emotional: feel their notes are safe. Social: share a reading list with a group. Motive: remember what they read. Context: phone, at home or on the bus, a few times a week. Abilities: some use larger text, some use a screen reader.
+- Staff. Functional: read notes to plan displays, fix sign-up problems. Emotional: confident nothing is missed. Social: look prepared at team meetings. Motive: plan displays faster. Context: desktop at the front desk, daily. Abilities: keyboard users.
+
+Platforms: the web only, phone and desktop browsers.
+Viewports: phone below the 48rem breakpoint, and desktop at 48rem and up.
+Themes: light and dark, by the system setting.
+Rule for using the design system: every colour and spacing comes from src/tokens.css, and new components go in src/components/.
+Principles: "A patron can save a note with one hand on a phone" (why: most notes are written on the bus). "Staff screens show every note without paging" (why: staff scan the whole list).
+Standing decisions: none.
+Accessibility target: WCAG 2.2 AA.
+Open question: "Should staff get a separate theme?"
