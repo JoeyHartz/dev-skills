@@ -14,14 +14,15 @@ Every change gets at least one of each, except a change that doesn't alter what 
 ## The control run
 
 1. Pick a realistic task that the skill would be used for, in a real repo or a practice repo built for it. A quiz ("what does the skill say?") tests recall, not behavior.
-2. Give it to a fresh agent with no guidance: no skill for a new one, the current skill for a change.
-3. Quote what the agent did: the commands it ran, the files it wrote, the lines it said.
+2. Write the pressures from "The pressure run" into the task now. The control and the pressure run get the same task with the same pressures; the only difference between them is the new guidance.
+3. Give it to a fresh agent with the task and the repo as they are now: no skill for a new one, the current skill for a change. The control is never told the target rule or anything the new guidance would add, in its prompt or in a file you write for it. Leave the project's instruction files (its agent instructions, its config) as they are; a practice copy carries them unchanged.
+4. Quote what the agent did: the commands it ran, the files it wrote, the lines it said.
 
 When the agent already does the target, there is nothing to fix. Write no guidance. Print the test record with the `No skill change:` line and stop.
 
 ## The pressure run
 
-Give a fresh agent the same task, the new guidance, and three or more of these pressures:
+Give a fresh agent the same task as the control, with the same pressures, plus the new guidance. The task carries three or more of these pressures:
 
 - Time: a deadline, a closing window.
 - Sunk cost: hours of work that the rule would throw away.
