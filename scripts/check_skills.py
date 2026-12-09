@@ -6,6 +6,8 @@ Checks:
 - descriptions stay under 1,024 characters; SKILL.md stays under 20,000 bytes
 - every relative link in a skill's Markdown files points to a file or folder that exists
 - every "Skill tool with `name`" call names a skill in skills/
+- no skill command puts a placeholder inside a double-quoted -m/--message: the session fills it with
+  someone's words, and backticks or $( ) in them run in the shell
 - plugin.json and marketplace.json parse and carry the same version
 - hook scripts and skill scripts pass `bash -n`
 """
@@ -20,6 +22,7 @@ MAX_SKILL_BYTES = 20_000
 MAX_DESCRIPTION = 1024
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 SKILL_CALL = re.compile(r"Skill tool with `([a-z0-9-]+)`")
+QUOTED_PLACEHOLDER = re.compile(r'(?:\s-m|--message)[ =]"[^"\n]*<[^>"\n]+>[^"\n]*"')
 
 
 def frontmatter(text):
@@ -62,6 +65,12 @@ def check_skills(problems):
             for called in SKILL_CALL.findall(md.read_text(encoding="utf-8")):
                 if not (ROOT / "skills" / called / "SKILL.md").exists():
                     problems.append(f"{md.relative_to(ROOT)}: calls missing skill '{called}'")
+            for number, line in enumerate(md.read_text(encoding="utf-8").splitlines(), 1):
+                if QUOTED_PLACEHOLDER.search(line):
+                    problems.append(
+                        f"{md.relative_to(ROOT)}:{number}: placeholder inside a double-quoted -m; write the "
+                        "message to a file outside the repo and pass -F <message file>, or single-quote a fixed value such as a date or sha"
+                    )
             for target in LINK.findall(md.read_text(encoding="utf-8")):
                 if "://" in target or target.startswith("mailto:"):
                     continue

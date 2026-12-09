@@ -6,7 +6,7 @@ Read this in step 7, when the person names findings to fix: "fix 2 and 5" after 
 
 On the default branch, work on `audit-fix/<YYYY-MM-DD>`, made from it. On any other branch, commit the fixes there; the close then runs verify and stops without ship: ship could merge the person's unfinished work. The config's `Default branch` names the default; when it's missing, use the remote's default.
 
-Committing a path commits all of its working-tree content, so a person's uncommitted edits in that path would land in the fix commit. When the person saved this audit's report and it is still uncommitted, commit it first on this branch, because ship needs a clean tree: `git add -- <report path>`, then `git commit -m "docs: audit report <YYYY-MM-DD>" -- <report path>`. Then run `git status --porcelain` before the first fix and keep its list of changed paths.
+Committing a path commits all of its working-tree content, so a person's uncommitted edits in that path would land in the fix commit. When the person saved this audit's report and it is still uncommitted, commit it first on this branch, because ship needs a clean tree: `git add -- <report path>`, then `git commit -m 'docs: audit report <YYYY-MM-DD>' -- <report path>`. Then run `git status --porcelain` before the first fix and keep its list of changed paths.
 
 Done when the branch is checked out, a saved report is committed on it (when there is one), and the changed paths are recorded (none when the tree is clean).
 
@@ -40,7 +40,7 @@ Take the named findings in report order. For each:
    - A correct or load finding: the new test, then the layer that covers the changed files.
    - A `tested` finding: the new test is the fix; write it with the Skill tool `testing`. It must pass, and it must fail when the logic it guards is broken on purpose; then restore that logic.
    - A lean, `fast`, feature map gap or baseline rise finding: the existing checks pass, and the inventory command or the finding's evidence command shows the gap gone.
-8. **Commit** by path: `git add -- <path>` for each new file, then `git commit -m "fix: <the finding's title> (audit finding <n>)" -- <paths>`. One commit per finding.
+8. **Commit** by path: `git add -- <path>` for each new file, then write the message `fix: <the finding's title> (audit finding <n>)` to a file outside the repo and run `git commit -F <message file> -- <paths>`: a title can hold backticks or `$( )`, which run inside `-m "..."`. One commit per finding.
 9. Set it to `fixed <sha7>` and print the table.
 
 Done when every named finding is `fixed`, `won't fix` or `blocked`.
