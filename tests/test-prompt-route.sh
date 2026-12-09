@@ -38,6 +38,13 @@ silent() {
 routes() {
   matches "The login page is broken" "a bug" debugging
   matches "This is BROKEN" "a bug" debugging
+  matches "Add cohort to the glossary" "a domain docs change" domain-docs
+  matches "Write a decision record for the queue" "a domain docs change" domain-docs
+  matches "Record an invariant for the cache" "a domain docs change" domain-docs
+  matches "Write ADRs for these" "a domain docs change" domain-docs
+  matches "Add this to the tried-already log" "a domain docs change" domain-docs
+  matches "The glossary page is broken" "a bug" debugging
+  matches "I have an idea for the glossary" "a domain docs change" domain-docs
   matches "Let's ship it" "a release" ship
   matches "I have an idea for exports" "a new idea" shape
   matches "Please write a plan for phase 2" "a plan" plan

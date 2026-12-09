@@ -37,6 +37,10 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 - Voice and tone: <path to the file that governs text people read, or none>
 - Decision records: <directory, for example docs/adr/>
 - Review standards: <path to the judgment rules reviewers enforce, for example docs/review-standards.md, or none>
+- Invariants: <path to the rules the code depends on, for example docs/invariants.md, or none>
+- Locked decisions: <path to the decisions only the owner may reopen, for example docs/locked-decisions.md, or none>
+- Shortcut log: <path for shortcuts no single code line carries, for example docs/shortcuts.md, or none; code shortcuts are the shortcut: markers>
+- Tried already: <path to ideas tried and dropped, for example docs/tried-already.md, or none>
 - Developer reference: <path, or none>
 - Living docs: <none, or the commands below>
   - Index units: <command>
