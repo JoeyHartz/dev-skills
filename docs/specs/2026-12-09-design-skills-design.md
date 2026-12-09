@@ -102,14 +102,23 @@ Joey's decisions. A plan or a builder never reopens these; a conflict with the c
 20. **Screenshots stay in the scratch folder.** Critique saves screenshots in the session's scratch or temp folder outside the repository, cites them by path and shows them to the owner. They are never committed to a brief, a plan or a `prototype/<slug>` branch, because variants show the page's real data and a pushed branch may deploy a public preview.
 21. **The accessibility check runs in a browser, with a static fallback.** The phase 5 practice repo's check runs axe in the browser the session has (cloud sessions have Chromium and Playwright installed). The skill also teaches a static fallback for projects with no browser, which reads markup and stylesheets, and says what that fallback can't see. When a nested run can't launch the browser, the phase records it under `Not tested:`.
 22. **design's System job makes and repairs the design system.** It works like voice's Audit and copy deck.
-    - **It starts from one of three places:**
+    - **It starts from one of four places:**
       - Code with no system: an inventory of the colours, sizes, spacing, radii, shadows, fonts and motion values hard-coded in the code, grouped into proposed tokens, with every place each is used.
       - A system with gaps or drift: the same inventory, compared with the tokens. It lists hard-coded values that should use a token, near-duplicates and tokens nobody uses.
       - A prototype winner's provisional values (Decision 7).
+      - No code yet (Decision 23).
     - **It writes a token deck:** proposed tokens in tiers (raw values, then the roles they play, then component tokens where the project needs them). Each token has its name, value, source and the places it replaces, plus a list of decisions for the owner to confirm.
     - **Facts are found, decisions are asked.** The inventory and the drift are facts. Token names, scales and colour choices are the owner's, each question with a recommended answer. When the `frontend-design` plugin is installed, its aesthetic direction informs the recommendations. dev-skills still holds no taste rules (Decision 8).
     - **Tokens go in the project's own format.** That is whatever the platform reads (CSS custom properties, `theme.json`, a platform theme file), with one named source of truth. When the project already has a tokens source, System extends it.
     - **System writes no code.** The approved deck goes to shape, which turns it into a brief whose phases make the tokens and swap the hard-coded values for them through plan and build. The deck is that brief's spec, as a copy deck is. The design file then points to the new source (Decision 7).
+23. **A brand-new project chooses its visual direction on purpose.** With no code, System works in three steps.
+    - **Find the facts first:** whether the organization has a brand guide or a published design system, whether the platform has its own system, and whether a component library is already chosen. These are looked up, the way voice's Set up looks up a style guide.
+    - **Ask one decision, adopt or build,** with a recommended answer.
+      - *Adopt:* use an existing system (the organization's, the platform's, or an open-source one the owner picks). The design file points to it, and System adds only the project's own role tokens on top.
+      - *Build:* System calls prototype for a **direction prototype**. It holds two or three visually distinct directions, each with its own provisional token set (palette, type, spacing, shape), shown on the key screen from Explore. Each round gets a critique, and the owner picks or iterates. When `frontend-design` is installed, it shapes the directions.
+    - **Then the deck as usual:** System writes the token deck from the adopted system or the winning direction. The brief shape writes from it makes the token source its first phase, before any screen is built.
+
+    A direction prototype is the one prototype allowed a standalone page, since a new project has no host page. It says so in its header line. Every other rule of prototype still holds.
 
 ## Builder's calls
 
@@ -183,7 +192,7 @@ In order; each builds on the ones before.
      - an Explore run given a scripted idea for a new screen asks its questions in shape's format and, given scripted answers, returns a Design block with every state;
      - a Critique run on two committed variant files prints a critique in the fixed shape, with at least three things that work and an Unproven list when it has no browser.
 3. **design's System.**
-   - design's System step (Decision 22), with references for the inventory (what counts as a hard-coded value, how near-duplicates group) and the token deck's shape.
+   - design's System step (Decision 22) and its No-code-yet start up to the adopt-or-build question (Decision 23; the direction prototype is phase 4), with references for the inventory (what counts as a hard-coded value, how near-duplicates group) and the token deck's shape.
    - The deck's path and naming, beside voice's copy deck in the config's specs folder. System calls shape with the deck, as voice's Audit does. Shape's step 2 treats a token deck as it treats a copy deck: its decisions join the frontier and the deck is the brief's spec.
    - CHANGELOG.md, CREDITS.md and the next minor version.
    - Done when: the checks report 0 problems, and these runs pass:
@@ -191,11 +200,12 @@ In order; each builds on the ones before.
      - On the phase 1 practice repo, a run lists a hard-coded value that matches an existing token as drift.
 4. **The required prototype.**
    - shape's step 2: a UI idea calls Set up when there's no design file, then Explore, prototype and Critique each round, as Decision 3 orders. Its brief template gets the Design section (Decision 4). The plan-as-caller case (Decision 18).
-   - prototype's UI variants use the design file's system and flag provisional values (Decision 7). Before each hand-over, prototype calls design's Critique and puts its questions in the hand-over. A pick in the prompt counts (Decision 17).
+   - prototype's UI variants use the design file's system and flag provisional values (Decision 7). The direction prototype for a new project, on a standalone page (Decision 23), with System's No-code-yet start calling it. Before each hand-over, prototype calls design's Critique and puts its questions in the hand-over. A pick in the prompt counts (Decision 17).
    - plan's gate (Decisions 5 and 19).
    - CHANGELOG.md and the next minor version.
    - Done when: the checks report 0 problems, and on the practice repo:
      - given a scripted idea for a new screen, scripted answers and a scripted pick, shape runs Explore, builds a prototype on `prototype/<slug>`, prints a critique in the fixed shape, and writes a brief whose Design section holds the pick, the states and the critique;
+     - on an empty repo given a scripted idea and the answer "build", System calls a direction prototype with two or three directions, each with its own provisional token set; given a scripted pick, it writes a token deck from the winner and calls shape;
      - an unattended run asking plan to plan a UI change with no prototype answer writes no plan, commits a `NEEDS_OWNER` progress log entry, and ends with `STATUS: NEEDS_OWNER prototype: ...`.
 5. **The accessibility skill.**
    - `skills/accessibility/SKILL.md` covers the target (Decision 11), the audit (Builder's call 4) and building the check (Builder's call 5).
