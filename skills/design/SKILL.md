@@ -14,7 +14,7 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 - Never edit `.claude/project.md`. Print each config line under `For the owner:`, written in full; setup-project writes it.
 - Never copy a token value (a colour, size, spacing, radius, shadow, font or duration) into the design file. Name the tokens file and how its tokens are named instead.
 - Never write a principle, rule or decision the owner didn't give. Put its question, with a recommended answer, under `For the owner:`.
-- Set up writes the design file only and changes no code, token or component. A gap you see (a missing token, a contrast or size problem) goes under `For the owner:` as one line, never into the file and never fixed.
+- Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job.
 - No project fact in the skill. It goes in the project's design file.
 
 ## 1. Pick the job
@@ -47,20 +47,18 @@ Find the facts first: the design system, platforms, viewports, themes and any ac
 ➡️ Recommended: <your answer, and one line of why>
 ```
 
-Answers in the prompt, or passed on by a caller, count as the owner's: use them and skip the questions they answer. Never answer your own question. When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers:
+Answers in the prompt, or passed on by a caller, count as the owner's, and so does what an existing design file already says (see Which file): use them and skip the questions they answer. Never answer your own question. When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers:
 
-- Round 1 answered: write the file from what was answered, put every unanswered question under `For the owner:` with its recommended answer, and go on.
-- Round 1 not answered: write no file. The report says `- Design file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Go to step 3.
+- Round 1 answered: write the file from what was answered, put every unanswered question under `For the owner:` with its recommended answer, and go on. A noted design file is the exception: see Which file.
+- Round 1 not answered (by the prompt, a caller or an existing design file): write no file. The report says `- Design file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Go to step 3.
 
-**Which file.** An existing design file is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. A file at the config's `Design file` path or at `docs/design.md` is that file. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer. When that file is a noted file, ask the owner before rewriting it, with a recommended answer: git can't restore its uncommitted edits. With no one there to answer, write no file at all: the report says `- Design file: none (not written yet)`, and that question goes under `For the owner:`. With no design file, write a new file at the config's `Design file` path; when that is `none` or missing, at `docs/design.md`.
+**Which file.** An existing design file is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. Where it holds a token value, the hard limit wins: write the token's name where one matches the value, drop the value, and put each dropped value under `For the owner:`. Its own accessibility text goes to the config's `Accessibility target` and `Accessibility check` lines, under `For the owner:`, not into the file. A file at the config's `Design file` path or at `docs/design.md` is that file. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer. When that file is a noted file, ask the owner before rewriting it, with a recommended answer: git can't restore its uncommitted edits. With no one there to answer, write no file at all: the report says `- Design file: none (not written yet)`, and that question goes under `For the owner:`. With no design file, write a new file at the config's `Design file` path; when that is `none` or missing, at `docs/design.md`.
 
 Use [references/design-file-template.md](references/design-file-template.md): `# Design` and its paragraph, then every `##` section in its order, with its tables and bullets. [references/example-design-file.md](references/example-design-file.md) shows a filled one: copy its structure, never its content. Write only what the owner answered and the facts you found. A section the owner has nothing for holds the line `None yet.`
 
-- **Users:** one row per audience the voice file names, its name copied word for word; each Jobs cell names the jobs prefixed `Functional:`, `Emotional:` and `Social:`. An audience the owner adds that the voice file lacks gets a row too, and a question under `For the owner:` to add it to the voice file. With no voice file, use the owner's names and put this line under `For the owner:`, copied exactly:
+- **Users:** one row per audience the voice file names, its name copied word for word; each Jobs cell names the jobs prefixed `Functional:`, `Emotional:` and `Social:`. An audience the owner adds that the voice file lacks gets a row too, and a question under `For the owner:` to add it to the voice file. With no voice file, use the owner's names.
 
-  `No voice file names the audiences yet. Run the voice skill's Set up so both files use the same names.`
-
-- **Design system:** the `Maturity:` line is the one the facts show: `no system yet`, `tokens only` or `tokens and components`. With `no system yet`, add this line, copied exactly:
+- **Design system:** the `Maturity:` line is the one the facts show: `no system yet`, `tokens only` or `tokens and components`; components with no tokens read `no system yet`, and the Components bullet still names their path. With no rules from the owner, `- Rules for using them:` reads `None yet.` With `no system yet`, add this line, copied exactly:
 
   `No design system yet: prototypes flag every value they invent as provisional.`
 
@@ -68,7 +66,7 @@ Use [references/design-file-template.md](references/design-file-template.md): `#
 
   `The target is the config's Accessibility target, and the check is its Accessibility check.`
 
-  The target is WCAG 2.2 AA unless the owner names another. The check is the command you found, or `none`; Set up never writes one.
+  The target is the owner's; with no answer, recommend the target the repo or an existing design file states, and WCAG 2.2 AA when none is stated. The check is the command you found, or `none`; Set up never writes one.
 
 Done when the design file is written or updated in the template's shape, with every answer in its section and every unanswered question ready for `For the owner:`; or, with round 1 unanswered or a noted file no one could clear, no file is written and the questions are ready for the report.
 
@@ -77,8 +75,12 @@ Done when the design file is written or updated in the template's shape, with ev
 **Config lines.** Whatever the job, put under `For the owner:` each of these the config lacks or has wrong, written in full:
 
 - `- Design file: <path>`, when the run read or wrote a design file at a path the config doesn't name.
-- `- Accessibility target: <value>`: `WCAG 2.2 AA`, or the owner's. Print it whatever the answer, when the config lacks it or has another value.
+- `- Accessibility target: <value>`: the owner's, else the stated target step 2 recommends, else `WCAG 2.2 AA`. Print it whatever the answer, when the config lacks it or has another value.
 - `- Accessibility check: <command, or none>`: the command found, or `none`.
+
+**No voice file.** Whatever the job, when no voice file was found, put this line under `For the owner:`, copied exactly:
+
+`No voice file names the audiences yet. Run the voice skill's Set up so both files use the same names.`
 
 Print the report last, in this order, with every line present; anything else you tell the owner goes above it. Write `none` when a line is empty. Copy the labels exactly, so a calling skill can find each line.
 
@@ -91,7 +93,7 @@ Design:
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
-Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. With no file read or written, `Design system:` reads what the facts show, or `none`.
+Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. With no file read or written, `Design system:` reads what step 2's facts show; on the Not yet path, which gathers none, it reads `none (not looked up)`.
 
 Commit when you were started alone, the current branch is the one step 1 noted, and it isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the design file: stage it with `git add -- <path>`, write the message to a file outside the repo, and run `git commit -F <message file> -- <path>`, so nothing else staged rides along. The message, copied exactly: `docs: design file`.
 

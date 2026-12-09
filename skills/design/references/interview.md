@@ -6,15 +6,15 @@ Read this at Set up. Facts are found, decisions are asked: look up what the repo
 
 Find these before round 1, and write each down with where it came from (a file and line, or a command and its output):
 
-- **An existing design file:** at the config's `Design file` path, at `docs/design.md`, or a file found by its name (design, UI or style guide for screens, not for code). SKILL.md step 2's "Which file" says which file that is, when one found by name is adopted, and when to ask before rewriting it. Read it, and ask only about what it lacks or what the owner wants changed.
+- **An existing design file:** at the config's `Design file` path, at `docs/design.md`, or a file found by its name (design, UI or style guide for screens, not for code). SKILL.md step 2's "Which file" says which file that is, when one found by name is adopted, and when to ask before rewriting it. Read it: what it says counts as answered, so ask only about what it lacks or what the owner wants changed.
 - **The voice file's audience names:** in the file the config's `Voice and tone` names, or `docs/voice.md`. Copy each name word for word; the Users table uses them.
-- **The design system:** where tokens live and how they are named (a prefix such as `--color-`, a theme object's keys, a token file's groups), where components live, and where patterns live. Note the path and the naming, never a value. From these, the maturity: `no system yet` (neither), `tokens only`, or `tokens and components`.
+- **The design system:** where tokens live and how they are named (a prefix such as `--color-`, a theme object's keys, a token file's groups), where components live, and where patterns live. Note the path and the naming, never a value. From these, the maturity: `no system yet` (no tokens, even with components; the Components bullet still names their path), `tokens only`, or `tokens and components`.
 - **The platforms:** web, a native app, a desktop app, email, from the README, the build files and the folders.
 - **The viewports:** the breakpoints in the code (media queries, a breakpoint map, a layout config), each in the project's own units.
 - **The themes:** each theme and how it is switched (a media query, a class, a setting).
 - **An existing accessibility check and a stated target:** an axe spec, an accessibility lint rule, a script, a CI step; a target named in the README, the config or a policy.
 
-Report a fact as found. A gap you notice while looking (a missing token, a contrast or size problem) is not a fact for the file: put it under `For the owner:` as one line, and change nothing.
+Report a fact as found. A gap you notice while looking is not a fact for the file: it goes under `For the owner:` as SKILL.md's hard limits say, stating the code fact and marking any measure no tool or run took `Unproven`.
 
 ## The question format
 
@@ -52,7 +52,7 @@ After each round, wait for the answers. When no one is there to answer, never wa
 
 ## Round 4: accessibility and open questions
 
-- The accessibility target. Recommend WCAG 2.2 AA.
+- The accessibility target. Recommend the target the repo or an existing design file states; with none stated, WCAG 2.2 AA.
 - The open questions: what agents should ask the owner instead of guessing.
 
 ## Where each answer goes
