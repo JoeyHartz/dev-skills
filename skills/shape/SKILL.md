@@ -11,7 +11,7 @@ Read `.claude/project.md` first. It names the glossary, decision records, voice 
 
 ## 1. Read before you ask
 
-Read the glossary, the decision records the idea touches, any earlier brief or progress log for the same program, and the code the idea would change. Dispatch an Explore subagent for a wide search; ask it for conclusions with file paths, not file dumps.
+Read the glossary, the decision records the idea touches, the locked decisions and tried-already log the config names, any earlier brief or progress log for the same program, and the code the idea would change. Dispatch an Explore subagent for a wide search; ask it for conclusions with file paths, not file dumps.
 
 Write down three lists in your working notes:
 
@@ -36,8 +36,7 @@ One decision per question: split "who can cancel, and how do they prove it?" int
 After each round:
 
 - Move answered items off the frontier and add the new questions the answers opened.
-- When a term is settled or changes meaning, update the glossary entry now, in the glossary's own format. A term the idea uses that the glossary lacks is a question.
-- When the owner decides something that's hard to reverse or that a future reader would question, draft a decision record in the project's format (context, decision, consequences) and show it.
+- When a term is settled or changes meaning, or the owner decides something hard to reverse, call the Skill tool with `domain-docs` with the terms and decisions. It updates the glossary and decision records in the project's own formats and says which choices need no record.
 - When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
 
 Done when the frontier is empty and the owner confirms there's nothing left to decide.

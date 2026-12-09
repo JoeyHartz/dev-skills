@@ -32,6 +32,10 @@ A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-
 - Voice and tone: none
 - Decision records: none
 - Review standards: none
+- Invariants: none
+- Locked decisions: none
+- Shortcut log: none
+- Tried already: none
 - Developer reference: README.md, ROUTINE.md, config/criteria.md
 - Living docs: none
 - Prose that no check covers, to sweep after a change: README.md, ROUTINE.md, NOTICE.md, config/criteria.md

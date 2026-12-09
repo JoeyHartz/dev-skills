@@ -20,7 +20,7 @@ Read what exists. Settle every field you can from the repo itself:
 - Build and package files (`package.json`, `composer.json`, `pyproject.toml`, `Makefile`, and similar) for test, lint and build commands.
 - CI workflows, for the commands CI actually runs and the job names a pull request must pass.
 - Test folders and spec files, for the feature map.
-- A glossary (`CONTEXT.md`, `GLOSSARY.md`), a voice or style file, decision records (`docs/adr/`), specs, plans and progress logs.
+- A glossary (`CONTEXT.md`, `GLOSSARY.md`), a voice or style file, decision records (`docs/adr/`), invariants, locked decisions, a shortcut log, a tried-already log, specs, plans and progress logs.
 - Version files and how releases are triggered.
 
 Done when every template field is either filled from evidence or listed as open.

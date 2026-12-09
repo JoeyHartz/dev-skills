@@ -29,6 +29,10 @@
 - Voice and tone: AGENTS.md, "Writing a skill"
 - Decision records: none
 - Review standards: docs/review-standards.md
+- Invariants: none
+- Locked decisions: none
+- Shortcut log: none
+- Tried already: none
 - Developer reference: README.md, AGENTS.md
 - Living docs: none
 - Prose that no check covers, to sweep after a change: README.md, AGENTS.md, CHANGELOG.md, CREDITS.md, skills/setup-project/references/project-template.md
