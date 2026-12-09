@@ -14,7 +14,7 @@ Progress log: <path to the progress log beside this file>
 
 ## Design
 
-<The Design section shape's design part filled, in the form of the design skill's references/design-section.md, its `## Design` heading dropped; or one of that file's `none:` lines. Write `none: no change to what people see.` only for an idea that changes no file people see (markup, templates, style sheets, components, screens, and the images and fonts they load); when that's unclear, the design part runs and Explore decides.>
+<The Design section shape's design part filled, in the form of the design skill's references/design-section.md, its `## Design` heading dropped; or one of that file's `none:` lines. Write `none: no change to what people see.` only when it isn't true that the idea changes a file people see (markup, templates, style sheets, components, screens, and the images and fonts they load); when that's unclear, the design part runs and Explore decides.>
 
 ## Decisions already made
 

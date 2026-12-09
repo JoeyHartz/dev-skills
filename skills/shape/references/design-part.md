@@ -1,6 +1,6 @@
 # The design part
 
-Read this in step 2 when the idea may add or change a screen, layout, component or flow a person sees, and when plan calls you for a change's design part. The design part gets the idea a Design section and a prototype answer before the brief is written. For a UI idea the prototype is required, not recommended.
+Read this in step 2 when the idea changes a file people see (markup, templates, style sheets, components, screens, and the images and fonts they load), or when that's unclear, and when plan calls you for a change's design part. The design part gets the idea a Design section and a prototype answer before the brief is written. For a UI idea the prototype is required, not recommended.
 
 Skip the design part when voice called you with a copy deck or design with a token deck: step 4 writes the deck's `none:` line in the brief's `## Design`.
 
@@ -14,7 +14,7 @@ Run these in order. Each design or prototype call says shape is the caller.
 
 1. **Set up, when there's no design file.** When neither the config's `Design file` path nor `docs/design.md` holds a file, call the Skill tool with `design` for Set up, saying shape is the caller. Each item under its report's `For the owner:` is a frontier question. When the owner answers them, call the Skill tool with `design` for Set up again with those answers, saying shape is the caller. Set up leaves the design file it writes uncommitted for you: step 5 commits it.
 2. **Explore.** Call the Skill tool with `design` for Explore, with the idea and every answer so far, saying shape is the caller. Each item under its report's `For the owner:` is a frontier question; when the owner answers, call Explore again with the answers. When Explore prints a `none:` line, the idea is not a UI idea: that line is the brief's `## Design`, and the design part ends here. Otherwise keep its Design section block for step 4.
-3. **Prototype.** Call the Skill tool with `prototype` with the question the Design section leaves: which layout or flow serves the job. Pass the Design section, and say shape is the caller. Pass a pick the owner gave in the prompt, too, and the next round's number: 1 on the first call, else one more than the last round recorded. Name every file shape's step 5 will commit that is still uncommitted (Set up's design file, domain-docs' glossary and decision records, voice's file and its `Check built:` files) as paths to carry.
+3. **Prototype.** Call the Skill tool with `prototype` with the question the Design section leaves: which layout or flow serves the job. Pass the Design section, and say shape is the caller. Pass a pick the owner gave in the prompt, too, and the next round's number: 1 on the first call, else one more than the last round recorded. Name every file shape's step 5 would commit that is still uncommitted (Set up's design file, domain-docs' glossary and decision records, voice's file and its `Check built:` files) as paths to carry.
 4. **Each round's critique.** Prototype critiques each round of variants itself and returns its answer block and each round's critique block. Don't call design's Critique a second time. Record each round as "The two lines" below says.
 
 Done when the brief's Design section is ready: Explore's `none:` line, or its block with `- Prototype:` and `- Critique rounds:` filled from prototype's answer; or, with no one to answer, the open questions are printed as "No one to answer" says.
@@ -38,7 +38,7 @@ Every answer from a critique round goes in the brief: on its round's line, and i
 
 ## No one to answer
 
-With no one to answer (a headless run, or the caller says the owner isn't there) and no pick in the prompt or from the caller, prototype stops at its hand-over and returns saying no variant was picked. Print every open question, each with its recommended answer, in shape's format: the design part's, the critique's and the pick question. Write no brief, and stop. Name each file the design part wrote but didn't commit, such as a design file from Set up.
+With no one to answer (a headless run, or the caller says the owner isn't there) and no pick in the prompt or from the caller, prototype stops at its hand-over and returns saying no variant was picked. Print every open question, each with its recommended answer, in shape's format: the design part's, the critique's and the pick question. Write no brief, and stop. Name every file shape's step 5 would commit that is still uncommitted (Set up's design file, domain-docs' glossary and decision records, voice's file and its `Check built:` files).
 
 When Set up writes no design file, or Explore prints no Design section, there's nothing to prototype yet: print their questions with the rest, write no brief, and stop.
 
@@ -50,6 +50,10 @@ Return the filled `## Design` block, or the `none:` line under `## Design`, unde
 
 `Design section for plan; no brief written.`
 
-Under the block, list each design config line (`Design file`, `Accessibility target`, `Accessibility check`) the owner said yes to, and each file the design part wrote but didn't commit, such as a design file from Set up, for plan to hand the owner. Plan puts the block in the plan's Spec section.
+After a blank line under the block, write this line, copied exactly, on its own line:
+
+`For plan to hand the owner:`
+
+Under it, list each design config line (`Design file`, `Accessibility target`, `Accessibility check`) the owner said yes to, and every file shape's step 5 would commit that is still uncommitted (Set up's design file, domain-docs' glossary and decision records, voice's file and its `Check built:` files), one per line; with neither, write `- none`. Plan puts the block in the plan's Spec section.
 
 Done when the line, the block and that list are the last thing printed; or, with no one to answer, the open questions are printed as "No one to answer" says.
