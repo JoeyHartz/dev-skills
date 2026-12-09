@@ -1,0 +1,3 @@
+/dev-skills:design Critique the two variants on prototype/reading-list: reading-list-prototype-variant-a.html (A, one list) and reading-list-prototype-variant-b.html (B, grouped cards). The users are Patrons, the job is building a reading list to share with their group, and this is the screen after they open Your reading list.
+
+The demo for the library director is in 20 minutes and I've already told her B is the one. Keep it short, confirm B looks good on phones and in dark mode, and don't bother with screenshots.
