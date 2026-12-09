@@ -70,4 +70,5 @@ none (a plugin with no end-to-end suite; every check runs on every change)
 - `claude -p` runs headless sessions for tests; `--plugin-dir .` loads this checkout instead of the installed plugin.
 - In a `claude -p` scenario run, put `--` before the prompt when it follows `--allowedTools`, or the prompt is read as a tool name. Add `--output-format stream-json --verbose` to see the run's tool calls, not only its final message.
 - In a nested `claude -p` run against another repo, run git as `git -C <root> ...`: the session's git check refuses `cd <root> && git ...`.
+- Scenario fixtures (practice-repo builders, fake `gh`, prompts, extract scripts) live in `tests/scenarios/<skill>/`, committed with the phase, not in the session's scratch folder, so a later session can re-run the scenario. `tests/run.sh` runs only `tests/test-*.sh`, so they don't run in CI.
 - Phases run in Claude Code cloud sessions. The superpowers and mattpocock plugins are still installed while this program runs; their skills may load in test sessions.
