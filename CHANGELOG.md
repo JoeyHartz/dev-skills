@@ -25,6 +25,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - Chaining in another repo uses a committed copy of dev-skills at `.dev-skills/`, which the prompt reads before trying to clone; auto mode refuses `add_repo` there. The copy is refreshed by hand.
 - The chain scenario records its first two runs, and its blocked brief now stops inside build.
 - dev-skills is public, so a chained session with no `.dev-skills/` copy clones it first and attaches it with `add_repo` only when the clone fails; auto mode refused `add_repo` in a session another session started. A `.dev-skills/` copy is now optional, pins the version, and is refreshed by hand.
+- The chain scenario records runs 3 and 4 (both pass) and a setup step to make `main` the sandbox's default branch. README: a session started by `create_session` begins on the default branch, so keep the allow rules and any `.dev-skills/` copy there; whether an allow rule gets `add_repo` past auto mode is untested, not refused.
 
 ## 0.13.1 (2026-12-09)
 
