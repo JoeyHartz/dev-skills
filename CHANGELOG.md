@@ -6,6 +6,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 - `scripts/check_skills.py` flags a fenced block that never closes, naming its line. Before, it hid every later step from the `Done when` check.
 - AGENTS.md drops a sentence of history from "Writing a skill".
+- `docs/review-standards.md`: a skill change labelled `none — wording only` must not change what a session does.
 
 ## 0.13.0 (2026-12-09)
 
