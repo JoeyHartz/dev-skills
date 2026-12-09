@@ -97,6 +97,6 @@ Fill in `- Not tested:` (`none`, or each run not made and why), then commit:
 2. `git add -- <each file created or changed>`, including fixtures and the credits file.
 3. `git commit -F <message file> -- <those paths>`.
 
-Print the record, as the last thing in your reply.
+Print the record, without its `Target:` and `Guess:` lines, as the last thing in your reply.
 
 Done when the commit exists with the record in its body (`git log -1 --format=%B` shows it), or a `No skill change:` line was printed in step 1 or 2.
