@@ -45,7 +45,7 @@ After each round:
 - Each `For the owner:` item domain-docs returns (a glossary clash, a proposed lock, a refused config line, a locked decision it couldn't change, code that still assumes an old decision, a file proposed for a `none` field, a file left uncommitted, and any other item) becomes a question in the next round.
 - When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
 
-Done when the frontier is empty and the owner confirms there's nothing left to decide; with a copy deck, when its `Status:` line also reads `approved`, or, with no one to answer, when the round's questions and uncommitted files are printed and the deck reads `draft`.
+Done when the frontier is empty and the owner confirms there's nothing left to decide; with a copy deck, when its `Status:` line also reads `approved`, or, with no one to answer, when the round's questions and uncommitted files are printed and the deck reads `draft`, or, when the owner said yes to running Set up, then Audit again, when that next step is printed for the owner and the deck reads `draft`.
 
 ## 3. Check it from the builder's seat
 
@@ -65,7 +65,7 @@ Use the template in [brief-template.md](references/brief-template.md). Save it w
 - Each phase is one session and one pull request, sized so one session's context can plan, build and review it. Each ends on a "Done when" a person can check.
 - Global constraints are the rules every phase obeys. Plans copy them word for word, and every review checks against them.
 - Words people will read (labels, messages, emails) are written out in full, following the voice file. With a copy deck, the brief points at the deck for them instead of copying them.
-- With a copy deck, the deck is the brief's spec: the brief names it on a `Copy deck: <path>` line under its `Progress log:` line, and its phases split the deck by screen. Each Proposed cell is then approved wording for Write; a cell that reads `keep` leaves the current text as it is.
+- With a copy deck, the deck is the brief's spec: the brief names it on a `Copy deck: <path>` line under its `Progress log:` line, and its phases split the deck by screen. Voice's Write takes the approved deck as approved wording.
 
 Done when the brief is saved, every frontier answer appears in it, and every file domain-docs changed in step 2 is saved too.
 
@@ -73,6 +73,6 @@ Done when the brief is saved, every frontier answer appears in it, and every fil
 
 Show the owner the phase list with each "Done when", and the anti-goals. Ask one question: is this the program to build?
 
-On yes, commit the brief, the progress log, the files domain-docs changed (glossary, decision records, invariants, locked decisions, tried-already log, `.claude/project.md`), the voice file voice wrote or updated in step 2, and the copy deck voice called you with, on a branch and open a pull request titled `Brief: <program>`. Stage each file you commit with `git add -- <path>` first, since a new voice file or copy deck isn't tracked yet, then run `git commit -- <those paths>`. Add each config line from voice's report (`Voice and tone`, `Copy lives in`, `Voice check`) the owner said yes to into `.claude/project.md` in this commit. When domain-docs listed `.claude/project.md` as not committed, don't edit it: give the owner those lines to add. Leave out each file domain-docs or voice listed as not committed because it had uncommitted changes before its run, and tell the owner which files those are. Then say what comes next: planning phase 1. Call the Skill tool with `plan` when the owner wants to continue in this session; otherwise give the kickoff line from the brief's How to work section.
+On yes, commit the brief, the progress log, the files domain-docs changed (glossary, decision records, invariants, locked decisions, tried-already log, `.claude/project.md`), the voice file voice wrote or updated in step 2 and the files on its report's `Check built:` line, and the copy deck voice called you with, on a branch and open a pull request titled `Brief: <program>`. Stage each file you commit with `git add -- <path>` first, since a new voice file or copy deck isn't tracked yet, then run `git commit -- <those paths>`. Add each config line from voice's report (`Voice and tone`, `Copy lives in`, `Voice check`) the owner said yes to into `.claude/project.md` in this commit. When domain-docs listed `.claude/project.md` as not committed, don't edit it: give the owner those lines to add. Leave out each file domain-docs or voice listed as not committed because it had uncommitted changes before its run, and tell the owner which files those are. Then say what comes next: planning phase 1. When voice called you, stop here, since voice still has steps to finish: give the kickoff line from the brief's How to work section and don't call plan. Otherwise call the Skill tool with `plan` when the owner wants to continue in this session, or give that kickoff line.
 
 Done when the brief is in a pull request and the owner has the next step.

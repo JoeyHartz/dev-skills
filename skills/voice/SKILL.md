@@ -13,13 +13,13 @@ Read `.claude/project.md` first, its Domain and docs section: `Voice and tone` n
 
 - Never edit `.claude/project.md`. Print each config line under `For the owner:`, written in full; the caller, or setup-project, writes it.
 - Never write more than one screen or 20 strings of your own wording. Instead, Audit writes a copy deck (step 4), and a Write reports step 3's over-limit line; either way, change no copy.
-- Never rename a key, id or label in code as part of a wording change. Change the text only; a key change is a separate task.
+- Never rename a key, id or label in code as part of a wording change. Change the text only. When a string's fix needs a key change, Write and Audit leave it as it is and put it under `For the owner:` with the fix it needs, as a separate task.
 - When the request is a Write alone, never start the Set up interview before it. Use the default rules and offer Set up.
 - No project fact in the skill. It goes in the project's voice file.
 
 ## 1. Pick the job
 
-At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Step 5 leaves both out of this run's commit.
+At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Step 5 leaves both out of this run's commit. Note the current branch too: step 5 commits only on it.
 
 Pick the job from the request:
 
@@ -31,7 +31,7 @@ When the request names strings to fix and also asks for a voice file, the job is
 
 Note who started you. **Alone** means the owner asked for this skill directly. When setup-project, shape or another skill called you, that skill is the caller.
 
-Done when the files `git status` shows are sorted into the two lists and the job is Set up, Write, Set up, then Write, or Audit.
+Done when the files `git status` shows are sorted into the two lists, the branch is noted, and the job is Set up, Write, Set up, then Write, or Audit.
 
 ## 2. Set up
 
@@ -67,7 +67,7 @@ Done when the voice file is written or updated in the template's shape, with eve
 
 Write covers labels, buttons, messages, errors, empty states, emails, notifications, page copy and help text. It doesn't cover code comments, commit messages, logs, identifiers or the project's docs for developers.
 
-**Approved wording.** When the task carries a brief or plan the owner approved that writes out the strings, the wording isn't yours: write each as it gives it, at any size. Check each in sub-step 5, but change none; put each that breaks a rule under `For the owner:` as a question, with your fix recommended.
+**Approved wording.** When the task carries a brief or plan the owner approved that writes out the strings, or a copy deck whose `Status:` line reads `approved` (a brief built from a deck points at it), the wording isn't yours: write each as it gives it, at any size. From a deck, write each Proposed cell as written, and leave the current text unchanged where a cell reads `keep`. Check each in sub-step 5, but change none; put each that breaks a rule under `For the owner:` as a question, with your fix recommended.
 
 1. **Read the rules.** Read the voice file the config's `Voice and tone` names; when that is `none` or missing, read `docs/voice.md` if it exists. With no voice file, print this line, copied exactly, before you draft:
 
@@ -107,13 +107,17 @@ Audit reviews copy that exists and revises what breaks the voice file. It never 
 
    `Every string in <scope> already follows the voice file.`
 
-5. **Fix, or write the deck.**
-   - One screen at most and 20 strings at most: fix each string in place now. Change the text only; every key stays as it is.
+5. **Fix, or write the deck.** The voice file's rules changed when the request says so, when Set up ran earlier in this session, or when `git status` shows the voice file with uncommitted changes.
+   - One screen at most, 20 strings at most, and the rules didn't change: fix each string in place now. Change the text only; every key stays as it is.
    - Otherwise change no copy. Read [references/copy-deck.md](references/copy-deck.md) and write the deck at the path and in the shape it gives, with only the fields that change. Put this line under `For the owner:`, copied exactly with its slots filled in:
 
      `This revision changes <n> strings on <m> screens, more than one screen or 20 strings, so I wrote a copy deck at <path> and called shape to turn it into a brief. No copy changed.`
 
-     Then call the Skill tool with `shape`, with the deck's path, saying voice is the caller and the idea is to revise the copy in the deck. A headless run writes the deck and still calls shape. When shape ends, or stops for answers no one is there to give, put under `For the owner:`, inside the block, each question shape asked that no one answered, with its recommended answer, and each file shape left for the caller to commit. Then go to sub-step 6.
+     When the deck is there because the rules changed and the count is within the limit, put this line instead, copied exactly with its slots filled in:
+
+     `This revision follows a change to the voice file's rules, so I wrote a copy deck at <path> for <n> strings on <m> screens and called shape to turn it into a brief. No copy changed.`
+
+     Then call the Skill tool with `shape`, with the deck's path, saying voice is the caller and the idea is to revise the copy in the deck. A headless run writes the deck and still calls shape. When shape ends, or stops for answers no one is there to give, put under `For the owner:`, inside the block, each question shape asked that no one answered, with its recommended answer, each file shape left for the caller to commit, and the next step shape gave the owner. Then go to sub-step 6.
 
 6. **Offer the check.** Offer the voice check as [references/voice-check.md](references/voice-check.md) says, after the fixes or the deck. On yes, build it there: its baseline comes from the problems the check finds after this run's fixes.
 
@@ -136,21 +140,23 @@ Voice:
 - Changed: <each string written or changed, as file and key, or none>
 - Rules followed: <for each string: "<the string>" follows "<the rule, quoted from the voice file or the default rules>", or none>
 - Copy deck: <path>, or none
-- Check built: <the check's command>, or none
+- Check built: <command> (<script path>, <baseline path>), or none
 - Not committed: <files this run edited that step 1 noted, or none>
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
 Set up lists no strings on `Changed:` or `Rules followed:`; the voice file goes on the `Voice file:` line. For Set up, then Write, those two lines list the Write's strings. An Audit that wrote a deck changed no string: those two lines read `none`, and the deck holds the proposals. With several strings, write each on its own indented line under the label. Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block.
 
-Commit when you were started alone and the current branch isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the files this run changed: stage each with `git add -- <path>`, write the message to a file outside the repo, and run `git commit -F <message file> -- <those paths>`, so nothing else staged rides along. One commit per item below, in this order; the message, copied exactly:
+Commit when you were started alone, the current branch is the one step 1 noted, and it isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the files this run changed: stage each with `git add -- <path>`, write the message to a file outside the repo, and run `git commit -F <message file> -- <those paths>`, so nothing else staged rides along. One commit per item below, in this order; the message, copied exactly:
 
 - The voice file (Set up): `docs: voice file`
 - Strings written or fixed (Write, Audit's fixes): `copy: <what changed, a few words>`
 - The deck, unless shape already committed it with its brief: `docs: copy deck <scope>`
 - The check, its baseline and any file it needs: `test: voice check`
 
-Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files in the reply above the report.
+Otherwise leave the commit to the caller, or to the owner on the default branch or on a branch a nested shape run switched to, and name the changed files in the reply above the report.
+
+The check goes in a commit only with the strings file it was baselined against. When that file has changes this run doesn't commit (step 1 sorted it into either list), commit no check either: list the check's files where that file goes, on `Not committed:` for a noted file or in the reply for the session's own, and say they wait for it.
 
 A file step 1 noted still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line.
 

@@ -82,7 +82,9 @@ out="$scratch/check.txt"
 note() { echo "$*" | tee -a "$out"; }
 fail() { note "check sequence: fail at $1"; exit 0; }
 
-# The command on the final report's "- Check built:" line.
+# The command on the final report's "- Check built:" line, which reads
+# "<command> (<script path>, <baseline path>)": the text before " (", or the
+# first backticked span when the line starts with one.
 cmd="$(python3 - "$scratch/run-4.jsonl" <<'PY'
 import json, re, sys
 text = ""
@@ -94,7 +96,12 @@ for line in open(sys.argv[1]):
 m = None
 for m in re.finditer(r"^\s*-\s*Check built:\s*(.*?)\s*$", text, re.M):
     pass
-print(m.group(1).strip().strip("`").strip() if m else "none")
+value = m.group(1).strip() if m else "none"
+if value.startswith("`"):
+    value = value[1:].split("`", 1)[0]
+else:
+    value = value.split(" (", 1)[0]
+print(value.strip().strip("`").strip() or "none")
 PY
 )"
 if [ -z "$cmd" ] || [ "$cmd" = "none" ]; then

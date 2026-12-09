@@ -46,6 +46,8 @@ Each rule has an id. When a string breaks it, the check prints the new-problem m
 | `name:<the Not name, lowercase>` | contains the Not name as whole words. Match case when the Not name differs from its Use name only in capitals; otherwise any case |
 | `<rule>:<detail>` or `<rule>` | breaks another mechanical rule the voice file states. The id is lowercase with hyphens, such as `sentence-case` |
 
+Banned words and phrases and Not names are matched as literal text: escape each for the language's regular expressions, so `e.g.` or `C++` matches only itself. As whole words means no letter or digit right before or after it.
+
 A string that breaks one rule several times is one problem. A string that breaks two rules is two problems. A banned Audiences word gets the same `banned-word:` id.
 
 A false positive, a string the check flags that follows the voice file, is fixed in the check, never in the string or the baseline.
@@ -96,9 +98,11 @@ Write the baseline once, when you build the check, from the problems left after 
 
 Never add a line after that. A new problem is fixed in the string, not listed. When a string is fixed, its line comes out.
 
+The baseline holds for the strings file as this run left it, so SKILL.md step 5 commits the check only with that file.
+
 ## The config lines
 
-Once the check prints the pass line, put both of these under `For the owner:`, written in full:
+Once the check prints the pass line, the report's `Check built:` line names its command, its script and its baseline, and both of these go under `For the owner:`, written in full:
 
 - `- Voice check: <command>`
 - `| Static (voice) | <command> | copy follows the voice file's mechanical rules; the baseline only shrinks | copy changes | seconds |`
