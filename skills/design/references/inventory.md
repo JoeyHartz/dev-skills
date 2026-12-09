@@ -1,0 +1,70 @@
+# The inventory
+
+Read this at System's inventory and drift steps (system.md). The inventory lists every value the code writes out that a token could hold, each at its place, so the deck can say which token each place will use. Each place is `<path>:<line>`, listed once.
+
+## Where to look
+
+Look only in tracked files (`git ls-files`) that style what people see: style sheets, inline `style` attributes in markup and templates, style properties set in scripts and components, and platform theme files.
+
+Skip:
+
+- the token source itself;
+- dependencies and vendored code;
+- build output and minified files;
+- generated files the config lists;
+- tests and their fixtures;
+- docs and specs.
+
+For a prototype's provisional values, read the winning variant's files on its branch, never switching to it: list them with `git ls-tree -r --name-only '<branch>'` and read each with `git show '<branch>:<path>'`, the branch in single quotes. A place there is `<path>:<line>` as the file reads on that branch. Inventory the current branch's tracked files too.
+
+Find each place with `grep -n`, so its line number is the file's own.
+
+## What counts
+
+Count each value by kind:
+
+- **colour:** hex, `rgb()`, `rgba()`, `hsl()`, `hsla()` and other colour functions, and named colours. Not `transparent`, `currentColor`, `inherit`, `initial` or `unset`.
+- **size:** font sizes, line heights, border widths, icon sizes and media-query breakpoints.
+- **spacing:** margin, padding, gap, and offsets such as `top` or `inset`.
+- **radius.**
+- **shadow:** the whole value.
+- **font:** family stacks and numeric weights.
+- **motion:** durations, delays and easing.
+
+## What never counts
+
+- `0`, with or without a unit;
+- `auto` and `none`;
+- percentages and `fr` used for layout;
+- a value already written as a token reference.
+
+## Same value
+
+Two places with the same value join one row. Read values this way before you compare them:
+
+- Hex is lowercased, and `#abc` reads as `#aabbcc`.
+- An opaque `rgb()` reads as its hex.
+- Lengths are compared in px. `rem` and `em` are read at the root font size the code sets; with none, 16px.
+
+## Near-duplicates
+
+A near-duplicate group is a candidate the owner confirms. Two values of the same kind are near-duplicates when:
+
+- colours of equal alpha differ by at most 8 (of 255) in each of red, green and blue;
+- lengths differ by at most 1px, or by at most 10% of the larger;
+- durations differ by at most 10%;
+- font stacks have the same first family.
+
+The group's canonical value is the most used. On a tie, it is the one a token already holds; else the first in `git ls-files` order, then line order. The group shares one row, with every place in it, and is one To confirm item, copied exactly with its slots filled in:
+
+`- [ ] Use <canonical> for <the others> (<places>)? Recommended: yes, <why>.`
+
+## Drift
+
+Check drift when the start is `a system with gaps or drift`, and for a prototype's provisional values when a token source exists. Read every token's value in each theme the source defines. Then sort each found value:
+
+- equal to a token's value, in any theme: `### Hard-coded values that match a token`, with that token;
+- a near-duplicate of a token's value: `### Near-duplicates of a token`, with the nearest token and its value;
+- matching no token, near or equal: the tier tables, as a proposed new token.
+
+A token that no tracked file outside the source references goes under `### Tokens nobody uses`, with the line that defines it.
