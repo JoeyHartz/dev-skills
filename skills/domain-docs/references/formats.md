@@ -84,7 +84,7 @@ Entry: `**<n>. <what must hold, one sentence>**` then these bullets:
 - `- Limit:` what it doesn't cover, or `none known`.
 - `- If broken:` what a person sees.
 
-Record an invariant when the code starts to depend on a rule that no single test makes obvious. When a change alters what keeps it, change its `Kept by` and `Limit` in the same commit. `Kept by: nothing yet` marks a candidate check for retro.
+Record an invariant when the code starts to depend on a rule that no single test makes obvious. Search the file for it first and update a match instead of adding a second. A new invariant takes the next number; never renumber, because other docs and comments cite the numbers. When a change alters what keeps it, change its `Kept by` and `Limit` in the same commit. `Kept by: nothing yet` marks a candidate check for retro.
 
 ```
 **4. A Tool is on at most one open Loan.**
@@ -118,6 +118,8 @@ Entry: `## <name>` then:
 - `- Limit:` what it can't do.
 - `- Upgrade when:` the sign that it's time.
 - `- Where:` the places it touches.
+
+Add an entry when a change takes a shortcut that no single line can carry. Search the file first and update a match instead of adding a second. When a change moves the limit or the places it touches, update the entry in the same commit. When a change upgrades it, remove the entry in the same commit as the upgrade. The same goes for a code marker: change or remove it with the code it describes.
 
 ```
 ## Overdue notices go out once a day
@@ -156,12 +158,14 @@ Title it with the proposal, not the symptom that showed up later.
 
 Add an entry when an approach was built or measured and then dropped: a pull request closed unmerged, a revert, a plan approach abandoned after work, a fix that didn't hold. Before adding, search the file for the idea and its `_Also asked as_` words. Update a matching entry instead of adding a second.
 
+Add a `landed` entry when the change merges but an alternative that was measured is still a trap. Add it in the same pull request.
+
 Age alone is no reason to remove an entry. Remove one only when the system it describes is gone; when the idea shipped and the first failure is no longer a trap; or when it holds no specific trap, only a general lesson. Say why in the commit.
 
 ```
 ### Text members when a hold is ready
 
-**Verdict: reverted** · 2026-09-20 · #212
+**Verdict: reverted** · 2026-09-20 · https://code.example.org/tool-library/pulls/212
 
 Texts cost more than the library's monthly budget within a week. Email covers the same members.
 
