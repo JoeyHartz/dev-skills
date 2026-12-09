@@ -61,7 +61,7 @@ Set up writes the voice file only; it changes no copy. When existing copy breaks
 
 After writing the file, offer the voice check as [references/voice-check.md](references/voice-check.md) says: its "When to offer it" holds the condition, the question and what to do with no one to answer. On yes, build it as that reference says. When the run changed the voice file and the config's `Voice check` names a command, put this line under `For the owner:` instead, with the slot filled in: `The voice check <command> holds the old rules: update its rules from the new voice file.`
 
-Done when the voice file is written or updated in the template's shape, with every answer in its section and every unanswered question ready for `For the owner:`, and the check is offered, built or flagged for update as above; or, with round 1 unanswered or a noted guide no one could clear, no file is written and the questions are ready for the report.
+Done when the voice file is written or updated in the template's shape, with every answer in its section and every unanswered question ready for `For the owner:`, and the check is offered, built or flagged for update where voice-check.md says to offer it; or, with round 1 unanswered or a noted guide no one could clear, no file is written and the questions are ready for the report.
 
 ## 3. Write
 
@@ -101,7 +101,7 @@ Audit reviews copy that exists and revises what breaks the voice file. It never 
 
 2. **List the copy.** When `Copy lives in` names files or a store, read every string in scope from them, each with its file and key. When it is `scattered` or missing, find the strings by search (templates, markup, string literals a person reads), each with its file and the closest thing the code has to a key: an id, a label, or a line. Group the strings by screen, as step 3 counts one.
 
-3. **Compare.** Read the rules as Write's sub-step 1 says; with no voice file, print its no-voice-file line, use the default rules and offer Set up. Read each string against every rule. A string changes when it breaks a rule; a string that breaks none stays as it is. Draft and check each new text as Write's sub-steps 4 and 5 say, with a rule quoted for each.
+3. **Compare.** Read the rules as Write's sub-step 1 says; with no voice file, print its no-voice-file line, use the default rules and offer Set up. Read each string against every rule. A string changes when it breaks a rule; a string that breaks none stays as it is. When the job is a Write over the limit that the owner asked to go on with, each string that Write asked for is also a string that changes, new strings included; in the deck, a new string's Current reads `none (new)`. Draft and check each new text as Write's sub-steps 4 and 5 say, with a rule quoted for each.
 
 4. **Count.** Count the strings that change and the screens they sit on. With none, change nothing and put this line under `For the owner:`, copied exactly with its slot filled in, then go to sub-step 6:
 
@@ -113,7 +113,7 @@ Audit reviews copy that exists and revises what breaks the voice file. It never 
 
      `This revision changes <n> strings on <m> screens, more than one screen or 20 strings, so I wrote a copy deck at <path> and called shape to turn it into a brief. No copy changed.`
 
-     Then call the Skill tool with `shape`, with the deck's path, saying voice is the caller and the idea is to revise the copy in the deck. A headless run writes the deck and still calls shape. When shape ends, or stops for answers no one is there to give, come back to sub-step 6.
+     Then call the Skill tool with `shape`, with the deck's path, saying voice is the caller and the idea is to revise the copy in the deck. A headless run writes the deck and still calls shape. When shape ends, or stops for answers no one is there to give, put under `For the owner:`, inside the block, each question shape asked that no one answered, with its recommended answer, and each file shape left for the caller to commit. Then go to sub-step 6.
 
 6. **Offer the check.** Offer the voice check as [references/voice-check.md](references/voice-check.md) says, after the fixes or the deck. On yes, build it there: its baseline comes from the problems the check finds after this run's fixes.
 
