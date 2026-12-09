@@ -7,7 +7,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - Chained runs: a cloud session that ends DONE schedules the next phase or retro itself, so a program runs with no terminal. The prompt line `Chain: on` turns it on.
 - `skills/build/scripts/next-step.sh` decides the next step from the status line: a retro after a phase with a pull request, the next phase after a retro, `done` after the last phase, `stop` on anything else. It prints the task name, the time and the kickoff prompt.
 - `skills/build/scripts/program.sh` holds the brief, progress log and kickoff prompt functions; `run-phases.sh` now takes its prompts from it, unchanged for runner mode.
-- `skills/build/references/chaining.md` is the chaining step. Build's step 5 and retro's step 7 call it.
+- `skills/build/references/chaining.md` is the chaining step. Build's step 5 and the top of retro call it.
 - A chained session schedules a one-time task into itself with `send_later`, then starts the next session with `create_session`. A stop, the end and a refused start send a push notification. To stop a run, delete the pending task.
 - A chained session has no dev-skills plugin: the prompt has it clone dev-skills and follow the skill files. Hooks don't run there.
 - The platform's limit of 8 sessions in a line ends a run with `NEEDS_OWNER` and the prompt to paste.
@@ -18,6 +18,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - The origin URL loses any `user:token@` before it goes into a scheduled task or a new session.
 - A same-named scheduled task of another session stops the chain with `NEEDS_OWNER` and its id, instead of counting as scheduled.
 - A fired task starts the next session only when `list_triggers` shows it was scheduled into this session and its repo is this one's origin; otherwise the owner is notified and given the prompt. A session already started for the task isn't started twice.
+- A fired task also checks that its message matches the stored task's prompt, and starts from the stored prompt. When the dev-skills folder is gone after a restart, it clones it again from the kickoff prompt, or stops with `NEEDS_OWNER` and the prompt.
 - A started session that fails sends a push notification naming it and its task.
 - README: "Carry on after a stop" restarts a chain with the prompt `next-step.sh` prints.
 - Chaining in another repo uses a committed copy of dev-skills at `.dev-skills/`, which the prompt reads before trying to clone; auto mode refuses `add_repo` there. The copy is refreshed by hand.

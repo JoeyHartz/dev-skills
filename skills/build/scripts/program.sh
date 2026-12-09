@@ -170,7 +170,7 @@ End your final message with the retro's status line, alone on the last line.
 EOF
       ;;
     chain)
-      chain=$(_program_chain_lines "retro's step 7") || return 1
+      chain=$(_program_chain_lines "the chaining step at the top of retro") || return 1
       cat <<EOF
 Run the retro skill for pull request #$pr, the merged pull request of phase $n ($name) of the program in $brief. Progress log: $log.
 

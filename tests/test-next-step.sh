@@ -308,7 +308,7 @@ chain_prompts() {
     "Run the retro skill for pull request #11, the merged pull request of phase 1 (debugging, and a test runner) of the program in $brief. Progress log: $progress." \
     "$(printf '%s\n' "$retro" | head -1)"
   check_contains "chain retro prompt: reads the retro skill's file" "skills/retro/SKILL.md" "$retro"
-  check_contains "chain retro prompt: names retro's step 7" "(retro's step 7)" "$retro"
+  check_contains "chain retro prompt: names retro's chaining step" "(the chaining step at the top of retro)" "$retro"
   check_eq "chain retro prompt: last line" "End your final message with the retro's status line, alone on the last line." \
     "$(printf '%s\n' "$retro" | tail -1)"
   check_contains "chain phase prompt: names build's step 5" "(build's step 5)" "$phase"
