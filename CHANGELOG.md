@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.8.1 (2026-12-09)
+
+- Prompt hook: a subagent's `[Subagent hand-back]` report no longer gets a skill hint, as a `<task-notification>` report already didn't.
+
 ## 0.8.0 (2026-12-09)
 
 - security-audit skill: builds a threat model first (assets, entry points, trust boundaries, actors), then assesses each threat. It reports only exploitable findings, each with a source-to-sink trace, an exploit request, a confidence of 3/5 or higher and a test that fails on the current code. Reproducer tests stay in a named stash until their fix is committed. A pull request audit uses a temporary worktree, reads the config from the base branch, and runs nothing from a fork without the owner's yes. It fixes only when asked, on a branch other than the default, and posts nothing to GitHub. Fixes for a pull request from this repo go on its own branch; a fork's pull request gets the report only.
