@@ -251,7 +251,7 @@ From the build:
 ## Phase 4: retro, run after each merge
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #9 (https://github.com/JoeyHartz/dev-skills/pull/9)
 - Status: DONE
 
 ### Shipped
