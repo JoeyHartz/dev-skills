@@ -247,3 +247,77 @@ From the build:
 - Five hooks now exist, the cap in Decision 7: a new behavior goes in an existing hook or a skill.
 - This repo's own `main` isn't protected by this phase. Running setup-project step 5 here is the owner's call.
 - After this phase, superpowers can be removed.
+
+## Phase 4: retro, run after each merge
+
+- Date: 2026-12-09
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- A `retro` skill, started by hand with `/dev-skills:retro [<pr>]` and by the runner. It reads a merged pull request (body, commits, files, review comments), the failing check runs, the progress log entry, the plan, the ledger and any runner log. It traces each lesson to a quoted moment, drops lessons with none, and ranks them. Mechanical lessons become checks, judgment lessons become review standards, and steering text in AGENTS.md and CLAUDE.md moves out behind pointers so those files never grow. At most five changes go out as a new pull request through ship. CI, branch protection, merge-field changes, dropped changes and config edits it can't make go to a "Proposals for the owner" list. Lessons about skills not in the repo go to "For dev-skills".
+- retro trusts only comments by the repo's owner, members and collaborators as moments; others are quoted as outside comments. It always works on a fresh `retro/pr-<n>` branch, and resumes an open retro pull request instead of opening a second.
+- `run-phases.sh` runs a retro session after each merged phase and waits for the retro's pull request before the next phase. `STATUS: DONE pr=none` moves on at once. A stopped retro gets a message for its case: proposals for the owner, the retro's pull request needing the owner, or a retro to finish by hand. `--no-retro` skips it. A phase status with no pull request number stops the run.
+- New config field `Review standards` (Domain and docs, after `Decision records`; missing means `none`). review and build's task reviewer read it.
+- After a merge, ship prints `Next: run /dev-skills:retro <n> in a fresh session, ...` unless retro called it or the runner started the session; build passes the line through. Ship's description keeps sections a caller hands over as their own headings.
+- Version 0.7.0.
+
+### Rulings
+
+From the plan:
+
+- Ruling: retro sets `disable-model-invocation: true`, and the runner starts it with `/dev-skills:retro` as the prompt's first word — AGENTS.md lists retro among the skills a person starts by hand, and a slash command works in `claude -p` — if a slash command with multi-line arguments doesn't load the skill under `-p`, the retro session runs without the skill's steps. (The scenario runs confirmed it loads.)
+- Ruling: a retro that finds nothing to change prints `STATUS: DONE pr=none`, and the runner moves to the next phase without waiting — Decision 15 asks the runner to wait for a pull request, and there is none — a runner reading the old shape would poll "none".
+- Ruling: when every proposal waits for the owner, retro opens no pull request and stops with NEEDS_OWNER, listing them — a pull request with an empty diff can't open — the runner stops after such a retro.
+- Ruling: retro keeps CI workflow, branch protection and merge-field changes out of its diff and lists them for the owner — Global constraint 6 — a needed CI check waits for the owner.
+- Ruling: new config field `Review standards`, default `none`, read by review and the task reviewer beside AGENTS.md — judgment rules belong to the reviewer, which keeps AGENTS.md and CLAUDE.md to pointers — one more field.
+- Ruling: with `Review standards: none`, retro creates `docs/review-standards.md` and sets the field — a judgment lesson needs a home outside AGENTS.md — a project that keeps docs elsewhere moves it.
+- Ruling: retro doesn't write to the progress log — only phase sessions write it, and the runner reads its Status lines — a retro's outcome lives only in its pull request and the runner's output.
+- Ruling: a retro that stops doesn't record that it ran; a restarted runner starts the next phase — the stop message says what to finish first — a careless restart skips one retro.
+- Ruling: at most five changes per retro, and at most three steering-file moves — a retro pull request stays reviewable at a glance — a lesson below the cut waits for the next retro.
+- Ruling: retro edits a dev-skills skill or house rule only when its file is in this repo; elsewhere the lesson goes to "For dev-skills" — a project can't change the installed plugin — the owner carries the list over by hand.
+- Ruling: the existing runner tests pass `--no-retro`, and new cases cover the retro — they test phase behavior — none.
+- Ruling: ship decides whether to print the `Next:` line from its caller and the session's prompt (`run-phases.sh started this session`) — a skill can't see the runner's process — a person who pastes the runner's prompt by hand gets no reminder.
+- Ruling: no prompt-hook route for retro — a skill with `disable-model-invocation` can't be called through the Skill tool — a person who types "retro" gets no hint.
+- Ruling: the runner tests also cover three phase 1 gaps (`--to`, `gh` missing exit 66, the last `STATUS:` line wins) — the runner is touched here — none.
+- Ruling: tasks ran in order — each was small and the later ones used earlier names — a slower session.
+- Ruling: the version goes to 0.7.0 — a new skill and a new config field — none.
+
+From the build:
+
+- Ruling: commits are signed with the environment's signing; the first two were re-signed by a rebase before any push — the environment's stop hook flagged them unsigned — none.
+- Ruling: retro's rung 4 may add an AGENTS.md or CLAUDE.md line only when the same retro's trim leaves that file no larger than before; otherwise the lesson goes to the review standards file — the brief says these files shrink — a rule that truly applies to every task waits for a retro that also trims.
+- Ruling: a check that also fails on the default branch stops retro with `STATUS: BLOCKED retro of pull request #<n>: <check> fails on <default> too`, after printing the committed lessons and the owner list — retro must not fix unrelated code or weaken a check — a retro after a broken default branch proposes nothing.
+- Ruling: ship's description keeps sections a caller hands over (retro's "Proposals for the owner", "For dev-skills") as their own `##` headings after Merge danger, even under a repo template — ship's template had no place for them — one more rule in pr-description.md.
+- Ruling: build step 5 passes ship's `Next:` line through, just before the status line — a hand-run build would drop the reminder — none.
+- Ruling: the scenario ran in real `claude -p --plugin-dir . "/dev-skills:retro 5"` sessions with `acceptEdits` and a narrow tool list on a practice repo with a stateful fake gh — this session's permission check refused `bypassPermissions` — the nested sessions couldn't edit `.claude/project.md` or write under `.git/`, so the config-field and description-file paths ran only in their fallback form.
+- Ruling: case C reached NEEDS_OWNER partly because its config edit was refused, not only because the CI lesson waits — a cleaner fixture would cost another run — a gap in a pure owner-only run shows on first real use.
+- Ruling: the whole-branch review kept 5 Should findings and dropped 10; all 5 were fixed in one wave, the runner and the retro skill in parallel worktrees.
+- Ruling: the runner's stop after a retro names the case: proposals for the owner, the retro's pull request needing the owner, or a retro to finish by hand — one message sent owners to start a second retro — the first `pull request #` in a status line decides.
+- Ruling: retro resumes an open `retro/pr-<n>` (or `-<k>`) pull request from step 1 instead of opening a second — a re-run made overlapping pull requests — a resumed pull request gets no fresh lesson gathering.
+- Ruling: retro always works on a fresh `retro/pr-<n>` branch from origin/<default>, unless the session's instructions name a branch, used only when it holds nothing beyond origin/<default> — a hand run on a feature branch shipped unfinished work — a hosted session started on a branch with other work stops BLOCKED.
+- Ruling: a change retro drops, and a config edit it can't make, become owner proposals — they were printed nowhere — none.
+- Ruling: only comments by the repo's owner, members or collaborators (`author_association`, or the host's equivalent) can be a lesson's moment; others are quoted as outside comments, mentions removed, bots skipped — a public repo's commenters could write standing rules that auto-merge — a useful outside comment needs the owner to adopt it.
+- Ruling: `STATUS: DONE pr=none` with trailing whitespace counts as `pr=none` — a stray space stopped the program — none.
+- Ruling: the review findings dropped by the validator stay as they are: guards against loosening hooks or settings (the always-wait list carries that), a retro printing a wrong pull request number, retro fixing small code for a new check, the `--no-retro` prompt line, the copied merge-field list, the repeated sync code, a timeout on the retro session (as for phases).
+
+### Parked or left over
+
+- retro: an outside comment with several lines escapes the one-line blockquote; the resume path ignores a session's required branch; the step 6.6 BLOCKED stop doesn't print outside comments or "For dev-skills"; "Skip bots" next to the trusted roles is ambiguous; step 6.6 should say "switch back to the branch from step 5" and needs a clean tree first.
+- retro's SKILL.md is 11,870 bytes, 130 under the plan's 12,000 target: the next addition goes in `references/`.
+- In the scenario runs the lesson lines drifted from the one-line `— moment: — change:` shape into labelled bullets.
+- The resume path and outside-comment quoting were written after the scenario runs and only reviewed on paper.
+- Runner: a stopped retro after the last phase says to carry on from a phase that doesn't exist; no test for the dirty-tree stop before a retro; the slash-command test checks any line of the prompt, not the first; a restart after a stopped retro starts the next phase.
+- CHANGELOG and README describe the runner's wait and ship's `Next:` line without their exceptions; the manifest descriptions don't mention retro. task-review.md's Standards line wraps past the paragraph.
+- The prompt hook adds a "reads like a bug" or "new idea" hint to every subagent report in a build session (seen on nearly every report this phase). A retro candidate.
+- The stop hook refuses once at every turn that ends while a subagent is still working. A retro candidate.
+- Earlier phases' parked items are still open.
+
+### For the next phase
+
+- Every merged phase now gets a retro from the runner. A phase run by hand gets ship's `Next:` line: run `/dev-skills:retro <n>` in a fresh session.
+- Judgment rules a reviewer enforces go in the config's `Review standards` file; this repo's is `none` until a retro creates `docs/review-standards.md`.
+- security-audit can feed the review standards file the same way, and review's Security lens points to it.
+- Nested `claude -p` scenario runs work with `--permission-mode acceptEdits` and a narrow `--allowedTools` list; `bypassPermissions` is refused. Edits under `.claude/` and writes under `.git/` are refused in that mode.
+- The retro scenario's fixtures (a stateful fake gh in Python, `make.sh` for cases A, B and C) were in this session's scratch folder and are gone.
