@@ -67,4 +67,5 @@ none (a plugin with no end-to-end suite; every check runs on every change)
 - Scripts use `gh api` (GitHub's REST API), not GraphQL commands such as `gh pr view`: cloud sessions refuse GraphQL.
 - `claude -p` runs headless sessions for tests; `--plugin-dir .` loads this checkout instead of the installed plugin.
 - In a `claude -p` scenario run, put `--` before the prompt when it follows `--allowedTools`, or the prompt is read as a tool name. Add `--output-format stream-json --verbose` to see the run's tool calls, not only its final message.
+- In a nested `claude -p` run against another repo, run git as `git -C <root> ...`: the session's git check refuses `cd <root> && git ...`.
 - Phases run in Claude Code cloud sessions. The superpowers and mattpocock plugins are still installed while this program runs; their skills may load in test sessions.
