@@ -72,7 +72,7 @@ End with:
 - `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
 - `Dropped:` how many findings the validator dropped, in one line.
 - `Not checked:` anything that mattered and could not be checked.
-- When the change touches sign-in, permissions, secrets, personal data, a new kind of stored data or a new exit channel, add: `Security: run a full audit (call the Skill tool with security-audit).`
+- When the change touches sign-in, permissions, secrets, personal data, a new kind of stored data or a new exit channel, add: `` Security: run a full audit (call the Skill tool with `security-audit`). ``
 
 With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked.
 
