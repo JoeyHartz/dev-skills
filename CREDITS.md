@@ -87,3 +87,7 @@ The 0.17.0 skill uses:
 The 0.18.0 skill uses:
 
 - `skills/design/`: cuellarfr (design-critique: context before judging and the feedback formula of what's wrong, the principle, why it matters to the user and a fix; ux-research: "tell me about the last time" story questions; ux-strategy: jobs to be done), anthropics knowledge-work-plugins (design: the reuse-first "why it's not enough" line for each new component; design-critique: the first-impression pass), VectorLabAU (a visual claim nobody saw is Unproven, never a pass), lsdimi (design-superpowers: review report rules), Nielsen's usability heuristics as NN/g publishes them (Jakob Nielsen).
+
+The 0.19.0 skill uses:
+
+- `skills/design/` (System): no outside source; the token deck follows the voice skill's Audit and copy deck.
