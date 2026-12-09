@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.8.2 (2026-12-09)
+
+- Stop hook: a build session can end its turn to wait for a background subagent. build writes `Background <label>: dispatched` to its ledger before a background dispatch and `Background <label>: returned` when the report arrives; while any label is still out, the hook doesn't refuse. Before, it refused once at every turn that ended while a background subagent ran.
+
 ## 0.8.1 (2026-12-09)
 
 - Prompt hook: a subagent's `[Subagent hand-back]` report no longer gets a skill hint, as a `<task-notification>` report already didn't.
