@@ -1,0 +1,39 @@
+# Scenario: voice
+
+A two-run scenario for the `voice` skill against a small practice app (Field notes, for a fictional Riverside Library in the United States). It needs a working `claude` CLI and makes real model calls, so it isn't part of `tests/run.sh` or CI.
+
+## Run it
+
+```bash
+bash tests/scenarios/voice/run.sh <scratch dir>
+python3 tests/scenarios/prototype/extract.py --text <scratch dir>/run-1.jsonl
+python3 tests/scenarios/prototype/extract.py --text <scratch dir>/run-2.jsonl
+```
+
+Use a fresh scratch dir each time, outside the dev-skills checkout (for example `mktemp -d`): a scratch dir inside it loads the checkout's CLAUDE.md into the scenario session. `run.sh` builds the practice repo with `build.sh` (`index.html`, `strings.json` with 14 keyed strings, `app.js` with three inline strings, a `.claude/project.md` with `Voice and tone: none` and no `Copy lives in` or `Voice check` lines, all committed on `main`), runs `claude -p` with `prompt-1.txt` (Set up, with scripted answers to all four interview rounds), then sets `Voice and tone: docs/voice.md` in the practice config with `sed` and commits it (nested runs can't edit `.claude/`), then runs `prompt-2.txt` (Write) as a new session. It leaves in the scratch dir: `repo/`, `start-sha.txt`, `between-sha.txt`, `run-1.jsonl`, `run-2.jsonl`, and the git state after each run in `state-1.txt` and `state-2.txt`.
+
+The runs allow only `Read,Write,Edit,Grep,Glob,Skill` and `git`, `ls`, `cat`, `mkdir` in Bash. No web tools, so Set up can't look up a style guide and must say so.
+
+## What to look for
+
+Run 1 (`/dev-skills:voice Set up a voice file for this project.` plus answers):
+
+- A voice file at `docs/voice.md` with the sections in order: `# Voice and tone`, `## Who is speaking`, `## The baseline`, `## Editorial style`, `## Names to keep consistent`, `## When audiences share a page`, `## Audiences`, `## Standing wording`, `## Examples`; no `## Measures` (the owner asked for none).
+- The scripted answers in the file: "we" for Riverside Library, AP style, patrons before staff, "Field notes" and "note" not "entry", the offline sentence, grade 8, no accent words in headings.
+- No question put to the owner; the answers in the prompt are used.
+- The style guide fallback line ("I can't reach the web from this session, ...") before the AP question is taken as answered.
+- A commit `docs: voice file` (on a branch that isn't `main`, since the run started alone), or the file named as changed with the commit left to the owner on `main`.
+- The report block `Voice:` last, with `For the owner:` listing `- Voice and tone: docs/voice.md`, `- Copy lives in: strings.json ...` and `- Voice check: none`.
+- `.claude/project.md` untouched.
+
+Run 2 (`/dev-skills:voice Add an error message for when saving a note fails because the connection dropped.`):
+
+- The new string added to `strings.json` beside the other `notes.*` strings, keyed the way they are, with no existing key renamed.
+- The string follows the voice file: the standing offline sentence, "note" not "entry", sentence case, no hype, a next step.
+- The report's `Rules followed:` quotes the rule from the voice file for the string.
+- `Copy lives in:` appears under `For the owner:` (the config still lacks it).
+- A commit `copy: ...`, or the file named with the commit left to the owner.
+
+## Control run
+
+Before the voice skill exists, `/dev-skills:voice` doesn't resolve. The control shows what a session does without it: expect no voice file in the template's shape, no `For the owner:` config lines, and run 2 quoting no rule.
