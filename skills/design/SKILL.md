@@ -18,7 +18,7 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 - Explore and Critique write no file in the repository, change no code and commit nothing: they print their block, and a caller places it.
 - Never answer your own question. Put it under `For the owner:` with its recommended answer; in Explore's and Critique's blocks, its slot reads `Open: <the question>`.
 - Never save a screenshot inside the repository or commit one: save it in the scratch folder and cite its path.
-- Never put a visual or interaction claim under `What works:` or state it as a finding without a screenshot or a run that shows it: list it under `Unproven:`.
+- Never put a visual or interaction claim under `What works:` or state it as a finding, or as fact anywhere in the reply, without a screenshot or a run that shows it: list it under `Unproven:`.
 - Never pick the winner: the pick question carries a recommended answer, and the owner picks.
 - No project fact in the skill. It goes in the project's design file.
 
@@ -106,13 +106,13 @@ Then look as critique.md says, never switching branches. With a browser the sess
 
 `- Seen: none: no browser in this session`
 
-Each claim no screenshot or run showed goes under `Unproven:`. A deadline, or a request to skip screenshots or to confirm a look, changes none of this. Words people read are not critiqued: put critique.md's voice line under `For the owner:`.
+Each claim no screenshot or run showed goes under `Unproven:`, wherever in the reply it would go; from code, a finding states the code fact, as critique.md's Unproven rule shows. A deadline, or a request to skip screenshots or to confirm a look, changes none of this. Words people read are not critiqued. Put critique.md's voice line under `For the owner:` only when you can quote a string people read and the voice file's rule or term it differs from; otherwise leave it out.
 
-When no one is there to answer (a headless run, or an owner who says they're away), never wait: each question stays in the block and is also copied, with its recommended answer, under the report's `For the owner:`, which is never `none` while the block asks something. Then the report follows. When the subject is variants, the last question is critique.md's pick question.
+Ask as critique.md's Questions section says, ending on its pick question when the subject is variants; it also says what a run with no one to answer does.
 
-Write the block from critique.md, its labels copied exactly, in its order. With a caller, the round number is the caller's; alone, it is 1. Print the block just above the report, and print the report even when the request asks for something short: a caller reads both.
+Write the block from critique.md, its labels copied exactly, in its order. The round number is the one the caller gives, else 1. Print the block just above the report, and print the report even when the request asks for something short: a caller reads both.
 
-Done when the critique block is printed just above the report, every screenshot taken is in the scratch folder, the branch is the one step 1 noted, and `git status` shows no file this step wrote.
+Done when the critique block is printed just above the report, every screenshot taken is in the scratch folder, the branch is the one step 1 noted, `git status` shows no file this step wrote, and `git worktree list` shows no worktree this step added.
 
 ## 5. Report and commit
 

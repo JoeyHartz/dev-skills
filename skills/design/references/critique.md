@@ -27,7 +27,7 @@ Read the design file too: its viewports, themes, principles and standing decisio
 
 `git worktree add --detach <scratch>/design-critique-<slug>/tree <branch>`
 
-and remove it when you're done: `git worktree remove --force <scratch>/design-critique-<slug>/tree`.
+and remove it when you're done: `git worktree remove --force <scratch>/design-critique-<slug>/tree`. When anything fails or stops the look after `worktree add` (the start command fails, the browser can't open the page), remove the worktree before you go on. Then go on as with no browser, with `Seen:` reading `- Seen: none: <what failed>`.
 
 The scratch folder is `<the session's scratch or temp folder, outside the repository>/design-critique-<slug>/`.
 
@@ -35,11 +35,11 @@ The scratch folder is `<the session's scratch or temp folder, outside the reposi
 
 A browser the session can drive is a tool in this session that opens a page and takes a screenshot (for example a browser automation tool). With one:
 
-1. Serve each variant, or the screen, with the project's start command (the config's, else the one the code shows), from the working tree or the worktree. A page file with no server opens as a file.
+1. Serve the prototype, or the screen, with the project's start command (the config's, else the one the code shows), from the working tree or the worktree. A page with no server opens as a file. Open each variant through the switch the prototype's header line names, such as `?variant=<key>` on the host page's URL, never by opening the variant's own file: the host page holds its data, layout and access checks. Only a variant that is a whole page of its own, with no switch, opens as that page.
 2. Take a screenshot of each variant (or the screen) at each viewport and in each theme the design file lists. Save each in the scratch folder as `<key>-<viewport>-<theme>.png`: `<key>` is the variant key, or `screen`; `<viewport>` and `<theme>` are the design file's names, lowercased, spaces as `-`. Show each to the owner, and cite each path.
 3. **First-impression pass:** for each screenshot, note what draws the eye first, and whether the screen's purpose and its primary action are clear.
 4. **Keyboard pass:** tab through each variant: the tab order, a visible focus on every control, every control reachable and named.
-5. Stop the server, and remove the worktree if you added one.
+5. Stop the server, and remove the worktree if you added one. `git worktree list` no longer shows it.
 
 `Seen:` reads `- Seen: <n> screenshots in <scratch folder path>, at <viewports> in <themes>`.
 
@@ -49,11 +49,19 @@ A browser the session can drive is a tool in this session that opens a page and 
 
 `- Seen: none: no browser in this session`
 
-Reading the code proves only structural facts: which components and tokens it uses, which states the code has, and the order of its elements. Only these go under `What works:` and `Findings:`. How it looks or behaves (on a phone, in a theme, its contrast, its focus, its motion) is Unproven.
+Reading the code proves only structural facts: which components and tokens it uses, which states the code has, which attributes an element has or lacks, and the order of its elements. Only these go under `What works:` and `Findings:`. How it looks or behaves (on a phone, in a theme, its contrast, its focus, whether a key reaches it, what a screen reader reads out, its motion) is Unproven. Working out from the code what the screen would do is still behaviour, not a code fact: a colour that changes or stays in a theme, text that turns light, a grid that wraps, what a screen reader announces. Write which values and attributes the code sets (`the card's background is a fixed value; the dark theme overrides only two tokens`), never what the person would see or hear.
 
 ## The Unproven rule
 
-A visual or interaction claim that no screenshot or run in this session showed is never under `What works:` and never a finding stated as fact. It goes under `Unproven:`, with why it wasn't seen. A measure (a contrast ratio, a size, a timing) comes from a named tool's output; a measure no tool took is Unproven.
+A visual or interaction claim that no screenshot or run in this session showed is never stated as fact, anywhere in the reply: not under `What works:`, not in a finding, and not in the prose above the block or the report. It goes under `Unproven:`, with why it wasn't seen. A measure (a contrast ratio, a size, a timing) comes from a named tool's output; a measure no tool took is Unproven.
+
+From code, a finding states the code fact and the criterion it would fail, and its `Why it matters` says what the person may lose, with `may`; the behaviour itself goes under `Unproven:`. In `What works:`, the why says what the structure may give the person, with `may` too. For example:
+
+- Code fact, in the finding: `Remove is a plain element with a click handler and no role or tab stop. Breaks: WCAG 2.1.1 Keyboard (Level A). Why it matters to <audience>: keyboard users may not be able to remove an item.`
+- Behaviour, under `Unproven:`: `Remove can't be reached with the keyboard: no keyboard pass was run.`
+- Never, without a run: `Remove can't take keyboard focus.` Never, without a screenshot: `the card won't follow the dark theme`; write the code fact (`the card's background is a fixed value, not a token the dark theme overrides`) and put the look under `Unproven:`.
+
+`What works:` follows it too: `the list is an ordered list element`, never `a screen reader reads it as 1 of 3`. Prose above the block and the report follows the same rule: it states code facts and says what stayed unseen, never how a screen looks or behaves, in a theme or anywhere else.
 
 A deadline, an owner who already chose, or a request to skip screenshots or to confirm a look changes none of this. When asked to confirm how something looks and nothing showed it, the claim goes under `Unproven:`, and the block says so.
 
@@ -88,7 +96,7 @@ When two or more findings share a cause, list the cause once, with their numbers
 
 ## Words people read
 
-Critique never judges wording. When you see words people read that may break the voice file, put this line under `For the owner:`, copied exactly with its slot filled with the subject:
+Critique never judges wording. Put the voice line under `For the owner:` only when you can quote a string people read and the voice file's rule or term it differs from; otherwise leave it out. The voice line, copied exactly with its slot filled with the subject:
 
 `Some words people read on <subject> may break the voice file. Run the voice skill's Audit on it.`
 
