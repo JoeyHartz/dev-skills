@@ -131,6 +131,7 @@ Read .claude/project.md, then the brief's How to work section, then the whole pr
 Call the Skill tool with \`plan\` for phase $n. Then call the Skill tool with \`build\` with that plan.
 
 run-phases.sh started this session; it runs the retro after each merge itself.
+Chain: off
 You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only for one of build's four stop conditions.
 
 End your final message with build's status line, alone on the last line.
@@ -165,6 +166,7 @@ program_retro_prompt() {
 /dev-skills:retro $pr — the merged pull request of phase $n ($name) of the program in $brief. Progress log: $log.
 
 run-phases.sh started this session; it runs the retro after each merge itself.
+Chain: off
 You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only where the retro skill says to.
 
 End your final message with the retro's status line, alone on the last line.

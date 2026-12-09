@@ -2,9 +2,9 @@
 # Print a chained run's next step: what follows the session that just ended, the scheduled
 # task's name and time, and the next session's kickoff prompt.
 #
-# The build and retro skills run this at the end of a chained session (a prompt with the
-# line "Chain: on"; see skills/build/references/chaining.md), then schedule the step it
-# prints. It only reads the brief and the progress log; it schedules nothing itself.
+# The build and retro skills run this at the end of a chained session (by default a cloud
+# session running a program's phase or retro; see skills/build/references/chaining.md),
+# then schedule the step it prints. It only reads the brief and the progress log; it schedules nothing itself.
 #
 # Usage: next-step.sh <brief> --after <phase|retro> --status "<status line>"
 #                     [--phase <n>] [--now <epoch seconds>] [--delay <minutes>]

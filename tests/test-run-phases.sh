@@ -228,6 +228,10 @@ retro_after_each_phase() {
     "End your final message with the retro's status line, alone on the last line." "$second"
   check_contains "retro after each phase: phase prompt says the runner started it" \
     "run-phases.sh started this session; it runs the retro after each merge itself." "$first"
+  check_contains "retro after each phase: phase prompt turns chaining off" \
+    $'run-phases.sh started this session; it runs the retro after each merge itself.\nChain: off\n' "$first"
+  check_contains "retro after each phase: retro prompt turns chaining off" \
+    $'run-phases.sh started this session; it runs the retro after each merge itself.\nChain: off\n' "$second"
   check_contains "retro after each phase: third call is phase 2" "Phase 2: ship" "$third"
   check_contains "retro after each phase: waits for the retro's pull request" "Pull request #21 merged." "$out"
   check_contains "retro after each phase: last retro proposed nothing" \

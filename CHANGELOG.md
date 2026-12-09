@@ -4,9 +4,9 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## 0.14.0 (2026-12-09)
 
-- Chained runs: a cloud session that ends DONE schedules the next phase or retro itself, so a program runs with no terminal. The prompt line `Chain: on` turns it on.
+- Chained runs: a cloud session that ends DONE schedules the next phase or retro itself, so a program runs with no terminal. Chaining is the default for a cloud session running a program's phase or retro: the prompt line `Chain: off` turns it off for that session, and a session without `send_later`/`list_triggers` (a local terminal) doesn't chain and prints ship's `Next:` line as before. `Chain: on` is still accepted and changes nothing.
 - `skills/build/scripts/next-step.sh` decides the next step from the status line: a retro after a phase with a pull request, the next phase after a retro, `done` after the last phase, `stop` on anything else. It prints the task name, the time and the kickoff prompt.
-- `skills/build/scripts/program.sh` holds the brief, progress log and kickoff prompt functions; `run-phases.sh` now takes its prompts from it, unchanged for runner mode.
+- `skills/build/scripts/program.sh` holds the brief, progress log and kickoff prompt functions; `run-phases.sh` now takes its prompts from it. Its runner-mode phase and retro prompts change by one line, `Chain: off`, since the runner starts each next session itself.
 - `skills/build/references/chaining.md` is the chaining step. Build's step 5 and the top of retro call it.
 - A chained session schedules a one-time task into itself with `send_later`, then starts the next session with `create_session`. A stop, the end and a refused start send a push notification. To stop a run, delete the pending task.
 - A chained session has no dev-skills plugin: the prompt has it clone dev-skills and follow the skill files. Hooks don't run there.

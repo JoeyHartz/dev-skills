@@ -1,6 +1,16 @@
 # The chaining step
 
-Read this only when the session's prompt has a line exactly `Chain: on`. Without that line, never: the session ends on its status line as usual.
+## When it runs
+
+Chaining is the default. A session is a chained run, and runs this step at its end, when all three hold:
+
+1. It runs a phase of a program, or the retro after one: a brief with numbered phases. The brief and phase number come from the session's prompt or, under build, from the plan's `**Spec:**` line. A build of a plan with no brief never chains: next-step.sh needs one.
+2. Its prompt has no line exactly `Chain: off`. A line `Chain: on` is still accepted and changes nothing.
+3. It has the scheduling tools `send_later` and `list_triggers`; a deferred tool counts, loaded with ToolSearch. A local terminal session has neither.
+
+When one doesn't hold, never read on: there is no chaining step, no `Chain:` line and no `STATUS: NEEDS_OWNER` for that reason, ship prints its `Next:` line as usual, and the session ends on its status line.
+
+Done when you know whether this session is a chained run.
 
 A chained run starts each next step from the session that just ended. This session schedules a one-time task into itself, and when it fires, this same session starts the next one with `create_session`. The task fires into this session because a task that starts a fresh session gets no repo and none of these tools.
 
@@ -24,7 +34,7 @@ From the repo root run:
 bash <build skill folder>/scripts/next-step.sh <brief> --after <phase|retro> --phase <n> --status '<status line>'
 ```
 
-with the brief and phase number from the session's prompt. The status line goes in single quotes; write each `'` in it as `'\''`. The build skill folder is `skills/build` in the dev-skills folder. Keep its `NEXT:`, `TASK:`, `AT:`, `REASON:` and `PROMPT:` output: `PROMPT` is every line after `PROMPT:`.
+with the brief and phase number from "When it runs". The status line goes in single quotes; write each `'` in it as `'\''`. The build skill folder is `skills/build` in the dev-skills folder. Keep its `NEXT:`, `TASK:`, `AT:`, `REASON:` and `PROMPT:` output: `PROMPT` is every line after `PROMPT:`.
 
 - Exit 0 with `NEXT: phase` or `NEXT: retro`: go to step 2.
 - Exit 0 with `NEXT: done`, or exit 2 (`NEXT: stop`): go to step 3.
@@ -47,7 +57,7 @@ Done when the script has run and you know which step comes next.
 3. The line to print is `Chain: scheduled <TASK> for <AT> (<id>). To stop the run, delete that scheduled task.`, with the id `send_later` returned.
 4. Write the line to the ledger (step 7), then print it and the status line at the end of the final message.
 
-When `list_triggers` or `send_later` is missing or refused, go to step 5.
+When `list_triggers` or `send_later` is refused, go to step 5.
 
 Done when one `Chain:` line from this step is printed just before the status line, or step 5 has run.
 
@@ -80,7 +90,7 @@ Done when the `Chain: started` line is printed, or the prompt and a `STATUS: NEE
 
 ## 5. When scheduling fails
 
-When `list_triggers` or `send_later` is missing or refused, or step 2 found a same-named task of another session:
+When `list_triggers` or `send_later` is refused, or step 2 found a same-named task of another session:
 
 1. Send the push notification `<program>: could not schedule <TASK>: <reason>`.
 2. Print `Next prompt, to paste in a new session:` and under it PROMPT in a fenced block.

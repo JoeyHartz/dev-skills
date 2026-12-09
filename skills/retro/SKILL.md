@@ -12,7 +12,7 @@ The argument is an optional pull request number, then optional free text. The fr
 
 Copy every `STATUS:` line exactly, filling in the angle brackets.
 
-When the session's prompt has the line `Chain: on`, follow [chaining.md](../build/references/chaining.md) with `--after retro` and the phase number from the prompt before printing any status line below, the early stops and ship's line included. On a failure it ends with its own `STATUS: NEEDS_OWNER chain:` line in place of that status line.
+When this session is a chained run (chaining is the default; [chaining.md](../build/references/chaining.md)'s "When it runs" says when), follow chaining.md with `--after retro` and the phase number from the prompt before printing any status line below, the early stops and ship's line included. On a failure it ends with its own `STATUS: NEEDS_OWNER chain:` line in place of that status line.
 
 Routes below are GitHub's REST API via `gh api`; on other hosts, use theirs.
 
