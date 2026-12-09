@@ -115,6 +115,36 @@ stop_reasons() {
   refuses "a Ship: STATUS: DONE line that a later task superseded" "$(open_msg "$ledger" "Task 5") $(verify_msg "$ledger")" "$(stop "done")"
 }
 
+background() {
+  write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)" \
+    "Background task 2 implementer: dispatched"
+  allows "a background subagent still running, task open" "$(stop "waiting")"
+
+  write_ledger "$ledger" "BASE abc1234" "Task 1: dispatched (strongest, base abc1234)" \
+    "Task 1: complete (abc1234..def5678, review clean)" "Background whole-branch review: dispatched"
+  allows "a background subagent still running, no Verify line" "$(stop "waiting")"
+
+  write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)" \
+    "Background task 2 implementer: dispatched" "Background task 2 implementer: returned"
+  refuses "every background subagent returned" "$(open_msg "$ledger" "Task 2") $(verify_msg "$ledger")" "$(stop "done")"
+
+  write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)" \
+    "Background cluster A: dispatched" "Background cluster B: dispatched" "Background cluster A: returned"
+  allows "one of two background subagents still running" "$(stop "waiting")"
+
+  write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)" \
+    "Background cluster A: returned" "Background cluster A: dispatched" "Verify: Verified: static, unit"
+  allows "a background subagent dispatched again after it returned" "$(stop "waiting")"
+
+  write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)" \
+    "Background cluster A: dispatched" "Background cluster B: returned" "Verify: Verified: static, unit"
+  allows "a return for another label doesn't close it" "$(stop "waiting")"
+
+  write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)" \
+    "  Background cluster A: dispatched" "Verify: Verified: static, unit"
+  refuses "an indented Background line doesn't count" "$(open_msg "$ledger" "Task 2")" "$(stop "done")"
+}
+
 not_this_build() {
   write_ledger "$ledger" "BASE abc1234" "Task 2: dispatched (strongest, base abc1234)"
   allows "a transcript that doesn't mention the ledger folder" \
@@ -202,6 +232,7 @@ hooks_json_registers_the_hook() {
 
 open_work
 stop_reasons
+background
 not_this_build
 project_folder
 newest_ledger

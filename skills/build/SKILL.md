@@ -21,6 +21,7 @@ Ledger lines:
 - `Task <N>: parked — <finding> — Ruling: <why the code stands>`.
 - `Task <N>: minor — <one line>` for findings left to the final review.
 - `Verify: <one line of verify's result>` once verify has reported.
+- `Background <label>: dispatched` just before you dispatch any subagent in the background, and `Background <label>: returned` as soon as its report arrives, before you read it. The label is a short name of your own without a colon, such as `task 3 implementer`. While a label is dispatched and not returned, the stop hook lets the turn end to wait for it.
 
 Work straight through every task. Stop the session early only for one of these four:
 
