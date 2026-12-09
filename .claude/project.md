@@ -32,6 +32,7 @@
 - Invariants: none
 - Locked decisions: none
 - Shortcut log: none
+- Debt baselines: none
 - Tried already: none
 - Developer reference: README.md, AGENTS.md
 - Living docs: none

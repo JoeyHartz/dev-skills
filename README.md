@@ -27,6 +27,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/security-audit/` | Builds a threat model, then reports only exploitable findings, each with an exploit request and a test that fails before the fix. |
 | `skills/domain-docs/` | Keeps the glossary, decision records, invariants, locked decisions, shortcut log and tried-already log current, in the project's own formats. |
 | `skills/living-docs/` | Keeps doc entries, facts and code notes true to the code they describe: re-reads each stale unit, stamps it, sweeps the prose no check covers, and runs the docs check. |
+| `skills/audit/` | Run by hand: a read-only health report of a repo or an area. Fresh reviewers rank findings with concrete cases, and an inventory counts shortcut debt, debt baselines, feature map gaps and invariants nobody keeps. Fixes only the findings you name. Its script is `baseline.sh`. |
 | `skills/shape/` | Grills the owner with the project's docs open, then writes a phased brief and its progress log. |
 | `skills/plan/` | Turns one phase into a plan: fixed names, shapes and wording, tasks with model tiers, Review Focus and Rulings. |
 | `skills/build/` | Runs a plan with one fresh subagent per task, a review after each, a ledger of Rulings, verify, and the pull request. Its `scripts/run-phases.sh` runs a whole brief, one new session per phase. |
@@ -38,7 +39,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 
 ## Status
 
-Version 0.10.0 adds the living-docs skill. Version 0.9.0 added the domain-docs skill. Version 0.8.0 added the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: audit.
+Version 0.11.0 adds the audit skill. Version 0.10.0 added the living-docs skill. Version 0.9.0 added the domain-docs skill. Version 0.8.0 added the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: prototype.
 
 ## Running a program of phases
 

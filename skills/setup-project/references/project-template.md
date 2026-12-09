@@ -40,6 +40,7 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 - Invariants: <path to the rules the code depends on, for example docs/invariants.md, or none>
 - Locked decisions: <path to the decisions only the owner may reopen, for example docs/locked-decisions.md, or none>
 - Shortcut log: <path for shortcuts no single code line carries, for example docs/shortcuts.md, or none; code shortcuts are the shortcut: markers>
+- Debt baselines: <path to a file of shrink-only counts for known debt, read by the audit skill, for example docs/debt-baselines.tsv, or none>
 - Tried already: <path to ideas tried and dropped, for example docs/tried-already.md, or none>
 - Developer reference: <path, or none>
 - Living docs: <none, or the lines below>

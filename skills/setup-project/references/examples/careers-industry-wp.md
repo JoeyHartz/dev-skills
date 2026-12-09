@@ -36,6 +36,7 @@ A filled config for [careers-industry-wp](https://github.com/JoeyHartz/careers-i
 - Invariants: none
 - Locked decisions: none
 - Shortcut log: none
+- Debt baselines: none
 - Tried already: none
 - Developer reference: docs/developing.md
 - Living docs: yes, with the lines below

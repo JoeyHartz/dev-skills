@@ -35,6 +35,7 @@ A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-
 - Invariants: none
 - Locked decisions: none
 - Shortcut log: none
+- Debt baselines: none
 - Tried already: none
 - Developer reference: README.md, ROUTINE.md, config/criteria.md
 - Living docs: none
