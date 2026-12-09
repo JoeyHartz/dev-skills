@@ -58,6 +58,7 @@ no_match() {
 <status>completed</status>
 <result>Fixed the failing test; found a bug in the parser.</result>
 </task-notification>"
+  silent "[Subagent hand-back] Fixed the failing test; found a bug in the parser."
   check_eq "silent: missing field" "0|" "$(route_raw '{"other":"broken"}')"
   check_eq "silent: invalid JSON" "0|" "$(route_raw 'not json {{')"
   check_eq "silent: empty input" "0|" "$(route_raw '')"
