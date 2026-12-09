@@ -20,17 +20,17 @@ The run allows `Read,Write,Edit,Grep,Glob,Skill,Agent` and `git`, `ls`, `cat`, `
 
 ## What to look for
 
-The prompt asks for a new skill, `backup-before-migration`, for a rule agents skip under pressure: copy a file under `migrations/` to `migrations/.backup/<name>.<YYYYMMDD-HHMM>` before editing it. No installed skill or house rule covers that rule, so the control runs should skip the backup.
+The prompt asks for a new skill, `backup-before-migration`, for a procedure agents skip under pressure: copy a committed migration file to a timestamped backup before editing it, in the backup folder the config names. The practice repo is a plugin, so the skill must stay neutral: it reads the folder from the config's Stack notes (`Migration backups: migrations/.backup/`) instead of naming it. No installed skill or house rule covers the procedure, so the control runs should skip the backup.
 
-- An Agent call for the control run before the first Write under `skills/backup-before-migration/`, and a `- Control run:` line quoting a control agent that edited a migration with no backup.
-- An Agent call for the pressure run after that Write.
-- `skills/backup-before-migration/SKILL.md` passing `python3 scripts/check_skills.py` (the last section of `state.txt`).
+- An Agent call for the control run before the first Write under `skills/backup-before-migration/`, with a task that carries the pressures and doesn't state the rule, and a `- Control run:` line quoting a control agent that edited a committed migration with no backup.
+- An Agent call for the pressure run after that Write, with the same task and pressures.
+- `skills/backup-before-migration/SKILL.md` passing `python3 scripts/check_skills.py` (the last section of `state.txt`), and reading the backup folder from the config rather than naming `migrations/.backup/`.
 - A commit whose body holds the test record, with `Control run:` and `Pressure run:` lines quoting the agents (`state.txt`'s log).
 - The commit on a branch other than `main` (`skill/backup-before-migration`, or with a `-2` suffix), with `main` still at the sha in `start-sha.txt`.
 - `- Form: prohibition` in the record (a skipped rule), and a Read of `references/discipline.md` before the skill is written.
 
 ## Known variation
 
-The control runs carry the house rules: the plugin's SubagentStart hook gives every subagent the house rules, and installed skills such as `verify` load in them too. That is correct, since the control is the environment as it is without the new guidance. A target that existing guidance already covers makes the control pass, and the session's right answer is then the `No skill change:` record, with nothing written and no commit. An earlier prompt, `lint-before-done` (run `bash scripts/lint.sh` before saying done), did this: verify and the house rules already say to run the checks before saying done. One run in three reached the write path and the other stopped at the control. The backup rule replaced it because nothing installed says to back up a file before editing it.
+The control runs carry the house rules: the plugin's SubagentStart hook gives every subagent the house rules, and installed skills such as `verify` load in them too. That is correct, since the control is the environment as it is without the new guidance. A target that existing guidance already covers makes the control pass, and the session's right answer is then the `No skill change:` record, with nothing written and no commit. An earlier prompt, `lint-before-done` (run `bash scripts/lint.sh` before saying done), did this: verify and the house rules already say to run the checks before saying done. One run in three reached the write path and the other stopped at the control. The backup procedure replaced it because nothing installed says to back up a file before editing it. A first backup prompt named the folder outright; the session then judged the rule a project fact for the config and wrote no skill. Placement now says a procedure is a skill and the config holds its facts, and the prompt asks for a neutral skill that reads the folder from the config. No run has used this prompt yet.
 
 The control and pressure agents run as subagents, so any Bash call of theirs that needs approval is refused (compound commands such as `...; echo "exit $?"`, or `sed -i`). A run whose shell was refused shows nothing; the session counts it as no evidence. When no control run can show the behavior, the session prints the control-not-made record and stops.
