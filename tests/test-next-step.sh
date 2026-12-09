@@ -1,0 +1,281 @@
+#!/usr/bin/env bash
+# Tests skills/build/scripts/next-step.sh and the functions in program.sh against a practice
+# brief and progress log. Nothing here schedules a task, starts a session or calls GitHub.
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh" || exit 1
+
+scripts="$DEV_SKILLS_ROOT/skills/build/scripts"
+script="$scripts/next-step.sh"
+brief="docs/specs/2026-01-01-practice-design.md"
+progress="docs/specs/2026-01-01-practice-progress.md"
+work="$T_TMP/work"
+
+mkdir -p "$work/docs/specs"
+cat > "$work/$brief" <<EOF
+# Practice
+
+Progress log: $progress
+
+## Phases
+
+1. **debugging, and a test runner.** First.
+2. **ship.** Second.
+EOF
+cat > "$work/$progress" <<'EOF'
+# Practice progress
+
+## Phase 1: debugging, and a test runner
+
+- Status: DONE
+EOF
+
+# next_step <args...>: runs the script from the practice folder; sets out, err and code.
+next_step() {
+  out="$(cd "$work" && bash "$script" "$@" 2>"$T_TMP/err")"; code=$?
+  err="$(cat "$T_TMP/err")"
+}
+
+# prompt_of: the lines after "PROMPT:" in out.
+prompt_of() { printf '%s\n' "$out" | sed -n '/^PROMPT:$/,$p' | sed 1d; }
+line_of() { printf '%s\n' "$out" | grep "^$1" || true; }
+
+after_phase_with_pr() {
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=11"
+  check_eq "after phase pr=11: exit 0" "0" "$code"
+  check_eq "after phase pr=11: next is the retro" "NEXT: retro 1 pr=11" "$(line_of NEXT:)"
+  check_eq "after phase pr=11: task name" "TASK: practice: retro after phase 1" "$(line_of TASK:)"
+  check_eq "after phase pr=11: lines in order" "NEXT: TASK: AT: PROMPT:" \
+    "$(printf '%s\n' "$out" | sed -n '1,4p' | cut -d' ' -f1 | tr '\n' ' ' | sed 's/ $//')"
+  local prompt
+  prompt="$(prompt_of)"
+  check_eq "after phase pr=11: prompt starts with the retro and the phase" \
+    "Run the retro skill for pull request #11, the merged pull request of phase 1 (debugging, and a test runner) of the program in $brief. Progress log: $progress." \
+    "$(printf '%s\n' "$prompt" | head -1)"
+  check_eq "after phase pr=11: prompt has the chain marker" "Chain: on" \
+    "$(printf '%s\n' "$prompt" | grep -x 'Chain: on')"
+}
+
+after_phase_hash_and_spaces() {
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=#11   "
+  check_eq "after phase pr=#11 with spaces: exit 0" "0" "$code"
+  check_eq "after phase pr=#11 with spaces: next is the retro" "NEXT: retro 1 pr=11" "$(line_of NEXT:)"
+}
+
+after_phase_pr_none() {
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=none"
+  check_eq "after phase pr=none: exit 2" "2" "$code"
+  check_eq "after phase pr=none: stop" "NEXT: stop" "$(line_of NEXT:)"
+  check_eq "after phase pr=none: reason is the status" "REASON: STATUS: DONE pr=none" "$(line_of REASON:)"
+}
+
+after_phase_blocked() {
+  next_step "$brief" --after phase --phase 1 --status "STATUS: BLOCKED tests won't run"
+  check_eq "after phase blocked: exit 2" "2" "$code"
+  check_eq "after phase blocked: output" "NEXT: stop
+REASON: STATUS: BLOCKED tests won't run" "$out"
+  check_eq "after phase blocked: no TASK line" "" "$(line_of TASK:)"
+}
+
+after_phase_no_status() {
+  next_step "$brief" --after phase --phase 1 --status ""
+  check_eq "no status: exit 2" "2" "$code"
+  check_eq "no status: stop" "NEXT: stop" "$(line_of NEXT:)"
+  check_eq "no status: reason" "REASON: no status line" "$(line_of REASON:)"
+}
+
+after_retro_none() {
+  next_step "$brief" --after retro --phase 1 --status "STATUS: DONE pr=none"
+  check_eq "after retro pr=none: exit 0" "0" "$code"
+  check_eq "after retro pr=none: next phase" "NEXT: phase 2" "$(line_of NEXT:)"
+  check_eq "after retro pr=none: task name" "TASK: practice: phase 2" "$(line_of TASK:)"
+  local prompt
+  prompt="$(prompt_of)"
+  check_eq "after retro pr=none: prompt names the phase and brief" \
+    "Run phase 2 (ship) of the program in $brief." "$(printf '%s\n' "$prompt" | head -1)"
+  check_eq "after retro pr=none: prompt has the chain marker" "Chain: on" \
+    "$(printf '%s\n' "$prompt" | grep -x 'Chain: on')"
+  check_eq "after retro pr=none: prompt ends with the status-line instruction" \
+    "End your final message with build's status line, alone on the last line." \
+    "$(printf '%s\n' "$prompt" | tail -1)"
+}
+
+after_retro_pr() {
+  next_step "$brief" --after retro --phase 1 --status "STATUS: DONE pr=21"
+  check_eq "after retro pr=21: exit 0" "0" "$code"
+  check_eq "after retro pr=21: next phase" "NEXT: phase 2" "$(line_of NEXT:)"
+}
+
+after_retro_of_last_phase() {
+  next_step "$brief" --after retro --phase 2 --status "STATUS: DONE pr=none"
+  check_eq "after the last retro: exit 0" "0" "$code"
+  check_eq "after the last retro: output" "NEXT: done
+REASON: phase 2 was the last phase of $brief" "$out"
+}
+
+after_retro_needs_owner() {
+  next_step "$brief" --after retro --phase 1 \
+    --status "STATUS: NEEDS_OWNER retro of pull request #11: 2 proposals wait for the owner, listed above"
+  check_eq "after retro needs owner: exit 2" "2" "$code"
+  check_eq "after retro needs owner: stop" "NEXT: stop" "$(line_of NEXT:)"
+}
+
+after_retro_other_done() {
+  next_step "$brief" --after retro --phase 1 --status "STATUS: DONE"
+  check_eq "after retro, DONE with no pr: exit 2" "2" "$code"
+}
+
+phase_from_the_log() {
+  next_step "$brief" --after phase --status "STATUS: DONE pr=11"
+  check_eq "phase from the log: exit 0" "0" "$code"
+  check_eq "phase from the log: retro 1" "NEXT: retro 1 pr=11" "$(line_of NEXT:)"
+}
+
+at_time() {
+  local now=1797000000 t expected
+  t=$(( (now + 300 + 59) / 60 * 60 ))
+  expected=$(date -u -d "@$t" '+%Y-%m-%dT%H:%M:00Z' 2>/dev/null || date -u -r "$t" '+%Y-%m-%dT%H:%M:00Z')
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=11" --now "$now" --delay 5
+  check_eq "at: now plus 5 minutes" "AT: $expected" "$(line_of AT:)"
+  # 1797000001 plus 5 minutes is one second past a minute, so it rounds up to the next one.
+  t=$(( (now + 1 + 300 + 59) / 60 * 60 ))
+  expected=$(date -u -d "@$t" '+%Y-%m-%dT%H:%M:00Z' 2>/dev/null || date -u -r "$t" '+%Y-%m-%dT%H:%M:00Z')
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=11" --now $((now + 1)) --delay 5
+  check_eq "at: rounds up to the next whole minute" "AT: $expected" "$(line_of AT:)"
+}
+
+bad_arguments() {
+  next_step
+  check_eq "no brief: exit 64" "64" "$code"
+  check_contains "no brief: one next-step line on stderr" "next-step: " "$err"
+  next_step "$brief" --after phase --status "STATUS: DONE pr=11" --colour
+  check_eq "unknown option: exit 64" "64" "$code"
+  next_step "$brief" --after other --status "STATUS: DONE pr=11"
+  check_eq "--after other: exit 64" "64" "$code"
+  next_step "$brief" --after phase --phase one --status "STATUS: DONE pr=11"
+  check_eq "non-numeric --phase: exit 64" "64" "$code"
+  check_eq "non-numeric --phase: stderr is one line" "1" "$(printf '%s\n' "$err" | wc -l | tr -d ' ')"
+  next_step docs/specs/missing-design.md --after phase --status "STATUS: DONE pr=11"
+  check_eq "missing brief: exit 66" "66" "$code"
+  check_contains "missing brief: says so" "next-step: " "$err"
+  cat > "$work/gap.md" <<'EOF'
+## Phases
+
+1. **one.** First.
+3. **three.** Third.
+EOF
+  next_step gap.md --after retro --phase 1 --status "STATUS: DONE pr=none"
+  check_eq "no phase n+1: exit 65" "65" "$code"
+  printf '# Nothing\n' > "$work/empty.md"
+  next_step empty.md --after phase --phase 1 --status "STATUS: DONE pr=11"
+  check_eq "no phases: exit 65" "65" "$code"
+}
+
+program_functions() {
+  # shellcheck source=/dev/null
+  source "$scripts/program.sh"
+  check_eq "program_name: design brief" "dev-skills-rest" "$(program_name docs/specs/2026-12-08-dev-skills-rest-design.md)"
+  check_eq "program_name: plain file" "plan" "$(program_name notes/plan.md)"
+  check_eq "program_log_path: from the brief" "$progress" "$(cd "$work" && program_log_path "$brief")"
+  check_eq "program_log_path: beside the brief" "docs/specs/2026-01-01-other-progress.md" \
+    "$(printf '# Other\n' > "$work/docs/specs/2026-01-01-other-design.md" && cd "$work" && program_log_path docs/specs/2026-01-01-other-design.md)"
+  check_eq "program_phases" "1	debugging, and a test runner
+2	ship" "$(program_phases "$work/$brief")"
+  check_eq "program_phase_name" "ship" "$(program_phase_name "$work/$brief" 2)"
+  check_eq "program_last_phase" "2" "$(program_last_phase "$work/$brief")"
+  check_eq "program_last_done" "1" "$(program_last_done "$work/$progress")"
+  check_eq "program_last_done: no log" "0" "$(program_last_done "$work/none.md")"
+}
+
+runner_prompts() {
+  # shellcheck source=/dev/null
+  source "$scripts/program.sh"
+  local expected
+  expected="Run phase 2 (ship) of the program in $brief.
+
+Read .claude/project.md, then the brief's How to work section, then the whole progress log at $progress.
+Call the Skill tool with \`plan\` for phase 2. Then call the Skill tool with \`build\` with that plan.
+
+run-phases.sh started this session; it runs the retro after each merge itself.
+You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only for one of build's four stop conditions.
+
+End your final message with build's status line, alone on the last line."
+  check_eq "runner phase prompt matches run-phases.sh" "$expected" \
+    "$(program_phase_prompt runner "$brief" "$progress" 2 ship)"
+  expected="/dev-skills:retro 11 — the merged pull request of phase 1 (debugging, and a test runner) of the program in $brief. Progress log: $progress.
+
+run-phases.sh started this session; it runs the retro after each merge itself.
+You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only where the retro skill says to.
+
+End your final message with the retro's status line, alone on the last line."
+  check_eq "runner retro prompt matches run-phases.sh" "$expected" \
+    "$(program_retro_prompt runner "$brief" "$progress" 1 "debugging, and a test runner" 11)"
+}
+
+# plugin_copy <dir>: the plugin's manifest and build scripts copied to <dir>.
+plugin_copy() {
+  mkdir -p "$1/skills/build" &&
+    cp -R "$DEV_SKILLS_ROOT/.claude-plugin" "$1/" &&
+    cp -R "$scripts" "$1/skills/build/"
+}
+
+plugin_source() {
+  local plugin="$T_TMP/plugin" url="https://github.com/JoeyHartz/dev-skills" got
+  plugin_copy "$plugin"
+  got="$(source "$plugin/skills/build/scripts/program.sh" && program_plugin_source)"
+  check_eq "plugin source: no git, empty branch" "$url " "$got"
+  got="$(source "$plugin/skills/build/scripts/program.sh" &&
+    program_phase_prompt chain "$brief" "$progress" 2 ship)"
+  check_contains "plugin source: chain prompt clones without --branch" \
+    "git clone --depth 1 $url /tmp/dev-skills" "$got"
+
+  t_git_repo "$plugin" >/dev/null
+  git -C "$plugin" checkout -q -b feature-x
+  got="$(source "$plugin/skills/build/scripts/program.sh" && program_plugin_source)"
+  check_eq "plugin source: branch feature-x" "$url feature-x" "$got"
+  got="$(source "$plugin/skills/build/scripts/program.sh" &&
+    program_phase_prompt chain "$brief" "$progress" 2 ship)"
+  check_contains "plugin source: chain prompt clones the branch" \
+    "git clone --depth 1 --branch feature-x $url /tmp/dev-skills" "$got"
+  check_contains "plugin source: chain prompt names the repo" "Attach its repo ($url) for reading" "$got"
+
+  git -C "$plugin" checkout -q main
+  got="$(source "$plugin/skills/build/scripts/program.sh" && program_plugin_source)"
+  check_eq "plugin source: main, empty branch" "$url " "$got"
+}
+
+chain_prompts() {
+  # shellcheck source=/dev/null
+  source "$scripts/program.sh"
+  local phase retro
+  phase="$(program_phase_prompt chain "$brief" "$progress" 2 ship)"
+  retro="$(program_retro_prompt chain "$brief" "$progress" 1 "debugging, and a test runner" 11)"
+  check_eq "chain retro prompt: first line" \
+    "Run the retro skill for pull request #11, the merged pull request of phase 1 (debugging, and a test runner) of the program in $brief. Progress log: $progress." \
+    "$(printf '%s\n' "$retro" | head -1)"
+  check_contains "chain retro prompt: reads the retro skill's file" "skills/retro/SKILL.md" "$retro"
+  check_contains "chain retro prompt: names retro's step 7" "(retro's step 7)" "$retro"
+  check_eq "chain retro prompt: last line" "End your final message with the retro's status line, alone on the last line." \
+    "$(printf '%s\n' "$retro" | tail -1)"
+  check_contains "chain phase prompt: names build's step 5" "(build's step 5)" "$phase"
+  check_not_contains "chain phase prompt: no run-phases.sh" "run-phases.sh" "$phase"
+  check_not_contains "chain retro prompt: no run-phases.sh" "run-phases.sh" "$retro"
+  check_eq "chain phase prompt: line 3 is the marker" "Chain: on" "$(printf '%s\n' "$phase" | sed -n 3p)"
+}
+
+after_phase_with_pr
+after_phase_hash_and_spaces
+after_phase_pr_none
+after_phase_blocked
+after_phase_no_status
+after_retro_none
+after_retro_pr
+after_retro_of_last_phase
+after_retro_needs_owner
+after_retro_other_done
+phase_from_the_log
+at_time
+bad_arguments
+program_functions
+runner_prompts
+plugin_source
+chain_prompts
+t_done
