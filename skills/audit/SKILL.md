@@ -64,19 +64,19 @@ When two reviewers reached the same finding, merge them and note it: agreement i
 
 Rank the kept findings into three groups:
 
-- **Must fix:** correct, safe, or breaks at the assumed load.
+- **Must fix:** correct, safe, or breaks at the assumed load, when the consequence matters at that load.
 - **Should fix:** a risky path with no test that fails when it breaks, real slowness, a lean finding, a broken repo rule, feature map gaps, a baseline that rose.
-- **Nice to have:** small speed-ups and shorter forms.
+- **Nice to have:** small speed-ups, shorter forms, and a correct, safe or load finding whose consequence is negligible at the assumed load, as its own `If we skip it` says.
 
 Inside a group, order by the six priorities, then Confirmed before Plausible. Number across groups so the person can say "fix 2 and 5". Keep at most 20: cut from the bottom and count what you cut.
 
 Collect up to five `Done well` items from the reviewers' lists.
 
-Done when every finding is kept or dropped with a one-line reason, the kept ones are numbered in rank order with at most 20, and `Done well` has at most five items.
+Done when every finding is kept or dropped with a one-line reason in your working notes, the kept ones are numbered in rank order with at most 20, and `Done well` has at most five items.
 
 ## 6. Report
 
-Write in plain English for a reader who may not know this code. Copy every label exactly, in this order, and skip empty groups:
+The report starts at `What this repo does:`, with no heading above it; only the difference lines from the porcelain check below may come first. Dropped findings and their reasons stay out of it: they are the validator's working notes. Write in plain English for a reader who may not know this code. Copy every label exactly, in this order, and skip empty groups:
 
 ````
 What this repo does: <two or three sentences>. Load assumed: <one person running a script | a small team | many users at once, and why>.
