@@ -14,7 +14,7 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 - Never edit `.claude/project.md`. Print each config line under `For the owner:`, written in full; setup-project writes it.
 - Never copy a token value (a colour, size, spacing, radius, shadow, font or duration) into the design file. Name the tokens file and how its tokens are named instead.
 - Never write a principle, rule or decision the owner didn't give. Put its question, with a recommended answer, under `For the owner:`.
-- Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job.
+- Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job, which arrives in phase 5 of the design program; until then the line asks the owner to measure it with a tool.
 - No project fact in the skill. It goes in the project's design file.
 
 ## 1. Pick the job
@@ -78,7 +78,7 @@ Done when the design file is written or updated in the template's shape, with ev
 - `- Accessibility target: <value>`: the owner's, else the stated target step 2 recommends, else `WCAG 2.2 AA`. Print it whatever the answer, when the config lacks it or has another value.
 - `- Accessibility check: <command, or none>`: the command found, or `none`.
 
-**No voice file.** Whatever the job, when no voice file was found, put this line under `For the owner:`, copied exactly:
+**No voice file.** Whatever the job, when neither the config's `Voice and tone` path nor `docs/voice.md` holds a file (check both, even on the Not yet path), put this line under `For the owner:`, copied exactly:
 
 `No voice file names the audiences yet. Run the voice skill's Set up so both files use the same names.`
 
@@ -93,7 +93,7 @@ Design:
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
-Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. With no file read or written, `Design system:` reads what step 2's facts show; on the Not yet path, which gathers none, it reads `none (not looked up)`.
+Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. With no file read or written, `Design system:` reads what step 2's facts show; on the Not yet path, which gathers none, it reads `none (not looked up)`, copied exactly.
 
 Commit when you were started alone, the current branch is the one step 1 noted, and it isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the design file: stage it with `git add -- <path>`, write the message to a file outside the repo, and run `git commit -F <message file> -- <path>`, so nothing else staged rides along. The message, copied exactly: `docs: design file`.
 
