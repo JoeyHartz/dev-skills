@@ -21,11 +21,11 @@ Keep one notes file for the whole run, in a scratch or temp folder outside the r
 
 Name the failure you expect in one line: what agents do wrong today, and the target, what they should do instead. It is a guess until the control run shows it, so it goes on the notes file's `Guess:` line, not in the record.
 
-Read [references/rules.md](references/rules.md), its Placement group, and decide where the fix goes: a new skill, a change to one of the repo's own skills or its references, or a fact in the project's config. A config fact is not a skill change: tell the person the fact belongs in `.claude/project.md` and that `/dev-skills:setup-project` updates it, print this line, filled in, and stop:
+Read [references/rules.md](references/rules.md), its Placement group, and decide where the fix goes: a new skill, a change to one of the repo's own skills or its references, or a fact in the project's config. A config fact is not a skill change: print this line, copied exactly with its slots filled in, and stop:
 
 `No skill change: <the fact> belongs in .claude/project.md; run /dev-skills:setup-project.`
 
-When an installed skill outside the repo (another plugin's) already covers the target, print this line, filled in, and stop:
+When an installed skill outside the repo (another plugin's) already covers the target, print this line, copied exactly with its slots filled in, and stop:
 
 `No skill change: <skill name> already covers <the target>.`
 
@@ -68,14 +68,7 @@ Done when the notes file holds the `- Form:` line, naming one of the four forms 
 
 ## 4. Write it
 
-Write only what the control run showed is missing. Follow rules.md's Description, Body and Size groups as you write; in short:
-
-- The description says when to use the skill and never summarizes the steps.
-- Steps are numbered `## <n>. <name>`, each ending on a `Done when` that something the session leaves behind can show.
-- Hard limits sit in one section, each paired with what to do instead.
-- Another skill is called by name: "Call the Skill tool with `<name>`".
-- Report labels and fixed strings are written out in full, and the step says to copy them exactly.
-- Detail only some runs need goes in `references/`, behind a pointer that says when to read it.
+Write only what the control run showed is missing. Follow rules.md's Description, Body and Size groups as you write.
 
 Save fixtures (practice-repo builders, prompts) where the config says scenario fixtures live. With no such place, the task goes on the `- Control run:` line and the pressures on the `- Pressure run:` line.
 

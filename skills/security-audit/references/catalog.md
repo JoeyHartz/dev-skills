@@ -146,4 +146,4 @@ Severity and confidence are separate: a Low can be 5/5 and a Critical 3/5. When 
 - **2/5:** plausible from reading, not traced to a caller.
 - **1/5:** a guess for the author to check.
 
-Drop anything below 3/5. The number is only worth printing when it is honest.
+Drop anything below 3/5.

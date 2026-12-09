@@ -52,7 +52,7 @@ If nothing reproduces it, keep the CI evidence and name what you tried. Do not g
 
 ### 5. Decide the outcome
 
-Fixing is one of three valid endings:
+Pick one of three endings:
 
 - **Fix the root cause.**
 - **Move it to a cheaper layer:** a flake that comes from the level the test runs at (a browser test for pure logic) is fixed by testing the logic lower down and keeping one wiring check.

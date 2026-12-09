@@ -13,14 +13,14 @@ Read `.claude/project.md` first. It names the glossary, decision records, voice 
 
 Read the glossary, the decision records the idea touches, the locked decisions and tried-already log the config names, any earlier brief or progress log for the same program, and the code the idea would change. Dispatch an Explore subagent for a wide search; ask it for conclusions with file paths, not file dumps.
 
-Write down three lists in your working notes:
+Write down four lists in your working notes:
 
 - **Known:** facts the code and docs settle, each with where it came from.
 - **Frontier:** questions only the owner can answer: goals, priorities, trade-offs, wording people will read, what's out of scope.
 - **Conflicts:** places where the idea contradicts the glossary, a decision record or the code as built.
 - **Found along the way:** bugs or gaps in the code near the idea that the owner didn't mention. Each becomes a question: fix it in this program, or leave it?
 
-Done when every question you were about to ask has been checked against the code and docs, and only owner decisions remain on the frontier.
+Done when the working notes hold the four lists, each Known item with where it came from, and the Frontier holds only owner decisions.
 
 ## 2. Grill the frontier
 

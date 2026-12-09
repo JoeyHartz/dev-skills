@@ -1,6 +1,6 @@
 # Rules
 
-Read this at step 1 to place the change, and at step 5 to check the skill against every rule here.
+Read this at step 1 to place the change, at step 4 as you write, and at step 5 to check the skill against every rule here.
 
 Each line says what must be true of a new or changed skill. A rule tagged `[check]` is one a hygiene check can enforce. The hygiene check is the command in the config's Checks section, Static row. When that check doesn't cover a `[check]` rule, or the project has none, run the by-hand command beside the rule. Read every untagged rule against the skill yourself.
 

@@ -5,7 +5,7 @@ description: Use when something is broken, failing, throwing, wrong or slow; whe
 
 # Debugging
 
-A bug is found by a command that shows it, not by reading code. Build that command first; every later step runs it. Reading code to form a theory before the command exists is guessing, and guessed fixes pile up. This skill applies to any language and codebase; the project's commands come from the Checks section of `.claude/project.md`.
+A bug is found by a command that shows it, not by reading code. Build that command first; every later step runs it. Reading code to form a theory before the command exists is guessing, and guessed fixes pile up. The project's commands come from the Checks section of `.claude/project.md`.
 
 ## 1. Read the symptom
 
@@ -37,7 +37,7 @@ Then tighten it. Make it run in seconds. Make it deterministic: pin the clock, s
 
 **Sometimes fails.** Raise the rate until it fails often enough to debug: loop it many times, run copies in parallel, add load. When a test passes and fails on the same code, follow [flaky-and-slow.md](../testing/references/flaky-and-slow.md).
 
-**Hard limit:** no change to production code until one command reproduces the symptom and has been run in this session with its output read. Build that command first. When no command can be built, stop and say what was tried and what is needed: access to an environment that shows it, a captured artifact (a log, a recording, a request dump), or permission to add temporary logging where it happens. Inside a build there is no person to ask: report BLOCKED with what was tried and what is needed, including when only a person could run the reproduction.
+Build the command first; see Hard limits.
 
 Redact secrets in every command, output and artifact you show: write `<REDACTED>` in their place, and read credentials from the environment rather than typing them into the command.
 
@@ -109,6 +109,6 @@ Evidence: <the reproducing command, and its result before and after the fix>
 
 ## Hard limits
 
-- **No fix before the reproducing command.** Build the command first (step 2); when none can be built, say what was tried and what is needed.
-- **No editing, skipping or re-running a test, snapshot or check to make it pass.** Fix the code, or report the bug with the failing test as evidence. A test or snapshot changes only when the intended behavior changed. A CI re-run is allowed only for a failure classified as infrastructure, and the report says so.
+- **No fix before the reproducing command.** No change to production code until one command reproduces the symptom and has been run in this session with its output read. Build that command first (step 2). When no command can be built, stop and say what was tried and what is needed: access to an environment that shows it, a captured artifact (a log, a recording, a request dump), or permission to add temporary logging where it happens. Inside a build there is no person to ask: report BLOCKED with what was tried and what is needed, including when only a person could run the reproduction.
+- **No editing, skipping or re-running a test, snapshot or check to make it pass.** Fix the code, or report the bug with the failing test as evidence. A test or snapshot changes only when the intended behavior changed. A CI re-run is allowed only for an infrastructure failure that ci-failures.md's base rate shows is transient, and the report says so.
 - **After three failed fixes, stop and question the design.** Write what each attempt showed and take it to the owner (step 6).

@@ -10,6 +10,8 @@ A retro improves the environment future sessions work in, not the code that merg
 
 The argument is an optional pull request number, then optional free text. The free text names moments the person wants looked at; read it as one more source.
 
+Copy every `STATUS:` line exactly, filling in the angle brackets.
+
 Routes below are GitHub's REST API via `gh api`; on other hosts, use theirs.
 
 ## 1. Pin the merge
@@ -90,7 +92,7 @@ Done when a BLOCKED line ends the message, or you are on a fresh `retro/pr-<n>` 
 1. For each check, call the Skill tool with `testing`. The check's test fails on the moment's input before the check exists, and passes after. When the new check also fails on code beyond the moment, fix that code when the fix is small; otherwise leave the check out and add it to the owner list with its lesson line.
 2. For each review standard: when the config says `Review standards: none`, create `docs/review-standards.md` with the shape the reference gives, and set the field to that path in `.claude/project.md`. When the config has no `Review standards` line, add it in Domain and docs, right after `Decision records`. A config edit that can't be made (refused or failing) goes to the owner list; the reference gives the line for this field, and the standards file ships anyway.
 3. Make the skill steps, house rule lines and pointers the same way: the smallest edit that carries the lesson.
-4. Rung 4 lines come last, after every pointer. Add one to AGENTS.md or CLAUDE.md only when that file still ends no larger than its "before" size from step 5. A rung 4 line that no longer fits goes to the review standards file instead.
+4. Rung 4 lines come last, after every pointer. Add one to AGENTS.md or CLAUDE.md, or to the house rules file when this repo holds it. AGENTS.md and CLAUDE.md take it only when that file still ends no larger than its "before" size from step 5. A rung 4 line that no longer fits goes to the review standards file instead.
 5. Commit each lesson's change on its own, with a message that names the lesson.
 6. Call the Skill tool with `verify`. For each failing check, run it on the default branch too, in this same tree: with every change committed and `git status --porcelain` empty, `git switch --detach origin/<default>`, run the check, then switch back to the branch from step 5.
    - It fails there too: it isn't retro's to fix. Print the committed lesson lines, the owner list, the "For dev-skills" list and any Outside comments, then stop: `STATUS: BLOCKED retro of pull request #<n>: <check> fails on <default> too`.

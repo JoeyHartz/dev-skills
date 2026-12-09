@@ -38,7 +38,7 @@ Take the named findings in report order. For each:
 6. **Fix** with the smallest change the finding names.
 7. **Run the cheapest check that proves it**, from the config's Checks:
    - A correct or load finding: the new test, then the layer that covers the changed files.
-   - A `tested` finding: the new test is the fix; write it with the Skill tool `testing`. It must pass, and it must fail when the logic it guards is broken on purpose; then restore that logic.
+   - A `tested` finding: the new test is the fix; call the Skill tool with `testing` to write it. It must pass, and it must fail when the logic it guards is broken on purpose; then restore that logic.
    - A lean, `fast`, feature map gap or baseline rise finding: the existing checks pass, and the inventory command or the finding's evidence command shows the gap gone.
 8. **Commit** by path: `git add -- <path>` for each new file, then write the message `fix: <the finding's title> (audit finding <n>)` to a file outside the repo and run `git commit -F <message file> -- <paths>`: a title can hold backticks or `$( )`, which run inside `-m "..."`. One commit per finding.
 9. Set it to `fixed <sha7>` and print the table.

@@ -52,7 +52,7 @@ Then reply with only:
 
 STATUS: <DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED>
 Commits: <first sha>..<last sha>
-Tests: <one line, for example "checks.php 418 passed, 0 failed">
+Tests: <one line, for example "418 passed, 0 failed">
 Concerns: <one line each, or none>
 ```
 

@@ -106,6 +106,7 @@ Domain docs:
 - Locked decisions: <added, or proposed and waiting for the owner>
 - Shortcuts: <count> markers; incomplete: <path:line, or none>
 - Tried already: <entries added>
+- Not committed: <paths that had uncommitted changes before the run, or none>
 - For the owner: <questions, or none>
 ```
 
@@ -113,6 +114,6 @@ Domain docs:
 
 When the skill was started alone and the current branch isn't the default branch, commit only the files this run changed, with the message `docs: update domain docs`. With no changes, skip the commit. Otherwise leave the commit to the caller, or to the owner when you are on the default branch, and name the changed files.
 
-A file that had uncommitted changes before the run still gets this run's edits, but no commit includes it: not this skill's, and not the caller's. Name it under `For the owner:`. When you hand the files back, list those files apart from the rest, under "Not committed: had uncommitted changes before the run", so the caller leaves them out too.
+A file that had uncommitted changes before the run still gets this run's edits, but no commit includes it: not this skill's, and not the caller's. Name it under `For the owner:`. When you hand the files back, list those files on the report's `Not committed:` line, apart from the rest, so the caller leaves them out too.
 
 Done when the report is printed, and the files are committed or handed back with their paths.

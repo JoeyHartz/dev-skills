@@ -44,7 +44,7 @@ Follow [references/versioning.md](references/versioning.md). It picks the level 
 
 When a version isn't `major.minor.patch`, or the base released after the branch forked, change nothing: open the pull request (a draft when the caller stopped early) with the reason in the Version section, fill the caller's lines, then stop with the line versioning.md gives.
 
-Done when the bump is committed as `chore: release <version>`, or the `Version:` line says why nothing changed; and the config's static checks pass on the new head.
+Done when the bump is committed as `chore: release <version>`, or the `Version:` line says why nothing changed; and the config's static checks pass on the new head (with no Static row, this part is met).
 
 ## 3. Write the description
 

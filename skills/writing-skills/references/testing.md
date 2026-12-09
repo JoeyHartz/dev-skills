@@ -50,8 +50,6 @@ Micro-test the wording when the form is a prohibition, or when the pressure run 
 3. Read every flagged line by hand. A quoted example or an echo of the template looks like a hit and isn't.
 4. Treat variance as a signal. Wording that works makes the runs converge on one shape. Runs that each read it differently mean the form is wrong; change the form before adding words.
 
-When the control shows no failure in its runs, stop: there is nothing to fix.
-
 ## How to run them
 
 Use a fresh agent for every run: a subagent by default, given the task and, for the pressure run, the path of the new SKILL.md to read first. When the config's Checks section has a Scenario row, run its command instead.

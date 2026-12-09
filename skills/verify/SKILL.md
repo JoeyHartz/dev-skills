@@ -23,7 +23,7 @@ Write down each claim you are about to make: "the tests pass", "the bug is fixed
 | Requirements met | Each requirement in the plan or spec, checked one by one | Tests passing |
 | Docs current | The config's `Docs check` passes, or its coverage report shows no stale, orphan or missing entry for the units the change touched (when the config lists living docs) | The prose was edited |
 
-Done when every claim has a named piece of evidence.
+Done when each claim is written down with the evidence that will prove it.
 
 ## 2. Choose the checks
 
@@ -48,13 +48,13 @@ Done when every command has either run with its output read, or is listed as not
 
 ## 4. Report
 
-State results as observed facts with numbers:
+State results as observed facts with numbers. Copy the labels `Verified:`, `Stopped at:` and `Not run:` exactly; write `Not run: none` when everything ran.
 
 ```
 Verified:
-- php dev/checks.php: 412 checks, 0 failures
-- Feature specs (Events, Expo) + smoke: 61 passed, 0 failed, 0 skipped
-Stopped at: feature layer. The diff touches only Events and Expo paths, so the full suite is left for CI and release.
+- <command>: <n> checks, 0 failures
+- Feature specs (<features>) + smoke: <n> passed, 0 failed, 0 skipped
+Stopped at: feature layer. The diff touches only <features> paths, so the full suite is left for CI and release.
 Not run: none
 ```
 

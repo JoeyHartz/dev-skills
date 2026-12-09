@@ -7,7 +7,7 @@ description: Use when asked for a security audit, security review, threat model 
 
 An audit starts with a threat model: what is worth taking, who could take it, and through which door. Only then does it read the code for each threat. It reports only exploitable findings, each with a traced data flow, an exploit request and a test that fails on the current code. Two real findings beat twelve maybes, so anything the audit can't prove is dropped, not reported as a maybe.
 
-The audit reads, tests and reports. It fixes nothing until the owner or the calling skill asks, and it posts nothing to GitHub: the report goes in the session.
+The audit reads, tests and reports. It fixes nothing until the owner or the calling skill asks, and it posts nothing to the code host: the report goes in the session.
 
 **Hard limit:** run exploits and probes only against a local or test instance, never a live site, even when its address is known. With no such instance, trace the probe through the code instead and note under `Not checked:` that it wasn't run.
 
@@ -125,10 +125,10 @@ For the review standards:
 Not checked: <what mattered and couldn't be checked, and why>
 ````
 
-- Severity is `Critical`, `High`, `Medium` or `Low`. Confidence is printed only at 3/5 or higher.
+- Severity is `Critical`, `High`, `Medium` or `Low`.
 - With no findings, the summary line is `No exploitable findings.` and no finding blocks follow.
 - Order findings by severity, highest first, and break ties by confidence.
-- Add a `For the review standards:` line, in the shape of the config's review standards file, for each class of finding that could recur. Omit the heading when there are none.
+- Add a `For the review standards:` line, in the shape `<what must be true>. Trigger: <what shows a change is in scope>.`, for each class of finding that could recur. Omit the heading when there are none.
 - `Not checked:` is always present; write `nothing` when nothing. It holds what mattered and couldn't be checked, never maybes. An unproven concern is dropped.
 
 Done when the report starts at `Target:`, has every part in this order with its labels exactly as shown, each threat appears once under Assessment, each finding has its test path or its `Test: none` reason, and `Reproducers:` gives the exact stash message, or `none`.

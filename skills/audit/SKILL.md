@@ -12,7 +12,7 @@ The audit reads and reports. It fixes only the findings the person names afterwa
 
 The arguments are an optional area, then an optional `fix <numbers>`: `/dev-skills:audit [<area>] [fix <numbers>]`. The area is a feature from the config's map, a path, or words ("the export"); with none, the target is the whole repo. `fix <numbers>` refers to a report already in this session.
 
-**Hard limit:** the audit changes no tracked file and makes no commit outside the fix loop. Experiments (a quick script, a sample input) go in a scratch folder outside the repo instead. Each reviewer may run its area's existing tests and checks, and only those. A failure that comes from a shared resource (a port, a database, a lock, a file another run writes) is not evidence until it is rerun alone. Outside the fix loop, no living docs command runs (index, coverage, stamp, docs check).
+**Hard limit:** the audit changes no tracked file and makes no commit outside the fix loop. Experiments (a quick script, a sample input) go in a scratch folder outside the repo instead. Each reviewer may run its area's existing tests and checks, and only those. A failure that comes from a shared resource (a port, a database, a lock, a file another run writes) is not evidence until it is rerun alone. Outside the fix loop, no living docs command runs (index, coverage, stamp, docs check); name docs drift under `Not checked:` instead. The audit restores no file it finds changed; it names the change at the top of the report and the person decides.
 
 ## 1. Pin the target and the load
 
@@ -122,7 +122,7 @@ For the owner: <proposals: baselines to add or lower, map rows to add, a CI ratc
 
 With no kept findings, print the healthy form: the `What this repo does:` line, the `Target:` line, then `Healthy. Nothing to fix.` and one line `Checked: <what was read and run>.`, then the Feature map, Shortcut debt, Baselines and Invariants lines, `Not checked:` and `For the owner:`.
 
-Run `git status --porcelain` again and compare it with step 1's. Name each difference at the top of the report: `changed by the audit: <path>, by <command>` when a command the audit ran touched that path (a check that rewrites files, a test that updates a snapshot), or `changed outside the audit: <path>`. Never restore it yourself; the person decides.
+Run `git status --porcelain` again and compare it with step 1's. Name each difference at the top of the report: `changed by the audit: <path>, by <command>` when a command the audit ran touched that path (a check that rewrites files, a test that updates a snapshot), or `changed outside the audit: <path>`. Leave the file as it is (see the hard limit).
 
 End with the offer to save the report to `docs/audit-<YYYY-MM-DD>.md` or a path they name. When findings are kept, also offer to fix them: "Say which findings to fix, for example 'fix 1 and 3'." The healthy form makes no fix offer. Write the saved report only when asked, and leave it uncommitted; the fix loop commits it first.
 

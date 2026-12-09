@@ -36,15 +36,15 @@ Done when no task needs a name, shape or string the plan doesn't give.
 
 ## 3. Cut the tasks
 
-One task is one reviewable change that leaves the suite passing: a data change, a route, a screen, an email. Order them so each builds on the ones before. Prefer a vertical slice (data, logic and screen for one behavior) over a layer at a time, unless a shared foundation must come first.
+One task is one reviewable change that leaves the suite passing: a data change, a route, a screen, an email. Order them so each builds on the ones before. Cut each task as a vertical slice (data, logic and screen for one behavior). When several tasks need the same new data model or helper, that foundation is its own first task.
 
 Each task gets the fields in [plan-template.md](references/plan-template.md): Model, Files, Interfaces (Consumes, Produces), and steps that start with a failing check, run it, implement, run the checks, update the docs for exactly what changed, and commit.
 
-**Parallel groups.** Mark tasks that can run at the same time as a group only when all three hold: the interfaces between them are fixed in this plan, their file lists don't overlap, and neither consumes what the other produces. Group members run in separate git worktrees and merge in plan order. When in doubt, leave tasks sequential.
+**Parallel groups.** Mark tasks that can run at the same time as a group only when all three hold: the interfaces between them are fixed in this plan, their file lists don't overlap, and neither consumes what the other produces. Group members run in separate git worktrees and merge in plan order.
 
 **Model tier** per task, from the config's tiers: the strongest for data models, security, tricky rules and anything the brief calls design judgment; mid-tier for mechanical changes that follow a pattern already in the code.
 
-When the project has living docs, the last task is the docs close-out: it calls the Skill tool with `living-docs`, re-running it at most the config's fix rounds until its report shows `Docs check: pass` or `not run` with the reason, and every remaining problem under `Left as is:` or `For the owner:`; then it runs the full suite.
+When the project has living docs, the last task is the docs close-out: it calls the Skill tool with `living-docs`, re-running it at most the config's fix rounds, committing the files each run hands back before the next, until its report shows `Docs check: pass` or `not run` with the reason, and every remaining problem under `Left as is:` or `For the owner:`; then it runs the full suite.
 
 Done when every point of this phase in the brief maps to a task, and every task's Files and Interfaces are filled.
 

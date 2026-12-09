@@ -2,9 +2,7 @@
 
 Read this when the target adds a new kind of stored data. A new kind of data reaches more places than the change shows: exports, erasure, and every channel that sends data out. This checklist follows it to each one.
 
-## When to run it
-
-The new-data-type checklist runs when the target adds a kind of stored data (a table, a field holding personal data, a content type, an uploaded file kind).
+## The new data
 
 Name the new data, who owns it (the person it is about, or the account that created it), and every place the code writes it. Done when each write site is listed with its file and line.
 
