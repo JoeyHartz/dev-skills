@@ -45,6 +45,9 @@ routes() {
   matches "Can you do a security audit of the export" "a security audit" security-audit
   matches "There's a security hole in the broken login" "a security audit" security-audit
   matches "Threat model the new webhook" "a security audit" security-audit
+  # The audit row sits first, so a release or bug word later in the prompt doesn't win.
+  matches "Do a security audit of the release workflow" "a security audit" security-audit
+  matches "Run a threat model before we ship it" "a security audit" security-audit
 }
 
 no_match() {
