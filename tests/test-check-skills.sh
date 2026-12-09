@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests scripts/check_skills.py on a copy of the plugin's layout: a clean tree passes; a skill
-# command that puts a filled-in placeholder inside a double-quoted -m "..." fails; every numbered
+# command that puts a filled-in placeholder inside a double-quoted -m "..." fails, as does a git
+# command with a branch placeholder in double quotes; every numbered
 # step needs a 'Done when' outside fenced blocks; and descriptions take the form the skill's kind needs.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh" || exit 1
 
@@ -25,6 +26,7 @@ clean_tree_passes() {
   printf 'Run `git commit -F <message file> -- <paths>`.\n' >> "$R/skills/demo/SKILL.md"
   printf "Run \`git commit -m 'docs: report <YYYY-MM-DD>' -- <path>\`.\n" > "$R/skills/demo/references/steps.md"
   printf 'Run `git commit -m "docs: fixed text" -- <path>`.\n' >> "$R/skills/demo/references/steps.md"
+  printf "Read \`git show '<branch>:<path>'\` in \`\"<path>\"\`.\n" >> "$R/skills/demo/references/steps.md"
   run_check
   check_eq "clean tree: exit 0" "0" "$code"
   check_contains "clean tree: 0 problems" "0 problem(s)" "$out"
@@ -39,6 +41,18 @@ placeholder_in_double_quotes_fails() {
   check_contains "names the reference file" "skills/demo/references/fix.md:1: " "$out"
   check_contains "names SKILL.md and the long option" "skills/demo/SKILL.md:" "$out"
   check_contains "says what to do instead" "-F <message file>" "$out"
+  check_contains "counts both" "2 problem(s)" "$out"
+}
+
+branch_in_double_quotes_fails() {
+  tree branch
+  printf 'Serve it: `git worktree add --detach "<scratch>/tree" "<branch>"`.\n' > "$R/skills/demo/references/look.md"
+  printf 'Read `git show "<prototype branch>:<path>"`.\n' >> "$R/skills/demo/SKILL.md"
+  run_check
+  check_eq "branch placeholder in double quotes: exit 1" "1" "$code"
+  check_contains "names the reference line" "skills/demo/references/look.md:1: branch placeholder" "$out"
+  check_contains "names SKILL.md" "skills/demo/SKILL.md:" "$out"
+  check_contains "says to single-quote it" "write '<branch>' in single quotes" "$out"
   check_contains "counts both" "2 problem(s)" "$out"
 }
 
@@ -139,6 +153,7 @@ description_form() {
 
 clean_tree_passes
 placeholder_in_double_quotes_fails
+branch_in_double_quotes_fails
 step_without_done_when_fails
 fenced_heading_is_not_a_step
 done_when_only_in_fence_fails
