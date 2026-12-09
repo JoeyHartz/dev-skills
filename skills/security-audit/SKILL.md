@@ -85,7 +85,7 @@ Done when every finding has a test that was run in this session and failed for i
 
 ## 6. Report
 
-Write the report in the session, in plain sentences, in this order:
+Write the report in the session, starting at the `Target:` line, in this order. Copy every label and line shape exactly as shown, even when your usual style differs: `- Assets:`, `- T2: handled — …`, `### F1 — …`, one Severity line joined by `·`, one Data flow line joined by `→`. Plain sentences go only inside the slots, so a reader or another skill can find each part.
 
 ````
 Target: <what was audited, and how the target was read when it was ambiguous>
@@ -126,7 +126,7 @@ Not checked: <what mattered and couldn't be checked, and why>
 - Add a `For the review standards:` line, in the shape of the config's review standards file, for each class of finding that could recur. Omit the heading when there are none.
 - `Not checked:` is always present; write `nothing` when nothing.
 
-Done when the report has every part in this order, each threat appears once under Assessment, and each finding has its test path and the exact stash message, or its `Test: none` reason.
+Done when the report starts at `Target:`, has every part in this order with its labels exactly as shown, each threat appears once under Assessment, and each finding has its test path and the exact stash message, or its `Test: none` reason.
 
 ## 7. Fix, when asked
 
