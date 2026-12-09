@@ -6,19 +6,13 @@ A logic prototype is one self-contained page that drives a pure state module. An
 
 ## The question
 
-Open the page with a visible intro: a title, then the header line as plain text:
-
-```
-Prototype: <question>. Variants: A <name>, B <name>[, ...]. Switch: <the switch>. Throwaway: lives only on prototype/<slug>.
-```
-
-With one model, the variants line names it (`A <model name>`) and the switch is `none`. When the question compares two models, give each a key and switch with a selector on the page; the selector is the switch. Under the header line, one or two plain sentences on what to try and what to watch for.
+Open the page with a visible intro: a title, then the header line from the skill's step 3 as plain text. Under it, one or two plain sentences on what to try and what to watch for.
 
 Done when the page opens with the title and the header line, readable without opening the source.
 
 ## The pure module
 
-Put the logic that answers the question in one module, in its own block of the page, written so it could be lifted out into the real code later. Pick the shape the question needs, not the one easiest to wire up:
+Put the logic that answers the question in one module, in its own block of the page. Give it the shape and names the real module would have, so the rewrite can follow it. Pick the shape the question needs, not the one easiest to wire up:
 
 - A reducer, `(state, action) -> state`, when actions are separate events on one state value.
 - A state machine, with named states and transitions, when "which actions are allowed now" is part of the question.
@@ -43,9 +37,7 @@ From top to bottom:
    - a tricky edge case, the one hard to reason about on paper;
    - an action that should be refused.
 
-Every label uses the domain's words: "Cancel order", not `dispatch(CANCEL)`. State lives in memory; when storage is the question, use a scratch store named `PROTOTYPE, wipe me`.
-
-Skip tests: a prototype that needs tests is no longer a prototype, and the rewrite gets them.
+Every label uses the domain's words: "Cancel order", not `dispatch(CANCEL)`. Where state lives follows the skill's no-real-writes limit.
 
 Done when the file opens by double-click, every action re-draws the state panel with the change marked, and each walkthrough tab resets and steps through its buttons.
 
@@ -59,4 +51,10 @@ Done when the state panel and the buttons are the first things the eye lands on.
 
 Open the file yourself, run each walkthrough to the end, and press a few free-play buttons out of order. Fix what breaks. The skill's step 4 hands the file over.
 
-Done when every walkthrough runs to its last step and the refused action shows as refused.
+Done when every walkthrough runs to its last step, the refused action shows as refused, and you have the one file that opens it.
+
+## The hand-over
+
+The skill's step 4 sends this, word for word, and its "Done when" covers this section:
+
+`The prototype is ready. Open <file> in a browser. Try the walkthrough tabs, then press the actions in any order. Does the model hold up? Say what surprised you.`

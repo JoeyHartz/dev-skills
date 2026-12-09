@@ -14,13 +14,7 @@ Done when you can name the host page, or the new route and why no existing page 
 
 ## The header line
 
-Put this at the top of the prototype's main file, as a comment:
-
-```
-Prototype: <question>. Variants: A <name>, B <name>[, ...]. Switch: <the switch>. Throwaway: lives only on prototype/<slug>.
-```
-
-For a web page the switch is the `variant` URL query parameter (`?variant=B`). For anything else, use the closest thing the project already has, a flag or an environment variable, and name it here. With a new route, add the reason after the switch.
+Write the header line in the skill's step 3 at the top of the prototype's main file, as a comment. With a new route, its reason goes where step 3 says.
 
 Done when the header line is at the top of the main file with every variant and the switch filled in.
 
@@ -40,6 +34,8 @@ Done when each variant has its key, name and file, and no two share a layout.
 
 ## The switch
 
+For a web page the switch is the `variant` URL query parameter (`?variant=B`). For anything else, use the closest thing the project already has, a flag or an environment variable, and name it in the header line.
+
 Keep the page's data loading, parameters and access checks above the switch, as they are. Only the part that renders changes per variant. Read the switch in one place, and again when it changes: a missing or unknown key shows `A`.
 
 On a web page, the switch reads the `variant` query parameter, and changing variant replaces it through the project's own router, or a reload with the new query parameter, so a variant survives a reload and can be shared as a link.
@@ -55,22 +51,34 @@ Add a small bar, fixed at the bottom centre of the screen, in one shared file na
 - The left and right arrow keys also switch, except while focus is in a text input, a text area or an editable area.
 - It looks unlike the page (high contrast, a shadow) so no one judges it as part of a design.
 
-The bar never shows in a production build. Gate it on the project's own dev-only check; when the project has none, show it only when the switch is present.
+Gate the bar as the skill's hard limit on production builds says.
 
 The bar is for web pages. A prototype that is not a web page is switched by its flag or environment variable alone, so the hand-over names only that.
 
 Done when the arrows and keys cycle through every variant and wrap, and the bar is hidden in a production build.
 
-## No real writes
+## Stubbed writes
 
-A variant reads real data and writes nothing real. Point every save, delete or send at a stub that keeps the change in memory. When storage itself is the question, use a scratch store named `PROTOTYPE, wipe me`.
+The skill's no-real-writes limit holds here. A variant reads the page's real data; in the page, replace each save, delete or send call with a stub that changes only the page's in-memory copy, so the variant still reacts as if it had saved.
 
-Skip tests and polish: handle only the errors that stop the page from rendering. The rewrite gets the tests.
+Skip polish: handle only the errors that stop the page from rendering.
 
 Done when no variant can change real data.
 
 ## Before the hand-over
 
-Start the page with the project's usual command and open each variant once. Note the URL or command the owner will use; for a web page, the URL carries `?variant=A`, so the bar shows even when the project has no dev-only check. The skill's step 4 hands it over.
+Start it with the project's usual command and open each variant once. For a web page, note the start command and the URL the owner will use; the URL carries `?variant=A`, so the bar shows even when the project has no dev-only check. For anything else, note the one command that runs it.
 
-Done when every variant renders on the host page and you have the one command or URL that opens it.
+Done when every variant renders in the host page and you have, for a web page, its start command and its URL with `?variant=A`, or otherwise the one command that runs it.
+
+## The hand-over
+
+The skill's step 4 sends the one that fits, word for word, and its "Done when" covers this section:
+
+- A web page, where the switch is `?variant=<key>`:
+
+  `The prototype is ready. Start it with <command>, then open <URL>. Switch variants with <the switch> or the arrows on the bar at the bottom. Which one wins? You can also take parts from several, for example "B's layout with A's header".`
+
+- Not a web page, so there is no bar:
+
+  `The prototype is ready. Run <command>. Switch variants with <the switch>. Which one wins? You can also take parts from several, for example "B's layout with A's header".`
