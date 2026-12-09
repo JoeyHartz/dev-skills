@@ -28,7 +28,7 @@
 - Glossary: none; AGENTS.md and the skills' own words. The design doc (README.md links it) explains the terms.
 - Voice and tone: AGENTS.md, "Writing a skill"
 - Decision records: none
-- Review standards: none
+- Review standards: docs/review-standards.md
 - Developer reference: README.md, AGENTS.md
 - Living docs: none
 - Prose that no check covers, to sweep after a change: README.md, AGENTS.md, CHANGELOG.md, CREDITS.md, skills/setup-project/references/project-template.md
