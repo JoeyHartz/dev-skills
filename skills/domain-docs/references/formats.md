@@ -1,6 +1,6 @@
 # Domain doc formats
 
-Read this before you write to a domain doc. It gives the default format for each kind, and when to add or change an entry. The examples use a made-up tool library, where members borrow tools.
+Read this before you write to a domain doc. It gives the default format for each kind, and when to add or change an entry. Examples use a made-up tool library.
 
 ## Which format wins
 
@@ -25,6 +25,7 @@ One meaning per term:
 - Already defined with the same meaning: no change.
 - Already defined with a different meaning: stop and ask which wins, or split it into two terms.
 - A synonym of an existing term: use the existing term and add the synonym to its `_Avoid_`.
+- A rename: the new word becomes the term; move the old word to its `_Avoid_`, and update definitions that bold the old term.
 
 ```
 **Loan**:
