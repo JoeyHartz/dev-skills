@@ -273,7 +273,7 @@ plugin_source() {
   got="$(source "$plugin/skills/build/scripts/program.sh" &&
     program_phase_prompt chain "$brief" "$progress" 2 ship)"
   check_contains "plugin source: chain prompt clones the branch, else the default branch" \
-    "\`git clone --depth 1 --branch feature-x $url /tmp/dev-skills || git clone --depth 1 $url /tmp/dev-skills\`" "$got"
+    "\`git clone --depth 1 $url --branch feature-x /tmp/dev-skills || git clone --depth 1 $url /tmp/dev-skills\`" "$got"
   check_contains "plugin source: chain prompt names the repo" "attach its repo ($url) for reading" "$got"
 
   # git allows & ; $ in branch names; the clone line is run by a shell, so it's quoted.
@@ -281,11 +281,11 @@ plugin_source() {
   got="$(source "$plugin/skills/build/scripts/program.sh" &&
     program_phase_prompt chain "$brief" "$progress" 2 ship)"
   check_contains "plugin source: a branch with & is quoted" \
-    "\`git clone --depth 1 --branch fix\\&x $url /tmp/dev-skills || git clone --depth 1 $url /tmp/dev-skills\`" "$got"
+    "\`git clone --depth 1 $url --branch fix\\&x /tmp/dev-skills || git clone --depth 1 $url /tmp/dev-skills\`" "$got"
   local clone
   clone=$(printf '%s\n' "$got" | sed -n 's/.* run `\([^`]*\)`.*/\1/p')
   check_eq "plugin source: the quoted branch reads back as one word" "fix&x" \
-    "$(eval "set -- ${clone%% || *}"; printf '%s' "$6")"
+    "$(eval "set -- ${clone%% || *}"; printf '%s' "$7")"
 
   git -C "$plugin" checkout -q main
   got="$(source "$plugin/skills/build/scripts/program.sh" && program_plugin_source)"

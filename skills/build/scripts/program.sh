@@ -108,8 +108,9 @@ _program_chain_lines() {
   branch=${src#* }
   clone="git clone --depth 1 $url /tmp/dev-skills"
   # The branch can be deleted mid-run, so fall back to the default branch. The line is run
-  # by a shell and git allows & ; $ in branch names, so the branch is quoted.
-  [ -z "$branch" ] || clone="git clone --depth 1 --branch $(printf '%q' "$branch") $url /tmp/dev-skills || $clone"
+  # by a shell and git allows & ; $ in branch names, so the branch is quoted. The URL comes
+  # before --branch so a `Bash(git clone --depth 1 <url>:*)` allow rule matches both commands.
+  [ -z "$branch" ] || clone="git clone --depth 1 $url --branch $(printf '%q' "$branch") /tmp/dev-skills || $clone"
   # A repo's own copy comes first: outside dev-skills the auto-mode check refuses add_repo.
   cat <<EOF
 Chain: on
