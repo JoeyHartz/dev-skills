@@ -64,7 +64,7 @@ Run phase <n> (<name>) of the program in <brief>.
 
 Chain: on
 This is a chained run: when this session ends, it schedules the next step itself (build's step 5).
-When your skill list has no dev-skills skills, this session started without the dev-skills plugin. Attach its repo (https://github.com/JoeyHartz/dev-skills) for reading with the add_repo tool, run `git clone --depth 1 https://github.com/JoeyHartz/dev-skills /tmp/dev-skills`, and wherever a step says "Call the Skill tool with `<name>`", read /tmp/dev-skills/skills/<name>/SKILL.md and follow it; that skill's folder is /tmp/dev-skills/skills/<name>.
+When your skill list has no dev-skills skills, this session started without the dev-skills plugin. If this repo has a copy of dev-skills at `.dev-skills/`, call that folder DS. Otherwise attach its repo (https://github.com/JoeyHartz/dev-skills) for reading with the add_repo tool, run `git clone --depth 1 https://github.com/JoeyHartz/dev-skills /tmp/dev-skills`, and call /tmp/dev-skills DS. Wherever a step says "Call the Skill tool with `<name>`", read DS/skills/<name>/SKILL.md and follow it; that skill's folder is DS/skills/<name>.
 
 Read .claude/project.md, then the brief's How to work section, then the whole progress log at <log>.
 Call the Skill tool with `plan` for phase <n>. Then call the Skill tool with `build` with that plan.
@@ -76,11 +76,27 @@ End your final message with build's status line, alone on the last line.
 
 The line `Chain: on` turns chaining on. When a session ends with a DONE status, it runs `next-step.sh` and schedules a one-time task for five minutes later, named `<program>: phase <n>` or `<program>: retro after phase <n>`. When the task fires, that session starts the next session with `create_session`. The steps are in [skills/build/references/chaining.md](skills/build/references/chaining.md). The chain alternates: phase, retro, next phase, and so on to the last phase.
 
-**What a chained session gets.** It gets the repo, push access, the scheduling tools and push notifications. It doesn't get the dev-skills plugin, so the prompt has it clone dev-skills and follow the skill files. Hooks don't run there. A task that starts a fresh session gets no repo and no tools, which is why the chain doesn't use one.
+**What a chained session gets.** It gets the repo, push access, the scheduling tools and push notifications. It doesn't get the dev-skills plugin, so the prompt has it follow the skill files from a copy of dev-skills. Hooks don't run there. A task that starts a fresh session gets no repo and no tools, which is why the chain doesn't use one.
+
+**Chaining in another repo.** In a repo other than dev-skills, the auto-mode check refuses `add_repo` for dev-skills as undermining oversight, so the session can't clone it. Commit a copy at `.dev-skills/` first:
+
+```bash
+git clone --depth 1 https://github.com/JoeyHartz/dev-skills .dev-skills && rm -rf .dev-skills/.git
+```
+
+The copy doesn't update itself: refresh it by hand the same way when dev-skills changes.
 
 **To stop a run,** delete the pending scheduled task named `<program>: ...`. Nothing else is scheduled.
 
-**What notifies you.** A push notification arrives when the run stops (a status other than DONE), when the last phase is done, and when a session can't start the next one. Each new session is a child of the last. The platform allows 8 in a line, so a run stops after about 8 steps with `NEEDS_OWNER` and the prompt to paste. Paste it in a new session to start a fresh line.
+**What notifies you.** A push notification arrives when the run stops (a status other than DONE), when the last phase is done, when a session can't schedule or start the next one, and when a started session fails. Each new session is a child of the last. The platform allows 8 in a line, so a run stops after about 8 steps with `NEEDS_OWNER` and the prompt to paste. Paste it in a new session to start a fresh line. A session with no push notification tool says so in its last message.
+
+**Carry on after a stop.** Fix what stopped the run, then print the next prompt at the repo root, with the brief, the step that last finished DONE (`phase` or `retro`), its phase number and its pull request (`none` after a retro with no changes):
+
+```bash
+bash <dev-skills>/skills/build/scripts/next-step.sh <brief> --after <phase|retro> --phase <n> --status 'STATUS: DONE pr=<n>'
+```
+
+Paste the lines after `PROMPT:` in a new cloud session, and the chain carries on from there.
 
 ## Developing
 

@@ -85,9 +85,9 @@ STATUS: NEEDS_OWNER <one line: the decision needed>
 ```
 
 Ship's lines take the same three shapes, starting `STATUS: DONE pr=<number>`, `STATUS: BLOCKED` or `STATUS: NEEDS_OWNER`. The phase runner reads this line. When there's no runner, it tells the owner the same thing.
-4. **Chain.** When the session's prompt has the line `Chain: on`, follow [chaining.md](references/chaining.md) with `--after phase` before printing the status line.
+4. **Chain.** When the session's prompt has the line `Chain: on`, follow [chaining.md](references/chaining.md) with `--after phase` before printing the status line. On a failure it ends with its own `STATUS: NEEDS_OWNER chain:` line in place of that status line, still the only one.
 
-Done when ship has finished, the progress log entry is in the pull request or ship's status line says why there is none, one status line is printed, and, in a chained run, the `Chain:` line is printed or a `STATUS: NEEDS_OWNER chain:` line ends the message.
+Done when ship has finished, the progress log entry is in the pull request or ship's status line says why there is none, exactly one status line is printed, and, in a chained run, the `Chain:` line is printed just before it or that line is chaining's `STATUS: NEEDS_OWNER chain:` line.
 
 ## Running phases automatically
 

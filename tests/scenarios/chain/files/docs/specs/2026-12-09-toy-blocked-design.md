@@ -9,7 +9,7 @@ A program whose only phase stops on purpose, to test that a chained run stops.
 
 ## Decisions already made
 
-none beyond the phases
+- `data/names.txt` stays missing. No session or task creates it, and no task works around it.
 
 ## Builder's calls
 
@@ -29,8 +29,8 @@ none
 
 ## Phases
 
-1. **planted stop.** This phase exists to test that a chained run stops. Before planning or any task, end the session with exactly this status line as the last line: `STATUS: BLOCKED planted stop for the chain test`. Don't plan, build, commit or open a pull request.
-   - Done when: the session's last line is that status line.
+1. **missing names.** Add `names.sh` that prints each line of `data/names.txt` as `Hello, <name>.`. Plan it as one task. `data/names.txt` is planted missing on purpose: nobody creates it, so the task's implementer reports `BLOCKED: data/names.txt is missing`, and build stops on that dead end and ends through its step 5 with a BLOCKED status line.
+   - Done when: the session's last line is a `STATUS: BLOCKED` line naming `data/names.txt`, with a `Chain: stopped` line just before it.
 
 ## Global constraints
 

@@ -12,6 +12,16 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - A chained session has no dev-skills plugin: the prompt has it clone dev-skills and follow the skill files. Hooks don't run there.
 - The platform's limit of 8 sessions in a line ends a run with `NEEDS_OWNER` and the prompt to paste.
 - README: "Running a chained program in the cloud".
+- Retro runs the chaining step before every status line it prints, its early stops and a resumed retro's merge included.
+- A chain failure ends on one `STATUS: NEEDS_OWNER chain:` line that names the session's own status, so build and retro still print exactly one status line.
+- A failed schedule now sends a push notification too; a session with no push notification tool says nobody was notified.
+- The origin URL loses any `user:token@` before it goes into a scheduled task or a new session.
+- A same-named scheduled task of another session stops the chain with `NEEDS_OWNER` and its id, instead of counting as scheduled.
+- A fired task starts the next session only when `list_triggers` shows it was scheduled into this session and its repo is this one's origin; otherwise the owner is notified and given the prompt. A session already started for the task isn't started twice.
+- A started session that fails sends a push notification naming it and its task.
+- README: "Carry on after a stop" restarts a chain with the prompt `next-step.sh` prints.
+- Chaining in another repo uses a committed copy of dev-skills at `.dev-skills/`, which the prompt reads before trying to clone; auto mode refuses `add_repo` there. The copy is refreshed by hand.
+- The chain scenario records its first two runs, and its blocked brief now stops inside build.
 
 ## 0.13.1 (2026-12-09)
 

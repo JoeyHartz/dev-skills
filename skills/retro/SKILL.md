@@ -12,6 +12,8 @@ The argument is an optional pull request number, then optional free text. The fr
 
 Copy every `STATUS:` line exactly, filling in the angle brackets.
 
+When the session's prompt has the line `Chain: on`, follow [chaining.md](../build/references/chaining.md) with `--after retro` and the phase number from the prompt before printing any status line below, the early stops and ship's line included. On a failure it ends with its own `STATUS: NEEDS_OWNER chain:` line in place of that status line.
+
 Routes below are GitHub's REST API via `gh api`; on other hosts, use theirs.
 
 ## 1. Pin the merge
@@ -119,9 +121,7 @@ Print any "Outside comments" in each case below, before the status line.
 
   Print ship's status line as your last line.
 
-When the session's prompt has the line `Chain: on`, follow [chaining.md](../build/references/chaining.md) with `--after retro` and the phase number from the prompt, before printing the status line.
-
-Done when one status line ends the message, alone on the last line, and, in a chained run, the `Chain:` line is printed or a `STATUS: NEEDS_OWNER chain:` line ends the message.
+Done when exactly one status line ends the message, alone on the last line, and, in a chained run, the `Chain:` line is printed just before it or that line is chaining's `STATUS: NEEDS_OWNER chain:` line.
 
 ## Hard limits
 
