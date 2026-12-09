@@ -5,6 +5,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 ## 0.17.0 (2026-12-09)
 
 - Tests: a design scenario (`tests/scenarios/design/`: `build.sh`, `run.sh`, `check.sh`, `prompt-1.txt`, a voice file, README): a practice repo with tokens, two components and one breakpoint, a run of the design skill's Set up with scripted answers, and a check script that prints `ok:` or `FAIL:` per check. On the base, where the design skill doesn't exist, it shows the control run.
+- Design: two references for the design skill's Set up, `design-file-template.md` (the nine sections of a project's design file, in order, each with a slot, and never a token value) and `example-design-file.md` (the Field notes file filled from the scenario's answers).
 
 ## 0.16.0 (2026-12-09)
 
