@@ -18,6 +18,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - The origin URL loses any `user:token@` before it goes into a scheduled task or a new session.
 - A same-named scheduled task of another session stops the chain with `NEEDS_OWNER` and its id, instead of counting as scheduled.
 - A fired task starts the next session only when `list_triggers` shows it was scheduled into this session and its repo is this one's origin; otherwise the owner is notified and given the prompt. A session already started for the task isn't started twice.
+- setup-project step 4 (new): asks to allow a chained run's tools in the repo's `.claude/settings.json`; `add_repo`, the dev-skills clone and its reads only when the repo has no `.dev-skills/` copy. Write and branch protection are now steps 5 and 6.
 - A fired task also checks that its message matches the stored task's prompt, and starts from the stored prompt. When the dev-skills folder is gone after a restart, it clones it again from the kickoff prompt, or stops with `NEEDS_OWNER` and the prompt.
 - A started session that fails sends a push notification naming it and its task.
 - README: "Carry on after a stop" restarts a chain with the prompt `next-step.sh` prints.

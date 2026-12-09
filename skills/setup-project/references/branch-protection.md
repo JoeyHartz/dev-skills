@@ -1,6 +1,6 @@
 # Branch protection
 
-Read this at setup-project's step 5. It holds the payload, the commands, how to read what GitHub sends back, and the web settings to give the owner when GitHub refuses the change. `gh api` fills `{owner}` and `{repo}` from the current repo, so show and run the commands with those placeholders as written; replace `<branch>` with the config's `Default branch`.
+Read this at setup-project's step 6. It holds the payload, the commands, how to read what GitHub sends back, and the web settings to give the owner when GitHub refuses the change. `gh api` fills `{owner}` and `{repo}` from the current repo, so show and run the commands with those placeholders as written; replace `<branch>` with the config's `Default branch`.
 
 ## 1. Read the current settings
 

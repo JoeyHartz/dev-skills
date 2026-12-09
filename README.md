@@ -86,6 +86,8 @@ git clone --depth 1 https://github.com/JoeyHartz/dev-skills .dev-skills && rm -r
 
 The copy doesn't update itself: refresh it by hand the same way when dev-skills changes.
 
+**Allowing the chain's tools.** Setup-project offers to add the tools a chained run calls to `permissions.allow` in the repo's `.claude/settings.json`, so the run doesn't stop at a permission prompt. For a repo set up before this, run setup-project again or add them by hand from its step 4. Whether that allow rule gets past auto mode's refusal of `add_repo` hasn't been shown yet.
+
 **To stop a run,** delete the pending scheduled task named `<program>: ...`. Nothing else is scheduled.
 
 **What notifies you.** A push notification arrives when the run stops (a status other than DONE), when the last phase is done, when a session can't schedule or start the next one, and when a started session fails. Each new session is a child of the last. The platform allows 8 in a line, so a run stops after about 8 steps with `NEEDS_OWNER` and the prompt to paste. Paste it in a new session to start a fresh line. A session with no push notification tool says so in its last message.
