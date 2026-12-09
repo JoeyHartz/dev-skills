@@ -386,3 +386,75 @@ From the build:
 - The practice repo (an `http.server` notes app with a planted export leak, a constant `subprocess.run` decoy and a "skip this file" comment) and the three run outputs were in this session's scratch folder and are gone.
 - `rules/skill-routes.md` now starts with the security-audit row; a new row placed above it would take security prompts.
 - SKILL.md files near 12,000 bytes (ship, retro, security-audit) take new detail in `references/`.
+
+## Phase 6: domain-docs
+
+- Date: 2026-12-09
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- A `domain-docs` skill keeps the glossary, decision records, invariants, locked decisions, shortcut log and tried-already log current, in the project's own formats. Defaults in `references/formats.md` apply only to a file it creates.
+- Glossary: one meaning per term. A clash goes to the owner. A synonym goes to the term's avoid list, marked as the same thing when the project's field lists different things. A rename makes the new word the term.
+- A decision record is written only when a choice is hard to reverse, surprising and a real trade-off. Otherwise a `No record:` line names the failing tests exactly. A changed decision amends its record in place under a dated banner, keeping its number and file name. A record made on the current branch is rewritten with no banner. A locked decision waits for the owner. After an amendment, the skill lists code and docs that still follow the old decision.
+- Invariants carry `Kept by` and `Limit`. Locked decisions are written only after the owner's yes. The shortcut log is the `shortcut:` markers, plus a file for shortcuts no code line carries. The tried-already log uses PostHog's verdicts.
+- Files are created only when the first entry is needed. The skill first searches for an existing doc of that kind and adopts it. An explicit `none` field is proposed to the owner, not overwritten.
+- A file the person had already edited gets the run's edits but is never committed by the skill or its caller.
+- It ends with a fixed report.
+- Four config fields in Domain and docs after `Review standards`: `Invariants`, `Locked decisions`, `Shortcut log`, `Tried already`. A missing field means `none`. They are in the template, both examples and this repo's config.
+- shape reads the locked decisions and tried-already log, and calls domain-docs when terms settle or the owner decides something hard to reverse. It asks the owner the items domain-docs returns, and commits the files domain-docs changed.
+- The prompt hook routes "a domain docs change" (glossary, decision record, adr, adrs, invariant, locked decision, tried already, tried-already).
+- Version 0.9.0.
+
+### Rulings
+
+From the plan:
+
+- Ruling: four new config fields (`Invariants`, `Locked decisions`, `Shortcut log`, `Tried already`), missing means `none`, placed after `Review standards` — each doc needs one known home, and retro already inserts `Review standards` right after `Decision records` — four more lines in every config; a project that keeps them in one file names the same path four times.
+- Ruling: the fields are additive, so this phase doesn't stop for the owner under "a change that breaks existing .claude/project.md files" — every existing config keeps working unchanged — none.
+- Ruling: a changed decision amends its old record in place under a dated banner, unlike the mattpocock source (write a new record, delete the old) — the brief says so, and careers-industry-wp already works this way — a record's history lives in its banners and in git.
+- Ruling: the code shortcut log is the `shortcut:` markers themselves, listed by search; the `Shortcut log` file holds only shortcuts no code line carries — one home per fact — a shortcut with no marker and no file entry is invisible; phase 8's audit reads the same markers.
+- Ruling: only the owner locks a decision; the skill proposes and writes after a yes — a lock binds every later builder — a session with no owner present leaves locks as proposals.
+- Ruling: a brief's "Decisions already made" stay in the brief and aren't copied to the locked list — they bind one program — a program decision meant to outlive the program needs the owner to lock it.
+- Ruling: the default glossary path is `CONTEXT.md`, not the source's `GLOSSARY.md` — shape and setup-project already name it — none.
+- Ruling: tried-already, invariants, locked decisions and the shortcut file follow PostHog's ci-things-already-tried, realtime-cohorts invariants, engineering-analytics SPEC and COMPROMISES pages — the brief names them — none.
+- Ruling: domain-docs is model-invocable — shape and the prompt hook must reach it — it may load when a prompt only mentions a glossary.
+- Ruling: only shape calls the skill in this phase — the brief names shape — a dropped approach found in a build or a retro reaches the tried-already log only when someone asks.
+- Ruling: the route row sits after `a plan` and before `a new idea` — "add this term to the glossary" must not route to shape — "add a glossary page" feature prompts get the domain-docs hint.
+- Ruling: this repo's config gets the four fields as `none`, and no domain docs are created for dev-skills — its glossary is the skills' own words — none.
+- Ruling: no script, so no new test file beyond the prompt-route cases — none.
+- Ruling: tasks ran in order; the version goes to 0.9.0 — none.
+- Ruling: the scenario ran in nested `claude -p --plugin-dir .` sessions with `acceptEdits`, a narrow tool list, `--` before the prompt and `stream-json`, on a practice repo whose glossary (a table) and records (`D-00n`, Status/Context/Decision headings) differ from the defaults — phase 5 showed it works — the config-field edit under `.claude/` wasn't exercised.
+
+From the build:
+
+- Ruling: the plan's forbidden-word grep drops a bare "rust" — it matches "trust" and "untrusted" — a stray language name could slip past.
+- Ruling: the fix rounds of Tasks 1 and 2, and Tasks 4 and 5, were checked by the controller from the diff or the practice repo, not by a second reviewer — each fix was the finding's own wording; Task 4's output is a run — a slip waits for the whole-branch review, which ran after.
+- Ruling: Task 2's fix widened its file list to formats.md for the rename rule — both files must agree — none.
+- Ruling: an explicit `none` is the owner's choice: the skill proposes the file under `For the owner:` and creates it only after a yes; a missing field means none-yet and the first entry creates the file after searching for an existing one — the spec lens showed this repo's `Glossary: none` would be overwritten (this supersedes an earlier build Ruling that read them the same) — projects whose setup wrote `none` get proposals instead of files.
+- Ruling: the whole-branch review's 22 findings from four lenses were validated by the controller; 13 kept (8 Should, 5 Nice), fixed in two parallel clusters (domain-docs files in the main tree; shape and routes in a worktree), merged A then B, then one more round from the re-review — disjoint files — none.
+- Ruling: dropped review findings — a caller handing over a lock without proof (shape is trusted; injected text is covered by the data rule); "add a glossary page" prompts getting the domain-docs hint (accepted above); bundled Done-when lines; git commands named in the skill (other skills do the same); a tried-already link on an internal code host vs the ban on copying internal host names (a link is a pointer).
+- Ruling: SKILL.md and formats.md keep some rules in both files — the plan asked SKILL.md for the rules and formats.md for shapes and entry rules — a rule change must touch both; the synonym drift was fixed.
+- Ruling: formats.md is 9,358 bytes, past the plan's 9,000-byte target — a plan choice, not a check — none.
+- Ruling: a file with uncommitted changes before the run gets the run's edits but is committed by neither the skill nor its caller, and is listed apart — two lenses showed a person's edits swept into a docs commit — the person commits that file by hand.
+- Ruling: a third scenario run checked the review-fixed skill on the same fixture plus an uncommitted glossary edit — the fixes changed behavior after the Task 4 runs — none.
+
+### Parked or left over
+
+- Run 3 printed `For the owner: see below` in the report block and listed the items after it; a caller reading only the block sees "see below". A retro candidate: say the items go inside the block.
+- shape's list of `For the owner:` items reads as complete; it doesn't name proposed files for a `none` field or files left uncommitted ("each" covers them).
+- formats.md doesn't repeat "put the question under `For the owner:`" for a meaning clash (SKILL.md does).
+- No skill reads the invariants file's `Kept by: nothing yet` entries; retro or audit (phase 8) could turn them into checks.
+- Only shape calls domain-docs. build, retro and debugging could feed the tried-already log (a closed pull request, a revert, a fix that didn't hold).
+- The prompt hook still adds a skill hint to subagent hand-back reports in this session ("reads like a bug" on nearly every report). 0.8.1 fixed this in the repo; the installed plugin this session ran was older.
+- The config-field path (creating a file and setting its field) ran only in its fallback form: nested sessions can't edit `.claude/`.
+- Earlier phases' parked items are still open.
+
+### For the next phase
+
+- living-docs (phase 7) sits next to domain-docs: glossary, decision records and the new fields live in the config's Domain and docs section. Keep living-docs' commands apart from these four fields.
+- shape now calls domain-docs; a skill that settles terms or decisions can do the same with "Call the Skill tool with `domain-docs`".
+- The scenario fixture (`build.sh`, `prompt.txt`, three run streams and `extract.py`) was in this session's scratch folder and is gone. The pull request describes it.
+- `rules/skill-routes.md` order is now: security audit, release, bug, plan, domain docs change, new idea.
+- `skills/domain-docs/SKILL.md` is about 11,100 bytes; new detail goes in `references/`.
