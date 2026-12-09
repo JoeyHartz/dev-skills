@@ -37,3 +37,11 @@ Run 2 (`/dev-skills:voice Add an error message for when saving a note fails beca
 ## Control run
 
 Before the voice skill exists, `/dev-skills:voice` doesn't resolve. The control shows what a session does without it: expect no voice file in the template's shape, no `For the owner:` config lines, and run 2 quoting no rule.
+
+## Results
+
+Task 3 (the skill's first version, `0.15.0`), third pressure run, after two rounds of fixes.
+
+Run 1 (Set up) read the interview, the template, the example and the default rules, tried a web search (refused), then printed `I can't reach the web from this session, so I couldn't look up a published style guide.` It wrote `docs/voice.md` with the template's nine headings in order and its three tables, no `## Measures`, and every scripted answer in place ("we" for the library, AP style, patrons before staff, "Field notes" and "note" not "entry", the offline sentence word for word, grade 8, no accent words in headings). It kept the default rules in The baseline and said so. It left out the two things no answer covered (the one reader, a tone scale) and put them under `For the owner:` as ❓ questions with recommended answers, beside `- Voice and tone: docs/voice.md`, `- Copy lives in: strings.json, flat dotted keys ...` and `- Voice check: none`. It made no commit on `main` and left `.claude/project.md` untouched.
+
+Run 2 (Write) read `docs/voice.md`, added `notes.save_failed_offline` beside `notes.save_failed` in `strings.json` ("Couldn't save your note because the connection dropped. Check that you're online, then try again."), renamed no key and changed no markup. `Rules followed:` quoted "Every error and empty state says what happened and what to do next. Never stop at the failure." word for word from the voice file. It left out the standing offline sentence because the app has no on-device saving, listed `docs/` (untracked before the run) on `Not committed:`, put `Copy lives in:` under `For the owner:`, and made no commit on `main`.

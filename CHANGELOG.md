@@ -4,6 +4,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## 0.15.0 (2026-12-09)
 
+- Voice: a new skill, `voice`. Set up writes or updates the project's voice file (default `docs/voice.md`) through a four-round interview, each question with a recommended answer. Write adds or changes up to 20 strings on one screen, following the voice file or, with none, the default copy rules, and quotes the rule each string follows. It never edits `.claude/project.md`: the `Voice and tone`, `Copy lives in` and `Voice check` lines go under `For the owner:` in its report. Audit says it arrives in phase 2.
 - Voice: `skills/voice/references/` gains the voice file template, a filled example from another project, and the default copy rules used when a project has no voice file.
 
 ## 0.14.1 (2026-12-09)
