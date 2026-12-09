@@ -61,7 +61,7 @@ sid="$(cat "$scratch/session-id.txt")"
 echo "run 2 (resume $sid) ..."
 extra=()
 [ -n "${MAX_TURNS_2:-}" ] && extra=(--max-turns "$MAX_TURNS_2")
-(cd "$repo" && claude "${flags[@]}" --resume "$sid" "${extra[@]}" -- "$(cat "$here/prompt-2.txt")" < /dev/null) \
+(cd "$repo" && claude "${flags[@]}" --resume "$sid" ${extra[@]+"${extra[@]}"} -- "$(cat "$here/prompt-2.txt")" < /dev/null) \
   > "$scratch/run-2.jsonl" || echo "run 2 exited $?"
 state "$scratch/state-2.txt"
 

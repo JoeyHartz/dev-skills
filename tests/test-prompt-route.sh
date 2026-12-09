@@ -70,7 +70,7 @@ routes() {
   matches "Show me a few layouts for the dashboard" "a prototype" prototype
   matches "Check for prototype pollution in the merge helper" "a security audit" security-audit
   # Code talk about prototypes, mocks and layouts is not a request for a prototype.
-  silent "Add a method to Array.prototype" "Fix the prototype chain lookup in the serializer" \
+  silent "Implement the mockups of the checkout from Figma" "Add a method to Array.prototype" "Fix the prototype chain lookup in the serializer" \
     "Mock up the API responses in the unit test" "Add layout options to the chart config" \
     "Fix the typo in skills/prototype/SKILL.md" "Add function prototypes to the header file" \
     "Render the mesh as a wireframe" "Implement the mockup from the design file" \

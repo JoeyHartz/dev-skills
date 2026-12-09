@@ -10,5 +10,5 @@ The prompt hook reads this table. When a prompt contains one of a row's words, t
 | a plan | `plan` | plan the, write a plan, break it into tasks, break this into tasks, phase plan |
 | a domain docs change | `domain-docs` | glossary, decision record, decision records, adr, adrs, invariant, invariants, locked decision, locked decisions, tried already, tried-already |
 | a living docs update | `living-docs` | living docs, stale entry, stale entries, orphan entry, orphan entries, docs coverage, restamp, code note, code notes, agent reference |
-| a prototype | `prototype` | prototype it, prototype this, prototype the, prototype a, prototype some, prototyping the, mock up a, mock up some, a mock-up of, a mockup of, mockups of, try a few layouts, show me a few layouts, a few layout options, layout variants |
+| a prototype | `prototype` | prototype it, prototype this, prototype the, prototype a, prototype some, prototyping the, mock up a, mock up some, a mock-up of, a mockup of, try a few layouts, show me a few layouts, a few layout options, layout variants |
 | a new idea | `shape` | idea, new feature, what if, i want to add, let's add, could we add, spec, brief, grill me |

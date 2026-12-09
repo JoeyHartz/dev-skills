@@ -16,6 +16,7 @@ fi
 
 git init -q --bare -b main "$origin"
 git init -q -b main "$repo"
+git -C "$repo" config commit.gpgsign false
 git -C "$repo" config user.name "Practice Owner"
 git -C "$repo" config user.email "owner@example.invalid"
 
@@ -112,7 +113,7 @@ MD
 
 git -C "$repo" add -A
 # No signing: a key that needs a passphrase would stall the build.
-git -C "$repo" -c commit.gpgsign=false commit -q -m "Field notes site"
+git -C "$repo" commit -q -m "Field notes site"
 git -C "$repo" remote add origin "$origin"
 # push.negotiate off: some global configs turn it on, and a fresh bare repo warns.
 git -C "$repo" -c push.negotiate=false push -q -u origin main
