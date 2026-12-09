@@ -85,6 +85,8 @@ Send the hand-over that fits, word for word, filling in the brackets:
 
 When changes were carried in step 2, add one line after it: `Your uncommitted changes in <paths> stay uncommitted; they are not part of the prototype.`
 
+The hand-over is the last thing in your reply. Anything else you must say, such as a check you could not run, goes before it.
+
 Then stop for the owner's answer. A headless run, with no one to answer, ends here, on `prototype/<slug>`, with the work-in-progress commit.
 
 When the owner asks for changes (a new variant, a mix such as "B's layout with A's header", a missing case in a walkthrough), make them on the branch, keep the header line in step, run it again, commit them the same way (`--only`, prototype paths only), and hand it over again. Repeat until the owner picks a winner or says none wins.
@@ -120,6 +122,8 @@ Done when `prototype/<slug>` holds the commit with the answer block, the startin
 
 - **Winner `none`:** print the answer block, or return it to the caller, and stop. Nothing goes to plan.
 - **A caller handed you the question** (shape, or another skill): return the answer block to the caller and stop.
-- **A person asked:** print the answer block, then `Next: planning the rewrite of <winner>.` and call the Skill tool with `plan`, giving the answer block as the request. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
+- **A person asked:**
+  1. Write, as text in your reply, the answer block with its `Kept on:` line filled in, then `Next: planning the rewrite of <winner>.` The owner reads only your text, never the commit or a tool's input, so a block passed only to plan goes unseen.
+  2. Then, in the same turn, call the Skill tool with `plan`, giving the answer block as the request. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
 
-Done when the caller holds the answer block, or plan has been called with it, or the block with `Winner: none` is printed as the last thing.
+Done when the caller holds the answer block, or your text shows the block and the `Next:` line before plan is called with the block, or the block with `Winner: none` is printed as the last thing.
