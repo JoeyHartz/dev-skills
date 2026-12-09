@@ -67,3 +67,7 @@ The 0.12.0 skill uses:
 The 0.13.0 skill uses:
 
 - `skills/writing-skills/`: superpowers (writing-skills: test before writing, match the form to the failure, micro-tests against a no-guidance control, pressure scenarios and pressure types, the rationalization table and red flags, descriptions that say when and never summarize), mattpocock (writing-for-agents: context pointers, the information hierarchy and progressive disclosure, completion criteria, leading words, negation, pruning no-ops; skill mechanics: model-invoked vs user-invoked), PostHog (the skill handbook: how many skills is too many, docs or skill, focused skills with references).
+
+The 0.14.0 change uses:
+
+- `skills/build/scripts/` and `skills/build/references/chaining.md`: no outside source. The scheduling and session tools are the platform's, used as their own descriptions say.

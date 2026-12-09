@@ -2,6 +2,17 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.14.0 (2026-12-09)
+
+- Chained runs: a cloud session that ends DONE schedules the next phase or retro itself, so a program runs with no terminal. The prompt line `Chain: on` turns it on.
+- `skills/build/scripts/next-step.sh` decides the next step from the status line: a retro after a phase with a pull request, the next phase after a retro, `done` after the last phase, `stop` on anything else. It prints the task name, the time and the kickoff prompt.
+- `skills/build/scripts/program.sh` holds the brief, progress log and kickoff prompt functions; `run-phases.sh` now takes its prompts from it, unchanged for runner mode.
+- `skills/build/references/chaining.md` is the chaining step. Build's step 5 and retro's step 7 call it.
+- A chained session schedules a one-time task into itself with `send_later`, then starts the next session with `create_session`. A stop, the end and a refused start send a push notification. To stop a run, delete the pending task.
+- A chained session has no dev-skills plugin: the prompt has it clone dev-skills and follow the skill files. Hooks don't run there.
+- The platform's limit of 8 sessions in a line ends a run with `NEEDS_OWNER` and the prompt to paste.
+- README: "Running a chained program in the cloud".
+
 ## 0.13.1 (2026-12-09)
 
 - `scripts/check_skills.py` flags a fenced block that never closes, naming its line. Before, it hid every later step from the `Done when` check.
