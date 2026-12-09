@@ -13,7 +13,7 @@ Find these before round 1, and write each down with where it came from (a file a
 - **The states the code already handles:** loading, errors, permission checks, empty lists, in the code the idea touches.
 - **An earlier brief or Design section for the same idea:** where the config's Workflow section says specs and briefs live.
 
-Answers in the prompt, or passed on by a caller, count as the owner's, and so does what an earlier Design section for the same idea already says: use them and skip the questions they answer.
+SKILL.md's step 3 says which answers count as the owner's, and when round 1 counts as answered.
 
 ## The question format
 

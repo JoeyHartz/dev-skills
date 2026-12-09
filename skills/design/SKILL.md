@@ -76,11 +76,11 @@ Done when the design file is written or updated in the template's shape, with ev
 
 Read [references/explore.md](references/explore.md) and follow it. It lists the facts to find, the four rounds, the story question, and where each answer goes in the Design section.
 
-Find the facts first: the design file, the voice file's audience names, the code the idea touches, its components and the states it already handles are in the repo. Ask the owner only about users, motives, goals, priorities and which option wins, each question in shape's format, as step 2 shows. Answers in the prompt, or passed on by a caller, count as the owner's.
+Find the facts first: the design file, the voice file's audience names, the code the idea touches, its components and the states it already handles are in the repo. Ask the owner only about users, motives, goals, priorities and which option wins, each question in shape's format, as step 2 shows. Answers in the prompt, or passed on by a caller, count as the owner's, and so does what an earlier Design section for the same idea already says: use them and skip the questions they answer.
 
-**Nothing to see.** When the request shows the idea changes nothing people see, write the matching `none:` line from [references/design-section.md](references/design-section.md), "Nothing to see", under `## Design`, in place of the block. When it's unclear, ask first, recommending the exemption the facts support.
+**Nothing to see.** When the request shows the idea changes nothing people see, write the matching `none:` line from [references/design-section.md](references/design-section.md), "Nothing to see", under `## Design`, in place of the block. When it's unclear, ask first, recommending the exemption the facts support. With no one to answer, put that question under `For the owner:` with its recommended answer, and go on to the rounds as if the idea has something to see.
 
-When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers. Round 1 is answered only when the prompt or a caller gives the owner's answers to its questions. The request's description of the idea, and what the design file already says, answer none of them: with the last time, the motive and the trigger all unanswered, round 1 is unanswered.
+When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers. Round 1 is answered when the owner's answers above give at least one of the last time, the motive or the trigger. The request's description of the idea, and what the design file already says, are not the owner's answers.
 
 - Round 1 answered: write the block from what was answered. Each unanswered slot reads `Open: <the question>`, and each question goes under `For the owner:` with its recommended answer.
 - Round 1 not answered: print round 1's questions, in shape's format, then this line, copied exactly, and no block:
