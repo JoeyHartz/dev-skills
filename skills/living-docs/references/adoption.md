@@ -1,25 +1,25 @@
 # Adopting living docs
 
-Read this when the person asks to start living docs in a repo that has none, or when the config lists living docs but a part is missing. It gives the order to build the system, the default shapes, and the eight problems the first such system ran into.
+Read this when the person asks to start living docs in a repo, or when the config lists living docs but a part is missing. It gives the build order, the default shapes, and the eight problems the first system ran into.
 
 The project's own writing guide wins. These defaults apply only to a part you create; a part that exists keeps its shape and gets the same facts.
 
 ## Starting from nothing
 
-Living docs are new code in the owner's repo: an index, checks, stamp commands and a generated reference. Ask before building any of it. Call the Skill tool with `shape` to settle which folders are in scope, where entries live, and the first slice. Done when the owner has agreed to the plan.
+Living docs are new code in the owner's repo. Ask before building any of it. Call the Skill tool with `shape` to settle which folders are in scope, where entries live, and the first slice. Done when the owner has agreed to the plan.
 
 Build in this order. Each part works before the next one starts.
 
-1. **Index units.** One extractor per language in the config's languages. Each reads one file and prints its named units as `{name, kind, start, end}` records, lines counted from 1, end included. The index command lists the tracked files in scope, minus `Exclude from coverage`, runs the right extractor on each, and gives every unit its id `<file>#<name>` and its hash. A second unit with the same name in one file gets `~2`. A file with no named units, such as styles, settings or data, is a unit of its own, with the file path as its id. Done when the index runs on the whole repo and lists every in-scope file.
+1. **Index units.** One extractor per language in the config's languages. Each reads one file and prints its named units as `{name, kind, start, end}` records, lines counted from 1, end included. The index command lists the tracked files in scope, minus `Exclude from coverage`, runs the right extractor on each, and gives every unit its id `<file>#<name>` and its hash. A second unit with the same name in one file gets `~2`. A text file with no named units, such as styles, settings or data, is a unit of its own, with the file path as its id. Binary and asset files are listed but not hashed: an entry that names a glob covers them, or `Exclude from coverage` drops them. Done when the index runs on the whole repo and lists every in-scope file.
 2. **Hash rule.** Use the default below unless the project already has one. Done when the same unchanged unit gives the same hash on two runs.
-3. **Entries.** One entry per unit, carrying its id and the hash it was checked against. Write an entry only after reading the unit, the units it calls and the places that call it. Done when the first slice has an entry for every unit.
+3. **Entries.** One entry per unit, carrying its id and the hash it was checked against. Write an entry only after reading the unit, the units it calls and the places that call it. Entries show code through one shared excerpt helper that pulls it in by unit id, and the docs check fails on a missing anchor or a broken link. Done when the first slice has an entry for every unit and the docs check passes.
 4. **Coverage report.** It compares the index with the entries and lists three problems: missing (a unit with no entry), orphan (an entry whose unit is gone) and stale (an entry whose hash differs from the unit's). Its last line gives the percentage of in-scope files and units with an entry. Start with strict off: it lists the problems and passes. Strict on fails on any of them and on a stale code note. One file sets strict. Done when the report runs and its last line gives the percentage.
-5. **Stamp.** The stamp command sets an entry's hash to its unit's current hash, one unit at a time, and prints `stamped` or `unchanged` for each. A stamp means "I re-read this unit and the entry matches", not "I rewrote it". Done when stamping one unit leaves every other hash on the page as it was.
+5. **Stamp.** The stamp command takes a page and sets each entry's hash on it to its unit's current hash, printing `stamped` or `unchanged`. Before it runs, the coverage report lists the page's stale units and each one is re-read. A new setup's command may also take unit ids, so it stamps only those. A stamp means "I re-read this unit and the entry matches", not "I rewrote it". Done when stamping a page changes only the hashes of units whose code changed.
 6. **Facts.** One facts file per source file, keyed by unit name. A check rejects an unknown field or kind, and a call to an id the index lacks. "Called by", the data index and the trigger index are worked out from every unit's facts and never written by hand. Done when the first slice has facts and the check passes.
 7. **Code notes.** One list of notes, with a command that stamps one note by id. A note whose unit changed since its hash is stale, and fails strict like a stale entry. A note whose unit is gone is an orphan. Done when the report lists stale and orphan notes.
 8. **Agent reference.** Generated from the entries' summaries, the facts and the notes, with no line numbers or hashes, so a code change alone leaves it as it is. It opens by saying coverage is partial: a unit missing from it may still exist, so grep before trusting an absence. A check mode fails when the committed copy differs from what the command would write. Done when the check mode passes on a fresh run.
 
-The first slice is one folder. Index the whole repo, but write entries, facts and notes for that folder only, then widen it folder by folder. Turn strict on when coverage reaches 100% of the in-scope files; from then on the docs check runs in CI.
+The first slice is one folder. Index the whole repo, but write entries, facts and notes for that folder only, then widen it folder by folder. Turn strict on when coverage reaches 100% of in-scope files and units; from then on the docs check runs in CI.
 
 Fill the config's `Living docs` lines as each part lands: `Writing guide`, `Entries`, `Facts`, `Code notes`, `Index units`, `Coverage report`, `Strict`, `Stamp a checked page`, `Stamp a code note`, `Regenerate agent docs`, `Docs check`, `Unit extractors`, `Exclude from coverage`. Add the paths no hash covers to `Prose that no check covers`, and the agent reference to `Generated files, never edited by hand`. Ask the owner to run `/dev-skills:setup-project`, or write the lines with their yes. Done when every built part has its line and the rest say `none`.
 
@@ -31,14 +31,14 @@ Fill the config's `Living docs` lines as each part lands: `Writing guide`, `Entr
 <!-- unit: <file>#<name> hash: <hash> -->
 ```
 
-**Hash.** The first 10 hex characters of SHA-256 over the unit's lines, each with trailing whitespace removed, joined with `\n`. Lines come from the extractor's `start` and `end`; a file-level unit hashes the whole file.
+**Hash.** The first 10 hex characters of SHA-256 over the unit's lines, each with trailing whitespace removed, joined with `\n`. Lines come from the extractor's `start` and `end`; a file-level unit hashes the whole file. Binary files get no hash.
 
 **Facts.** Every field is optional. An empty set means "checked, nothing to record"; a unit with no facts at all is reported apart from coverage.
 
 | Field | Holds |
 | --- | --- |
 | `triggers` | What makes it run, as `{ kind, name, note? }`. |
-| `calls` | Units in this repo it calls, as unit ids, or a bare name in the same file. |
+| `calls` | Units in this repo it calls, as unit ids. |
 | `reads` | Data it reads, as `{ kind, name, note? }`. |
 | `writes` | Data it writes, as `{ kind, name, note? }`. |
 | `sends` | What leaves it, as `{ kind, name, note? }`. |
@@ -74,6 +74,6 @@ The first system that ran this way found these. Each rule here is the fix.
 3. **Generated pages got huge.** One reached 131 KB. The agent reference collapses repeated items into one line with a count, and a long caller list shows the first few with a count and points to the callers index.
 4. **One source file mapped to several doc pages, and the generated header named only one.** The header lists every page that holds an entry for the file.
 5. **Vendored code forced low-value pages.** `Exclude from coverage` lists vendored and generated paths; the index skips them, so the percentage counts only code the project owns.
-6. **One stamp rewrote every hash on a page, so it could not prove each unit was re-read.** Stamp per unit. With a page-level stamp command, run the coverage report first, re-read every stale unit on the page, and stamp only then. The report lists the ids re-read.
-7. **Each lesson re-declared the same excerpt helper.** One shared excerpt helper pulls code in by reference at build time, and a missing anchor fails the build. Docs never hold pasted code.
+6. **One stamp rewrote every hash on a page, so it could not prove each unit was re-read.** Stamp per unit. Before a page stamp, run the coverage report, re-read every unit on the page whose hash will change, and stamp only then; a command that takes unit ids stamps only those. The report lists the ids re-read.
+7. **Each lesson re-declared the same excerpt helper.** One shared excerpt helper (step 3) pulls code in by unit id. Docs never hold pasted code.
 8. **Indexing needed three language runtimes.** The index calls whatever extractor the config names for each language, and every extractor prints the same record. A language with no extractor gets file-level entries only, and the report says so.
