@@ -4,10 +4,11 @@
 Checks:
 - each skills/<name>/SKILL.md has frontmatter with `name` equal to its folder and a `description`
 - descriptions stay under 1,024 characters; SKILL.md stays under 20,000 bytes
-- a model-invoked skill's description starts with "Use ", saying when to use it; a hand-started
-  skill's (`disable-model-invocation: true`) is one line of at most 200 characters
+- a model-invoked skill's description starts with "Use when", "Use before" or "Use after";
+  a hand-started skill's (`disable-model-invocation: true`) is one line of at most 200 characters
 - every numbered step (`## <n>. <name>`) has a "Done when" in its text, ### subheadings included;
-  headings and lines inside fenced blocks don't count
+  headings and lines inside fenced blocks don't count (a fence closes only on a bare line of the
+  same character, at least as long as the one that opened it)
 - every relative link in a skill's Markdown files points to a file or folder that exists
 - every "Skill tool with `name`" call names a skill in skills/
 - no skill command puts a placeholder inside a double-quoted -m/--message: the session fills it with
@@ -26,6 +27,9 @@ MAX_SKILL_BYTES = 20_000
 MAX_DESCRIPTION = 1024
 MAX_HAND_DESCRIPTION = 200
 STEP = re.compile(r"^\d+\.")
+# Any indent: fences sit inside numbered list items in the skills.
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
+WHEN_TO_USE = re.compile(r"^Use (when|before|after) ")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 SKILL_CALL = re.compile(r"Skill tool with `([a-z0-9-]+)`")
 QUOTED_PLACEHOLDER = re.compile(r'(?:\s-m|--message)[ =]"[^"\n]*<[^>"\n]+>[^"\n]*"')
@@ -46,17 +50,23 @@ def frontmatter(text):
 
 
 def unfenced(text):
-    """The text with every fenced block (``` or ~~~) removed, fence lines included."""
+    """The text with every fenced block removed, fence lines included. As in CommonMark, a block
+    opens on three or more backticks or tildes and closes only on a bare line of the same
+    character at least as long, so a shorter or labelled inner fence stays inside it."""
     kept, fence = [], None
     for line in text.splitlines():
-        marker = line.lstrip()[:3]
-        if fence is None and marker in ("```", "~~~"):
-            fence = marker
-        elif fence is not None:
-            if marker == fence:
-                fence = None
+        if fence is None:
+            opening = FENCE.match(line)
+            if opening:
+                fence = opening.group(1)
+            else:
+                kept.append(line)
         else:
-            kept.append(line)
+            closing = FENCE.match(line)
+            if closing and not closing.group(2).strip():
+                marker = closing.group(1)
+                if marker[0] == fence[0] and len(marker) >= len(fence):
+                    fence = None
     return "\n".join(kept)
 
 
@@ -92,7 +102,7 @@ def check_skills(problems):
                     f"{rel}: a hand-started skill's description is one line of at most "
                     f"{MAX_HAND_DESCRIPTION} characters ({len(description)} now)"
                 )
-        elif description and not description.startswith("Use "):
+        elif description and not WHEN_TO_USE.match(description):
             problems.append(f"{rel}: a model-invoked skill's description starts with 'Use ', saying when to use it")
         check_steps(rel, text, problems)
         size = len(text.encode("utf-8"))

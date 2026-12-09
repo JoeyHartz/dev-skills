@@ -71,6 +71,19 @@ done_when_only_in_fence_fails() {
   check_contains "names the step" "step '1. Step' has no 'Done when'" "$out"
 }
 
+nested_fence_done_when_fails() {
+  tree nestedfence
+  skill $'## 1. Step\n\nDo it.\n\n````markdown\n```text\nDone when it is done.\n```\n````\n'
+  run_check
+  check_eq "done-when inside a fence nested in a longer fence: exit 1" "1" "$code"
+  check_contains "names the step" "step '1. Step' has no 'Done when'" "$out"
+
+  tree infoclose
+  skill $'## 1. Step\n\nDo it.\n\n```\n```bash\nDone when it is done.\n```\n'
+  run_check
+  check_eq "a fence line with an info string does not close: exit 1" "1" "$code"
+}
+
 subheading_done_when_passes() {
   tree subheading
   skill $'## 1. Step\n\nDo it.\n\n### Detail\n\nMore.\n\nDone when it is done.\n'
@@ -92,6 +105,17 @@ description_form() {
   check_eq "model-invoked description not 'Use ': exit 1" "1" "$code"
   check_contains "says how it starts" "skills/demo/SKILL.md: a model-invoked skill's description starts with 'Use ', saying when to use it" "$out"
 
+  tree usethis
+  printf -- '---\nname: demo\ndescription: "Use this skill to review."\n---\n\n# Demo\n' > "$R/skills/demo/SKILL.md"
+  run_check
+  check_eq "'Use this skill' is not when to use it: exit 1" "1" "$code"
+  check_contains "same message" "a model-invoked skill's description starts with 'Use ', saying when to use it" "$out"
+
+  tree usebefore
+  printf -- '---\nname: demo\ndescription: "Use before committing."\n---\n\n# Demo\n' > "$R/skills/demo/SKILL.md"
+  run_check
+  check_eq "'Use before' passes: exit 0" "0" "$code"
+
   tree hand200
   printf -- '---\nname: demo\ndescription: "%s"\ndisable-model-invocation: true\n---\n\n# Demo\n' "$(printf 'x%.0s' $(seq 200))" > "$R/skills/demo/SKILL.md"
   run_check
@@ -109,6 +133,7 @@ placeholder_in_double_quotes_fails
 step_without_done_when_fails
 fenced_heading_is_not_a_step
 done_when_only_in_fence_fails
+nested_fence_done_when_fails
 subheading_done_when_passes
 unnumbered_sections_skipped
 description_form

@@ -76,7 +76,7 @@ End with:
 
 With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked. Add the `Security:` line when its condition holds.
 
-Done when the report is written: it starts with `What this change does:` and ends with the `Verdict:`, `Dropped:` and `Not checked:` lines, or, with no kept findings, with `Looks good. Ship.` and the line on what was checked.
+Done when the report is written: it starts with `What this change does:` and ends with the `Verdict:`, `Dropped:` and `Not checked:` lines, or, with no kept findings, with `Looks good. Ship.` and the line on what was checked; either way, with the `Security:` line when its condition holds.
 
 This skill reports and changes no code. When the owner or the build skill asks for fixes, each fix goes through the testing and verify skills.
 
