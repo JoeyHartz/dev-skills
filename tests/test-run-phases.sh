@@ -266,6 +266,60 @@ retro_blocked_stops() {
     "Finish the retro by hand (/dev-skills:retro 11), then run this script again to carry on from phase 2." "$out"
 }
 
+retro_owner_proposals_stop() {
+  new_case retroowner
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
+  echo 'STATUS: NEEDS_OWNER retro of pull request #11: 2 proposals wait for the owner, listed above' > "$STUB_DIR/claude.2.out"
+  echo MERGED > "$STUB_DIR/gh.pull-11"
+  run_phases "$work" "$brief" --poll 0
+  check_eq "retro owner proposals: exit 2" "2" "$code"
+  check_eq "retro owner proposals: two claude calls" "2" "$(claude_calls)"
+  check_contains "retro owner proposals: says where to read them" \
+    "Stopping. The retro after phase 1 left proposals for you; read them in $work/" "$out"
+  check_contains "retro owner proposals: names the retro log and the next phase" \
+    "retro-1.log, act on them, then run this script again to carry on from phase 2." "$out"
+  check_not_contains "retro owner proposals: doesn't ask to rerun the retro" "Finish the retro by hand" "$out"
+}
+
+retro_pr_needs_owner() {
+  new_case retroprowner
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
+  echo 'STATUS: NEEDS_OWNER pull request #21 is ready; the config says a person merges (Merge: wait)' > "$STUB_DIR/claude.2.out"
+  echo MERGED > "$STUB_DIR/gh.pull-11"
+  run_phases "$work" "$brief" --poll 0
+  check_eq "retro pull request needs owner: exit 2" "2" "$code"
+  check_eq "retro pull request needs owner: two claude calls" "2" "$(claude_calls)"
+  check_contains "retro pull request needs owner: names it" \
+    "Stopping. The retro's pull request #21 needs you. Merge or close it, then run this script again to carry on from phase 2." "$out"
+  check_not_contains "retro pull request needs owner: doesn't ask to rerun the retro" "Finish the retro by hand" "$out"
+}
+
+retro_blocked_by_hand() {
+  new_case retrobyhand
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
+  echo "STATUS: BLOCKED retro: pull request #11 isn't merged" > "$STUB_DIR/claude.2.out"
+  echo MERGED > "$STUB_DIR/gh.pull-11"
+  run_phases "$work" "$brief" --poll 0
+  check_eq "retro blocked on the phase's own pull request: exit 2" "2" "$code"
+  check_contains "retro blocked on the phase's own pull request: finish by hand" \
+    "Stopping. Finish the retro by hand (/dev-skills:retro 11), then run this script again to carry on from phase 2." "$out"
+  check_not_contains "retro blocked on the phase's own pull request: not the retro's pull request" "The retro's pull request" "$out"
+}
+
+retro_none_trailing_space() {
+  new_case retrononespace
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
+  echo 'STATUS: DONE pr=none ' > "$STUB_DIR/claude.2.out"
+  echo 'STATUS: DONE pr=12' > "$STUB_DIR/claude.3.out"
+  echo 'STATUS: DONE pr=none' > "$STUB_DIR/claude.4.out"
+  echo MERGED > "$STUB_DIR/gh.pull-11"
+  echo MERGED > "$STUB_DIR/gh.pull-12"
+  run_phases "$work" "$brief" --poll 0
+  check_eq "retro pr=none with trailing space: exit 0" "0" "$code"
+  check_eq "retro pr=none with trailing space: four claude calls" "4" "$(claude_calls)"
+  check_contains "retro pr=none with trailing space: no changes" "The retro after phase 1 proposed no changes." "$out"
+}
+
 retro_no_status_stops() {
   new_case retronostatus
   echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
@@ -378,6 +432,10 @@ retro_after_each_phase
 retro_waits_for_its_merge
 retro_blocked_stops
 retro_no_status_stops
+retro_owner_proposals_stop
+retro_pr_needs_owner
+retro_blocked_by_hand
+retro_none_trailing_space
 retro_pr_closed
 no_retro_option
 phase_pr_not_a_number
