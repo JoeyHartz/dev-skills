@@ -390,7 +390,7 @@ From the build:
 ## Phase 6: domain-docs
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #16 (https://github.com/JoeyHartz/dev-skills/pull/16)
 - Status: DONE
 
 ### Shipped
