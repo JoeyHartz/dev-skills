@@ -99,7 +99,7 @@ Done when the Design section, a `none:` line, or round 1's questions and the no-
 Read [references/critique.md](references/critique.md) and follow it. It says what Critique judges, where the context comes from, how to look with a browser and without one, the Unproven rule, the ranks, the finding form, the words people read, the questions and the block, with its round number.
 
 1. Set the context first, as critique.md's Context first says.
-2. Look as critique.md's How to look says, never switching branches. A deadline or a request to skip screenshots changes none of it: with a browser the session can drive, take them; with none (no such tool, or its calls refused), `Seen:` reads this line, copied exactly:
+2. Look as critique.md's How to look says, never switching branches. A deadline or a request to skip screenshots changes none of it: with a browser the session can drive, take them; with no browser the session can drive (no such tool, or its calls refused), `Seen:` reads this line, copied exactly, as critique.md's With no browser says:
 
    `- Seen: none: no browser in this session`
 

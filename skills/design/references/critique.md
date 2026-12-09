@@ -7,7 +7,7 @@ Read this at Critique. Critique judges what people will see, for the users the p
 - **Variants:** the variants on a `prototype/<slug>` branch, each by its key and name, as the prototype's header line or file names give them (`A (one list)`). The subject reads `prototype/<slug> variants A <name>, B <name>`, one entry per variant.
 - **A built screen:** one screen people use, at its path or route. The subject reads `the built screen <path or route>`, and its key is `screen`.
 
-`<slug>` is the prototype branch's slug; for a built screen, the screen's name. Lowercase it and keep only letters, digits and `-`: every other character becomes `-`. Quote every path in a command (`"<path>"`), since a branch or screen name can hold any character.
+`<slug>` is the prototype branch's slug; for a built screen, the screen's name. Lowercase it and keep only letters, digits and `-`: every other character becomes `-`. Quote every path in a command (`"<path>"`), since a branch or screen name can hold any character. Pass a branch name in single quotes (`'<branch>'`), writing each `'` in it as `'\''`: double quotes still run a `$(...)` or a backtick in the name, single quotes never do.
 
 ## Context first
 
@@ -23,14 +23,14 @@ Read the design file too: its viewports, themes, principles and standing decisio
 
 ## How to look
 
-**Never switch branches.** The session's checkout stays on the branch step 1 noted. To read a variant that isn't in the working tree, use `git show "<branch>:<path>"`. To serve one, check it out in a detached worktree in the scratch folder:
+**Never switch branches.** The session's checkout stays on the branch step 1 noted. To read a variant that isn't in the working tree, use `git show '<branch>:<path>'`. To serve one, check it out in a detached worktree in the scratch folder:
 
 1. Run `git worktree list`. When it shows a worktree at `"<scratch>/design-critique-<slug>/tree"` (a cut-off run leaves one), run `git worktree remove --force "<scratch>/design-critique-<slug>/tree"`, then `git worktree prune`.
-2. `git worktree add --detach "<scratch>/design-critique-<slug>/tree" "<branch>"`
+2. `git worktree add --detach "<scratch>/design-critique-<slug>/tree" '<branch>'`
 
 The scratch folder is `<the session's scratch or temp folder, outside the repository>/design-critique-<slug>/`.
 
-**When the look fails.** When `worktree add` fails, the start command fails or doesn't answer in time, or the browser can't open the page, go on as with no browser, with `Seen:` reading `- Seen: none: <what failed>`.
+**When the look fails.** When `worktree add` fails, the start command fails or doesn't answer in time, or the browser can't open the page, go on as with no browser, with `Seen:` reading `- Seen: none: <what failed>`. A browser that is absent, or whose calls are refused, is no browser: it takes With no browser's line, not this one.
 
 **On every path,** before you write the block: stop each server this step started, by its process id, and remove the worktree if you added one (`git worktree remove --force "<path>"`). `git worktree list` no longer shows it.
 
@@ -48,7 +48,7 @@ A browser the session can drive is a tool in this session that opens a page and 
 
 ### With no browser
 
-`Seen:` reads this line, copied exactly:
+With no browser the session can drive (no such tool, or its calls refused), `Seen:` reads this line, copied exactly:
 
 `- Seen: none: no browser in this session`
 
@@ -122,7 +122,7 @@ Copy the labels exactly, in this order. `<n>` is the round the caller gives, els
 ```
 Critique round <n>: <the subject: prototype/<slug> variants A <name>, B <name>[, ...] | the built screen <path or route>>
 Context:
-- User: <audience, the design file's name; with none, the voice file's, else the request's words>
+- User: <audience, the design file's name; with none, the voice file's, else the request's or the owner's words>
 - Job: <the job, from the Design section or the design file>
 - Where in the flow: <the step, from the Design section, or the page's place in the app>
 - Seen: <n> screenshots in <scratch folder path>, at <viewports> in <themes> | none: <why no browser>
