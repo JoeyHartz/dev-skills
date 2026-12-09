@@ -19,7 +19,7 @@ Done when the audit ran in `<dir>`, the owner's checkout shows no change in `git
 Run this at the end of step 5, in the tree where the reproducers were made, only when there are reproducer files:
 
 ```
-git stash push --include-untracked -m "security-audit reproducers <head sha7> <YYYY-MM-DD HH:MM>" -- <each reproducer path>
+git stash push --include-untracked -m 'security-audit reproducers <head sha7> <YYYY-MM-DD HH:MM>' -- <each reproducer path>
 ```
 
 - Name every path. An empty path list takes the owner's own uncommitted work too.
