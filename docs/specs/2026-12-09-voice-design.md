@@ -34,7 +34,7 @@ Joey's decisions. A plan or a builder never reopens these; a conflict with the c
 11. **Voice is called automatically.** Its description tells agents to call it before writing or changing any string a person reads. The prompt hook routes copy requests to it through a new row in `rules/skill-routes.md`, placed above the `debugging` row so a wording request about an error message reaches voice. The row holds wording phrases only, never a phrase a bug report would use, so "the error message shows a stack trace" still reaches debugging.
 12. **setup-project and shape call voice.** setup-project, when `Voice and tone` is none and the repo has strings people read, offers to run Set up. shape, when its frontier has wording and the project has no voice file, or the idea adds an audience the file doesn't name, calls voice's Set up before writing the brief's wording. plan, build's task review and review keep reading the voice file as they do now.
 13. **Two phases**, in a new program with its own brief and progress log.
-14. **A chained run.** The program runs as a chained run (the rest program's Decisions 17 to 21): Joey starts phase 1 with the chained kickoff prompt, and phase 1, its retro, phase 2 and its retro then start themselves.  Chaining shipped in 0.14.0 (the rest program's phase 11); README.md's "Running a chained program in the cloud" has the kickoff prompt.
+14. **A chained run.** The program runs as a chained run (the rest program's Decisions 17 to 21): Joey starts phase 1 with the chained kickoff prompt, and phase 1, its retro, phase 2 and its retro then start themselves. Chaining shipped in 0.14.0 (the rest program's phase 11); README.md's "Running a chained program in the cloud" has the kickoff prompt.
 
 ## Builder's calls
 
