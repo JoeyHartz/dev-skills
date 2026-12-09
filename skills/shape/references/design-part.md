@@ -14,7 +14,7 @@ Run these in order. Each design or prototype call says shape is the caller.
 
 1. **Set up, when there's no design file.** When neither the config's `Design file` path nor `docs/design.md` holds a file, call the Skill tool with `design` for Set up, saying shape is the caller. Each item under its report's `For the owner:` is a frontier question. When the owner answers them, call the Skill tool with `design` for Set up again with those answers, saying shape is the caller. Set up leaves the design file it writes uncommitted for you: step 5 commits it.
 2. **Explore.** Call the Skill tool with `design` for Explore, with the idea and every answer so far, saying shape is the caller. Each item under its report's `For the owner:` is a frontier question; when the owner answers, call Explore again with the answers. When Explore prints a `none:` line, the idea is not a UI idea: that line is the brief's `## Design`, and the design part ends here. Otherwise keep its Design section block for step 4.
-3. **Prototype.** Call the Skill tool with `prototype` with the question the Design section leaves: which layout or flow serves the job. Pass the Design section, and say shape is the caller. Pass a pick the owner gave in the prompt, too, and the next round's number: 1 on the first call, else one more than the last round recorded. Name each file the design part and domain-docs left uncommitted (Set up's design file, the glossary, decision records) as paths to carry, since step 5 commits them.
+3. **Prototype.** Call the Skill tool with `prototype` with the question the Design section leaves: which layout or flow serves the job. Pass the Design section, and say shape is the caller. Pass a pick the owner gave in the prompt, too, and the next round's number: 1 on the first call, else one more than the last round recorded. Name every file shape's step 5 will commit that is still uncommitted (Set up's design file, domain-docs' glossary and decision records, voice's file and its `Check built:` files) as paths to carry.
 4. **Each round's critique.** Prototype critiques each round of variants itself and returns its answer block and each round's critique block. Don't call design's Critique a second time. Record each round as "The two lines" below says.
 
 Done when the brief's Design section is ready: Explore's `none:` line, or its block with `- Prototype:` and `- Critique rounds:` filled from prototype's answer; or, with no one to answer, the open questions are printed as "No one to answer" says.
@@ -50,6 +50,6 @@ Return the filled `## Design` block, or the `none:` line under `## Design`, unde
 
 `Design section for plan; no brief written.`
 
-Name each file the design part wrote but didn't commit, such as a design file from Set up, above that line, for plan to commit. Plan puts the block in the plan's Spec section.
+Under the block, list each design config line (`Design file`, `Accessibility target`, `Accessibility check`) the owner said yes to, and each file the design part wrote but didn't commit, such as a design file from Set up, for plan to hand the owner. Plan puts the block in the plan's Spec section.
 
-Done when the line and the block below it are the last thing printed; or, with no one to answer, the open questions are printed as "No one to answer" says.
+Done when the line, the block and that list are the last thing printed; or, with no one to answer, the open questions are printed as "No one to answer" says.
