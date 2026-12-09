@@ -121,7 +121,7 @@ Audit reviews copy that exists and revises what breaks the voice file. It never 
 
 6. **Offer the check.** Offer the voice check as [references/voice-check.md](references/voice-check.md) says, after the fixes or the deck. On yes, build it there: its baseline comes from the problems the check finds after this run's fixes.
 
-Done when each string that breaks a rule is fixed in place with its key unchanged, or listed in the deck at the deck path with shape called on it, or the nothing-to-change line is ready; and the check is offered or built where voice-check.md says to offer it.
+Done when each string that breaks a rule is fixed in place with its key unchanged, or listed in the deck at the deck path with shape called on it, or the nothing-to-change line is ready, or, when its fix needs a key change, put under `For the owner:` as the hard limits say; and the check is offered or built where voice-check.md says to offer it.
 
 ## 5. Report and commit
 
@@ -141,7 +141,7 @@ Voice:
 - Rules followed: <for each string: "<the string>" follows "<the rule, quoted from the voice file or the default rules>", or none>
 - Copy deck: <path>, or none
 - Check built: <command> (<script path>, <baseline path>), or none
-- Not committed: <files this run edited that step 1 noted, or none>
+- Not committed: <files this run edited that step 1 noted, and the check files that wait for them, or none>
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
@@ -156,9 +156,9 @@ Commit when you were started alone, the current branch is the one step 1 noted, 
 
 Otherwise leave the commit to the caller, or to the owner on the default branch or on a branch a nested shape run switched to, and name the changed files in the reply above the report.
 
-The check goes in a commit only with the strings file it was baselined against. When that file has changes this run doesn't commit (step 1 sorted it into either list), commit no check either: list the check's files where that file goes, on `Not committed:` for a noted file or in the reply for the session's own, and say they wait for it.
+The check goes in a commit only with the strings file it was baselined against. When that file has changes this run doesn't commit (step 1 sorted it into either list), commit no check either, and list the check's files on `Not committed:`, whether that file was noted or the session's own: they wait for it.
 
-A file step 1 noted still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line.
+A file step 1 noted still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. Besides the check files that wait for one, a file the run didn't edit never goes on that line.
 
 A file on step 1's list of the session's own also stays out of this run's commit: a commit by path takes the whole file, the session's unrelated edits included. Name it in the reply above the report, for the session to commit with its own work.
 
