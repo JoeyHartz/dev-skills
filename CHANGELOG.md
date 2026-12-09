@@ -5,6 +5,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 ## Unreleased
 
 - `scripts/check_skills.py` flags a skill's git command that puts a branch placeholder in double quotes, such as `git show "<branch>:<path>"`: git allows `$(...)` and backticks in a branch name, and double quotes still run them. The fix is single quotes, `'<branch>'`.
+- Review standards: a shell command puts a value from the repo, the owner or another tool in single quotes, or passes it through a file or stdin.
 
 ## 0.18.0 (2026-12-09)
 
