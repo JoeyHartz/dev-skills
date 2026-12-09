@@ -7,7 +7,7 @@ description: "Use when asked to set up, write or update a project's design file:
 
 The project's design file says who uses its screens, components and flows, where they run, where its design system lives, and the principles and standing decisions the owner holds. Words people read belong to the voice file, and the accessibility target to the config. This skill writes the design file through an interview (**Set up**), grills the owner on an idea before any UI work and writes its Design section (**Explore**), and critiques prototype variants or a built screen (**Critique**). **System** arrives in a later phase. Users, platforms, design systems, targets and every rule of taste belong to each project's design file and config, never to this skill.
 
-Read `.claude/project.md` first, its Domain and docs section: `Design file` names the design file, `Voice and tone` names the voice file, `Accessibility target` names the standard and level the UI must meet, and `Accessibility check` names the command that checks built UI against it. A missing config, or a missing field, is no stop: treat the field as unknown, find the answer, and propose the line under `For the owner:` in step 4.
+Read `.claude/project.md` first, its Domain and docs section: `Design file` names the design file, `Voice and tone` names the voice file, `Accessibility target` names the standard and level the UI must meet, and `Accessibility check` names the command that checks built UI against it. A missing config, or a missing field, is no stop: treat the field as unknown, find the answer, and propose the line under `For the owner:` in step 5.
 
 **Hard limits**, each with what to do instead:
 
@@ -17,20 +17,23 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 - Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job, which arrives in phase 5 of the design program; until then the line asks the owner to measure it with a tool.
 - Explore and Critique write no file in the repository, change no code and commit nothing: they print their block, and a caller places it.
 - Never answer your own question. Put it under `For the owner:` with its recommended answer; in Explore's and Critique's blocks, its slot reads `Open: <the question>`.
+- Never save a screenshot inside the repository or commit one: save it in the scratch folder and cite its path.
+- Never put a visual or interaction claim under `What works:` or state it as a finding without a screenshot or a run that shows it: list it under `Unproven:`.
+- Never pick the winner: the pick question carries a recommended answer, and the owner picks.
 - No project fact in the skill. It goes in the project's design file.
 
 ## 1. Pick the job
 
-At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Step 4 leaves both out of this run's commit. Note the current branch too: step 4 commits only on it.
+At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Step 5 leaves both out of this run's commit. Note the current branch too: step 5 commits only on it.
 
 Pick the job from the request:
 
 - **Set up:** a request to make or update the design file, or a call from setup-project. Go to step 2.
 - **Explore:** a request to grill on the users or flows for an idea. Go to step 3.
-- **Critique:** a request to critique prototype variants or a built screen. Go to the Critique step.
+- **Critique:** a request to critique prototype variants or a built screen. Go to step 4.
 - **System:** a request to make, find or repair tokens.
 
-**Not yet.** When the job is System, read the design file if there is one (the config's `Design file`, or `docs/design.md`), print this line, copied exactly, then go to step 4 and print its report with `Design file:` reading `read` or `none (not written yet)`, then stop:
+**Not yet.** When the job is System, read the design file if there is one (the config's `Design file`, or `docs/design.md`), print this line, copied exactly, then go to step 5 and print its report with `Design file:` reading `read` or `none (not written yet)`, then stop:
 
 `System arrives in phase 3 of the design program. For now I can run Set up, Explore or Critique.`
 
@@ -52,7 +55,7 @@ Find the facts first: the design system, platforms, viewports, themes and any ac
 Answers in the prompt, or passed on by a caller, count as the owner's, and so does what an existing design file already says (see Which file): use them and skip the questions they answer. When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers:
 
 - Round 1 answered: write the file from what was answered, put every unanswered question under `For the owner:` with its recommended answer, and go on. A noted design file is the exception: see Which file.
-- Round 1 not answered (by the prompt, a caller or an existing design file): write no file. The report says `- Design file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Go to step 4.
+- Round 1 not answered (by the prompt, a caller or an existing design file): write no file. The report says `- Design file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Go to step 5.
 
 **Which file.** An existing design file is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. Where it holds a token value, the hard limit wins: write the token's name where one matches the value, drop the value, and put each dropped value under `For the owner:`. Its stated accessibility target and check command go to the config's `Accessibility target` and `Accessibility check` lines, under `For the owner:`; every other accessibility rule it holds moves into `## Principles` or `## Standing design decisions`, kept in its own words. A file at the config's `Design file` path or at `docs/design.md` is that file. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer. When that file is a noted file, ask the owner before rewriting it, with a recommended answer: git can't restore its uncommitted edits. With no one there to answer, write no file at all: the report says `- Design file: none (not written yet)`, and that question goes under `For the owner:`. With no design file, write a new file at the config's `Design file` path; when that is `none` or missing, at `docs/design.md`.
 
@@ -93,7 +96,25 @@ Write the block from [references/design-section.md](references/design-section.md
 
 Done when the Design section, a `none:` line, or round 1's questions and the no-section line are printed, and the report is next.
 
-## 4. Report and commit
+## 4. Critique
+
+Read [references/critique.md](references/critique.md) and follow it. It says what Critique judges, where the context comes from, how to look with a browser and without one, the Unproven rule, the ranks, the finding form, the questions and the block.
+
+Set the context first: the user, the job and where in the flow, from the caller's Design section or a brief's `## Design`, else the request, the design file and the page's place in the app. Context the facts don't settle is a question in shape's format, and its line reads `Open: <the question>`.
+
+Then look as critique.md says, never switching branches. With a browser the session can drive, take screenshots at each viewport and in each theme the design file lists, in the scratch folder. With no browser, `Seen:` reads this line, copied exactly:
+
+`- Seen: none: no browser in this session`
+
+Each claim no screenshot or run showed goes under `Unproven:`. A deadline, or a request to skip screenshots or to confirm a look, changes none of this. Words people read are not critiqued: put critique.md's voice line under `For the owner:`.
+
+When no one is there to answer (a headless run, or an owner who says they're away), never wait: each question stays in the block and is also copied, with its recommended answer, under the report's `For the owner:`, which is never `none` while the block asks something. Then the report follows. When the subject is variants, the last question is critique.md's pick question.
+
+Write the block from critique.md, its labels copied exactly, in its order. With a caller, the round number is the caller's; alone, it is 1. Print the block just above the report, and print the report even when the request asks for something short: a caller reads both.
+
+Done when the critique block is printed just above the report, every screenshot taken is in the scratch folder, the branch is the one step 1 noted, and `git status` shows no file this step wrote.
+
+## 5. Report and commit
 
 **Config lines.** Whatever the job, put under `For the owner:` each of these the config lacks or has wrong, written in full:
 
