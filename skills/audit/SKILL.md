@@ -16,10 +16,10 @@ The arguments are an optional area, then an optional `fix <numbers>`: `/dev-skil
 
 ## 1. Pin the target and the load
 
-1. With `fix <numbers>` in the arguments, go to step 7.
+1. With `fix <numbers>` and a report already in this session, go to step 7. Without one, run steps 1-6 on the area given, then wait for the person to name findings.
 2. Read `.claude/project.md`: `Languages and frameworks`, `Checks`, Domain and docs, and `Features`. A missing field means `none`. With no config, say so on the `Target:` line and go on; each part that needs a field prints its "none in the config" form.
 3. Record the output of `git status --porcelain`.
-4. Resolve the target: a feature from the map is its Source paths and Specs; a path is the files under it; words are the files a search finds, listed. Say how you read an ambiguous request.
+4. Resolve the target: a feature from the map is its Source paths and Specs; a path is the files under it; words are the files a search finds, listed. Say how you read an ambiguous request. The inventory in step 4 always covers the whole repo.
 5. Choose the load from what the repo shows (the README, deploy config, the config's `Kind`): one person running a script, a small team, or many users at once. The load decides what "holds under load" means for every reviewer.
 
 Done when the `Target:` line and the load with its reason are written, and the porcelain output is recorded.
@@ -48,15 +48,16 @@ Done when every reviewer has returned its report, or its failure is noted for `N
 
 ## 4. Take the inventory
 
-Follow [references/inventory.md](references/inventory.md). It has four parts, each with its command and report line: Shortcut debt, Baselines, Feature map, Invariants with no keeper. Some parts add findings (a baseline that rose, feature map gaps) and `For the owner:` lines.
+Follow [references/inventory.md](references/inventory.md). It has four parts, each with its command and report line: Shortcut debt, Baselines, Feature map, Invariants with no keeper. It always covers the whole repo: with an area target, its Feature map, Shortcut debt and Baselines lines end with `(whole repo)`. Some parts add findings (a baseline that rose, feature map gaps) and `For the owner:` lines.
 
 Done when the four report lines are written, with the findings and `For the owner:` lines they add.
 
 ## 5. Validate and rank
 
-Read [../review/references/validator.md](../review/references/validator.md). Send every finding, the reviewers' and the inventory's, to one fresh validator with that brief and the two audit-only rules below. With five or fewer findings, apply them yourself.
+Read [../review/references/validator.md](../review/references/validator.md). Send every reviewer finding to one fresh validator with that brief and the three audit-only rules below. With five or fewer findings, apply them yourself. Inventory findings (a baseline that rose, feature map gaps) come from commands and skip the validator.
 
 - A lean finding needs no runtime trigger, only its concrete case: what is read, tested and fixed for nothing. A lean finding about a shallow module must pass the deletion test in area-reviewer.md.
+- A `tested` or `fast` finding is kept on its concrete case: what breaks with no check to see it, or how slow it is at the assumed load.
 - A Plausible finding the validator can turn into a run is run: it becomes Confirmed with the output quoted, or is dropped when the run disproves it.
 
 When two reviewers reached the same finding, merge them and note it: agreement is evidence.
@@ -120,11 +121,11 @@ For the owner: <proposals: baselines to add or lower, map rows to add, a CI ratc
 
 With no kept findings, print the healthy form: the `What this repo does:` line, the `Target:` line, then `Healthy. Nothing to fix.` and one line `Checked: <what was read and run>.`, then the Feature map, Shortcut debt, Baselines and Invariants lines, `Not checked:` and `For the owner:`.
 
-Run `git status --porcelain` again and compare it with step 1's. Name any difference at the top of the report and leave it for the person: it may be their own edit.
+Run `git status --porcelain` again and compare it with step 1's. Name each difference at the top of the report: `changed by the audit: <path>, by <command>` when a command the audit ran touched that path (a check that rewrites files, a test that updates a snapshot), or `changed outside the audit: <path>`. Never restore it yourself; the person decides.
 
-End with two offers: to save the report to `docs/audit-<YYYY-MM-DD>.md` or a path they name, and to fix findings: "Say which findings to fix, for example 'fix 1 and 3'." Write the saved report only when asked, and leave it uncommitted.
+End with two offers: to save the report to `docs/audit-<YYYY-MM-DD>.md` or a path they name, and to fix findings: "Say which findings to fix, for example 'fix 1 and 3'." Write the saved report only when asked, and leave it uncommitted; the fix loop commits it first.
 
-Done when the report has every part in this order with its labels exactly as shown (or the healthy form), the porcelain output matches step 1's or each difference is named, and both offers are made.
+Done when the report has every part in this order with its labels exactly as shown (or the healthy form), the porcelain output matches step 1's or each difference is named as changed by the audit (with its command) or outside it, none restored, and both offers are made.
 
 ## 7. Fix loop (only when asked)
 

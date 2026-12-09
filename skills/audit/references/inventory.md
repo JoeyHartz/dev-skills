@@ -1,6 +1,6 @@
 # Inventory
 
-Read this in step 4, while the area reviewers work. It has four parts, each with its command and the exact report line. Run every command from the repo root. None of them changes a file.
+Read this in step 4, while the area reviewers work. It has four parts, each with its command and the exact report line. Run every command from the repo root. None of them changes a file. The inventory always covers the whole repo: with an area target, the Feature map, Shortcut debt and Baselines lines end with ` (whole repo)`.
 
 ## Shortcut debt
 

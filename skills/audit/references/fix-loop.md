@@ -6,9 +6,9 @@ Read this in step 7, when the person names findings to fix: "fix 2 and 5" after 
 
 Work on `audit-fix/<YYYY-MM-DD>`, made from the default branch, when you are on the default branch. When the current branch isn't the default, work on it. The config's `Default branch` names the default; when it's missing, use the remote's default.
 
-Committing a path commits all of its working-tree content, so a person's uncommitted edits in that path would land in the fix commit. Run `git status --porcelain` before the first fix and keep its list of changed paths.
+Committing a path commits all of its working-tree content, so a person's uncommitted edits in that path would land in the fix commit. When the person saved this audit's report and it is still uncommitted, commit it first on this branch, because ship needs a clean tree: `git add -- <report path>`, then `git commit -m "docs: audit report <YYYY-MM-DD>" -- <report path>`. Then run `git status --porcelain` before the first fix and keep its list of changed paths.
 
-Done when the branch is checked out and the changed paths are recorded (an empty list when the tree is clean).
+Done when the branch is checked out, a saved report is committed on it (when there is one), and the changed paths are recorded (an empty list when the tree is clean).
 
 ## The status table
 

@@ -1,6 +1,6 @@
 # Area reviewer brief
 
-Read this when sending the area reviewers in step 3. Each reviewer gets this whole file, its area's paths, `.claude/project.md` and the load the audit assumed.
+Read this when sending the area reviewers in step 3. Each reviewer gets this whole file, its area's paths, `.claude/project.md`, the load the audit assumed and its hot files, read deepest.
 
 ## Your job
 
@@ -16,7 +16,7 @@ Before you look for problems, find:
 - what data comes in, what is stored, what goes out;
 - the tests that cover the area, and what they actually check.
 
-Read the main paths end to end, deepest where a mistake costs most: user input, money, sign-in, data writes, background jobs, anything shared between processes. Use the glossary's words, and don't re-open a choice a decision record settled.
+Read the main paths end to end, deepest in the hot files (the ones recent commits touch most) and where a mistake costs most: user input, money, sign-in, data writes, background jobs, anything shared between processes. Use the glossary's words, and don't re-open a choice a decision record settled.
 
 ## What to look for, in this order
 
