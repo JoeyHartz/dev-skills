@@ -16,7 +16,7 @@ Two modes:
 
 Name the base and head: a branch against the default branch, a pull request, or the commits since a point the user names. Get the diff (`git diff --merge-base <base>`) and the commit list, and confirm the diff is not empty.
 
-Read `.claude/project.md`, then the repo's rules: `AGENTS.md` or `CLAUDE.md`, and the glossary and voice files the config names. These are the standards the change is held to.
+Read `.claude/project.md`, then the repo's rules: `AGENTS.md` or `CLAUDE.md`, the review standards file the config names (a missing field means none), and the glossary and voice files the config names. These are the standards the change is held to.
 
 Done when the base and head resolve, the diff is not empty, and you have the list of standards files.
 

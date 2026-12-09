@@ -32,6 +32,7 @@ A filled config for [careers-industry-wp](https://github.com/JoeyHartz/careers-i
 - Glossary: CONTEXT.md
 - Voice and tone: docs/voice.md
 - Decision records: docs/adr/ (amended in place with dated banners)
+- Review standards: none
 - Developer reference: docs/developing.md
 - Living docs: yes
   - Index units: `cd docs/site && npm run index`

@@ -29,12 +29,13 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/build/` | Runs a plan with one fresh subagent per task, a review after each, a ledger of Rulings, verify, and the pull request. Its `scripts/run-phases.sh` runs a whole brief, one new session per phase. |
 | `skills/debugging/` | Reproduces a bug with one command before any fix, tests ranked hypotheses one at a time, and reports a failing CI check in a fixed shape. |
 | `skills/ship/` | Bumps the version by the config's rules, writes the pull request description, watches the required checks, fixes failures, and merges through the REST API when the config allows. Its scripts are `watch-checks.sh` and `merge-pr.sh`. |
+| `skills/retro/` | Run by hand after a merge: turns the merged pull request's lessons into checks, review standards and rules, proposed as a new pull request. |
 | `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, links, manifests, script syntax. |
 | `tests/` | `bash tests/run.sh` runs every test for the hooks and scripts, with stub `claude` and `gh`; CI runs it too. |
 
 ## Status
 
-Version 0.6.0 adds the git, prompt and stop hooks and setup-project's branch protection step, on top of the ship skill with automatic versioning (build ends by calling it), the debugging skill, the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: retro.
+Version 0.7.0 adds the retro skill, the runner's retro step after each merge and the `Review standards` config field, on top of the git, prompt and stop hooks and setup-project's branch protection step, the ship skill with automatic versioning (build ends by calling it), the debugging skill, the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: security-audit.
 
 ## Running a program of phases
 
@@ -46,7 +47,7 @@ In a Claude Code session, ask to run the brief's phases automatically. The build
 bash <plugin folder>/skills/build/scripts/run-phases.sh docs/specs/<date>-<program>-design.md
 ```
 
-Each session plans and builds its phase, opens a pull request, writes the progress log entry and prints a status line. The script waits for the pull request to merge, then starts the next phase. It stops when a phase is blocked or needs you; fix that, run it again, and it carries on from the progress log. `--help` lists the options.
+Each session plans and builds its phase, opens a pull request, writes the progress log entry and prints a status line. The script waits for the pull request to merge, then runs a retro session on the merge, waits for the retro's pull request to merge, and starts the next phase. `--no-retro` skips the retro. It stops when a phase is blocked or needs you; fix that, run it again, and it carries on from the progress log. `--help` lists the options.
 
 ## Developing
 

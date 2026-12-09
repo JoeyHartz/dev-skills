@@ -54,11 +54,17 @@ The file holds the body only, since ship sends it as is. The title goes in its o
 <one bullet per parked item>
 
 </details>
+
+## <the caller's section name>
+
+- <its items, as the caller gave them>
 ```
+
+A section the caller hands over by name, such as retro's "Proposals for the owner" and "For dev-skills", goes after Merge danger and its blocks as its own `##` section, never collapsed. Leave it out when the caller handed over none.
 
 Leave out the Fix rounds, Rulings and Parked blocks when there are none. Under any heading with nothing to say, write `- None.`; that is a full answer, not a gap.
 
-When the repo has a pull request template (in the GitHub case, `.github/pull_request_template.md`), keep every `##` heading it has, in its order. Put each of the sections above under the heading that fits, and add the ones that fit nowhere after them.
+When the repo has a pull request template (in the GitHub case, `.github/pull_request_template.md`), keep every `##` heading it has, in its order. Put each of the sections above under the heading that fits, and add the ones that fit nowhere after them. A section the caller handed over stays under its own heading, after the template's.
 
 ## Title
 
@@ -130,5 +136,6 @@ When ship updates a pull request that already exists, read its body first: `gh a
 3. Does each claim about what ran link its evidence, or appear under Not checked?
 4. Is verify's report there word for word?
 5. Is it about 150 words above the collapsed blocks?
+6. Is each section the caller handed over by name there, under its own `##` heading?
 
-Done when all five answers are yes.
+Done when all six answers are yes.

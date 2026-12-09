@@ -3,8 +3,10 @@
 #
 # Each phase session plans and builds the phase, opens a pull request and prints a
 # status line. On "STATUS: DONE pr=<n>" this script waits for that pull request to
-# merge, pulls the default branch and starts the next phase. Any other status, a
-# missing status, or a closed pull request stops the run.
+# merge, then runs a retro session on the default branch (unless --no-retro). The
+# retro either proposes nothing ("STATUS: DONE pr=none") or opens a pull request,
+# which this script waits for too. Then it pulls the default branch and starts the
+# next phase. Any other status, a missing status, or a closed pull request stops the run.
 set -euo pipefail
 
 usage() {
@@ -21,6 +23,7 @@ Options:
   --permission-mode <m>  Permission mode for each session (default: auto)
   --poll <seconds>       How often to check whether a pull request merged (default: 60)
   --max-wait <hours>     Stop if a pull request hasn't merged after this long (default: 72)
+  --no-retro             Skip the retro session after each merged phase
   --dry-run              Print what would run, without starting any session
   -h, --help             Show this help
 
@@ -32,7 +35,7 @@ status); 3 a pull request was closed or didn't merge in time; 64-66 usage errors
 EOF
 }
 
-brief="" from="" to="" model="" mode="auto" poll=60 max_wait=72 dry=0
+brief="" from="" to="" model="" mode="auto" poll=60 max_wait=72 dry=0 retro=1
 extra=()
 while [ $# -gt 0 ]; do
   case $1 in
@@ -42,6 +45,7 @@ while [ $# -gt 0 ]; do
     --permission-mode) mode=$2; shift 2 ;;
     --poll) poll=$2; shift 2 ;;
     --max-wait) max_wait=$2; shift 2 ;;
+    --no-retro) retro=0; shift ;;
     --dry-run) dry=1; shift ;;
     -h|--help) usage; exit 0 ;;
     --) shift; extra=("$@"); break ;;
@@ -106,10 +110,113 @@ Run phase $n ($name) of the program in $brief.
 Read .claude/project.md, then the brief's How to work section, then the whole progress log at $log_path.
 Call the Skill tool with \`plan\` for phase $n. Then call the Skill tool with \`build\` with that plan.
 
+run-phases.sh started this session; it runs the retro after each merge itself.
 You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only for one of build's four stop conditions.
 
 End your final message with build's status line, alone on the last line.
 EOF
+}
+
+retro_prompt_for() {
+  local n=$1 name=$2 pr=$3
+  cat <<EOF
+/dev-skills:retro $pr — the merged pull request of phase $n ($name) of the program in $brief. Progress log: $log_path.
+
+run-phases.sh started this session; it runs the retro after each merge itself.
+You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only where the retro skill says to.
+
+End your final message with the retro's status line, alone on the last line.
+EOF
+}
+
+# status_of <file>: the session's last status line, or nothing.
+status_of() {
+  grep -E '^STATUS: ' "$1" | tail -1 || true
+}
+
+# wait_merged <pr>: polls until the pull request merges; exits 3 if it's closed or doesn't merge in time.
+wait_merged() {
+  local pr=$1 waited=0 state
+  while :; do
+    # REST, not "gh pr view": some environments allow only GitHub's REST API.
+    state=$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq 'if .merged then "MERGED" elif .state == "closed" then "CLOSED" else "OPEN" end' 2>/dev/null || echo UNKNOWN)
+    case $state in
+      MERGED) say "Pull request #$pr merged."; return 0 ;;
+      CLOSED) say "Pull request #$pr was closed without merging. Stopping."; exit 3 ;;
+    esac
+    if [ "$waited" -ge $((max_wait * 3600)) ]; then
+      say "Pull request #$pr hasn't merged after $max_wait hours (state: $state). Stopping."
+      exit 3
+    fi
+    [ "$waited" -gt 0 ] || say "Waiting for pull request #$pr to merge (state: $state)."
+    sleep "$poll"
+    waited=$((waited + poll))
+  done
+}
+
+# pr_number <status line>: the value after "pr=" without a leading #; the caller checks it's digits.
+pr_number() {
+  local pr=${1#*pr=}
+  pr=${pr%% *}
+  printf '%s\n' "${pr#\#}"
+}
+
+# run_retro <n> <name> <pr>: one retro session for phase n's merged pull request, then the
+# retro's own pull request, if it opened one. A retro's own merge gets no retro.
+run_retro() {
+  local n=$1 name=$2 pr=$3 out code status retro_pr
+  local rargs=(-p "$(retro_prompt_for "$n" "$name" "$pr")" --permission-mode "$mode" -n "Retro after phase $n: $name")
+  [ -z "$model" ] || rargs+=(--model "$model")
+  [ ${#extra[@]} -eq 0 ] || rargs+=("${extra[@]}")
+  local stop="Stopping. Finish the retro by hand (/dev-skills:retro $pr), then run this script again to carry on from phase $((n + 1))."
+
+  if [ -n "$(git status --porcelain)" ]; then
+    say "The working tree has uncommitted changes before the retro after phase $n. Commit or stash them, then run this script again."
+    exit 2
+  fi
+  git checkout --quiet "$default_branch"
+  git pull --quiet --ff-only
+
+  out="$run_dir/retro-$n.log"
+  say "Retro after phase $n. Session output: $out"
+  set +e
+  claude "${rargs[@]}" >"$out" 2>&1
+  code=$?
+  set -e
+
+  status=$(status_of "$out")
+  if [ -z "$status" ]; then
+    say "The retro after phase $n stopped without a status line (claude exit code $code). Read $out."
+    say "$stop"
+    exit 2
+  fi
+  # Trailing whitespace would otherwise turn "pr=none " into a stop.
+  status=${status%"${status##*[![:space:]]}"}
+  say "Retro after phase $n: $status"
+  case $status in
+    "STATUS: DONE pr=none") say "The retro after phase $n proposed no changes."; return 0 ;;
+    "STATUS: DONE pr="*)
+      retro_pr=$(pr_number "$status")
+      case $retro_pr in
+        ''|*[!0-9]*) ;;
+        *) wait_merged "$retro_pr"; return 0 ;;
+      esac
+      ;;
+    # Every proposal waits for the owner: running the retro again would only stop again.
+    "STATUS: NEEDS_OWNER retro of pull request #"*)
+      say "Stopping. The retro after phase $n left proposals for you; read them in $out, act on them, then run this script again to carry on from phase $((n + 1))."
+      exit 2
+      ;;
+  esac
+  # A pull request other than the phase's is the retro's own, still open: running the retro
+  # again would open a second one.
+  local re='pull request #([0-9]+)'
+  if [[ $status =~ $re ]] && [ "${BASH_REMATCH[1]}" != "$pr" ]; then
+    say "Stopping. The retro's pull request #${BASH_REMATCH[1]} needs you. Merge or close it, then run this script again to carry on from phase $((n + 1))."
+    exit 2
+  fi
+  say "$stop"
+  exit 2
 }
 
 if [ "$dry" -eq 0 ]; then
@@ -136,6 +243,7 @@ while [ "$n" -le "$to" ]; do
     say "Would run phase $n: $name"
     printf '  claude -p <prompt> --permission-mode %s -n "Phase %s: %s"%s %s\n' "$mode" "$n" "$name" "${model:+ --model $model}" "${extra[*]:-}"
     prompt_for "$n" "$name" | sed 's/^/  | /'
+    [ "$retro" -eq 0 ] || say "Would run the retro after phase $n"
     n=$((n + 1))
     continue
   fi
@@ -154,7 +262,7 @@ while [ "$n" -le "$to" ]; do
   code=$?
   set -e
 
-  status=$(grep -E '^STATUS: ' "$out" | tail -1 || true)
+  status=$(status_of "$out")
   if [ -z "$status" ]; then
     say "Phase $n stopped without a status line (claude exit code $code). Read $out."
     exit 2
@@ -165,23 +273,12 @@ while [ "$n" -le "$to" ]; do
     *) say "Stopping. Answer or unblock it, then run this script again to carry on."; exit 2 ;;
   esac
 
-  pr=${status#STATUS: DONE pr=}; pr=${pr%% *}; pr=${pr#\#}
-  waited=0
-  while :; do
-    # REST, not "gh pr view": some environments allow only GitHub's REST API.
-    state=$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq 'if .merged then "MERGED" elif .state == "closed" then "CLOSED" else "OPEN" end' 2>/dev/null || echo UNKNOWN)
-    case $state in
-      MERGED) say "Pull request #$pr merged."; break ;;
-      CLOSED) say "Pull request #$pr was closed without merging. Stopping."; exit 3 ;;
-    esac
-    if [ "$waited" -ge $((max_wait * 3600)) ]; then
-      say "Pull request #$pr hasn't merged after $max_wait hours (state: $state). Stopping."
-      exit 3
-    fi
-    [ "$waited" -gt 0 ] || say "Waiting for pull request #$pr to merge (state: $state)."
-    sleep "$poll"
-    waited=$((waited + poll))
-  done
+  pr=$(pr_number "$status")
+  case $pr in
+    ''|*[!0-9]*) say "Phase $n's status line names no pull request number. Read $out."; exit 2 ;;
+  esac
+  wait_merged "$pr"
+  [ "$retro" -eq 0 ] || run_retro "$n" "$name" "$pr"
   n=$((n + 1))
 done
 
