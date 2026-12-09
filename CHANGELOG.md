@@ -2,6 +2,15 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.12.0 (2026-12-09)
+
+- prototype skill: builds throwaway code that answers one design question, on a `prototype/<slug>` branch, so the working branch never holds prototype code. A UI prototype shows two to five structurally different variants inside the real page, chosen by a `variant` URL parameter (or the project's own flag or environment variable), with a switcher bar at the bottom of web pages that is hidden in production. A logic prototype is one self-contained page over a pure state module, with walkthrough tabs.
+- The owner picks; a winner named with parts from others is the pick. The answer block is committed on the branch and pushed only after a yes, and the session returns to the branch it started from with the owner's uncommitted changes untouched. A person's prototype hands the answer to plan for a proper rewrite with tests; a caller such as shape gets the block back.
+- shape's step 2 recommends a prototype when a frontier question is about how something looks, which layout, or whether a state model or flow holds up.
+- Prompt hook route `a prototype`: phrases like prototype it, prototype this, mock up a, a mockup of, try a few layouts and layout variants point to `prototype`. Bare "prototype" is left out, so Array.prototype and test mocks stay silent. "Prototype pollution" now routes to `security-audit`.
+- A scenario fixture in `tests/scenarios/prototype/` re-runs the two-run scenario.
+- No new config field.
+
 ## 0.11.1 (2026-12-09)
 
 - audit's fix loop: a `tested` finding's new test is written through the testing skill, and when the project has living docs and a fix changed code, the loop calls living-docs before verify, as build does.

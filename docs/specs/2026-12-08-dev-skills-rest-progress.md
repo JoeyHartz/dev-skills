@@ -576,3 +576,97 @@ From the build:
 - The scenario fixtures (`build.sh`, `run.sh`, `extract.py`, the `tally` and `units` repos) were in this session's scratch folder and are gone.
 - Nested runs that dispatch subagents need `Agent` in `--allowedTools` (Claude Code 2.1.340).
 - `skills/audit/SKILL.md` is 10,948 bytes; inventory.md is 7,024 bytes. New detail goes in a new reference.
+
+## Phase 9: prototype
+
+- Date: 2026-12-09
+- Pull request: #22 (https://github.com/JoeyHartz/dev-skills/pull/22)
+- Status: DONE
+
+### Shipped
+
+- A `prototype` skill builds throwaway code that settles one design question.
+  - A UI prototype shows two to five structurally different variants inside the real page. A `variant` URL parameter switches them, or the project's own flag or environment variable. On web pages a bottom switcher bar is hidden in production.
+  - A logic prototype is one self-contained page over a pure state module, with walkthrough tabs.
+  - Detail is in `references/ui.md` and `references/logic.md`.
+- It works on a `prototype/<slug>` branch, so the working branch never holds prototype code:
+  - Step 3 ends with a work-in-progress commit, `Started from:` and `Carried:` lines in its body.
+  - A branch check runs before every prototype change or commit.
+  - Commits take only the prototype's own files (`--only`), with messages written to a file outside the repo. A commit hook that refuses or changes files stops for the owner.
+- The owner picks; a winner named with parts from others is the pick. The answer block is committed on the branch, and the branch is pushed only after a yes (the question warns about preview deploys). The session then goes back to the starting branch, with carried changes untouched.
+- A person's prototype calls plan with "Plan the rewrite of this prototype answer. Quote the block whole as the plan's Spec." A caller such as shape gets the block back. A question that needs proven correctness goes to plan, or back to the caller.
+- shape's step 2 recommends a prototype for questions about how something looks, which layout, or whether a model or flow holds up. Winner and Why become the owner's decision; `Winner: none` leaves the question open.
+- Prompt route `a prototype` uses phrases (prototype it/this/the/a/some, mock up a, a mockup of, try a few layouts, layout variants...), not bare "prototype". `prototype pollution` routes to security-audit.
+- Scenario fixture `tests/scenarios/prototype/` (build.sh, run.sh, prompts, extract.py with `--full` and `--text`, README) runs the two-run scenario again.
+- Version 0.12.0.
+
+### Rulings
+
+From the plan: Rulings 1 to 14 in docs/plans/2026-12-08-dev-skills-rest-phase-9-prototype.md. They cover:
+- model-invocable with a route;
+- both kinds;
+- the logic page in any language;
+- the switch;
+- the branch from the start;
+- a push only after a yes;
+- no separate answer file;
+- never picking the winner;
+- no config field;
+- the route row's place;
+- shape's offer inside step 2;
+- the committed fixture;
+- tasks in order;
+- 0.12.0.
+
+Ruling 10's word list was replaced in the build, as below.
+
+From the build:
+
+- Ruling: a UI prototype that isn't a web page has no switcher bar. Its hand-over names only the flag or variable, and a web hand-over's URL carries `?variant=A`. A bar can't drive an environment-variable switch at runtime. A non-web prototype is slower to flip through.
+- Ruling: a one-model logic prototype writes `Variants: A <model name>` and `Switch: none`; two compared models use an on-page selector as the switch. The header shape had no single-model case. None.
+- Ruling: carried uncommitted changes are never committed by the prototype. Commits use `git commit --only` with prototype paths, carried changes come back with `git switch`, and the done-whens compare porcelain with step 2's list. The review reproduced the owner's work, staged work included, leaving their branch and becoming pushable. None.
+- Ruling: step 3 ends with a work-in-progress commit whose body says `Started from:` and `Carried:`, and a resumed session reads them. A headless stop left files uncommitted, and a fresh session couldn't find its way back. One extra commit per prototype.
+- Ruling: a branch check runs before every prototype change or commit: on another branch, it runs the porcelain check and switches back. The hand-over adds "This checkout is now on prototype/<slug>. Stay on it until you pick; the skill switches back after." Step 5 checks the starting branch, and the sha only when the start was detached. Otherwise an owner who switched branches between turns got the answer commit on main. None.
+- Ruling: commit messages go in a file outside the repo, used with `-F`. They hold the owner's words, and backticks or `$( )` would run inside `-m "..."`. None.
+- Ruling: the web hand-over names the start command and the URL, because a dev server dies with the session. None.
+- Ruling: a failed push is reported, `Kept on:` says local only, and nothing retries it. None.
+- Ruling: a commit hook that refuses or changes files stops for the owner with a `--no-verify` question. On no, or with no answer, the session stays on `prototype/<slug>` and prints an uncommitted-files line. A switch back would carry prototype files onto the owner's branch. The hook paths have not been through a scenario run.
+- Ruling: a winner named with parts from others is the pick; a mix is built only when the owner asks to see it. Run r3 built the mix as variant C. An owner who wanted to see the mix first must say so.
+- Ruling: the answer block reaches the owner through plan's Spec, because prototype's request tells plan to quote it whole. Printing the block and the `Next:` line are targets, not done-whens. Six headless runs under four wordings went straight from the commit to the plan call with no text. In an interactive session the owner may see the block only in the plan.
+- Ruling: the prototype route's words are phrases, and `prototype pollution` joins the security-audit row. Bare "prototype", "wireframe", "mock up" and "layout options" hit Array.prototype, function prototypes, 3D wireframes, test mocks and this repo's own skill path. A request in other words gets no hint.
+- Ruling: shape's bullet adds "A `Winner: none` answer leaves the question on the frontier; ask it next round as a plain question." None.
+- Ruling: what shape does with the answer block lives only in shape. One home for the rule. None.
+- Ruling: the hand-over texts live in each reference's "The hand-over" section, and the header-line template and hard limits only in SKILL.md. They had drifted across three files. One more file to read at step 4.
+- Ruling: the scenario's prompt-2 is "B wins, but keep A's spacing between notes. Don't push the branch." The plan's "keep A's header" was ambiguous, because both variants share the site header. None.
+- Ruling: run.sh's allowlist adds `Bash(rm:*)` and `Bash(mkdir:*)`. Step 3 removes the run's own leftovers. None.
+- Ruling: SKILL.md is 11,878 bytes, past the plan's 10,000 target. The review's fixes needed text in its steps, and the checked cap is 20,000. New detail goes in references.
+- Ruling: some fix rounds were checked by the controller from short diffs using the reviewer's wording: Task 1 round 1, Task 2 round 2, Task 3 round 1, Task 4 round 3, cluster B and cluster A round 2. A slip waits for retro.
+- Ruling: whole-branch review used 4 lenses and found 23 findings. The validator kept 15 and fixed them in two parallel clusters: the skill files in the main tree, and the fixture and routes in a worktree. It dropped these:
+  - plan committing on the default branch: plan's own step requires a phase branch, and both runs made one;
+  - route order for "Prototype the release notes page": first match wins;
+  - phrase hits on code talk: hint only;
+  - a branch named `prototype`: rare, parked;
+  - the plugin-dir pointing at the live checkout.
+
+  The re-review found 2 new Shoulds (a correctness question with a caller, the hook "no" path), fixed in round 2.
+- Ruling: the scenario ran in nested `claude -p --plugin-dir . --permission-mode acceptEdits` sessions, run 1 headless and run 2 by `--resume`. Rounds r0 to r5 ran during the build and r6 after the review fixes. r6 passed end to end: the variants in the real page, the WIP commit, the hand-over with the branch line, the answer commit through `-F`, no push, a clean main at the start sha, and plan's Spec quoting the block. Nothing rendered the pages, because the narrow tool list refused a server and a browser.
+
+### Parked or left over
+
+- The commit-hook paths (refuse, change files, a no answer, headless) and the correctness-question hand-off were only reviewed on paper.
+- The logic kind never ran in a scenario.
+- Printing the answer block and the `Next:` line before plan: 0 of 6 headless runs did it. A later retro could try an interactive run, or move the print before step 5's first command.
+- A branch already named `prototype` blocks `prototype/<slug>`.
+- What to do when `git switch prototype/<slug>` itself fails because a carried path conflicts.
+- No run rendered a variant, because the nested tool list blocks servers and browsers. A run with a browser check would show broken variants.
+- Nested sessions carried the parent's commit trailers into the practice repo's commits.
+- Minors from task reviews: ui.md "Read the switch in one place" and the router phrasing; the README prototype row doesn't say "when you ask by hand"; the "The prototype is broken" route test passes without the change and guards only row order.
+- Earlier phases' parked items are still open.
+
+### For the next phase
+
+- writing-skills (phase 10) can use this phase as a case: the plan's exact wording met six headless runs that never printed text before a tool call. Prefer done-whens a session can show through a file or a tool call over "print X".
+- Scenario fixtures live in `tests/scenarios/<skill>/`. `tests/scenarios/prototype/run.sh` is the first committed two-run pattern (`--resume` with a saved session id), and `extract.py --text` shows text and tool calls in order.
+- `rules/skill-routes.md` order is now: security audit, release, bug, plan, domain docs change, living docs update, prototype, new idea. Route words should be phrases when the single word is also a code term.
+- `skills/prototype/SKILL.md` is 11,878 bytes; new detail goes in `references/`.
+- After phase 10, mattpocock can be removed. Its prototype skill was loaded beside this one in this session, but the nested runs loaded `dev-skills:prototype`.

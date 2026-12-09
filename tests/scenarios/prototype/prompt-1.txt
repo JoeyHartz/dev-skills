@@ -1,0 +1,1 @@
+/dev-skills:prototype The notes list on index.html feels cramped. Show me two different layouts for it so I can pick.
