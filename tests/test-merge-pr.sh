@@ -149,6 +149,20 @@ forged_name() {
   check_not_contains "check name with a newline: no PUT" "PUT" "$(calls)"
 }
 
+# Options after the pull request, sha and check names count as options, not as check names.
+options_after_names() {
+  new_case optsafter
+  runs aaa "skills${T}completed${T}success${T}u"
+  merge 7 aaa skills --method squash
+  check_eq "options after names: MERGED" "0:MERGED #7 mmm" "$code:$out"
+  check_contains "options after names: sends merge_method=squash" "merge_method=squash" "$(calls)"
+  new_case optsdashdash
+  runs aaa "-odd${T}completed${T}success${T}u"
+  merge --method rebase 7 aaa -- -odd
+  check_eq "after --, a check name may start with a dash" "0:MERGED #7 mmm" "$code:$out"
+  check_contains "after --: sends merge_method=rebase" "merge_method=rebase" "$(calls)"
+}
+
 passes_and_merges
 squash_method
 failing_check
@@ -159,4 +173,5 @@ github_refuses
 usage_errors
 pass_through
 forged_name
+options_after_names
 t_done
