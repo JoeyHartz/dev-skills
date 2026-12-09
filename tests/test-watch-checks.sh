@@ -218,6 +218,23 @@ empty_check_name() {
   check_eq "bad check names call no gh" "0" "$(cat "$STUB_DIR/gh.calls" 2>/dev/null | grep -c '')"
 }
 
+# Options after the pull request and check names count as options, not as check names.
+options_after_names() {
+  new_case optsafter
+  runs aaa "skills${T}completed${T}success${T}https://x/1"
+  watch 3 skills --max-wait 0 --poll 0
+  check_eq "options after names: exit 0" "0" "$code"
+  check_eq "options after names: one check, then PASS" "skills${T}pass${T}https://x/1"$'\n'"CHECKS: PASS sha=aaa" "$out"
+  new_case optsbetween
+  runs aaa "unit${T}completed${T}success${T}https://x/u"$'\n'"lint${T}completed${T}success${T}https://x/l"
+  watch 3 --poll 0 unit lint
+  check_eq "options between names: PASS on both" "CHECKS: PASS sha=aaa" "$last"
+  new_case optsdashdash
+  runs aaa "-odd${T}completed${T}success${T}https://x/o"
+  watch --poll 0 3 -- -odd
+  check_eq "after --, a name may start with a dash" "CHECKS: PASS sha=aaa" "$last"
+}
+
 one_check_passes
 fail_stops_at_once
 pending_then_pass
@@ -235,4 +252,5 @@ worst_run_counts
 failed_poll_retried_at_time_limit
 progress_only_on_change
 empty_check_name
+options_after_names
 t_done
