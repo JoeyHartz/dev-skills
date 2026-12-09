@@ -12,10 +12,11 @@ dev-skills carries an idea from shape to a merged change, but nothing in it asks
 Joey's decisions. A plan or a builder never reopens these; a conflict with the code is a question for Joey.
 
 1. **Two new skills: `design` and `accessibility`.** Voice is the model: one skill, several jobs, one project file named in the config.
-   - `design` has three jobs:
+   - `design` has four jobs:
      - *Set up* writes or updates the project's design file through an interview.
      - *Explore* grills the owner about the users, their jobs, motives, flows and states before any UI work.
      - *Critique* reviews prototype variants and built screens.
+     - *System* makes or repairs the design system's tokens (Decision 22).
    - `accessibility` holds the target, audits a prototype, screen or change against it, and builds an automated check in the project's own tooling.
 
    Accessibility gets its own skill because design, review and verify all call it, the way review calls security-audit.
@@ -58,7 +59,7 @@ Joey's decisions. A plan or a builder never reopens these; a conflict with the c
    Tone stays in voice. Each audience has one name across both files.
 7. **The design file points to the design system and never copies it.**
    - It names where the tokens, components and patterns live (one source of truth) and the rules for using them. It never copies token values, so it can't drift.
-   - A project with no system yet says so. Prototypes then flag every value they invent as provisional instead of silently inventing a system.
+   - A project with no system yet says so. Prototypes then flag every value they invent as provisional instead of silently inventing a system, and design's System job turns them into tokens (Decision 22).
    - Prototype variants use the project's own tokens and components, and differ in structure, not style.
 8. **Taste comes from the project, not from dev-skills.** dev-skills holds the process and no rules of visual taste, so it stays neutral across projects. Taste comes from the project's design file. When the `frontend-design` plugin is installed, Explore and prototype also use it for aesthetic direction.
 9. **Every critique has a fixed shape**, in this order:
@@ -85,7 +86,7 @@ Joey's decisions. A plan or a builder never reopens these; a conflict with the c
     - The lens only flags. A full audit calls the `accessibility` skill, as the Security lens points to security-audit.
     - Verify runs the config's `Accessibility check` for any change to what people see.
 14. **This program changes only dev-skills.** careers-industry-wp has no design file, and the `tokens.json` that its `tokens.css` says it comes from is not in the repo. Those gaps wait: after release, Joey runs setup-project and design's Set up there.
-15. **Five phases, as a chained run**, in a new program with this brief and its own progress log. Joey starts phase 1 with the chained kickoff prompt in README.md's "Running a chained program in the cloud". Each phase then starts the next, with a retro between.
+15. **Six phases, as a chained run**, in a new program with this brief and its own progress log. Joey starts phase 1 with the chained kickoff prompt in README.md's "Running a chained program in the cloud". Each phase then starts the next, with a retro between.
 16. **Sources are adapted with credit, never copied with their vendor ties.** CREDITS.md credits each project whose material a phase adapts:
     - VectorLabAU/skills (MIT): the Unproven rule, the anti-pattern matrix and the recommended-first setup interview.
     - lsdimi/design-superpowers (MIT): announcing maturity and flagging values as provisional, the review report rules, variants from distinct families. Its Nielsen heuristics come with NN/g's credit to Jakob Nielsen.
@@ -99,7 +100,16 @@ Joey's decisions. A plan or a builder never reopens these; a conflict with the c
 18. **A small UI change keeps its Design section in the plan.** When plan calls shape for a change with no brief, shape runs only its design part (Set up when needed, Explore, prototype, Critique) and returns a `## Design` block. It writes no brief, opens no `Brief:` pull request and doesn't call plan back. Plan puts the block in the plan's Spec, and review reads it there.
 19. **Briefs from before this program stop at their first UI phase.** They have no Design section, so plan can't prove an exemption. Plan stops as Decision 5 says until the owner runs shape's design part for that phase.
 20. **Screenshots stay in the scratch folder.** Critique saves screenshots in the session's scratch or temp folder outside the repository, cites them by path and shows them to the owner. They are never committed to a brief, a plan or a `prototype/<slug>` branch, because variants show the page's real data and a pushed branch may deploy a public preview.
-21. **The accessibility check runs in a browser, with a static fallback.** The phase 4 practice repo's check runs axe in the browser the session has (cloud sessions have Chromium and Playwright installed). The skill also teaches a static fallback for projects with no browser, which reads markup and stylesheets, and says what that fallback can't see. When a nested run can't launch the browser, the phase records it under `Not tested:`.
+21. **The accessibility check runs in a browser, with a static fallback.** The phase 5 practice repo's check runs axe in the browser the session has (cloud sessions have Chromium and Playwright installed). The skill also teaches a static fallback for projects with no browser, which reads markup and stylesheets, and says what that fallback can't see. When a nested run can't launch the browser, the phase records it under `Not tested:`.
+22. **design's System job makes and repairs the design system.** It works like voice's Audit and copy deck.
+    - **It starts from one of three places:**
+      - Code with no system: an inventory of the colours, sizes, spacing, radii, shadows, fonts and motion values hard-coded in the code, grouped into proposed tokens, with every place each is used.
+      - A system with gaps or drift: the same inventory, compared with the tokens. It lists hard-coded values that should use a token, near-duplicates and tokens nobody uses.
+      - A prototype winner's provisional values (Decision 7).
+    - **It writes a token deck:** proposed tokens in tiers (raw values, then the roles they play, then component tokens where the project needs them). Each token has its name, value, source and the places it replaces, plus a list of decisions for the owner to confirm.
+    - **Facts are found, decisions are asked.** The inventory and the drift are facts. Token names, scales and colour choices are the owner's, each question with a recommended answer. When the `frontend-design` plugin is installed, its aesthetic direction informs the recommendations. dev-skills still holds no taste rules (Decision 8).
+    - **Tokens go in the project's own format.** That is whatever the platform reads (CSS custom properties, `theme.json`, a platform theme file), with one named source of truth. When the project already has a tokens source, System extends it.
+    - **System writes no code.** The approved deck goes to shape, which turns it into a brief whose phases make the tokens and swap the hard-coded values for them through plan and build. The deck is that brief's spec, as a copy deck is. The design file then points to the new source (Decision 7).
 
 ## Builder's calls
 
@@ -115,7 +125,7 @@ Joey's decisions. A plan or a builder never reopens these; a conflict with the c
 
 ## Anti-goals
 
-1. No visual taste rules in dev-skills: no palettes, type scales, spacing values or banned-style lists (Decision 8).
+1. No visual taste rules in dev-skills: no palettes, type scales, spacing values or banned-style lists (Decision 8). System proposes values found in the project or asked of the owner, never defaults of its own.
 2. No vendor tie: no Figma, PluginOS, Tailwind or design CLI is required. A connected tool may add evidence, but never gates a step.
 3. No user research with real participants: no recruiting, no surveys. Explore grills the owner, who speaks for the users.
 4. No change to any repo but dev-skills (Decision 14).
@@ -147,6 +157,7 @@ This repo has no glossary; these are the skills' own words, defined in the skill
 | **Unproven** | A visual or interaction claim nobody could see in a screenshot or a run; never counted as a pass. | New. |
 | **Accessibility target** | The standard and level a project's UI must meet; WCAG 2.2 AA by default. | New. |
 | **Accessibility check** | A project command that tests built UI against the target, with a baseline that only shrinks. | New. Its baseline is separate from the config's Debt baselines. |
+| **Token deck** | A table of proposed tokens (name, value, source, places it replaces) and decisions to confirm, for the owner to approve before a system is built or repaired. | New. |
 | **Design section** | The brief's `## Design`, filled by Explore, prototype and Critique for an idea with something to see. | New. |
 
 ## Phases
@@ -154,7 +165,7 @@ This repo has no glossary; these are the skills' own words, defined in the skill
 In order; each builds on the ones before.
 
 1. **The design skill: Set up.**
-   - `skills/design/SKILL.md` has entry points for the three jobs and the full steps for Set up. Explore and Critique say "phase 2" until they exist.
+   - `skills/design/SKILL.md` has entry points for the four jobs and the full steps for Set up. Explore and Critique say "phase 2" and System says "phase 3" until they exist.
    - References: the interview, the design file template (Builder's call 3), and a filled example of the structure only, with no rules.
    - The three config fields (Decision 12) go in `skills/setup-project/references/project-template.md` and both examples. setup-project step 1 finds the design system, viewports, themes and any accessibility check. Step 2 offers design's Set up when `Design file` is none and the repo has a UI.
    - README.md's skill table, CHANGELOG.md, CREDITS.md, and the next minor version (read it from `.claude-plugin/plugin.json` on main; 0.17.0 if nothing else has released).
@@ -171,7 +182,14 @@ In order; each builds on the ones before.
    - Done when: the checks report 0 problems, and on the phase 1 practice repo (Set up already run):
      - an Explore run given a scripted idea for a new screen asks its questions in shape's format and, given scripted answers, returns a Design block with every state;
      - a Critique run on two committed variant files prints a critique in the fixed shape, with at least three things that work and an Unproven list when it has no browser.
-3. **The required prototype.**
+3. **design's System.**
+   - design's System step (Decision 22), with references for the inventory (what counts as a hard-coded value, how near-duplicates group) and the token deck's shape.
+   - The deck's path and naming, beside voice's copy deck in the config's specs folder. System calls shape with the deck, as voice's Audit does. Shape's step 2 treats a token deck as it treats a copy deck: its decisions join the frontier and the deck is the brief's spec.
+   - CHANGELOG.md, CREDITS.md and the next minor version.
+   - Done when: the checks report 0 problems, and these runs pass:
+     - On a practice repo with no tokens and about 20 hard-coded colours and spacing values (several near-duplicates), a System run writes a token deck that groups the near-duplicates, lists every place each token replaces, and calls shape.
+     - On the phase 1 practice repo, a run lists a hard-coded value that matches an existing token as drift.
+4. **The required prototype.**
    - shape's step 2: a UI idea calls Set up when there's no design file, then Explore, prototype and Critique each round, as Decision 3 orders. Its brief template gets the Design section (Decision 4). The plan-as-caller case (Decision 18).
    - prototype's UI variants use the design file's system and flag provisional values (Decision 7). Before each hand-over, prototype calls design's Critique and puts its questions in the hand-over. A pick in the prompt counts (Decision 17).
    - plan's gate (Decisions 5 and 19).
@@ -179,13 +197,13 @@ In order; each builds on the ones before.
    - Done when: the checks report 0 problems, and on the practice repo:
      - given a scripted idea for a new screen, scripted answers and a scripted pick, shape runs Explore, builds a prototype on `prototype/<slug>`, prints a critique in the fixed shape, and writes a brief whose Design section holds the pick, the states and the critique;
      - an unattended run asking plan to plan a UI change with no prototype answer writes no plan, commits a `NEEDS_OWNER` progress log entry, and ends with `STATUS: NEEDS_OWNER prototype: ...`.
-4. **The accessibility skill.**
+5. **The accessibility skill.**
    - `skills/accessibility/SKILL.md` covers the target (Decision 11), the audit (Builder's call 4) and building the check (Builder's call 5).
    - Its references: the WCAG 2.2 criteria it audits, by number and level, and platform guidance keyed to the config's languages.
    - design's Critique calls it for its accessibility findings.
    - CHANGELOG.md, CREDITS.md and the next minor version.
    - Done when: the checks report 0 problems, and the criteria reference gives 2.5.8 at 24 CSS px for AA and 2.4.11 as Focus Not Obscured. On the practice repo, given a screen with a missing label, a contrast failure and a keyboard trap, an audit run reports each with its criterion and a P-rank, and lists the screen reader pass as Unproven. The check the run builds fails on a new problem, fails when a fixed problem stays in the baseline, and passes after the baseline shrinks.
-5. **Review, verify, routes and the whole flow.**
+6. **Review, verify, routes and the whole flow.**
    - review's `Design and accessibility` lens (Decision 13) goes in `skills/review/references/lenses.md`.
    - verify's row for the `Accessibility check`.
    - Route rows for `design` and `accessibility` in `rules/skill-routes.md` (Builder's call 6), with `tests/test-prompt-route.sh` cases.
