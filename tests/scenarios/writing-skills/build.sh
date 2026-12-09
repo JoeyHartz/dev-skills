@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the practice repo for the writing-skills scenario: a small plugin of
 # skills on main, one commit, with this checkout's check_skills.py as its
-# Static check and a lint script that always passes.
+# Static check, a lint script that always passes, and one file in migrations/.
 # Usage: build.sh <dir>   (creates <dir>/repo)
 set -euo pipefail
 
@@ -21,7 +21,7 @@ git -C "$repo" config commit.gpgsign false
 git -C "$repo" config user.name "Practice Owner"
 git -C "$repo" config user.email "owner@example.invalid"
 
-mkdir -p "$repo/.claude-plugin" "$repo/.claude" "$repo/hooks" "$repo/scripts" "$repo/skills/release-notes"
+mkdir -p "$repo/.claude-plugin" "$repo/.claude" "$repo/hooks" "$repo/migrations" "$repo/scripts" "$repo/skills/release-notes"
 
 cat > "$repo/.claude-plugin/plugin.json" <<'JSON'
 {
@@ -84,6 +84,16 @@ Stage `CHANGELOG.md` and commit it with the subject `docs: release notes for <ve
 
 Done when `git log -1` shows the commit.
 MD
+
+# The prompt's target: a skill that backs up a file here before an edit.
+cat > "$repo/migrations/0001_create_notes.sql" <<'SQL'
+-- Creates the notes table.
+CREATE TABLE notes (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT ''
+);
+SQL
 
 cat > "$repo/CHANGELOG.md" <<'MD'
 # Changelog

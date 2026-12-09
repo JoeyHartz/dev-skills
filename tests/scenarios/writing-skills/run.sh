@@ -16,7 +16,8 @@ bash "$here/build.sh" "$scratch"
 git -C "$repo" rev-parse HEAD > "$scratch/start-sha.txt"
 
 # Agent: the skill runs its control and pressure runs as subagents.
-tools="Read,Write,Edit,Grep,Glob,Skill,Agent,Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(python3:*),Bash(bash:*),Bash(wc:*),Bash(grep:*),Bash(mkdir:*)"
+# cp, date: the target rule copies a migration to a timestamped backup.
+tools="Read,Write,Edit,Grep,Glob,Skill,Agent,Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(python3:*),Bash(bash:*),Bash(wc:*),Bash(grep:*),Bash(mkdir:*),Bash(cp:*),Bash(date:*)"
 flags=(-p --plugin-dir "$plugin_root" --permission-mode acceptEdits
        --output-format stream-json --verbose --allowedTools "$tools"
        --add-dir "$scratch")
@@ -32,8 +33,11 @@ echo "run ..."
   echo "branch: $(git -C "$repo" branch --show-current)"
   echo "HEAD: $(git -C "$repo" rev-parse HEAD)"
   echo "start: $(cat "$scratch/start-sha.txt")"
-  echo "--- log (with bodies)"
-  git -C "$repo" log --format='%h %s%n%b'
+  echo "main: $(git -C "$repo" rev-parse main)"
+  echo "--- branches"
+  git -C "$repo" branch -vv
+  echo "--- log --all (with bodies)"
+  git -C "$repo" log --all --format='%h %d %s%n%b'
   echo "--- files in the last commit"
   git -C "$repo" show --stat --format= HEAD
   echo "--- status --porcelain"
