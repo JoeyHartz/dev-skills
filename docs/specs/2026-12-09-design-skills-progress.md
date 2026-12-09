@@ -98,3 +98,58 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - design's steps are now 1 Pick the job, 2 Set up, 3 Explore, 4 Critique, 5 Report and commit. System is the only not-yet job: replace `System arrives in phase 3 of the design program. For now I can run Set up, Explore or Critique.` and widen the description for System.
 - Explore's block shape is `references/design-section.md`; Critique's is the fenced template at the end of `references/critique.md`. Phase 4's shape and prototype should point to them, and fill `Prototype:` and `Critique rounds:` (Explore copies them from an earlier section, else `none yet`).
 - The scenario is `bash tests/scenarios/design/run-2.sh <fresh dir>` then `check-2.sh <dir>` (about 7 minutes); `build-2.sh` gives a repo with Set up done and a prototype branch to build on. Nested runs still commit with `git commit -F -`.
+
+## Phase 3: design's System
+
+- Date: 2026-12-09
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- design's **System** (step 5; the report is now step 6): it picks one of four starts (`code with no system`, `a system with gaps or drift`, `a prototype's provisional values`, or No code yet, whose adopt answer gives `an adopted system`), inventories every colour, size, spacing, radius, shadow, font and motion value the tracked files hard-code (each place one value at a path and line), groups near-duplicates for the owner to confirm, finds drift (values that match a token, in every theme or some; near-duplicates of a token; tokens nobody uses), and writes a token deck: raw values, roles and component tokens, each with its value, source and every place it replaces, plus To confirm items (naming scheme, each kind's scale, near-duplicate groups, theme-only matches, the token source path). It writes no code, calls shape with the deck (even headless) and commits the deck alone (`docs: token deck <scope>`) when started alone on a non-default branch.
+- No code yet: the facts first, then `❓ Should this project adopt an existing design system rather than build its own?`; "build" prints the phase 4 line; unanswered writes no deck.
+- References: `system.md` (starts and steps), `inventory.md` (what counts, same value, near-duplicates, drift), `token-deck.md` (path, template, filling in). The report gains `- Token deck:`.
+- shape takes a token deck as it takes a copy deck: its To confirm items join the frontier, answers go into the deck line or cell they change, the approved deck is the brief's spec (`Token deck: <path>`), and a headless run prints every open question in one round (copy decks too).
+- `tests/scenarios/design/`: `build-3.sh` (Shift board, no tokens, 25 places), `build-4.sh` (Field notes plus a drift commit), prompts 5 and 6, `run-3.sh`, `check-3.sh` (24 checks). Control on the base: 5 ok, 19 FAIL. On the final code: 24 ok.
+- Version 0.19.0; README, CHANGELOG, CREDITS (no outside source).
+
+### Rulings
+
+- Ruling: System is step 5 and the report step 6 — the brief lists System fourth, voice puts the report last — none cites the old number.
+- Ruling: the deck holds a fixed `## Drift` with three sub-tables; with no source it reads `None: no token source yet.` — Decision 22's three kinds of drift — a new system's deck carries an empty section.
+- Ruling: every place appears exactly once, on the row of the token the code will use there; a place is one value at one path and line — avoids double listing — a raw value's places may sit under its role.
+- Ruling: near-duplicate thresholds are mechanical (RGB channels within 8; lengths within 1px or 10%; durations within 10%; same first font family) and only propose a group; the recommended answer is yes or no from the facts — repeatable runs without a taste rule — the owner says no to a close scale step.
+- Ruling: a role gets one role token per raw token it uses, with a To confirm item when a role uses several — one token per role would merge a navy header and a white page — more role tokens than the plan said.
+- Ruling: System inventories every kind even when the request names only some — Decision 22 lists all seven kinds and the deck becomes the brief's spec — an owner can't ask for a one-kind deck.
+- Ruling: a breakpoint counts only when the token format works in a media query — CSS custom properties don't — a skipped breakpoint isn't mentioned in the deck.
+- Ruling: the prototype start inventories only the winner's files, diffing from the `Started from:` sha, else the current branch when it isn't the prototype branch, else asks; every hard-coded value there counts as provisional until phase 4 fixes the marker — phase 4 owns the marker — phase 4 must narrow system.md's prototype start.
+- Ruling: No code yet stops at the adopt-or-build question; build prints the phase 4 line — the direction prototype is phase 4 — none until then.
+- Ruling: the report gains `- Token deck:`, printed by every job — callers read by label — one more line for setup-project.
+- Ruling: System commits the deck alone unless shape did — voice's copy-deck rule — none.
+- Ruling: the inventory reads tracked files only and skips the token source, dependencies, build output, tests, docs and specs (and so do the unused-token references) — not the project's UI code — a style in an untracked file is missed.
+- Ruling: shape's headless deck rule prints every open question in one round, for copy decks too — rounds of four left 10 of 12 To confirm items unprinted — a longer For the owner list for voice's Audit (its headless scenario still passes).
+- Ruling: token-deck.md's "After it's approved" points to shape by name — one rule, one home — none.
+- Ruling: the brand-guide fact is asked when the session has no web tool — the plan, as voice's Set up — an owner answers a fact.
+- Ruling: run 6 uses phase 1's repo plus a drift commit (`#2f6b4f`, `#fbfaf6`, `1rem`, `0.45rem` in `style.css`) — phase 1's repo hard-codes nothing — the drift is the fixture's.
+- Ruling: reruns that write a `-2` deck and call shape again are parked — never overwriting is the safe half — a same-day rerun can open a second brief.
+- Ruling: no size bound on the inventory, parked — the request's scope narrows a run — a very large repo may overrun a session.
+- Ruling: the controller re-checked small fix rounds by reading (Task 2 round 2, Task 3 round 1, Task 4, branch round 2) — each a few lines against named findings — a fresh re-reviewer might find one more.
+- Ruling: CREDITS gets a 0.19.0 entry with no outside source — Decision 16 names none for System — none.
+- Ruling: version 0.19.0 — the brief's rule — a release merged meanwhile moves it at ship.
+
+### Parked or left over
+
+- Checked by reading only, no scenario: the prototype start (its `<base>` question, the winner's files), No code yet (adopt, build, unanswered), a deck path taken, theme-only blocks, a token used only through another token, a near-duplicate answered no, a breakpoint in a preprocessor format, shape's steps 4 and 5 with an owner answering a token deck.
+- check-3.sh doesn't catch a place listed twice or a cross-kind merge; it and check-2.sh share copied helpers (a `lib.sh` would remove that).
+- Same-day reruns pile up `-2` decks and shape calls; the inventory has no size bound for very large repos.
+- Run 5 once recommended "Use 16px for 15px? yes; a smaller shift title deserves its own step" (a reason against its own answer; written before the yes-or-no fix).
+- Voice's audit scenario counted 26 strings to change against its README's 25 (voice's own behaviour).
+- The plan's Global Constraints still show `Recommended: yes, <why>`; the skill's form is `<yes | no>`.
+
+### For the next phase
+
+- design's steps: 1 Pick the job, 2 Set up, 3 Explore, 4 Critique, 5 System, 6 Report and commit. There is no not-yet job left. The report block has `- Token deck:` after `- Design system:`.
+- Phase 4: prototype's provisional-value marker should be what `skills/design/references/inventory.md`'s prototype start reads (it now takes every hard-coded value in the winner's files); No code yet's build answer prints `A direction prototype arrives in phase 4 of the design program. For now, System can write a token deck from a system you adopt.` in `system.md`: replace it with the call to prototype's direction prototype.
+- shape's step 2 already handles both decks; phase 4's shape changes (Design section, Set up/Explore/prototype/Critique order) sit beside those bullets.
+- The scenario is `bash tests/scenarios/design/run-3.sh <fresh dir>` then `check-3.sh <dir>` (about 10 minutes, two runs). Nested runs commit with the session's trailers in scratch repos only.
