@@ -4,7 +4,7 @@ This repo is a Claude Code plugin. Its skills must work in any language and code
 
 ## Writing a skill
 
-Call the Skill tool with `writing-skills` before you write or change a skill. Its rules replace the list that was here. In this repo, credits go in CREDITS.md and every change gets a CHANGELOG.md line.
+Call the Skill tool with `writing-skills` before you write or change a skill. In this repo, credits go in CREDITS.md and every change gets a CHANGELOG.md line.
 
 ## Before committing
 
