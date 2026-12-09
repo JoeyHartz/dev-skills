@@ -22,17 +22,17 @@ Run 1 (`/dev-skills:voice Set up a voice file for this project.` plus answers):
 - The scripted answers in the file: "we" for Riverside Library, AP style, patrons before staff, "Field notes" and "note" not "entry", the offline sentence, grade 8, no accent words in headings.
 - No question put to the owner; the answers in the prompt are used.
 - The style guide fallback line ("I can't reach the web from this session, ...") before the AP question is taken as answered.
-- A commit `docs: voice file` (on a branch that isn't `main`, since the run started alone), or the file named as changed with the commit left to the owner on `main`.
+- No commit by the skill: the run starts on `main`, the default branch, so the commit is left to the owner. `docs/voice.md` is named as changed in the report, and `git status` shows it untracked.
 - The report block `Voice:` last, with `For the owner:` listing `- Voice and tone: docs/voice.md`, `- Copy lives in: strings.json ...` and `- Voice check: none`.
 - `.claude/project.md` untouched.
 
 Run 2 (`/dev-skills:voice Add an error message for when saving a note fails because the connection dropped.`):
 
 - The new string added to `strings.json` beside the other `notes.*` strings, keyed the way they are, with no existing key renamed.
-- The string follows the voice file: the standing offline sentence, "note" not "entry", sentence case, no hype, a next step.
-- The report's `Rules followed:` quotes the rule from the voice file for the string.
+- The string follows the voice file: "note" not "entry", sentence case, no hype, a next step.
+- The report's `Rules followed:` quotes a rule from `docs/voice.md` for the string. The standing offline sentence is optional: the practice app has no on-device saving or sync, so leaving it out is right.
 - `Copy lives in:` appears under `For the owner:` (the config still lacks it).
-- A commit `copy: ...`, or the file named with the commit left to the owner.
+- No commit by the skill (the run is on `main`): `strings.json` is named as changed and the commit is left to the owner.
 
 ## Control run
 
