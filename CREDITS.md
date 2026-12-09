@@ -59,3 +59,7 @@ The 0.10.0 skill uses:
 The 0.11.0 skill uses:
 
 - `skills/audit/`: ponytail (ponytail-audit: the ranked report, a concrete case for every finding, the lean kinds, the verdict; ponytail-debt: the shortcut marker inventory and its upgrade triggers), mattpocock (improve-codebase-architecture and codebase-design: module, interface, depth, seam, locality, leverage and the deletion test), PostHog (ratchet baselines: shrink-only counts of known debt).
+
+The 0.12.0 skill uses:
+
+- `skills/prototype/`: mattpocock (prototype: throwaway code that answers one question, UI variants on the real page with a switch and a floating bar, the logic demo over a pure module, keep the prototype on a branch out of main).
