@@ -1,6 +1,6 @@
 # Inventory
 
-Read this in step 4, while the area reviewers work. It has four parts, each with its command and the exact report line. Run every command from the repo root. None of them changes a file. The inventory always covers the whole repo: with an area target, the Feature map, Shortcut debt and Baselines lines end with ` (whole repo)`.
+Read this in step 4, while the area reviewers work. It has four parts, each with its command and the exact report line. Run every command from the repo root. None of them changes a file. The inventory always covers the whole repo: with an area target, the Feature map, Shortcut debt and Baselines lines end with ` (whole repo)`. Every list it prints holds at most 20 rows, then `- and <n> more` when there are more.
 
 ## Shortcut debt
 
@@ -9,10 +9,10 @@ Every deliberate shortcut carries a `shortcut: <the limit>, <when to upgrade>` m
 1. List the code markers in tracked files:
 
    ```
-   git grep -nE '(#|//|/\*|--|;|<!--) ?shortcut:'
+   git grep -nE '(^[[:space:]]*|#|//|/?\*|--|;|<!--|""") ?shortcut:'
    ```
 
-   The comment prefix keeps out most prose that only mentions the convention. Skip any hit that is still prose about it, in Markdown docs or skill text, and any hit that isn't a deferral.
+   The prefix matches comment openers, ` * ` block comment lines, docstrings, and a line that starts with the marker. It keeps out most prose that only mentions the convention. Skip any hit that is still prose about it, in Markdown docs or skill text, and any hit that isn't a deferral, such as a settings key named `shortcut`.
 2. When the config's `Shortcut log` names a file, read its entries too: each `## <name>` with its `Limit:` and `Upgrade when:` lines is one row, at the line of its heading. When the field is `none`, missing, or names a file that doesn't exist, use the markers alone; a missing file goes under `For the owner:`.
 3. Read each marker's whole comment block: a marker often runs over several comment lines, and its limit can hold commas. The limit is what the shortcut can't do; the trigger is the clause that says when to upgrade ("when ...", "if ... is seen", "raise it once ..."), wherever it sits in the block. A marker with no such clause gets `upgrade: none.` and `no-trigger` at the end of its row. So does a log entry with no `Upgrade when:`.
 4. Write the count line, then one row per marker or entry under it, grouped by file. `N` is every row, `M` the rows tagged `no-trigger`:
@@ -39,7 +39,13 @@ bash <this skill's folder>/scripts/baseline.sh <file>
 It prints one row per baseline, `<label><TAB><now><TAB><max><TAB><rise|same|fell>`, then one `BASELINE:` line. Copy that last line into the report as `Baselines: <the BASELINE line>`, and act on it:
 
 - `BASELINE: PASS`: nothing more.
-- `BASELINE: RISE <labels>`: one Should fix finding per label that rose, Confirmed, with the priority the debt fits (`lean` when unsure). The case is the new matches: run `git grep -n -I -E -e '<regex>' -- <pathspecs> ':(exclude,top,literal)<file>'` and quote the lines. `-I` and the exclude make it count what `baseline.sh` counts: no binary files, and never the baseline file itself.
+- `BASELINE: RISE <labels>`: one Should fix finding per label that rose, Confirmed, with the priority the debt fits (`lean` when unsure). The case is the new matches. Quote up to 20 matching lines added since the default branch, then `and <n> more`:
+
+  ```
+  git diff -U0 --output-indicator-new='>' <default>... -- <pathspecs> ':(exclude,top,literal)<file>' | sed -n 's/^>//p' | grep -E -e '<regex>'
+  ```
+
+  When that prints nothing, quote the first 20 matches of `git grep -n -I -E -e '<regex>' -- <pathspecs> ':(exclude,top,literal)<file>'` instead. `-I` and the exclude make it count what `baseline.sh` counts: no binary files, and never the baseline file itself. Either way, the evidence quotes the command you ran. `<default>` is the config's `Default branch`, or the remote's default when it's missing.
 - `BASELINE: FELL <labels>`: one `For the owner:` line per label, `lower <label> to <now>`.
 - `BASELINE: ERROR <reason>`: no finding; add `fix <file>: <reason>` under `For the owner:`.
 
@@ -62,7 +68,7 @@ Then print one line:
 - `Feature map: <n> source files and <m> specs not in the map; <k> map entries match nothing.`, followed by the list: `- <path>, in no feature`, `- <spec>, in no feature's Specs`, `- <entry> (<feature>), matches nothing`.
 - `Feature map: complete.` when all three counts are 0.
 
-Gaps are one Should fix finding, priority `tested`, Confirmed, with `git ls-files` and this list as its evidence. Propose the map rows to add under `For the owner:`.
+Gaps are one Should fix finding, priority `tested`, Confirmed. Its evidence is `git ls-files` and a pointer to the Feature map line, without repeating its list. Propose the map rows to add under `For the owner:`.
 
 ## Invariants with no keeper
 

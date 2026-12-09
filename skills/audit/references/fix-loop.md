@@ -4,11 +4,11 @@ Read this in step 7, when the person names findings to fix: "fix 2 and 5" after 
 
 ## The branch
 
-Work on `audit-fix/<YYYY-MM-DD>`, made from the default branch, when you are on the default branch. When the current branch isn't the default, work on it. The config's `Default branch` names the default; when it's missing, use the remote's default.
+On the default branch, work on `audit-fix/<YYYY-MM-DD>`, made from it. On any other branch, commit the fixes there; the close then runs verify and stops without ship: ship could merge unfinished work. The config's `Default branch` names the default; when it's missing, use the remote's default.
 
 Committing a path commits all of its working-tree content, so a person's uncommitted edits in that path would land in the fix commit. When the person saved this audit's report and it is still uncommitted, commit it first on this branch, because ship needs a clean tree: `git add -- <report path>`, then `git commit -m "docs: audit report <YYYY-MM-DD>" -- <report path>`. Then run `git status --porcelain` before the first fix and keep its list of changed paths.
 
-Done when the branch is checked out, a saved report is committed on it (when there is one), and the changed paths are recorded (an empty list when the tree is clean).
+Done when the branch is checked out, a saved report is committed on it (when there is one), and the changed paths are recorded (none when the tree is clean).
 
 ## The status table
 
@@ -34,9 +34,12 @@ Take the named findings in report order. For each:
 2. **A safe finding** isn't fixed here. Call the Skill tool with `security-audit`, with the finding's paths as the target, and set it to `blocked: sent to security-audit`.
 3. **A fix that touches a path with uncommitted changes** from the list above stops: set it to `blocked: uncommitted changes in <path>` and go to the next finding.
 4. **A fix that needs a change on the config's `Changes that always wait for the owner` list** stops: set it to `blocked: needs the owner, <the list item>` and go to the next finding. When the list is `none` or missing, no fix stops here.
-5. **Write the test first.** Call the Skill tool with `testing` for a test that fails on the current code and shows the finding's case. A pure delete (lean, kind `delete`, nothing added) needs no new test: the existing checks must still pass after it. When the test passes on the current code, the finding is wrong: set it to `won't fix: <why>` with the test run as evidence.
+5. **Write the test first** for a correct or load finding. Call the Skill tool with `testing` for a test that fails on the current code and shows the finding's case. When the test passes on the current code, the finding is wrong: set it to `won't fix: <why>` with the test run as evidence.
 6. **Fix** with the smallest change the finding names.
-7. **Run the cheapest check that proves it**, from the config's Checks: the new test, then the layer that covers the changed files.
+7. **Run the cheapest check that proves it**, from the config's Checks:
+   - A correct or load finding: the new test, then the layer that covers the changed files.
+   - A `tested` finding: the new test is the fix. It must pass, and it must fail when the logic it guards is broken on purpose; then restore that logic.
+   - A lean, `fast`, feature map gap or baseline rise finding: the existing checks pass, and the inventory command or the finding's evidence command shows the gap gone.
 8. **Commit** by path: `git add -- <path>` for each new file, then `git commit -m "fix: <the finding's title> (audit finding <n>)" -- <paths>`. One commit per finding.
 9. Set it to `fixed <sha7>` and print the table.
 
@@ -44,6 +47,12 @@ Done when every named finding is `fixed`, `won't fix` or `blocked`.
 
 ## Close
 
-When at least one finding is `fixed`, call the Skill tool with `verify`, then call the Skill tool with `ship`. When none is, skip both. Print the table a last time with ship's status line under it.
+When no finding is `fixed`, skip verify and ship. Otherwise call the Skill tool with `verify`, then:
 
-Done when the final table is printed and every `fixed` row's commit is on the branch.
+- On a branch other than the default, stop without ship and say: "The fixes are on <branch>; ship it when the branch is ready."
+- When `git status --porcelain` still shows changes the loop didn't make, skip ship and print `ship skipped: uncommitted changes in <paths>`. Never stash or commit them.
+- Otherwise call the Skill tool with `ship`.
+
+Print the table a last time, with ship's status line or the reason it didn't run under it.
+
+Done when the final table is printed with ship's status line or the reason ship didn't run, and every `fixed` row's commit is on the branch.
