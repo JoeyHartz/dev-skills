@@ -4,11 +4,11 @@ This repo is a Claude Code plugin. Its skills must work in any language and code
 
 ## Writing a skill
 
-Call the Skill tool with `writing-skills` before you write or change a skill. In this repo, credits go in CREDITS.md and every change gets a CHANGELOG.md line.
+Before you write or change a skill, read and follow `skills/writing-skills/SKILL.md`; the Skill tool may not list it in subagents. In this repo, credits go in CREDITS.md and every change gets a CHANGELOG.md line.
 
 ## Before committing
 
-Run `python3 scripts/check_skills.py` and `bash tests/run.sh`; both must report 0 problems or failures. Every script and hook has a test file in `tests/`; `tests/lib.sh` has the checks; the stubs read their answers from files in `STUB_DIR`. When a change alters what users see or must do, bump the version in both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
+Run `python3 scripts/check_skills.py` and `bash tests/run.sh`; both must report 0 problems or failures. Read `.claude/project.md`'s Stack notes when you add or change a script or hook. When a change alters what users see or must do, bump the version in both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
 
 ## dev-skills
 
