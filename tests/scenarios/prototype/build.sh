@@ -111,7 +111,8 @@ cat > "$repo/.claude/project.md" <<'MD'
 MD
 
 git -C "$repo" add -A
-git -C "$repo" commit -q -m "Field notes site"
+# No signing: a key that needs a passphrase would stall the build.
+git -C "$repo" -c commit.gpgsign=false commit -q -m "Field notes site"
 git -C "$repo" remote add origin "$origin"
 # push.negotiate off: some global configs turn it on, and a fresh bare repo warns.
 git -C "$repo" -c push.negotiate=false push -q -u origin main

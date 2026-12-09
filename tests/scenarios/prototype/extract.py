@@ -3,7 +3,11 @@
 and other shell commands, files written or edited), refused or failed calls,
 and the final message.
 
-Usage: extract.py <stream.jsonl> [--full]   (--full prints whole commands)
+Usage: extract.py [--full] [--text] [--] <stream.jsonl>
+  --full   print whole commands and Skill requests
+  --text   also print every assistant text block in order, with the tool
+           calls between them
+Options can come before or after the path; everything after -- is a path.
 """
 import json
 import sys
@@ -14,13 +18,31 @@ def short(text, full, width=160):
     return text if full or len(text) <= width else text[: width - 3] + "..."
 
 
-def main():
-    if len(sys.argv) < 2:
+def parse(argv):
+    opts, paths, only_paths = set(), [], False
+    for arg in argv:
+        if only_paths:
+            paths.append(arg)
+        elif arg == "--":
+            only_paths = True
+        elif arg in ("--full", "--text"):
+            opts.add(arg)
+        elif arg in ("-h", "--help"):
+            sys.exit(__doc__)
+        elif arg.startswith("-") and arg != "-":
+            sys.exit(f"extract.py: unknown option {arg}\n{__doc__}")
+        else:
+            paths.append(arg)
+    if len(paths) != 1:
         sys.exit(__doc__)
-    full = "--full" in sys.argv[2:]
+    return "--full" in opts, "--text" in opts, paths[0]
+
+
+def main():
+    full, text, path = parse(sys.argv[1:])
     calls, errors, final, sid = [], [], None, None
-    names = {}
-    with open(sys.argv[1]) as f:
+    names, timeline = {}, []
+    with open(path) as f:
         for line in f:
             try:
                 e = json.loads(line)
@@ -47,6 +69,9 @@ def main():
                     else:
                         what = short(json.dumps(inp), full)
                     calls.append(f"{name}: {what}")
+                    timeline.append(f"[tool {len(calls)}] {name}: {what}")
+                elif kind == "assistant" and c.get("type") == "text":
+                    timeline.append(f"[text]\n{c.get('text', '')}")
                 elif kind == "user" and c.get("type") == "tool_result" and c.get("is_error"):
                     body = c.get("content")
                     if isinstance(body, list):
@@ -56,6 +81,10 @@ def main():
     print(f"\n## Tool calls ({len(calls)})")
     for i, c in enumerate(calls, 1):
         print(f"{i:3}. {c}")
+    if text:
+        print("\n## Text and tool calls in order")
+        for item in timeline:
+            print(item)
     print(f"\n## Refused or failed calls ({len(errors)})")
     for err in errors:
         print(f"  - {err}")

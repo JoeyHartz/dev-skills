@@ -93,7 +93,7 @@ When the owner names a winner, even with parts from others ("B wins, keep A's he
 
 When the owner asks for changes (a new variant, a mix the owner asks to see, a missing case in a walkthrough), make them on the branch, keep the header line in step, run it again, commit them the same way (`--only`, prototype paths only), and hand it over again. Repeat until the owner picks a winner or says none wins.
 
-Done when the owner has named a winner, with any parts kept from other variants and their reasons, or said none wins and why; or, in a headless run, the hand-over is the last thing printed.
+Done when the owner has named a winner, with any parts kept from other variants and their reasons, when given, or said none wins and why; or, in a headless run, the hand-over is the last thing printed.
 
 ## 5. Record the answer and keep the prototype
 
@@ -115,7 +115,7 @@ When no variant wins: `- Winner: none`, `- Why:` gives the reason, and `- Rewrit
 1. Stage any prototype file changed since the last commit, by name: `git add -- <paths>`. Never a carried path.
 2. Commit with `git commit --only -m <message> -- <those paths>`, or `git commit --allow-empty --only -m <message>` when nothing changed since the last commit. The message is `prototype: <question>`; its body holds the header line, then the answer block. The commit can't hold its own sha, so its `Kept on:` line reads `prototype/<slug>` alone.
 3. Ask: `Push prototype/<slug> to origin so it outlives this session?` Only on yes, run `git push -u origin prototype/<slug>`. Without an answer, it stays local. When the push fails, report git's error in one line, write `local only`, and go on; never retry with force.
-4. Fill in the printed block's `Kept on:` line: the commit's short sha (`git rev-parse --short=7 HEAD`), and `pushed to origin` or `local only`.
+4. Fill in the block's `Kept on:` line: the commit's short sha (`git rev-parse --short=7 HEAD`), and `pushed to origin` or `local only`.
 5. Go back: `git switch <starting branch>`, or `git switch --detach <sha>` when it was `detached`. Carried changes come back with you. Leave `prototype/<slug>` in place; the owner may delete it.
 6. Print the answer block, with `Kept on:` filled in, as text in your reply.
 
@@ -123,8 +123,8 @@ Done when `prototype/<slug>` holds the commit with the answer block, the startin
 
 ## 6. Hand off the winner
 
-- **Winner `none`:** print the answer block, or return it to the caller, and stop. Nothing goes to plan.
+- **Winner `none`:** the block is already printed in step 5; return it to the caller if there is one, and stop. Nothing goes to plan.
 - **A caller handed you the question** (shape, or another skill): return the answer block to the caller and stop.
 - **A person asked:** print `Next: planning the rewrite of <winner>.`, then call the Skill tool with `plan`, giving the answer block as the request, to be quoted whole in the plan's Spec. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
 
-Done when the caller holds the answer block, or the `Next:` line is printed and plan has been called with the block, which its Spec quotes, or the block with `Winner: none` is printed as the last thing.
+Done when the caller holds the answer block, or plan has been called with the block, which its Spec quotes, or the block with `Winner: none` is printed as the last thing.
