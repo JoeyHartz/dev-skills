@@ -39,12 +39,13 @@ After each round:
 - When a term is settled or changes meaning, or the owner decides something hard to reverse, call the Skill tool with `domain-docs` with the terms and decisions. It updates the glossary and decision records in the project's own formats and says which choices need no record.
 - When a frontier question is about how something looks, which layout, or whether a state model or flow holds up, recommend a prototype. On yes, call the Skill tool with `prototype` with the question, saying shape is the caller. Its answer's Winner and Why become the owner's decision; put its `Kept on:` line in the brief beside that decision. A `Winner: none` answer leaves the question on the frontier; ask it next round as a plain question.
 - Call the Skill tool with `voice` for Set up, saying shape is the caller, before you write the brief's wording: once per shape run when the frontier has wording people read and the project has no voice file (the config's `Voice and tone` is none or missing, and no voice run this session wrote one); and once more for each audience the idea adds that the voice file doesn't name. Each item under its report's `For the owner:` becomes a question in the next round. When the owner answers voice's questions, call the Skill tool with `voice` again with those answers, saying shape is the caller, and handle its report the same way; that call finishes the same Set up, so it isn't one of those calls.
-- When voice called you with a copy deck, the deck's `To confirm` items join the frontier: ask them with the rest of your questions and, last, ask the owner to approve the deck. On yes, copy a `Draft:` link's text back into the file and set `Status: approved`. Don't call voice for Audit again: the deck is its result.
+- When voice called you with a copy deck, the deck's `To confirm` items join the frontier and the no-voice-file Set up call above is skipped. When its `Voice file:` line reads `none (default rules)`, add a To confirm question: run voice's Set up, then Audit again, before approving; on yes, write no brief and tell the owner to run them. Don't call voice for Audit yourself. Write each answer that changes wording into the deck's Proposed cells. Last, ask the owner to approve the deck. On no, write what they'd change into the Proposed cells, keep it `draft` and ask again next round. On yes, when `Draft:` is a link, compare its text with the file and, when they differ, ask the owner which wins; copy the draft back only when it wins. Then set `Status: approved`.
+- With a copy deck and no one to answer (a headless run, or the caller says the owner isn't there), print the round's questions, the approval question among them, each with its recommended answer; leave the deck `draft`; name each file you changed but didn't commit; and stop. Never set `approved` and write no brief.
 - A term the idea uses that the glossary lacks is a question.
 - Each `For the owner:` item domain-docs returns (a glossary clash, a proposed lock, a refused config line, a locked decision it couldn't change, code that still assumes an old decision, a file proposed for a `none` field, a file left uncommitted, and any other item) becomes a question in the next round.
 - When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
 
-Done when the frontier is empty and the owner confirms there's nothing left to decide; with a copy deck, when its `Status:` line also reads `approved`.
+Done when the frontier is empty and the owner confirms there's nothing left to decide; with a copy deck, when its `Status:` line also reads `approved`, or, with no one to answer, when the round's questions and uncommitted files are printed and the deck reads `draft`.
 
 ## 3. Check it from the builder's seat
 
@@ -63,7 +64,7 @@ Use the template in [brief-template.md](references/brief-template.md). Save it w
 - Name anti-goals: what this program deliberately won't do.
 - Each phase is one session and one pull request, sized so one session's context can plan, build and review it. Each ends on a "Done when" a person can check.
 - Global constraints are the rules every phase obeys. Plans copy them word for word, and every review checks against them.
-- Words people will read (labels, messages, emails) are written out in full, following the voice file.
+- Words people will read (labels, messages, emails) are written out in full, following the voice file. With a copy deck, the brief points at the deck for them instead of copying them.
 - With a copy deck, the deck is the brief's spec: the brief names it on a `Copy deck: <path>` line under its `Progress log:` line, and its phases split the deck by screen. Each Proposed cell is then approved wording for Write; a cell that reads `keep` leaves the current text as it is.
 
 Done when the brief is saved, every frontier answer appears in it, and every file domain-docs changed in step 2 is saved too.
