@@ -140,6 +140,7 @@ cat > "$repo/.claude/project.md" <<'MD'
 
 - Scenario fixtures (practice-repo builders, prompts) live in tests/scenarios/<skill>/.
 - Credits go in CREDITS.md; every change gets a CHANGELOG.md line.
+- Sessions and subagents here run git as `git -C <repo path> ...` and scripts as `bash <repo path>/scripts/<name>`: a command that starts with `cd <path> &&` is refused, and a background subagent can't ask for approval.
 MD
 
 git -C "$repo" add -A

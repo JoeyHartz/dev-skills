@@ -2,7 +2,7 @@
 # Runs the writing-skills scenario: builds the practice repo, runs the skill
 # once in it, and saves the stream and the git state in <scratch dir>.
 # Usage: run.sh <scratch dir>
-# Env: MAX_TURNS=<n> caps the run; ADD_DIR=<dir> passes --add-dir <dir>.
+# Env: MAX_TURNS=<n> caps the run.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,9 +18,11 @@ git -C "$repo" rev-parse HEAD > "$scratch/start-sha.txt"
 # Agent: the skill runs its control and pressure runs as subagents.
 tools="Read,Write,Edit,Grep,Glob,Skill,Agent,Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(python3:*),Bash(bash:*),Bash(wc:*),Bash(grep:*),Bash(mkdir:*)"
 flags=(-p --plugin-dir "$plugin_root" --permission-mode acceptEdits
-       --output-format stream-json --verbose --allowedTools "$tools")
+       --output-format stream-json --verbose --allowedTools "$tools"
+       --add-dir "$scratch")
+# --add-dir: the skill keeps its notes file outside the repo and may build
+# practice copies for its subagents; the scratch dir is where they can go.
 [ -n "${MAX_TURNS:-}" ] && flags+=(--max-turns "$MAX_TURNS")
-[ -n "${ADD_DIR:-}" ] && flags+=(--add-dir "$ADD_DIR")
 
 echo "run ..."
 (cd "$repo" && claude "${flags[@]}" -- "$(cat "$here/prompt.txt")" < /dev/null) \
