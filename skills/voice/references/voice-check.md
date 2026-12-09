@@ -24,13 +24,13 @@ The check holds only rules a script decides with no judgment. Read every rule in
 
 | Voice file section | Mechanical: the check holds it | Not mechanical: leave it to reviews |
 | --- | --- | --- |
-| The baseline | words and phrases it bans; punctuation it bans; a capitals rule, as all-caps; a stated limit a script can count, such as words per sentence | tone, reading level, what to say, how errors and empty states read |
-| Editorial style | time and date formats; any other format written as allowed and banned forms | serial comma, spelling, numbers in words |
+| The baseline | words and phrases it bans; punctuation it bans; a capitals rule, as all-caps on labels | tone, reading level, sentence length, what to say, how errors and empty states read |
+| Editorial style | time and date forms it bans; any other form it bans in writing | serial comma, spelling, numbers in words |
 | Names to keep consistent | each name in the Not column | the Use column |
-| Audiences | a word or phrase the Never column quotes | the rest of the Never column (such as "hype" or "jargon"), and the other columns |
+| Audiences | a word or phrase the Never column quotes, checked only in strings whose file or key marks that audience | the same word in strings no file or key marks for that audience; the rest of the Never column (such as "hype" or "jargon"); the other columns |
 | Who is speaking, Standing wording, Examples | none | all of them |
 
-Sentence case is mechanical only for single labels (headings, buttons, field labels) whose keys mark them as labels, with the proper names the voice file lists written into the check. Otherwise leave it out.
+Sentence case and all-caps are mechanical only for labels (headings, buttons, badges, field labels) whose keys mark them as labels, with the proper names and acronyms the voice file lists written into the check as allowed. Otherwise leave them out.
 
 ## Rule ids and what fails
 
@@ -40,13 +40,15 @@ Each rule has an id. When a string breaks it, the check prints the new-problem m
 | --- | --- |
 | `banned-word:<word or phrase, lowercase, as the voice file writes it>` | contains the word or phrase as whole words, in any case |
 | `banned-punctuation:<name>` | contains the mark. Names: `em-dash` (—), `en-dash` (–), `exclamation` (!), or a word naming another mark, such as `semicolon` |
-| `all-caps` | has four or more letters and no lower-case letter |
-| `time-format` | holds a time not written in the voice file's form |
-| `date-format` | holds a date not written in the voice file's form |
+| `all-caps` | is a label and has a word of two or more letters in capitals that isn't an allowed name or acronym |
+| `time-format` | contains a time form the voice file bans |
+| `date-format` | contains a date form the voice file bans |
 | `name:<the Not name, lowercase>` | contains the Not name as whole words. Match case when the Not name differs from its Use name only in capitals; otherwise any case |
-| `<rule>:<detail>` or `<rule>` | breaks another mechanical rule the voice file states. The id is lowercase with hyphens, such as `sentence-case` or `sentence-length:15` |
+| `<rule>:<detail>` or `<rule>` | breaks another mechanical rule the voice file states. The id is lowercase with hyphens, such as `sentence-case` |
 
-A string that breaks one rule several times is one problem. A string that breaks two rules is two problems.
+A string that breaks one rule several times is one problem. A string that breaks two rules is two problems. A banned Audiences word gets the same `banned-word:` id.
+
+A false positive, a string the check flags that follows the voice file, is fixed in the check, never in the string or the baseline.
 
 For example, with the voice file line "Never use exclamation marks.", the string `Payment failed!` at key `checkout.pay_failed` prints:
 
