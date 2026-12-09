@@ -674,7 +674,7 @@ From the build:
 ## Phase 10: writing-skills
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #24
 - Status: DONE
 
 ### Shipped
