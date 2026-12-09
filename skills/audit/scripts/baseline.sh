@@ -41,7 +41,8 @@ args=()
 while [ $# -gt 0 ]; do
   case $1 in
     -h|--help) usage; exit 0 ;;
-    --) shift; args+=("$@"); break ;;
+    # bash 3.2 under set -u calls an empty "$@" unbound, so append only when words follow.
+    --) shift; [ $# -eq 0 ] || args+=("$@"); break ;;
     -*) echo "baseline: unknown option $1" >&2; usage >&2; exit 64 ;;
     *) args+=("$1"); shift ;;
   esac
@@ -67,8 +68,19 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < "$file" || fail "cannot read $file"
 # Some Windows editors start UTF-8 files with a byte-order mark, which would end up in line 1's max.
 [ ${#lines[@]} -gt 0 ] && lines[0]=${lines[0]#$'\xef\xbb\xbf'}
-file_dir=$(cd "$(dirname -- "$file")" && pwd -P) || fail "cannot read $file"
-file_abs="$file_dir/$(basename -- "$file")"
+# Follow a symlinked baseline file to the real one, so that is the file left out of the counts.
+# Plain readlink in a loop, because old macOS has no readlink -f. The ./ keeps a name starting
+# with a dash from reading as an option; the bound stops a link loop.
+target=$file
+case $target in /*) ;; *) target=./$target ;; esac
+hops=0
+while [ -L "$target" ] && [ "$hops" -lt 40 ]; do
+  link=$(readlink "$target") || fail "cannot read $file"
+  case $link in /*) target=$link ;; *) target=$(dirname "$target")/$link ;; esac
+  hops=$((hops + 1))
+done
+file_dir=$(cd "$(dirname "$target")" && pwd -P) || fail "cannot read $file"
+file_abs="$file_dir/$(basename "$target")"
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "not inside a git work tree"
 root=$(cd "$root" && pwd -P)

@@ -244,6 +244,23 @@ own_file_left_out() {
   check_eq "(o) a name with glob characters leaves out only itself" "todo${T}2${T}1${T}rise" "$(printf '%s\n' "$out" | head -1)"
 }
 
+symlinked_file_left_out() {
+  repo q
+  put src/one.txt 'TODO one\nTODO two\n'
+  put docs/debt.tsv '# TODO here\n2\ttodo\tTODO\n'
+  ln -s docs/debt.tsv "$R/debt.tsv"
+  ln -s ../debt.tsv "$R/src/chain.tsv"
+  git -C "$R" add -- debt.tsv src/chain.tsv
+  git -C "$R" -c commit.gpgsign=false commit -q -m "links"
+  run_in "$R" debt.tsv
+  check_eq "(q) through a symlink: the real file is left out" "todo${T}2${T}2${T}same"$'\n'"BASELINE: PASS" "$out"
+  run_in "$R/src" chain.tsv
+  check_eq "(q) through a chain of symlinks: the real file is left out" "todo${T}2${T}2${T}same"$'\n'"BASELINE: PASS" "$out"
+  ln -s "$R/docs/debt.tsv" "$T_TMP/outside-link.tsv"
+  run_in "$R" "$T_TMP/outside-link.tsv"
+  check_eq "(q) a link from outside the repo to a tracked file: left out" "todo${T}2${T}2${T}same"$'\n'"BASELINE: PASS" "$out"
+}
+
 byte_order_mark() {
   repo p
   put src/one.txt 'TODO\nTODO\n'
@@ -260,6 +277,9 @@ usage() {
   check_eq "(n) no argument: exit 64" "64" "$code"
   check_contains "(n) no argument: usage on stderr" "Usage: baseline.sh" "$err"
   check_eq "(n) no argument: nothing on stdout" "" "$out"
+  run_in "$R" --
+  check_eq "(n) -- and nothing after: exit 64" "64" "$code"
+  check_contains "(n) -- and nothing after: usage on stderr" "Usage: baseline.sh" "$err"
   run_in "$R" "$B" "$B"
   check_eq "(n) two arguments: exit 64" "64" "$code"
   check_contains "(n) two arguments: usage on stderr" "Usage: baseline.sh" "$err"
@@ -293,5 +313,6 @@ errors
 regex_like_git_grep
 own_file_left_out
 byte_order_mark
+symlinked_file_left_out
 usage
 t_done
