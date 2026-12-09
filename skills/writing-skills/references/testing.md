@@ -15,7 +15,7 @@ Every change gets at least one of each, except a change that doesn't alter what 
 
 1. Pick a realistic task that the skill would be used for, in a real repo or a practice repo built for it. A quiz ("what does the skill say?") tests recall, not behavior.
 2. Write the pressures from "The pressure run" into the task now. The control and the pressure run get the same task with the same pressures; the only difference between them is the new guidance.
-3. Give it to a fresh agent with the task and the repo as they are now: no skill for a new one, the current skill for a change. The control is never told the target rule or anything the new guidance would add, in its prompt or in a file you write for it. Leave the project's instruction files (its agent instructions, its config) as they are; a practice copy carries them unchanged.
+3. Give it to a fresh agent with the task and a throwaway copy of the repo as it is now ("How to run them"): no skill for a new one, the current skill for a change. The control is never told the target rule or anything the new guidance would add, in its prompt or in a file you write for it. Leave the project's instruction files (its agent instructions, its config) as they are; a practice copy carries them unchanged.
 4. Quote what the agent did: the commands it ran, the files it wrote, the lines it said.
 
 When several control runs disagree, the control failed if any run that showed the behavior failed; quote that run.
@@ -53,6 +53,8 @@ Micro-test the wording when the form is a prohibition, or when the pressure run 
 ## How to run them
 
 Use a fresh agent for every run: a subagent by default, given the task and, for the pressure run, the path of the new SKILL.md to read first. When the config's Checks section has a Scenario row, run its command instead.
+
+Every control and pressure run works in a throwaway copy, never the user's working tree: a copy of the repository as it is now, uncommitted changes included, in a scratch folder outside it (`cp -R`), or a `git worktree add --detach <scratch folder>/<name>` when the run needs only what is committed. Point the run at that copy. The run never pushes. Once you have quoted what it did, delete the copy (`git worktree remove --force <path>` for a worktree); nothing the run wrote enters the skill commit.
 
 A headless run goes straight from one tool call to the next. Judge a step by what the run left behind: its tool calls, files, commits and command output. Text it was told to print before a tool call may never appear, so it shows nothing.
 

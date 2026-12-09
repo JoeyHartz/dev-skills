@@ -76,19 +76,19 @@ Done when the skill's files exist and each step in them ends on a `Done when`.
 
 ## 5. Check it
 
-Run the config's Static check. Run a `[check]` rule's by-hand command from rules.md when there is no Static row, or when the Static check doesn't cover that rule. Fix what it reports and run it again.
+Run the config's Static check on the base first, the commit you started from (in a throwaway `git worktree add --detach` of it, deleted afterwards), and note the problems it prints. Then run it on your change. Run a `[check]` rule's by-hand command from rules.md when there is no Static row, or when the Static check doesn't cover that rule. Fix each problem your change added and run it again; leave the problems the base already had.
 
 Then read the skill against every rule in rules.md, group by group: Placement, Description, Body, Size, Neutral, Scripts, Credit. Fix each rule it breaks.
 
 Write the `- Hygiene:` line: the command, then its result line.
 
-Done when the Static check prints 0 problems and each by-hand command run shows its rule holds (with no Static row, the by-hand commands alone), the `- Hygiene:` line is in the notes file, and each rules.md group has been read against the skill.
+Done when the Static check prints 0 problems, or only the problems it printed on the base, and each by-hand command run shows its rule holds (with no Static row, the by-hand commands alone), the `- Hygiene:` line is in the notes file, and each rules.md group has been read against the skill.
 
 ## 6. Pressure-test, record and credit
 
 For a wording-only change, skip the run: the record already says `none — wording only`.
 
-Otherwise read testing.md, "The pressure run" (for a recipe of output parts or a template slot, "Application runs") and "Reading the results", and give a fresh agent the same task with the new guidance. Write the `- Pressure run:` line, quoting what it did.
+Otherwise read testing.md, "The pressure run" (for a recipe of output parts or a template slot, "Application runs"), "How to run them" and "Reading the results", and give a fresh agent the same task with the new guidance. Write the `- Pressure run:` line, quoting what it did.
 
 When it fails, fix the guidance and run it again, micro-testing the wording as testing.md says, and add `micro-test: <n> runs per wording` to the `- Pressure run:` line, after the pressures. A prohibition is micro-tested even when it passes. Stop after three rounds of fixes; the record then says `failed` on the `- Pressure run:` line, and `- Not tested:` says what still fails and why you stopped. Commit the skill all the same, as below: the record tells review it failed.
 
@@ -98,7 +98,7 @@ Fill in `- Not tested:` (`none`, each run not made and why, or what still fails 
 
 1. When the current branch is the default branch, create a branch for the skill first: `git switch -c skill/<name>`. When that name is taken, use `skill/<name>-2`, then `-3`, and so on. The default branch is the config's `Default branch`; with no config or no such line, the branch `origin/HEAD` names; with no `origin/HEAD` either, `main`, then `master`, whichever exists first.
 2. Write the commit message to a file outside the repository: a subject line in the project's commit style, a blank line, then the record from the notes file without its `Target:`, `Guess:` and `Overlap:` lines.
-3. `git add -- <each file created or changed>`, including fixtures and the credits file.
+3. `git add -- <each file you wrote for the skill>`, including fixtures and the credits file.
 4. `git commit -F <message file> -- <those paths>`.
 
 Print the record, without its `Target:`, `Guess:` and `Overlap:` lines, as the last thing in your reply.

@@ -9,6 +9,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - `scripts/check_skills.py` has two new rules. Every numbered step `## <n>.` needs a `Done when`. A model-invoked description starts `Use when`, `Use before` or `Use after`; a hand-started one is one line of at most 200 characters. The first run added done-whens to review step 5, setup-project steps 2 and 4, and testing steps 3, 4 and 5.
 - Prompt hook route `a skill change`: write a skill, writing a skill, write a new skill, edit the skill, tighten the skill, the skill's description and writing skills point to `writing-skills`.
 - The `a skill change` route sits above the other rows, so a release, bug or plan word in a prompt about writing or changing a skill doesn't win.
+- writing-skills: every control and pressure run works in a throwaway copy outside the repository, never pushes, and is deleted afterwards; nothing a run wrote enters the skill commit. Step 5 runs the Static check on the base first, so problems that were already there don't block the change and aren't fixed by it.
 - AGENTS.md's "Writing a skill" is now a three-sentence pointer to the skill.
 - The set now follows the rules: 54 wording and shape fixes across the skills (labels copied exactly, done-whens written down, prohibitions paired, neutral examples, repeated rules removed). Findings that would change behavior were parked.
 - A scenario fixture in `tests/scenarios/writing-skills/` re-runs the two-run scenario.
