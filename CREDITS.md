@@ -43,3 +43,7 @@ The 0.6.0 hooks use:
 The 0.7.0 skills use:
 
 - `skills/retro/`: mattpocock (retro: improve the environment, not the code; mechanical lessons become checks, judgment lessons go to the reviewer; AGENTS.md as pointers), PostHog (editing-agents-md: the rung ladder, the six smells, invariants with a trigger, the file gets shorter).
+
+The 0.8.0 skill uses:
+
+- `skills/security-audit/`: PostHog (security-audit: threat model before assessment, source-to-sink trace, exploit request, confidence scale and the 3/5 floor, the not-a-finding list, severity rubric, reproducer tests that fail before the fix).
