@@ -2,6 +2,11 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.12.1 (2026-12-09)
+
+- audit's fix loop writes each fix commit's message to a file and commits with `-F`, so a finding's title with backticks or `$( )` no longer runs in the shell. Fixed values in audit's and security-audit's commit and stash messages are single-quoted.
+- `scripts/check_skills.py` flags a skill command that puts a placeholder inside a double-quoted `-m` or `--message`.
+
 ## 0.12.0 (2026-12-09)
 
 - prototype skill: builds throwaway code that answers one design question, on a `prototype/<slug>` branch, so the working branch never holds prototype code. A UI prototype shows two to five structurally different variants inside the real page, chosen by a `variant` URL parameter (or the project's own flag or environment variable), with a switcher bar at the bottom of web pages that is hidden in production. A logic prototype is one self-contained page over a pure state module, with walkthrough tabs.
