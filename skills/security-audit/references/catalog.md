@@ -2,6 +2,8 @@
 
 Read this while building the threat model and while assessing each threat. It lists the bug shapes that recur, by class. Draw threats from the classes the target can reach; skip the rest. Each shape is a place to look, not a finding: a finding still needs a source, a sink, the missing control, an exploit request and a real entry point.
 
+Each section maps to a report category: Access control → `access control`; Injection → `injection`; Sign-in and secrets → `access control` for sign-in, session and token flaws, `secrets` for leaked or hard-coded secrets; Data leaks → `data leak`; Business logic → `business logic`; Web boundary → `web boundary`; Agents and model output → `agent`. An export or erase gap is `privacy`.
+
 ## Access control
 
 Usually the class with the highest impact in an app with more than one account.
@@ -31,7 +33,7 @@ Usually the class with the highest impact in an app with more than one account.
 - SQL built by joining strings around a value from the request, including queries for a second query language or a reporting store.
 - SQL where a table, column or schema name comes from the request. Parameter binding doesn't protect names. One unquoted name among many quoted ones is the bug.
 - A shell command built from a string that includes request input, or any run-a-command call with the shell turned on.
-- Server-side request forgery: an outbound request to a URL from the request with no allowlist. Watch for followed redirects, DNS rebinding, and localhost or cloud metadata addresses. Name the control that actually stops it: when an egress proxy is the defense, a missing in-app check is not a finding unless this path skips the proxy. A worker or self-hosted path that skips the proxy is.
+- Server-side request forgery: an outbound request to a URL from the request with no allowlist. Watch for followed redirects, DNS rebinding, and localhost or cloud metadata addresses. Name the control that actually stops it: when an egress proxy is the defense, a missing in-app check is not a finding unless this path skips the proxy. A worker or self-hosted path that skips the proxy is. Even behind the proxy, probing an attacker-controlled server or trusting its response is still in scope.
 - Path traversal: a file path joined from a base and request input that can hold `..` or be absolute.
 - Archive extraction that writes each entry's path without rejecting `..` or absolute paths.
 - An XML parser that resolves external entities on uploaded or posted XML: sign-in assertions, SVG, imports, office documents.
@@ -46,7 +48,7 @@ Usually the class with the highest impact in an app with more than one account.
 
 - A credential, API key or signing key committed to the code.
 - A default encryption or signing key with no startup check that refuses it in production. Anyone who doesn't override it runs with a known key.
-- Tokens: the signature not checked or weakened, `alg: none` accepted, a public key accepted as a shared secret, audience, issuer or expiry not checked, a key id that selects the key by a path or a query, a key embedded in the token trusted.
+- Tokens: the signature not checked or weakened, `alg: none` accepted, a public key accepted as a shared secret, audience, issuer or expiry not checked, a key id put into a file path or a query without escaping (an attacker sets it to pick a key they control), a key embedded in the token trusted.
 - Passwords stored in plain text or with a fast or unsalted hash, or compared with `==` instead of a constant-time compare.
 - API tokens, share links and signed URLs with no scope check, a guessable value or no expiry.
 - OAuth and OIDC:
@@ -132,7 +134,7 @@ An agent with private data, untrusted content in its context, and a way to act o
 - **Critical:** remote code execution before sign-in; reading or writing another account's data; taking over any account; leaking personal data in bulk; escaping an agent sandbox to the host; injected text that drives a destructive tool call across accounts without confirmation.
 - **High:** remote code execution after sign-in; another account's sensitive record readable by id; SQL injection; privilege escalation to admin; a sign-in bypass; an agent tool that accepts another account's ids; injected text that leaks the conversation through auto-loaded output.
 - **Medium:** stored XSS; server-side request forgery reaching the internal network, including from a sandbox; sensitive data shown to other signed-in users; CSRF on an important change; a sign-in token in logs; an agent service credential wider than it needs.
-- **Low:** reflected XSS that needs the victim to follow a crafted link; a verbose error message; missing hardening with no shown impact; a sandbox missing a limit that isn't load-bearing while the others hold.
+- **Low:** reflected XSS that needs the victim to follow a crafted link; a verbose error message; a sign-in or reset form that answers differently for a known email, so anyone can list which emails have accounts; a sandbox missing a limit that isn't load-bearing while the others hold.
 
 Severity and confidence are separate: a Low can be 5/5 and a Critical 3/5. When torn between two levels, pick the lower and say why.
 
