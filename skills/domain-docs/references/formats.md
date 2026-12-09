@@ -6,7 +6,7 @@ Read this before you write to a domain doc. It gives the default format for each
 
 The project's own files win. Before you write, read the existing file and copy its headings, ordering, numbering and file naming. A project format with other field names still gets the same facts.
 
-These defaults apply only to a file you create. Create a file only when its first entry is needed, at the default path below, and set the config field to that path. When the config edit is refused, give the line to add under `For the owner:`.
+These defaults apply only to a file you create. SKILL.md step 1 says when: for a missing field, after a search finds no existing doc of that kind to adopt; for a field set to `none`, only after the owner's yes. Add to an existing file; never write over one.
 
 ## Glossary
 
@@ -24,7 +24,7 @@ One meaning per term:
 
 - Already defined with the same meaning: no change.
 - Already defined with a different meaning: stop and ask which wins, or split it into two terms.
-- A synonym of an existing term: use the existing term and add the synonym to its `_Avoid_`.
+- A synonym of an existing term: use the existing term and add the synonym to its `_Avoid_`. A field such as "Not to be confused with" lists different things, so a synonym written there must say it is the same thing, such as `Reservation (same thing; say Booking)`.
 - A rename: the new word becomes the term; move the old word to its `_Avoid_`, and update definitions that bold the old term.
 
 ```
@@ -60,7 +60,7 @@ A changed decision amends its record in place. Add a banner as the first line af
 
 `> **Amended <YYYY-MM-DD>:** <what changed, what it was before, and why>.`
 
-The body below always states the current decision. A reversed decision keeps its record and number:
+The body below always states the current decision. An amendment keeps the record's number and file name; the title may change to state the current decision. A record not yet on the default branch is rewritten in place with no banner. A reversed decision keeps its record and number:
 
 `> **Reversed <YYYY-MM-DD>:** <what replaced it and why>.`
 
@@ -85,7 +85,7 @@ Entry: `**<n>. <what must hold, one sentence>**` then these bullets:
 - `- Limit:` what it doesn't cover, or `none known`.
 - `- If broken:` what a person sees.
 
-Record an invariant when the code starts to depend on a rule that no single test makes obvious. Search the file for it first and update a match instead of adding a second. A new invariant takes the next number; never renumber, because other docs and comments cite the numbers. When a change alters what keeps it, change its `Kept by` and `Limit` in the same commit. `Kept by: nothing yet` marks a candidate check for retro.
+Record an invariant when the code starts to depend on a rule that no single test makes obvious. Search the file for it first and update a match instead of adding a second. A new invariant takes the next number; never renumber, because other docs and comments cite the numbers. When a change alters what keeps it, change its `Kept by` and `Limit` in the same commit. `Kept by: nothing yet` marks a gap a check could close.
 
 ```
 **4. A Tool is on at most one open Loan.**
