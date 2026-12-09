@@ -102,7 +102,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 3: design's System
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #39
 - Status: DONE
 
 ### Shipped
