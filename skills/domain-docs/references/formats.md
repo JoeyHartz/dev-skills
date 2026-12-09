@@ -23,7 +23,7 @@ Entry: `**<Term>**:` then a one- or two-sentence definition of what it is, with 
 One meaning per term:
 
 - Already defined with the same meaning: no change.
-- Already defined with a different meaning: stop and ask which wins, or split it into two terms.
+- Already defined with a different meaning: stop and ask which wins, or split it into two terms. Put the question under `For the owner:` and leave the entry as it is until they answer.
 - A synonym of an existing term: use the existing term and add the synonym to its `_Avoid_`. A field such as "Not to be confused with" lists different things, so a synonym written there must say it is the same thing, such as `Reservation (same thing; say Booking)`.
 - A rename: the new word becomes the term; move the old word to its `_Avoid_`, and update definitions that bold the old term.
 
