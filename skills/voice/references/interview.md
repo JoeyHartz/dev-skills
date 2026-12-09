@@ -35,7 +35,7 @@ After each round, wait for the answers. When no one is there to answer, never wa
 
 ## Round 2: the style guide and shared pages
 
-Look up the organization's published style guide, if the session can reach the web. When you find it, summarize what it changes for this project's copy (serial comma, times, dates, numbers, capitals, spelling, terms) and ask whether to follow it.
+When the session has a web search or fetch tool, search for the organization's published style guide by its public name. An owner who says their guide isn't online is no reason to skip the search; an owner who asks you not to search makes it a refused one. When you find it, summarize what it changes for this project's copy (serial comma, times, dates, numbers, capitals, spelling, terms) and ask whether to follow it.
 
 When you can't look it up, print one of these lines, copied exactly with its slot filled in, then ask which guide to follow:
 

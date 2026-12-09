@@ -48,22 +48,24 @@ Find the facts first. Ask the owner only about audiences, goals, tone and wordin
 
 Answers in the prompt, or passed on by a caller, count as the owner's: use them and skip the questions they answer. Never answer your own question. When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers:
 
-- Round 1 answered: write the file from what was answered, put every unanswered question under `For the owner:` with its recommended answer, and go on.
+- Round 1 answered: write the file from what was answered, put every unanswered question under `For the owner:` with its recommended answer, and go on. A noted guide is the exception: see Which file.
 - Round 1 not answered: write no file. The report says `- Voice file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Go to step 3 for Set up, then Write; otherwise to step 4, then stop.
 
-When you can't look up the organization's published style guide, print the interview's fallback line that fits, copied exactly, even when the owner already named a guide: the first when the session has no web search or fetch tool, or the search was refused or failed; the second only after a search ran and found none. An owner who says their guide isn't online doesn't make the second line true.
+Round 2's style guide lookup is in interview.md, and it binds: with a web search or fetch tool, search for the organization's published guide by its public name, even when the owner says it isn't online. Print a fallback line only as round 2 says.
 
-**Which file.** An existing guide to the words people read (voice, tone, copy, UI text or content style) is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. A file at the config's `Voice and tone` path or at `docs/voice.md` is that guide. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer; a guide to code style is never one. When that guide is a noted file, ask the owner before rewriting it, with a recommended answer: git can't restore its uncommitted edits. With no one there to answer, write nothing to it and put that question under `For the owner:`. With no such guide, write a new file at the config's `Voice and tone` path; when that is `none` or missing, at `docs/voice.md`.
+**Which file.** An existing guide to the words people read (voice, tone, copy, UI text or content style) is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. A file at the config's `Voice and tone` path or at `docs/voice.md` is that guide. A file found by its name alone is adopted only after the owner says yes to a question with a recommended answer; a guide to code style is never one. When that guide is a noted file, ask the owner before rewriting it, with a recommended answer: git can't restore its uncommitted edits. With no one there to answer, write no file at all: the report says `- Voice file: none (not written yet)`, and that question goes under `For the owner:`. With no such guide, write a new file at the config's `Voice and tone` path; when that is `none` or missing, at `docs/voice.md`.
 
 Use [references/voice-file-template.md](references/voice-file-template.md): every heading, in its order, with its tables. Write only what the owner answered, the default rules they kept, and the facts you found; a question no answer covers goes under `For the owner:` with its recommended answer, not into the file. A section the owner has nothing for holds the line `None yet.` Write `## Measures` only when the owner asked for measures. [references/example-voice-file.md](references/example-voice-file.md) shows a filled one: copy its structure, never its rules.
 
 Set up writes the voice file only; it changes no copy. When existing copy breaks the new rules, say under `For the owner:` that revising it is Audit's job, which arrives in phase 2 of the voice program; never offer Write for it.
 
-Done when the voice file is written or updated in the template's shape, with every answer in its section and every unanswered question ready for `For the owner:`; or, with round 1 unanswered, round 1's questions are ready for the report.
+Done when the voice file is written or updated in the template's shape, with every answer in its section and every unanswered question ready for `For the owner:`; or, with round 1 unanswered or a noted guide no one could clear, no file is written and the questions are ready for the report.
 
 ## 3. Write
 
 Write covers labels, buttons, messages, errors, empty states, emails, notifications, page copy and help text. It doesn't cover code comments, commit messages, logs, identifiers or the project's docs for developers.
+
+**Approved wording.** When the task carries a brief or plan the owner approved that writes out the strings, the wording isn't yours: write each as it gives it, at any size. Check each in sub-step 5, but change none; put each that breaks a rule under `For the owner:` as a question, with your fix recommended.
 
 1. **Read the rules.** Read the voice file the config's `Voice and tone` names; when that is `none` or missing, read `docs/voice.md` if it exists. With no voice file, print this line, copied exactly, before you draft:
 
@@ -77,7 +79,7 @@ Write covers labels, buttons, messages, errors, empty states, emails, notificati
 
 3. **Count before writing.** Count the strings and the screens the change touches. A screen is one page or view a person sees at once: a section with its own nav link or route, a dialog, or an email each counts as one. One screen at most and 20 strings at most: go on.
 
-   Over the limit, when the task carries a brief or plan the owner approved that writes out the strings, the wording isn't yours: go on, and write them as it gives them. Check each in sub-step 5, but change none; put each string that breaks a rule under `For the owner:` as a question, with your fix recommended.
+   Over the limit with approved wording: go on.
 
    Otherwise change nothing, put this line under `For the owner:`, copied exactly with its slots filled in, and go to step 4:
 
@@ -85,7 +87,7 @@ Write covers labels, buttons, messages, errors, empty states, emails, notificati
 
 4. **Draft.** Write each string where copy goes. Change the text only: the key, id or label in code stays as it is. A standing sentence in the voice file is used word for word when its topic comes up.
 
-5. **Check each string.** Read each string against every rule in the voice file, or the default rules: the baseline, the editorial style, the names to keep consistent, the audience's tone and Never, the standing wording and the examples. Fix each string that breaks a rule. For each string, note the rule that shaped it most, quoted word for word from the voice file or the default rules.
+5. **Check each string.** Read each string against every rule in the voice file, or the default rules: the baseline, the editorial style, the names to keep consistent, the audience's tone and Never, the standing wording and the examples. Fix each string that breaks a rule, except approved wording (above). For each string, note the rule that shaped it most, quoted word for word from the voice file or the default rules.
 
 Done when each string is written where copy goes and checked against every rule, with a rule quoted for each; or the over-limit line is ready and nothing changed.
 
