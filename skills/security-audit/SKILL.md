@@ -77,7 +77,7 @@ For each finding, call the Skill tool with `testing` to write a test in its own 
 
 A test that passes means the finding is wrong: fix the trace, or drop the finding and its test.
 
-Reproducer tests stay uncommitted, set aside in a named stash until their fix, so the default branch never carries a failing test and the working tree stays clean for verify and ship. At the end of the run, when there are reproducer files, set them aside with `git stash push --include-untracked -m "security-audit reproducers <head sha7> <YYYY-MM-DD HH:MM>" -- <paths>`, so each run's message is unique. Name every path: an empty path list takes the owner's own uncommitted work too, so with no reproducer files, skip the stash. Leave any earlier run's reproducer stash alone, and name it in the report. The report prints the test paths and this run's exact stash message; to restore, find the entry in `git stash list` whose message matches it exactly, then `git stash pop` that entry.
+Reproducer tests stay uncommitted, set aside in a named stash until their fix, so the default branch never carries a failing test and the working tree stays clean for verify and ship. At the end of the run, when there are reproducer files, set them aside with `git stash push --include-untracked -m "security-audit reproducers <head sha7> <YYYY-MM-DD HH:MM>" -- <paths>`, so each run's message is unique. Name every path: an empty path list takes the owner's own uncommitted work too, so with no reproducer files, skip the stash. Leave any earlier run's reproducer stash alone. The report's `Reproducers:` line prints this run's exact stash message and any earlier one; to restore, find the entry in `git stash list` whose message matches it exactly, then `git stash pop` that entry.
 
 When no automated test can express a finding (it needs a second deployment, a real third-party service, a timing window), write `- Test: none — <why no test can run it>`, and its confidence is at most 3/5. When the config's `Checks` has no layer that runs tests, every finding gets `- Test: none — the project has no test runner`, and `Not checked:` says so.
 
@@ -85,7 +85,7 @@ Done when every finding has a test that was run in this session and failed for i
 
 ## 6. Report
 
-Write the report in the session, starting at the `Target:` line, in this order. Copy every label and line shape exactly as shown, even when your usual style differs: `- Assets:`, `- T2: handled — …`, `### F1 — …`, one Severity line joined by `·`, one Data flow line joined by `→`. Plain sentences go only inside the slots, so a reader or another skill can find each part.
+Write the report in the session, starting at the `Target:` line, in this order. Copy every label and line shape exactly as shown, even when your usual style differs, and add no parts of your own. Plain sentences go only inside the slots, so a reader or another skill can find each part.
 
 ````
 Target: <what was audited, and how the target was read when it was ambiguous>
@@ -114,6 +114,8 @@ Assessment:
 - Test: <test path> fails now: <the one failing assertion line from the run>
 - Fix: <the smallest change that closes it, in the project's own idiom>
 
+Reproducers: <this run's stash message, or none> · earlier: <earlier reproducer stash messages, or none>
+
 For the review standards:
 - <what must be true>. Trigger: <what shows a change is in scope>.
 
@@ -126,7 +128,7 @@ Not checked: <what mattered and couldn't be checked, and why>
 - Add a `For the review standards:` line, in the shape of the config's review standards file, for each class of finding that could recur. Omit the heading when there are none.
 - `Not checked:` is always present; write `nothing` when nothing.
 
-Done when the report starts at `Target:`, has every part in this order with its labels exactly as shown, each threat appears once under Assessment, and each finding has its test path and the exact stash message, or its `Test: none` reason.
+Done when the report starts at `Target:`, has every part in this order with its labels exactly as shown, each threat appears once under Assessment, each finding has its test path or its `Test: none` reason, and `Reproducers:` gives the exact stash message.
 
 ## 7. Fix, when asked
 
