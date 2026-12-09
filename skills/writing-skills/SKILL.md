@@ -25,9 +25,15 @@ Read [references/rules.md](references/rules.md), its Placement group, and decide
 
 `No skill change: <the fact> belongs in .claude/project.md; run /dev-skills:setup-project.`
 
+When an installed skill, the repo's own or another plugin's, already covers the target, print this line, filled in, and stop:
+
+`No skill change: <skill name> already covers <the target>.`
+
+When it covers only part, the target is the part it doesn't cover; name the overlap on the `Target:` line.
+
 Read the existing skill nearest the job, in full, as the house style: its opening, its hard limits, its step headings and its done-whens.
 
-Done when the notes file holds the `Target:` and `Guess:` lines and the record's first line; or, for a config fact, the `No skill change:` line above is printed.
+Done when the notes file holds the `Target:` and `Guess:` lines and the record's first line; or, for a config fact or a target an installed skill covers, its `No skill change:` line is printed.
 
 ## 2. Run the control
 

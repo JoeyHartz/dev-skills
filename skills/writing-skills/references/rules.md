@@ -6,7 +6,9 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 
 ## Placement
 
-- A new skill has a trigger no existing skill's description covers. Read every description before you add one.
+- A new skill has a trigger no existing skill's description covers. Existing skills include those installed from other plugins, not only the repo's own. Read every description before you add one.
+- When an installed skill outside the repo already covers the target, write no skill: stop with a `No skill change:` line naming that skill. When the project needs its rule held more firmly, the fix is a fact in the project's config instead.
+- When an installed skill covers only part of the target, write only the part it doesn't cover, and name the overlap on the notes file's `Target:` line.
 - More detail on a job an existing skill already does goes in that skill's `references/`, not in a new skill.
 - A fact about one project (a command, a path, a policy) goes in that project's config, not in a skill.
 - `[check]` Each skill is one folder holding a `SKILL.md`, and its frontmatter `name` matches the folder: `grep -m1 '^name:' <folder>/SKILL.md`.
