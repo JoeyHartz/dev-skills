@@ -10,7 +10,8 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 - When an installed skill outside the repo already covers the target, write no skill: stop with a `No skill change:` line naming that skill. When the project needs its rule held more firmly, the fix is a fact in the project's config instead.
 - When an installed skill covers only part of the target, write only the part it doesn't cover, and name the overlap on the notes file's `Target:` line.
 - More detail on a job an existing skill already does goes in that skill's `references/`, not in a new skill.
-- A fact about one project (a command, a path, a policy) goes in that project's config, not in a skill.
+- A fact about one project (a command, a path, a value) goes in that project's config, and the skill reads it from there.
+- A procedure a session must follow is a skill. A skill that ships to other projects (a plugin's) states the procedure without naming one project's stack, paths or tools, and reads them from the config. A skill in a project's own skills folder may name that project's paths and commands.
 - `[check]` Each skill is one folder holding a `SKILL.md`, and its frontmatter `name` matches the folder: `grep -m1 '^name:' <folder>/SKILL.md`.
 - A route row, when the project keeps a route table, uses phrases wherever a single word is also a code or tool term (prototype, mock, layout), so prompts about code don't route to the skill.
 
@@ -50,7 +51,7 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 
 ## Neutral
 
-- No language, framework, tool or repo is named as a fact. Project facts come from the config; stack-specific guidance goes in a reference the config's languages name.
+- In a skill that ships to other projects, no language, framework, tool or repo is named as a fact. Project facts come from the config; stack-specific guidance goes in a reference the config's languages name. A skill in a project's own skills folder may name that project's paths and commands.
 
 ## Scripts
 
