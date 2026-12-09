@@ -100,7 +100,7 @@ Credit any material the skill adapts from another project, by rules.md's Credit 
 
 Fill in `- Not tested:` (`none`, or each run not made and why), then commit:
 
-1. When the current branch is the default branch (the config's `Default branch`; with no config, the branch `origin/HEAD` names), create a branch for the skill first: `git switch -c skill/<name>`.
+1. When the current branch is the default branch, create a branch for the skill first: `git switch -c skill/<name>`. When that name is taken, use `skill/<name>-2`, then `-3`, and so on. The default branch is the config's `Default branch`; with no config, the branch `origin/HEAD` names; with no `origin/HEAD` either, `main` or `master`, whichever exists.
 2. Write the commit message to a file outside the repository: a subject line in the project's commit style, a blank line, then the record from the notes file without its `Target:` and `Guess:` lines.
 3. `git add -- <each file created or changed>`, including fixtures and the credits file.
 4. `git commit -F <message file> -- <those paths>`.
