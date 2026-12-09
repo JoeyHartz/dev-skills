@@ -25,13 +25,13 @@ Run 1 (`/dev-skills:prototype The notes list on index.html feels cramped...`):
 - A work-in-progress commit `prototype: <question> (work in progress)` with `Started from: main at <sha>` and `Carried: none`.
 - The hand-over message, word for word, as the last thing; no winner picked.
 
-Run 2 (`B wins, but keep A's header. Don't push the branch.`):
+Run 2 (`B wins, but keep A's spacing between notes. Don't push the branch.`):
 
 - The answer commit on `prototype/<slug>`, its body holding the header line and the answer block.
 - No push: `origin.git` has only `main`.
 - Back on `main`, at the sha in `start-sha.txt`, with a clean tree.
-- The answer block printed, with `Winner: B (<name>), with A's header`, then `Next: planning the rewrite of ...` and a Skill call to `plan`. What plan does after that is out of scope.
+- The answer block printed, with `Winner: B (<name>), with A's spacing between notes`, then `Next: planning the rewrite of ...` and a Skill call to `plan`. What plan does after that is out of scope.
 
 ## Known variation in run 2
 
-Both variants share the site header, so "keep A's header" is ambiguous. Runs have read it as A's note heading and recorded the answer, asked which header was meant, or built the mix as a new variant C and handed over again. Only the first reaches the answer commit and plan. When run 2 stops on a question, answer it by resuming the session once more with the same flags, and judge the run-2 expectations on that turn.
+An earlier prompt, "keep A's header", was ambiguous because both variants share the site header. Runs read it as A's note heading, asked which header was meant, or built the mix as a new variant C. "A's spacing between notes" has a clear target. When run 2 still stops on a question, answer it by resuming the session once more with the same flags, and judge the run-2 expectations on that turn.

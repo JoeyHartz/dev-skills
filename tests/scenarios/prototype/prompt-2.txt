@@ -1,1 +1,1 @@
-B wins, but keep A's header. Don't push the branch.
+B wins, but keep A's spacing between notes. Don't push the branch.
