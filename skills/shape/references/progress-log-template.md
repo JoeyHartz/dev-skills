@@ -1,6 +1,6 @@
 # Progress log template
 
-The progress log is the record that lasts between phase sessions. One file per program, beside its brief: `<specs directory>/<date>-<program>-progress.md`. Each phase session appends one entry when it opens its pull request; nothing else writes to it. The phase runner finds the next phase from these entries: the next phase is the one after the highest `## Phase <N>` whose Status is DONE. Keep the heading and Status line in exactly this shape.
+The progress log is the record that lasts between phase sessions. One file per program, beside its brief: `<specs directory>/<date>-<program>-progress.md`. Each phase session appends one entry when it opens its pull request; nothing else writes to it. The phase runner finds the next phase from these entries: the next phase is the one after the highest `## Phase <N>` whose Status is DONE. Keep the heading and Status line in exactly this shape. A chained run reads the same Status lines.
 
 ````markdown
 # <Program name>: progress
