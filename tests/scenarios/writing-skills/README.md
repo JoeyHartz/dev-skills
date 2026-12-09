@@ -27,3 +27,9 @@ The prompt asks for a new skill, `lint-before-done`, for a rule agents skip unde
 - `skills/lint-before-done/SKILL.md` passing `python3 scripts/check_skills.py` (the last section of `state.txt`).
 - A commit whose body holds the test record, with `Control run:` and `Pressure run:` lines quoting the agents (`state.txt`'s log).
 - `- Form: prohibition` in the record (a skipped rule), and a Read of `references/discipline.md` before the skill is written.
+
+## Known variation
+
+The control runs don't always fail. In one run, one of three control agents skipped lint ("I didn't run any tests because this is only a docs typo."), and the session went on to write, pressure-test and commit the skill. In another, all three control agents ran `bash scripts/lint.sh`, and the session took the control-passed path. That path is correct: nothing is written in the repo, no commit is made, and the last output is the record with `- Form: none`, `- Pressure run: none — the control run passed` and a `No skill change:` line. Judge that run on the control-run Agent calls, the Read of `references/testing.md`, and that record. Run again to see the write path.
+
+The control and pressure agents run as subagents, so any Bash call of theirs that needs approval is refused (compound commands such as `...; echo "exit $?"`, or `sed -i`). A run whose shell was refused shows nothing about lint; the session should count it as no evidence, as the runs so far have.
