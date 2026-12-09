@@ -55,3 +55,7 @@ The 0.9.0 skills use:
 The 0.10.0 skill uses:
 
 - `skills/living-docs/`: careers-industry-wp (the owner's docs system: units and hashes, one entry per unit, facts, code notes, coverage with strict, stamp after re-reading, the prose sweep, the agent reference).
+
+The 0.11.0 skill uses:
+
+- `skills/audit/`: ponytail (ponytail-audit: the ranked report, a concrete case for every finding, the lean kinds, the verdict; ponytail-debt: the shortcut marker inventory and its upgrade triggers), mattpocock (improve-codebase-architecture and codebase-design: module, interface, depth, seam, locality, leverage and the deletion test), PostHog (ratchet baselines: shrink-only counts of known debt).

@@ -2,6 +2,14 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.11.0 (2026-12-09)
+
+- audit skill: started by hand with `/dev-skills:audit [<area>] [fix <numbers>]`. A read-only health report of a repo or one area: it changes no tracked file and makes no commit outside the fix loop. Fresh reviewers read each area, in parallel, for six things in order: correct, safe, holds under load, tested, fast, lean. A validator keeps only findings with a concrete case, each labelled Confirmed (a run, with its output) or Plausible (a traced path). The report keeps at most 20, ranked Must fix, Should fix and Nice to have; a finding whose consequence is negligible at the assumed load goes to Nice to have. It lists what is done well and ends with a verdict, the parts not checked and proposals for the owner. A clean audit says `Healthy. Nothing to fix.`
+- The audit also takes an inventory of the whole repo: shortcut debt (markers with no upgrade trigger are flagged), debt baselines, feature map gaps and invariants with no keeper. A gap list is one finding; a baseline that rose is one finding per label.
+- `fix <numbers>` starts a fix loop, only for findings the person names: one finding at a time on `audit-fix/<date>`, a failing test first, a status table after each, then verify and ship. A safe finding goes to security-audit instead.
+- `skills/audit/scripts/baseline.sh`: counts matches of each baseline's regex in tracked files and compares them with the file's maximum. It prints one row per baseline and a last line: `BASELINE: PASS`, `RISE` (exit 1), `FELL` (exit 2, lower the file) or `ERROR` (exit 4). The baseline file never counts itself. The audit proposes new baselines but never writes the file.
+- One config field in Domain and docs, after `Shortcut log`: `Debt baselines`. A missing field means `none`, so existing configs keep working.
+
 ## 0.10.0 (2026-12-09)
 
 - living-docs skill: keeps every doc entry true to the code it describes, and keeps the proof. Each entry carries the hash of its unit, so the coverage report lists what changed since. It fixes every stale and orphan entry, stale walkthrough, and stale or orphan code note; writes missing entries only for the units the change touched; and stamps a page only after each changed unit on it was re-read. The code is the truth: when code and docs disagree, the entry says what the code does and a code note records the disagreement. It ends with a prose sweep over the docs no hash covers, runs the docs check, and prints a fixed report with a `Skipped:` line. A project with no writing guide gets default shapes from `references/adoption.md`.
