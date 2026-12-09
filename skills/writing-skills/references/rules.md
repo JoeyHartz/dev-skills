@@ -7,11 +7,11 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 ## Placement
 
 - A new skill has a trigger no existing skill's description covers. Existing skills include those installed from other plugins, not only the repo's own. Read every description before you add one.
-- When an installed skill outside the repo already covers the target, write no skill: stop with a `No skill change:` line naming that skill. When the project needs its rule held more firmly, the fix is a fact in the project's config instead.
-- When an installed skill covers only part of the target, write only the part it doesn't cover, and name the overlap on the notes file's `Target:` line.
-- More detail on a job an existing skill already does goes in that skill's `references/`, not in a new skill.
+- When an installed skill outside the repo already covers the target, write no skill: stop with a `No skill change:` line naming that skill. When the project needs that skill's rule held more firmly, the fix is the config value that installed skill reads (for example, a row in the config's Checks), never the procedure itself.
+- When an installed skill outside the repo covers only part of the target, write only the part it doesn't cover, and add the line `Overlap: <skill> covers <part>` to the notes file.
+- More detail on a job one of the repo's own skills already does goes in that skill or its `references/`, not in a new skill.
 - A fact about one project (a command, a path, a value) goes in that project's config, and the skill reads it from there.
-- A procedure a session must follow is a skill. A skill that ships to other projects (a plugin's) states the procedure without naming one project's stack, paths or tools, and reads them from the config. A skill in a project's own skills folder may name that project's paths and commands.
+- A procedure a session must follow is a skill, even when its paths and tools are one project's; the Neutral group says when the skill may name them.
 - `[check]` Each skill is one folder holding a `SKILL.md`, and its frontmatter `name` matches the folder: `grep -m1 '^name:' <folder>/SKILL.md`.
 - A route row, when the project keeps a route table, uses phrases wherever a single word is also a code or tool term (prototype, mock, layout), so prompts about code don't route to the skill.
 
@@ -30,7 +30,7 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 - A `Done when` is met by something the session leaves behind: a file, a commit, a command's output or a tool call.
 - "Print X" just before a tool call in the same step is a target, not a `Done when`: headless runs go straight to the tool call.
 - A `Done when` or loop that depends on an optional config line says what done means when that line is `none`.
-- Each piece of guidance is in the form its failure calls for: a prohibition for a skipped rule, a recipe for the wrong shape, a template slot for a missing part, a conditional for behavior that depends on a condition.
+- Each piece of guidance is in the form its failure calls for: a prohibition for a rule the agent knows and skips, including a pressure run that still skips a recipe's step; a recipe for a step nobody stated (the steps in order, each with its done-when) or for the wrong shape (the parts in order); a template slot for a missing part; a conditional for behavior that depends on a condition.
 - A prohibition answering a shape failure is replaced by a recipe that states the parts in order.
 - No nuance clauses ("don't X unless it matters"). A real exception is its own conditional, keyed to something the session can observe.
 - Hard limits sit in one section, each paired with what to do instead.
@@ -51,7 +51,7 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 
 ## Neutral
 
-- In a skill that ships to other projects, no language, framework, tool or repo is named as a fact. Project facts come from the config; stack-specific guidance goes in a reference the config's languages name. A skill in a project's own skills folder may name that project's paths and commands.
+- In a skill that ships to other projects (a plugin's), no language, framework, tool or repo is named as a fact. Project facts come from the config; stack-specific guidance goes in a reference the config's languages name. A skill in a project's own skills folder may name that project's paths and commands.
 
 ## Scripts
 

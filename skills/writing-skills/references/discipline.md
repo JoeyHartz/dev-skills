@@ -1,6 +1,6 @@
 # Discipline
 
-Read this only when the failure is a skipped rule: the agent knows the rule and breaks it under pressure. For output of the wrong shape or a missing part, use a recipe or a template slot instead; the tools here make those worse.
+Read this only when the failure is a skipped rule: the agent knows the rule and breaks it under pressure, including a pressure run that still skips a recipe's step. For a step nobody stated, output of the wrong shape or a missing part, use a recipe or a template slot instead; the tools here make those worse.
 
 A prohibition holds only when it closes the exits the agent actually took. Build every part of it from the runs' own words, never from guesses about what an agent might say.
 
