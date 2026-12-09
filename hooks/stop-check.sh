@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Stop hook: refuses to end a build session whose ledger shows a task dispatched but not complete,
-# or no Verify: line, unless the session ends on a STATUS: BLOCKED or STATUS: NEEDS_OWNER line or ship has written its status.
+# or no Verify: line, unless the session ends on a STATUS: BLOCKED or STATUS: NEEDS_OWNER line, ship has written its status,
+# or a subagent dispatched in the background hasn't returned yet.
 # Allow = exit 0 with no output. Refuse = exit 0 and {"decision":"block","reason":"..."} on stdout.
 # Pure bash 3.2 (stock macOS): no jq, python, ${var,,}, mapfile or associative arrays.
 # It fails open: anything it can't read or parse means no output.
@@ -54,7 +55,19 @@ case "$ship" in
   "Ship: STATUS: DONE"* | "Ship: STATUS: BLOCKED"* | "Ship: STATUS: NEEDS_OWNER"*) exit 0 ;;
 esac
 
-# 6. Every dispatched task needs a later completion, and the ledger needs a Verify: line.
+# 6. A subagent running in the background wakes the session when it returns, so ending the turn to wait
+# for it is fine. Each label counts from its last line: dispatched holds the turn open, returned closes it.
+# shortcut: a background line never marked returned lets every turn end; build writes the return first
+# thing, and a transcript-based check would replace this if forgotten returns are seen.
+waiting="$(awk '
+  { sub(/\r$/, "") }
+  /^Background .+: dispatched/ { l = $0; sub(/^Background /, "", l); sub(/: dispatched.*$/, "", l); bg[l] = 1 }
+  /^Background .+: returned/ { l = $0; sub(/^Background /, "", l); sub(/: returned.*$/, "", l); bg[l] = 0 }
+  END { for (l in bg) if (bg[l]) { print "yes"; exit } }
+' "$ledger" 2>/dev/null)"
+[ -n "$waiting" ] && exit 0
+
+# 7. Every dispatched task needs a later completion, and the ledger needs a Verify: line.
 open="$(awk '
   { sub(/\r$/, "") }
   /^Task [0-9]+: dispatched/ { n = $2; sub(/:$/, "", n); state[n] = 1 }
