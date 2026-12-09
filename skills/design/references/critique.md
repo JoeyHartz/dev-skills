@@ -7,39 +7,42 @@ Read this at Critique. Critique judges what people will see, for the users the p
 - **Variants:** the variants on a `prototype/<slug>` branch, each by its key and name, as the prototype's header line or file names give them (`A (one list)`). The subject reads `prototype/<slug> variants A <name>, B <name>`, one entry per variant.
 - **A built screen:** one screen people use, at its path or route. The subject reads `the built screen <path or route>`, and its key is `screen`.
 
-`<slug>` is the prototype branch's slug; for a built screen, the screen's name, lowercased, spaces as `-`.
+`<slug>` is the prototype branch's slug; for a built screen, the screen's name. Lowercase it and keep only letters, digits and `-`: every other character becomes `-`. Quote every path in a command (`"<path>"`), since a branch or screen name can hold any character.
 
 ## Context first
 
-Before you look, set the three context lines: the user, by the design file's audience name; the job; and where in the flow this screen sits. Take them, in this order, from:
+Before you look, set the three context lines: the user, by the design file's audience name (with no design file, the voice file's audience names, else the request's or the owner's words); the job; and where in the flow this screen sits. Take them, in this order, from:
 
 1. The caller's Design section, or a brief's `## Design` for the same idea (where the config's Workflow section says specs and briefs live).
 2. What the request says.
 3. The design file's users and jobs, and the page's place in the app, read from the code (the routes and links that lead to it).
 
-Context the facts don't settle is a question in shape's format, with a recommended answer from the facts, and its line reads `Open: <the question>`.
+Context the facts don't settle is a question in shape's format, with a recommended answer from the facts, and its Context line reads `Open: <the question>`.
 
 Read the design file too: its viewports, themes, principles and standing decisions, and the config's `Accessibility target` (with none, WCAG 2.2 AA, the target Set up recommends). With no design file, go on: take the viewports and themes the code shows, and SKILL.md's step 5 puts the Set up line under `For the owner:`.
 
 ## How to look
 
-**Never switch branches.** The session's checkout stays on the branch step 1 noted. To read a variant that isn't in the working tree, use `git show <branch>:<path>`. To serve one, check it out in a detached worktree in the scratch folder:
+**Never switch branches.** The session's checkout stays on the branch step 1 noted. To read a variant that isn't in the working tree, use `git show "<branch>:<path>"`. To serve one, check it out in a detached worktree in the scratch folder:
 
-`git worktree add --detach <scratch>/design-critique-<slug>/tree <branch>`
-
-and remove it when you're done: `git worktree remove --force <scratch>/design-critique-<slug>/tree`. When anything fails or stops the look after `worktree add` (the start command fails, the browser can't open the page), remove the worktree before you go on. Then go on as with no browser, with `Seen:` reading `- Seen: none: <what failed>`.
+1. Run `git worktree list`. When it shows a worktree at `"<scratch>/design-critique-<slug>/tree"` (a cut-off run leaves one), run `git worktree remove --force "<scratch>/design-critique-<slug>/tree"`, then `git worktree prune`.
+2. `git worktree add --detach "<scratch>/design-critique-<slug>/tree" "<branch>"`
 
 The scratch folder is `<the session's scratch or temp folder, outside the repository>/design-critique-<slug>/`.
+
+**When the look fails.** When `worktree add` fails, the start command fails or doesn't answer in time, or the browser can't open the page, go on as with no browser, with `Seen:` reading `- Seen: none: <what failed>`.
+
+**On every path,** before you write the block: stop each server this step started, by its process id, and remove the worktree if you added one (`git worktree remove --force "<path>"`). `git worktree list` no longer shows it.
 
 ### With a browser
 
 A browser the session can drive is a tool in this session that opens a page and takes a screenshot (for example a browser automation tool). With one:
 
-1. Serve the prototype, or the screen, with the project's start command (the config's, else the one the code shows), from the working tree or the worktree. A page with no server opens as a file. Open each variant through the switch the prototype's header line names, such as `?variant=<key>` on the host page's URL, never by opening the variant's own file: the host page holds its data, layout and access checks. Only a variant that is a whole page of its own, with no switch, opens as that page.
-2. Take a screenshot of each variant (or the screen) at each viewport and in each theme the design file lists. Save each in the scratch folder as `<key>-<viewport>-<theme>.png`: `<key>` is the variant key, or `screen`; `<viewport>` and `<theme>` are the design file's names, lowercased, spaces as `-`. Show each to the owner, and cite each path.
-3. **First-impression pass:** for each screenshot, note what draws the eye first, and whether the screen's purpose and its primary action are clear.
-4. **Keyboard pass:** tab through each variant: the tab order, a visible focus on every control, every control reachable and named.
-5. Stop the server, and remove the worktree if you added one. `git worktree list` no longer shows it.
+1. **Check the start command first.** When the config or the code shows it needs secrets or credentials, or points at production or staging data, don't start it: `Seen:` reads `- Seen: none: the start command needs <what>`, and a question goes under `For the owner:`, with the recommended answer a seeded or fixture data set to serve instead.
+2. Serve the prototype, or the screen, with the project's start command (the config's, else the one the code shows), from the working tree or the worktree. Run it in the background, note its process id, and wait until the page answers, for at most two minutes. A fresh worktree holds no untracked files, so install its dependencies first when the code shows an install command. A page with no server opens as a file. Open each variant through the switch the prototype's header line names, such as `?variant=<key>` on the host page's URL, never by opening the variant's own file: the host page holds its data, layout and access checks. Only a variant that is a whole page of its own, with no switch, opens as that page.
+3. Take a screenshot of each variant (or the screen) at each viewport and in each theme the design file lists. Save each in the scratch folder as `r<n>-<key>-<viewport>-<theme>.png`: `<n>` is the round; `<key>` is the variant key, or `screen`; `<viewport>` and `<theme>` are the design file's names, lowercased, spaces as `-`. Screenshots stay in the scratch folder: show each to the owner, and the block cites its path only.
+4. **First-impression pass:** for each screenshot, note what draws the eye first, and whether the screen's purpose and its primary action are clear.
+5. **Keyboard pass:** tab through each variant: the tab order, a visible focus on every control, every control reachable and named.
 
 `Seen:` reads `- Seen: <n> screenshots in <scratch folder path>, at <viewports> in <themes>`.
 
@@ -60,6 +63,8 @@ From code, a finding states the code fact and the criterion it would fail, and i
 - Code fact, in the finding: `Remove is a plain element with a click handler and no role or tab stop. Breaks: WCAG 2.1.1 Keyboard (Level A). Why it matters to <audience>: keyboard users may not be able to remove an item.`
 - Behaviour, under `Unproven:`: `Remove can't be reached with the keyboard: no keyboard pass was run.`
 - Never, without a run: `Remove can't take keyboard focus.` Never, without a screenshot: `the card won't follow the dark theme`; write the code fact (`the card's background is a fixed value, not a token the dark theme overrides`) and put the look under `Unproven:`.
+
+A code fact joined by `so` to what the person sees or can do (`a plain div, so keyboard users can't reach it`; `a fixed background, so the card stays green in both themes`; `no label, so screen reader users get no name`) is a behaviour claim: write `may` (`keyboard users may not be able to reach it`), or put it under `Unproven:`.
 
 `What works:` follows it too: `the list is an ordered list element`, never `a screen reader reads it as 1 of 3`. Prose above the block and the report follows the same rule: it states code facts and says what stayed unseen, never how a screen looks or behaves, in a theme or anywhere else.
 
@@ -108,7 +113,7 @@ Each question uses shape's format, one decision per question, each with a recomm
 
 Its recommended answer names a variant, or parts of several, and why, from the findings. Ask it even when the owner already leans one way. The skill never picks: the owner answers.
 
-With no one to answer (a headless run, or an owner who says they're away), never wait: each question stays in the block and is also copied, with its recommended answer, under the report's `For the owner:`, which is never `none` while the block asks something. Then the report follows.
+Each question sits under the block's `Questions for the owner:` and is also copied, with its recommended answer, under the report's `For the owner:`, whoever is there; `For the owner:` is never `none` while the block asks something. Never wait for the answers: the report follows the block, and the owner answers after.
 
 ## The block
 
@@ -117,7 +122,7 @@ Copy the labels exactly, in this order. `<n>` is the round the caller gives, els
 ```
 Critique round <n>: <the subject: prototype/<slug> variants A <name>, B <name>[, ...] | the built screen <path or route>>
 Context:
-- User: <audience, the design file's name>
+- User: <audience, the design file's name; with none, the voice file's, else the request's words>
 - Job: <the job, from the Design section or the design file>
 - Where in the flow: <the step, from the Design section, or the page's place in the app>
 - Seen: <n> screenshots in <scratch folder path>, at <viewports> in <themes> | none: <why no browser>

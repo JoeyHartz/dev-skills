@@ -15,6 +15,8 @@ Find these before round 1, and write each down with where it came from (a file a
 
 SKILL.md's step 3 says which answers count as the owner's, and when round 1 counts as answered.
 
+**Aesthetic direction.** When a `frontend-design` skill is listed in this session, read it before round 3, and let its aesthetic direction inform your recommended answers about the flow and the states. It never adds a rule to the design file: a rule of taste is the owner's, asked as a question.
+
 ## The question format
 
 Ask in rounds, in the order below, each question in shape's format, copied:
@@ -59,7 +61,7 @@ Write the block from [design-section.md](design-section.md).
 | Answer | Design section line |
 | --- | --- |
 | The audiences, and each one's job | `- Users and jobs:`, one line per audience |
-| Each audience's last time | `- Last time:`, one line per audience, in the owner's words |
+| Each audience's last time | `- Last time:`, one line per audience, in the owner's words, with each real person's name replaced by their audience name (`a customer`) |
 | The motive | `- Motive:` |
 | What triggered it now | `- Triggered now by:` |
 | What must not change | `- Must not change:`, one line per thing |

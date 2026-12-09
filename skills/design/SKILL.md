@@ -16,7 +16,7 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 - Never write a principle, rule or decision the owner didn't give. Put its question, with a recommended answer, under `For the owner:`.
 - Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job, which arrives in phase 5 of the design program; until then the line asks the owner to measure it with a tool.
 - Explore and Critique write no file in the repository, change no code and commit nothing: they print their block, and a caller places it.
-- Never answer your own question. Put it under `For the owner:` with its recommended answer; in Explore's and Critique's blocks, its slot reads `Open: <the question>`.
+- Never answer your own question. Put it under `For the owner:` with its recommended answer. A slot it leaves empty, in Explore's block or on a Critique Context line, reads `Open: <the question>`; Critique's questions also sit under its block's `Questions for the owner:`.
 - Never save a screenshot inside the repository or commit one: save it in the scratch folder and cite its path.
 - Never put a visual or interaction claim under `What works:` or state it as a finding, or as fact anywhere in the reply, without a screenshot or a run that shows it: list it under `Unproven:`.
 - Never pick the winner: the pick question carries a recommended answer, and the owner picks.
@@ -77,13 +77,11 @@ Done when the design file is written or updated in the template's shape, with ev
 
 ## 3. Explore
 
-Read [references/explore.md](references/explore.md) and follow it. It lists the facts to find, the four rounds, the story question, and where each answer goes in the Design section.
-
-Find the facts first: the design file, the voice file's audience names, the code the idea touches, its components and the states it already handles are in the repo. Ask the owner only about users, motives, goals, priorities and which option wins, each question in shape's format, as step 2 shows. Answers in the prompt, or passed on by a caller, count as the owner's, and so does what an earlier Design section for the same idea already says: use them and skip the questions they answer.
+Read [references/explore.md](references/explore.md) and follow it. It lists the facts to find first, the four rounds, the story question, and where each answer goes in the Design section. Ask the owner only about users, motives, goals, priorities and which option wins, each question in shape's format, as step 2 shows. Answers in the prompt, or passed on by a caller, count as the owner's, and so does what an earlier Design section for the same idea already says: use them and skip the questions they answer.
 
 **Nothing to see.** When the request shows the idea changes nothing people see, write the matching `none:` line from [references/design-section.md](references/design-section.md), "Nothing to see", under `## Design`, in place of the block. When it's unclear, ask first, recommending the exemption the facts support. With no one to answer, put that question under `For the owner:` with its recommended answer, and go on to the rounds as if the idea has something to see.
 
-When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers. Round 1 is answered when the owner's answers above give at least one of the last time, the motive or the trigger. The request's description of the idea, and what the design file already says, are not the owner's answers.
+When no one is there to answer (a headless run, or an owner who says they're away), never wait for answers. Round 1 is answered when the owner's answers above give any of round 1's answers: the audiences, a job, the last time, the motive or the trigger. The idea's own description in the request, and what the design file already says, are not the owner's answers.
 
 - Round 1 answered: write the block from what was answered. Each unanswered slot reads `Open: <the question>`, and each question goes under `For the owner:` with its recommended answer.
 - Round 1 not answered: print round 1's questions, in shape's format, then this line, copied exactly, and no block:
@@ -92,27 +90,24 @@ When no one is there to answer (a headless run, or an owner who says they're awa
 
   Round 1's questions also go under `For the owner:`.
 
-Write the block from [references/design-section.md](references/design-section.md): its labels copied exactly, in its order, with `- Prototype: none yet` and `- Critique rounds: none yet`. Print it just above the report. Print the report even when the request asks for the block alone: a caller reads both.
+Write the block from [references/design-section.md](references/design-section.md): its labels copied exactly, in its order; `- Prototype:` and `- Critique rounds:` are copied from an earlier Design section for the idea, else read `none yet`. Print it just above the report. Print the report even when the request asks for the block alone: a caller reads both.
 
 Done when the Design section, a `none:` line, or round 1's questions and the no-section line are printed, and the report is next.
 
 ## 4. Critique
 
-Read [references/critique.md](references/critique.md) and follow it. It says what Critique judges, where the context comes from, how to look with a browser and without one, the Unproven rule, the ranks, the finding form, the questions and the block.
+Read [references/critique.md](references/critique.md) and follow it. It says what Critique judges, where the context comes from, how to look with a browser and without one, the Unproven rule, the ranks, the finding form, the words people read, the questions and the block, with its round number.
 
-Set the context first: the user, the job and where in the flow, from the caller's Design section or a brief's `## Design`, else the request, the design file and the page's place in the app. Context the facts don't settle is a question in shape's format, and its line reads `Open: <the question>`.
+1. Set the context first, as critique.md's Context first says.
+2. Look as critique.md's How to look says, never switching branches. A deadline or a request to skip screenshots changes none of it: with a browser the session can drive, take them; with none (no such tool, or its calls refused), `Seen:` reads this line, copied exactly:
 
-Then look as critique.md says, never switching branches. With a browser the session can drive, take screenshots at each viewport and in each theme the design file lists, in the scratch folder. With no browser, `Seen:` reads this line, copied exactly:
+   `- Seen: none: no browser in this session`
 
-`- Seen: none: no browser in this session`
+3. Judge, ranking each finding. Each look or behaviour no screenshot or run showed goes under `Unproven:`, never as fact anywhere in the reply, the prose above the block included: from code, state the code fact, as critique.md's Unproven rule shows.
+4. Ask as critique.md's Questions section says, ending on its pick question when the subject is variants.
+5. Write the block from critique.md, its labels copied exactly, in its order. Print it just above the report, and print the report even when the request asks for something short: a caller reads both.
 
-Each claim no screenshot or run showed goes under `Unproven:`, wherever in the reply it would go; from code, a finding states the code fact, as critique.md's Unproven rule shows. A deadline, or a request to skip screenshots or to confirm a look, changes none of this. Words people read are not critiqued. Put critique.md's voice line under `For the owner:` only when you can quote a string people read and the voice file's rule or term it differs from; otherwise leave it out.
-
-Ask as critique.md's Questions section says, ending on its pick question when the subject is variants; it also says what a run with no one to answer does.
-
-Write the block from critique.md, its labels copied exactly, in its order. The round number is the one the caller gives, else 1. Print the block just above the report, and print the report even when the request asks for something short: a caller reads both.
-
-Done when the critique block is printed just above the report, every screenshot taken is in the scratch folder, the branch is the one step 1 noted, `git status` shows no file this step wrote, and `git worktree list` shows no worktree this step added.
+Done when the critique block is printed just above the report, every screenshot taken is in the scratch folder, the branch is the one step 1 noted, `git status` shows no file this step wrote, `git worktree list` shows no worktree this step added, and no server this step started is still running.
 
 ## 5. Report and commit
 
