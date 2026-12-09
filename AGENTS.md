@@ -4,14 +4,7 @@ This repo is a Claude Code plugin. Its skills must work in any language and code
 
 ## Writing a skill
 
-- One folder per skill under `skills/`, with `SKILL.md` and its frontmatter `name` matching the folder.
-- The description says when to use the skill: the situations and the words a user would say. The body carries the steps.
-- Skills the user always starts by hand (setup, retro) set `disable-model-invocation: true` and get a one-line, human-facing description.
-- Keep `SKILL.md` under 20,000 bytes. Detail that only some runs need goes in `references/`, behind a pointer that says when to read it.
-- Each step ends on a checkable "done when".
-- State the target behavior. Use a prohibition only for a hard limit, and pair it with what to do instead.
-- One skill calls another by name: "Call the Skill tool with `testing`."
-- Add the skill's sources to CREDITS.md and a line to CHANGELOG.md.
+Call the Skill tool with `writing-skills` before you write or change a skill. Its rules replace the list that was here. In this repo, credits go in CREDITS.md and every change gets a CHANGELOG.md line.
 
 ## Before committing
 

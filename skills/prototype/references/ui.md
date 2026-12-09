@@ -20,7 +20,7 @@ Done when the header line is at the top of the main file with every variant and 
 
 ## The variants
 
-Draft three variants by default; at least two, at most five. Past five they stop being different and turn into noise. Key them `A`, `B`, `C`, `D`, `E`, each with a short name: `B (sidebar layout)`.
+Draft one variant for each key step 1 picked.
 
 Each variant:
 
@@ -38,7 +38,7 @@ For a web page the switch is the `variant` URL query parameter (`?variant=B`). F
 
 Keep the page's data loading, parameters and access checks above the switch, as they are. Only the part that renders changes per variant. Read the switch in one place, and again when it changes: a missing or unknown key shows `A`.
 
-On a web page, the switch reads the `variant` query parameter, and changing variant replaces it through the project's own router, or a reload with the new query parameter, so a variant survives a reload and can be shared as a link.
+On a web page, changing variant replaces the query parameter through the project's own router, or a reload with the new query parameter, so a variant survives a reload and can be shared as a link.
 
 Done when each key shows its variant, and a missing or unknown key shows `A`.
 

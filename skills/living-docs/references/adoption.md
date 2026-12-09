@@ -1,6 +1,6 @@
 # Adopting living docs
 
-Read this when the person asks to start living docs in a repo, or when the config lists living docs but a part is missing. It gives the build order, the default shapes, and the eight problems the first system ran into.
+Read this when the person asks to start living docs in a repo, or when the project has no writing guide and a step needs the default shapes. It gives the build order, the default shapes, and the eight problems the first system ran into.
 
 The project's own writing guide wins. These defaults apply only to a part you create; a part that exists keeps its shape and gets the same facts.
 

@@ -123,7 +123,7 @@ Not checked holds only what wasn't checked. What a fix round found and fixed goe
 2. Sentences under 25 words, in the active voice.
 3. The same word for the same thing every time.
 4. No "I", "me" or "my": the subject is the change. "The export now retries once."
-5. No idioms, jokes or em-dashes; sentence case in headings.
+5. Plain words; a comma, colon or hyphen in place of a dash; sentence case in headings.
 
 ## Updating an open pull request
 
@@ -138,4 +138,4 @@ When ship updates a pull request that already exists, read its body first: `gh a
 5. Is it about 150 words above the collapsed blocks?
 6. Is each section the caller handed over by name there, under its own `##` heading?
 
-Done when all six answers are yes.
+Done when the file holds every template section, with `- None.` under each empty one, each caller section under its own `##`, and verify's report block matching the report word for word; and the body is about 150 words above the collapsed blocks, with every need from a source or marked as not given, and every claim linked or under Not checked.

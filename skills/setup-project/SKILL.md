@@ -35,7 +35,9 @@ Two sections always need the owner's confirmation, even when you could infer the
 - **Workflow:** merge policy and merge method, plan review, and the changes that always wait for the owner.
 - **Versioning:** the scheme. Recommend `size` for sites and apps nobody else builds on, and `semver` for anything other code or people depend on, such as a library, a plugin others install, or a public data feed.
 
-For the feature map, propose features from the folder structure and spec names, and show the owner which files and specs you put under "shared". Mark the map as a draft the audit skill will check.
+For the feature map, propose features from the folder structure and spec names, and show the owner which files and specs you put under "shared". Mark the map as a draft with this line, copied exactly: `Draft map, to confirm with the owner.` The audit skill checks it later.
+
+Done when the draft holds every field from step 1 and every answer the owner gave, each field still unanswered is listed as open, and Workflow and Versioning carry the owner's confirmation.
 
 ## 3. Prove the commands run
 
@@ -52,13 +54,15 @@ Run each command in the Checks section, cheapest first. A check that needs somet
    This repo uses the dev-skills plugin. Its config is `.claude/project.md`: read it before running any dev-skills skill, and update it with the setup-project skill when commands, paths or policies change.
    ```
 
-3. Commit both files on a branch and open a pull request. After step 5, summarize: which fields came from the repo, which the owner answered, which commands ran, what is still open, and step 5's outcome.
+3. Commit both files on a branch and open a pull request.
+
+Done when `.claude/project.md` and the agent file with its `## dev-skills` block are committed on a branch, and the pull request is open.
 
 ## 5. Protect the default branch
 
 Branch protection is the backstop for the hooks and for ship: it holds even when an agent ignores the rules. The payload, the commands, how to read GitHub's answers and the web settings are in [references/branch-protection.md](references/branch-protection.md); read it now.
 
-1. Check the remote. When it isn't GitHub, list the settings below in words for the owner to set in the host's own settings, and stop here.
+1. Check the remote. When it isn't GitHub, list the settings below in words for the owner to set in the host's own settings, and go to the summary at the end of this step.
 2. Read the settings from the config: `Default branch` and `Required checks on pull requests`, with the check names as the reference's section 2 says.
 3. Propose, for the default branch:
    - the required checks from the config must pass, and a branch doesn't have to be up to date first;
@@ -72,8 +76,10 @@ Branch protection is the backstop for the hooks and for ship: it holds even when
 4. Read the current protection and the repo's auto-merge setting, as the reference's section 1 says. A 404 that says `Branch not protected` means there is none.
    List the check runs and commit statuses on the branch's latest commit too, and flag each config check name that isn't there: a wrong name blocks every merge, admins included.
 5. Show the owner current against proposed, one row per setting, with each current setting the change would drop marked as dropped. Show the exact commands you will run, with `{owner}/{repo}` as written.
-6. Ask: "Apply these settings to <branch>, and allow auto-merge on the repo, now?" Run the commands only after a yes. On anything else, leave the settings as they are.
+6. Ask this, copied exactly: "Apply these settings to <branch>, and allow auto-merge on the repo, now?" Run the commands only after a yes. On anything else, leave the settings as they are.
 7. After a yes, apply with `gh api -X PUT … --input -` and, only once it succeeds, `gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true`, then read the protection again and compare it with the proposal.
 8. When GitHub refuses, quote its message and give the owner the web settings from the reference, with the check names filled in.
 
-Done when the owner said yes and the read-back matches the proposal, or the owner said no, or the owner has the web settings or, on another host, the settings in words.
+Then summarize: which fields came from the repo, which the owner answered, which commands ran, what is still open, and this step's outcome.
+
+Done when the owner said yes and the read-back matches the proposal, or the owner said no, or the owner has the web settings or, on another host, the settings in words; and the summary ends the reply.

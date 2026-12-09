@@ -23,7 +23,7 @@ git stash push --include-untracked -m 'security-audit reproducers <head sha7> <Y
 ```
 
 - Name every path. An empty path list takes the owner's own uncommitted work too.
-- The time in the message keeps each run's message unique. Leave any earlier run's reproducer stash alone.
+- The time in the message keeps each run's message unique. Leave a reproducer stash from a run on another commit alone; one from this commit is handled as step 5 says.
 - To find a stash later, look in `git stash list` for the entry whose message matches the report's `Reproducers:` message exactly. Never use a remembered `stash@{<n>}`: the numbers shift with every new stash.
 
 Done when `git status --porcelain` lists none of the reproducer files, and `git stash list` shows the message the report prints.
@@ -37,7 +37,7 @@ Done when `git status --porcelain` lists none of the reproducer files, and `git 
   3. With no local branch `<head ref>`: `git worktree add --no-track -b <head ref> <dir> <head commit>`. When the fixes are pushed, push with `git push -u origin <head ref>` so the branch tracks the pull request's branch.
   4. With a local branch `<head ref>`: when `git merge-base --is-ancestor <head ref> <head commit>` succeeds, it is behind or equal, so fast-forward it with `git branch -f <head ref> <head commit>`. When `git merge-base --is-ancestor <head commit> <head ref>` succeeds, it is ahead, so keep it. Otherwise it has diverged: stop and ask the owner. Then `git worktree add <dir> <head ref>`.
   5. Once the fixes are committed and the reproducers left are stashed, remove the worktree as in the first section, step 7.
-- **Any other target:** fixes go on the current branch when it isn't the default branch. On the default branch, create `security-fix/<short target>` from where you are and commit there. When that branch exists from an earlier run, add the run's head sha7: `security-fix/<short target>-<sha7>`. Never delete a branch.
+- **Any other target:** fixes go on the current branch when it isn't the default branch. On the default branch, create `security-fix/<short target>` from where you are and commit there. When that branch exists from an earlier run, add the run's head sha7: `security-fix/<short target>-<sha7>`. Leave every branch in place, an earlier run's too.
 
 Then, in that tree:
 

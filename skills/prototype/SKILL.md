@@ -39,7 +39,7 @@ Done when the question is one sentence, the kind is UI or logic, and each varian
 ## 2. Start the prototype branch
 
 1. Record the starting branch (`git branch --show-current`; empty means `detached`) and its full sha (`git rev-parse HEAD`).
-2. Run `git status --porcelain` and keep its output. When it lists anything, ask, and build nothing until answered:
+2. Run `git status --porcelain` and keep its output. When it lists anything, build nothing until answered. Ask this, word for word:
 
    `You have uncommitted changes in <paths>. A prototype branch would carry them. Commit or stash them first, or say "carry them" to go on.`
 
@@ -76,7 +76,7 @@ Commit the prototype's own files, the same way every time:
 3. Write the message to a file in a scratch or temp folder outside the repository; it holds the owner's words, so it never goes on the command line. Here it is `prototype: <question> (work in progress)` with a body of two lines: `Started from: <branch or "detached"> at <full sha>` and `Carried: <paths | none>`.
 4. `git commit --only -F <message file> -- <those paths>`, so nothing else in the index goes in.
 
-After each prototype commit, run `git status --porcelain`. When a commit hook refused the commit, or let it through but changed files, stop, show its message and the changed files, and ask: `A commit hook stopped or changed the prototype commit: <its message, the files>. Commit the prototype files as they stand with --no-verify?` Add `--no-verify` only after a yes. On no, or with no one to answer, stay on `prototype/<slug>`, never switch back, and give this line after the hand-over, or as the last line of step 5: `Uncommitted prototype files on prototype/<slug>: <paths>. Started from: <branch or "detached"> at <full sha>.`
+After each prototype commit, run `git status --porcelain`. When a commit hook refused the commit, or let it through but changed files, stop, show its message and the changed files, and ask this, word for word: `A commit hook stopped or changed the prototype commit: <its message, the files>. Commit the prototype files as they stand with --no-verify?` Add `--no-verify` only after a yes. On no, or with no one to answer, stay on `prototype/<slug>`, never switch back, and give this line after the hand-over, or as the last line of step 5: `Uncommitted prototype files on prototype/<slug>: <paths>. Started from: <branch or "detached"> at <full sha>.`
 
 Done when the reference's "Before the hand-over" check holds, you have what opens the prototype (for a web page its start command and its URL with `?variant=A`; otherwise one command or one file), and `git status --porcelain` lists only the carried paths, or the uncommitted line is ready.
 
@@ -112,7 +112,7 @@ Prototype answer
 When no variant wins: `- Winner: none`, `- Why:` gives the reason, and `- Rewrite: none`.
 
 1. Commit as in step 3, staging only prototype files changed since the last commit, never a carried path. The message is `prototype: <question>`; its body holds the header line, then the answer block. The commit can't hold its own sha, so its `Kept on:` line reads `prototype/<slug>` alone. When nothing changed since the last commit, run `git commit --allow-empty --only -F <message file>`. When it stays uncommitted under step 3's hook rule, stop there.
-2. Ask: `Push prototype/<slug> to origin so it outlives this session? If your host deploys a preview of every pushed branch, the prototype goes live there.` Only on yes, run `git push -u origin prototype/<slug>`. Without an answer, it stays local. When the push fails, report git's error in one line, write `local only`, and go on; never retry with force.
+2. Ask this, word for word: `Push prototype/<slug> to origin so it outlives this session? If your host deploys a preview of every pushed branch, the prototype goes live there.` Only on yes, run `git push -u origin prototype/<slug>`. Without an answer, it stays local. When the push fails, report git's error in one line, write `local only`, and go on; never retry with force.
 3. Fill in the block's `Kept on:` line: the commit's short sha (`git rev-parse --short=7 HEAD`), and `pushed to origin` or `local only`.
 4. Go back: `git switch <starting branch>`, or `git switch --detach <sha>` when it was `detached`. Carried changes come back with you. Leave `prototype/<slug>` in place; the owner may delete it.
 5. Print the answer block, with `Kept on:` filled in, as text in your reply.

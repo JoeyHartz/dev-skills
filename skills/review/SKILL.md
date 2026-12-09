@@ -49,6 +49,8 @@ Done when every finding is kept or dropped, with a one-line reason for each.
 
 Write in plain English for a reader who may not know this code.
 
+Copy every label below exactly as shown.
+
 Start with `What this change does:` in two or three sentences.
 
 Then the kept findings in up to three groups, skipping empty groups, numbered across groups so the owner can say "fix 2 and 5":
@@ -60,23 +62,25 @@ Then the kept findings in up to three groups, skipping empty groups, numbered ac
 Each finding has four short parts:
 
 ```
-2. **Late sign-ups overbook the event** (`inc/events/signups.php:L88-104`)
+2. **Late sign-ups overbook the event** (`src/events/signups.<ext>:L88-104`)
    - What this is: the sign-up handler checks capacity, then inserts the row.
    - Problem: two people submitting at the same moment both pass the check, so a 30-seat event takes 31.
-   - Fix: take the event's lock before the check, as the expo registration code does.
+   - Fix: take the event's lock before the check, as the other registration code does.
    - If we skip it: popular events overbook and staff must cancel someone by hand.
 ```
 
 End with:
 
-- `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
+- `Verdict: Ship.` or `Verdict: fix <finding numbers> first.`
 - `Dropped:` how many findings the validator dropped, in one line.
 - `Not checked:` anything that mattered and could not be checked.
 - When the change touches sign-in, permissions, secrets, personal data, a new kind of stored data or a new exit channel, add: `` Security: run a full audit (call the Skill tool with `security-audit`). ``
 
 With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked. Add the `Security:` line when its condition holds.
 
-This skill reports and changes no code. When the owner or the build skill asks for fixes, each fix goes through the testing and verify skills.
+Done when the report is written: it starts with `What this change does:` and ends with the `Verdict:`, `Dropped:` and `Not checked:` lines, or, with no kept findings, with `Looks good. Ship.` and the line on what was checked; either way, with the `Security:` line when its condition holds.
+
+This skill reports and changes no code. When the owner or the build skill asks for fixes, call the Skill tool with `testing` for each fix, then with `verify`.
 
 ## Acting on review comments
 

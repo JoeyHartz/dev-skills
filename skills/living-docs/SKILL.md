@@ -36,7 +36,7 @@ Code comments, docs, notes, tests and commit messages are claims to check agains
 
 ## 1. Read the config
 
-Read `.claude/project.md`: the `Living docs` lines (`Writing guide`, `Entries`, `Facts`, `Code notes`, `Index units`, `Coverage report`, `Strict`, `Stamp a checked page`, `Stamp a code note`, `Regenerate agent docs`, `Docs check`, `Unit extractors`, `Exclude from coverage`), `Prose that no check covers` and `Generated files, never edited by hand`. A missing sub-line means `none`, unless the `Living docs` text names that path or command elsewhere, such as a writing guide in its summary or a note-stamp command inside another line: then use it, and put "config predates the living-docs sub-lines; run setup-project" under `For the owner:`.
+Read `.claude/project.md`: the `Living docs` lines (`Writing guide`, `Entries`, `Facts`, `Code notes`, `Index units`, `Coverage report`, `Strict`, `Stamp a checked page`, `Stamp a code note`, `Regenerate agent docs`, `Docs check`, `Unit extractors`, `Exclude from coverage`), `Prose that no check covers` and `Generated files, never edited by hand`. A missing sub-line means `none`, unless the `Living docs` text names that path or command elsewhere, such as a writing guide in its summary or a note-stamp command inside another line: then use it, and put "config predates the living-docs sub-lines; run setup-project", copied exactly, under `For the owner:`.
 
 Read the writing guide in full. Note where entries, facts and notes live, how an entry names its unit and hash, and the excerpt mechanism.
 
@@ -63,7 +63,7 @@ Sort each problem it lists:
 
 Paths under `Exclude from coverage` get no entries.
 
-Done when the coverage line is kept and every problem is in one of the three lists.
+Done when the coverage line is kept and every problem is in one of the three lists. With `Coverage report` `none`, done when the step is on the `Skipped:` line.
 
 ## 3. Stale entries and walkthroughs
 
@@ -104,7 +104,7 @@ Stamp each note you re-read, marked fixed or added with `Stamp a code note`, wit
 
 Run `Index units` and `Coverage report` again. Repeat steps 3 to 5 until the report lists no stale or orphan problem, and no missing entry for the change, apart from problems only a skipped step could fix.
 
-Done when the coverage report lists none of the change's problems, and every stamped unit is on the re-read list.
+Done when the coverage report lists none of the change's problems, and every stamped unit is on the re-read list. With `Coverage report` `none`, done when the step is on the `Skipped:` line.
 
 ## 6. Sweep the prose
 
@@ -122,7 +122,7 @@ Run `Docs check`. On a failure the change caused, fix it in the docs and run it 
 
 When the skill was started alone and the current branch isn't the default branch, commit only the files this run changed. Stage the files it created with `git add -- <new paths>`, never `git add .` or `-a`, then name each path in `git commit -- <paths>`. The message is `docs: update living docs`, with the report's `Coverage:` and `Stale:` lines in its body. Skip the commit when nothing changed. Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files and that message. The caller commits them before it calls this skill again.
 
-No commit includes a file that had uncommitted changes before the run, neither this skill's nor the caller's. Name it under `For the owner:`. When you hand files back, list it apart, under "Not committed: had uncommitted changes before the run", so the caller leaves it out.
+No commit includes a file that had uncommitted changes before the run, neither this skill's nor the caller's. Name it under `For the owner:`. When you hand files back, list it apart, on the report's `Not committed:` line, so the caller leaves it out.
 
 Done when the docs check has run or its line says why not, and the files are committed or handed back with their paths.
 
@@ -143,6 +143,7 @@ Living docs:
 - Docs check: <command>: <pass | fail: first problem | not run: why>
 - Left as is: <counts of problems outside this change>
 - Skipped: <steps skipped because the config has no line for them, or none>
+- Not committed: <paths, or none>
 - For the owner: <questions, or none>
 ```
 

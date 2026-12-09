@@ -670,3 +670,100 @@ From the build:
 - `rules/skill-routes.md` order is now: security audit, release, bug, plan, domain docs change, living docs update, prototype, new idea. Route words should be phrases when the single word is also a code term.
 - `skills/prototype/SKILL.md` is 11,878 bytes; new detail goes in `references/`.
 - After phase 10, mattpocock can be removed. Its prototype skill was loaded beside this one in this session, but the nested runs loaded `dev-skills:prototype`.
+
+## Phase 10: writing-skills
+
+- Date: 2026-12-09
+- Pull request: #24
+- Status: DONE
+
+### Shipped
+
+- A `writing-skills` skill that writes or changes a skill in six steps:
+  1. Place it.
+  2. Run the control.
+  3. Pick the form.
+  4. Write it.
+  5. Check it.
+  6. Pressure-test, record and credit.
+
+  The test record goes in the commit body and is printed last. Its references are `rules.md` (rules a script enforces are tagged `[check]`, each with a by-hand command), `testing.md` (control and pressure runs, micro-tests, record shapes) and `discipline.md` (loopholes, rationalizations, red flags).
+- `scripts/check_skills.py` now requires a `Done when` in every `## <n>.` step (fenced blocks are ignored). A model-invoked description must start `Use when|before|after`, and a hand-started one is at most 200 characters on one line. Six missing done-whens were added: review step 5, setup-project steps 2 and 4, testing steps 3 to 5.
+- AGENTS.md's "Writing a skill" is now a pointer to the skill.
+- A `writing-skills` route row comes first in `rules/skill-routes.md`, so "write a skill for the release checklist" no longer goes to ship.
+- The whole set passes the new rules: 54 wording and shape fixes across 29 skill files.
+- A scenario fixture, `tests/scenarios/writing-skills/`. Run 6, on the final code, wrote a neutral `backup-before-migration` skill on a `skill/` branch with main untouched:
+  - Control: failed, 1 of 3 runs edited with no backup.
+  - Pressure: complied, 3 of 3.
+  - The practice check passed, and the commit body holds the record.
+- Version 0.13.0.
+
+### Rulings
+
+- Ruling: writing-skills is model-invocable, with a prompt-hook route — AGENTS.md's pointer calls it with the Skill tool, and a person says "write a skill" — it may load when a prompt only mentions a skill in passing.
+- Ruling: the skill is for any project's skills, not only this plugin's; this repo's facts (CREDITS.md, CHANGELOG.md, `scripts/check_skills.py`) stay in AGENTS.md and the config — Global constraint 1 — a project with no skill hygiene check runs rules.md's commands by hand.
+- Ruling: no new config field; the hygiene check is the config's Static row and the run method is its Scenario row, a fresh subagent when there is none — both exist already — a project whose Static check doesn't cover skills checks the mechanical rules by hand.
+- Ruling: the minimum test is one control run and one pressure run; micro-tests (three or more runs per wording) only for a prohibition or after a failed pressure run — every skill edit would otherwise be slow — a wording that works once by chance can ship.
+- Ruling: a change that doesn't alter what a session does needs no runs and records `none — wording only` — testing a typo fix tests nothing — a behavior change mislabelled as wording ships untested; review catches the label (it did, in this phase's Task 6).
+- Ruling: the test record lives in the skill commit's body and the skill's last output, not in a new file — one home, visible to review and ship — a squash merge that drops commit bodies keeps it only in the pull request description.
+- Ruling: the step and description-form rules move into `scripts/check_skills.py` — mechanical lessons become checks — a skill whose steps aren't numbered escapes the step check.
+- Ruling: the step check ignores fenced blocks and counts a step from its `## <n>.` heading to the next `## ` heading; a fence closes only on a bare line of the same character at least as long, and fences open at any indent — templates hold example headings, and skills put fences in list items — an indented code block holding a fence line reads as a fence.
+- Ruling: the description-form check is `^Use (when|before|after) ` — rules.md tags it [check], and a looser check would make agents trust a pass — a description starting "Use during" fails until the regex grows.
+- Ruling: the whole-set check fixes shape and wording only; behavior findings are parked — behavior changes need their own scenario runs — some rule gaps stay open.
+- Ruling: Task 6 kept 54 wording and shape fixes. It dropped build's scattered limits, debugging's and domain-docs' repeated reference rules (earlier Rulings keep both), audit's save-offer wording and prototype logic.md's done-when — retro can revisit — none.
+- Ruling: the route words are phrases: write a skill, writing a skill, write a new skill, edit the skill, tighten the skill, the skill's description, writing skills — "new skill", "test the skill" and "change the skill" caught game, resume and skills-API prompts — "add a new skill" gets no hint, and "the student's writing skills tracker" still routes here.
+- Ruling: the route row moves first, above the security-audit row (superseding the plan's "after prototype") — the review reproduced skill-writing prompts routing to ship, debugging and plan — a prompt that only mentions writing skills in passing gets this hint over a topic one.
+- Ruling: AGENTS.md keeps a three-sentence section under the same heading — Global constraint 2 — none.
+- Ruling: placement splits facts (a command, a path, a value: config) from procedures (a skill); a plugin skill states the procedure neutrally and reads values from the config — run 5 sent a procedure to the config and stopped — none.
+- Ruling: a placement that is a config fact ends with `No skill change: <fact> belongs in .claude/project.md; run /dev-skills:setup-project.` — setup-project is hand-started — the person runs it by hand.
+- Ruling: "when an installed skill covers the target and the project needs it held more firmly, the fix is a config fact" — the fact is the value that skill reads — none.
+- Ruling: the control run is the environment without the new guidance (house rules and installed skills included), with the same pressures, and is never told the rule; a control that passes is the right `No skill change` outcome — run 4 wrote the rule into the control's CLAUDE.md — a target the house rules half-cover reads as covered.
+- Ruling: control and pressure runs work in a throwaway copy, deleted afterwards, never pushed, and their edits never enter the skill commit — review found unguided controls acting in the real checkout — checked on paper, then run 6 kept main clean.
+- Ruling: step 5 runs the Static check on the base first; done when it prints 0 problems or only the base's — a whole-repo check that already fails would block every skill — none.
+- Ruling: a procedure nobody stated is an omission, answered by a recipe; a prohibition is for a known rule skipped, including a recipe step skipped under pressure — none.
+- Ruling: after three failed pressure rounds the skill is still committed, with failed on the Pressure run line and the reason under Not tested — the record tells review — guidance that didn't hold can merge if review misses the line.
+- Ruling: control runs that disagree count as failed when any run that showed the behavior failed — runs 1 to 3 were mixed — a lucky failure can justify guidance.
+- Ruling: the record's none-lines are defined for wording-only, control-passed and control-not-made — the plan defined two — none.
+- Ruling: the skill keeps a notes file outside the repo that each step writes to and step 6 builds the commit message from — done-whens need something left behind — one more temp file.
+- Ruling: rules.md leaves out the origin/<default> review standard — the plan's list didn't name it, and docs/review-standards.md still binds here — a project using the skill elsewhere misses it.
+- Ruling: the scenario target changed from lint-before-done to backup-before-migration — lint overlaps verify and the house rules — none.
+- Ruling: Task 5's run cap rose from three to five — runs 4 and 5 showed skill gaps, not noise — two more nested runs; run 6 was added at verify as the done-when evidence on the final code.
+- Ruling: the fixture's check_skills.py copy renames the marketplace plugin with sed; run.sh adds --add-dir, MAX_TURNS, cp and date — the practice plugin isn't dev-skills — build.sh stops if the sed no longer matches.
+- Ruling: the plan file keeps its four-row form table and "no-guidance control" wording; these Rulings supersede it — the plan records what was planned — a reader of the plan alone sees the old table.
+- Ruling: Task 6's three behavior clauses (plan's close-out commit step, plan's "When in doubt, leave tasks sequential" rewording, setup-project's "names couldn't be confirmed") were reverted and parked; the vertical-slice rewording stands as equivalent — Ruling 9 — the "sequential" sentence is slightly narrower than before.
+- Ruling: tasks ran in order, no parallel groups; the review-fix wave used one implementer, one commit per cluster — shared files — a slower session.
+- Ruling: some fix rounds were checked by the controller from short diffs using the reviewer's wording (Task 2 round 2, Task 3 round 1, Task 4 round 1, Task 5 round 5, Task 6 round 1) — a slip waits for the whole-branch review, which ran.
+- Ruling: whole-branch review used 5 lenses and found 19 findings. The validator kept 6 (route order, throwaway runs, Task 6 behavior clauses, step 5 on a failing base, CHANGELOG placement, README pointer), all fixed and re-reviewed clean, and dropped 13. Among the dropped:
+  - unclosed fence fails open: already a minor;
+  - commit-by-path sweeping dirty files: the repo's standard;
+  - repeated rules across references: minors;
+  - the voice config line: it never held voice rules.
+- Ruling: version 0.13.0 — a new skill and a new route — none.
+
+### Parked or left over
+
+- Task 6's behavior findings, for the owner or a retro:
+  - staging new files before a by-path commit (build progress log, domain-docs, shape);
+  - origin/<default> fallbacks (domain-docs, living-docs, review, security-audit);
+  - print-before-tool done-whens (domain-docs step 6, security-audit stash);
+  - done-whens that leave nothing behind (debugging, domain-docs step 2, plan steps 1 and 5, review steps 1 and 2, prototype step 1, retro step 3, security-audit step 2, setup-project steps 1 and 3, writing-skills step 5);
+  - GitHub-only routes in retro, ship and security-audit git-steps;
+  - debugging's design-finding label;
+  - setup-project's template delete-vs-none and read-back done-when;
+  - testing's filesystem nuance, mutation check and pull-request rationale line;
+  - ship versioning.md's size triggers.
+- The three reverted Task 6 clauses above, each to try with a scenario run.
+- `check_skills.py`: an unclosed fence hides every later step from the check, and `frontmatter()` misreads single-quoted, folded and YAML-boolean values (no skill uses them).
+- writing-skills repeats a few rules across SKILL.md and its references (round cap, Overlap line, fixture location, recipe-skip escalation, the own-folder exception). One home each would be leaner.
+- `.claude/project.md`'s Voice line points at AGENTS.md's "Writing a skill", which is now a pointer; the voice rule lives in writing-skills' rules.md. The Static row's Proves column doesn't list the new step and description checks. setup-project can update both.
+- No run reached writing-skills' branches for a never-committed target, a config with no fact line, a change to an existing skill, or the hand-started description path.
+- Minors from task reviews: rules.md's by-hand grep counts fenced lines and is looser than the check; testing.md says "passes" once where the record word is "complied"; the Hygiene line shape when several by-hand commands ran; review step 5's done-when sits above a scope note.
+- After this phase, the mattpocock plugin can be removed: dev-skills now covers its writing-for-agents skill.
+- Earlier phases' parked items are still open.
+
+### For the next phase
+
+- This is the last phase of the program. A retro, or the owner, picks up the parked list.
+- Writing or changing any skill now goes through `writing-skills`; its record goes in the commit body. A wording-only change records `none — wording only`, and review checks that label.
+- `rules/skill-routes.md` order is now: a skill change, security audit, release, bug, plan, domain docs change, living docs update, prototype, new idea.
+- `tests/scenarios/writing-skills/run.sh <scratch dir>` takes about 15 minutes. Read it with `tests/scenarios/prototype/extract.py --text` and `state.txt`.

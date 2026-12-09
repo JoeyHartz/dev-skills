@@ -11,11 +11,11 @@ A test earns its place by catching a real break that no other test catches, and 
 
 Read the Checks and Features sections of `.claude/project.md`, then find the existing tests nearest to the code you are changing. Read two or three of them: their helpers, fixtures and naming are the house style.
 
-Done when you can name the nearest existing test and the command that runs it.
+Done when you have written the nearest test's path and the command that runs it.
 
 ## 2. Pass the gate
 
-Answer these three in one sentence each before writing the test. A question you cannot answer stops the test.
+Answer these three in one sentence each. Answer the first two before writing the test; answer the third once step 3 has written it. A question you cannot answer stops the test.
 
 1. **What break does it catch?** Name the production change that would make it fail, and the input that exposes it: "if the capacity check drops the `>=`, the 31st sign-up succeeds." The break must be a bug, not a decision. A test that fails only when someone intentionally changes a constant, a message or private structure is a change detector: test the behavior that depends on the decision instead.
 2. **Why can't it be a case in the nearest test?** Extend the nearest test with a new case, or a new row in a table of cases, when your case is a variation of behavior it already covers. Write a standalone test only when the setup differs, the behavior belongs to a different unit, or no relevant test exists.
@@ -23,7 +23,7 @@ Answer these three in one sentence each before writing the test. A question you 
 
 When a new test fails because the production code is wrong, that failing test is a bug report. Fix the code only when the task includes fixing it; otherwise report the bug with the failing test as evidence.
 
-Done when all three answers are written down, and question 3 has been run, not reasoned about.
+Done when the answers to questions 1 and 2 are written down.
 
 ## 3. Write it honestly
 
@@ -33,6 +33,8 @@ Done when all three answers are written down, and question 3 has been run, not r
 - **Choose the cheapest layer where the behavior is visible.** Pure logic belongs in a fast unit test. When behavior is hard to test cheaply because it is tangled with a framework, database or page, extract the decision into a pure function, test it there, and keep one slower test as a wiring check. Use an end-to-end test only for what only a running system can prove.
 - **Working test-first:** one slice at a time. Write one failing test, watch it fail for the right reason, write only enough code to pass it, then the next slice.
 - **Cleanup only tests need lives in test helpers,** never as a method on production code.
+
+Done when the test file is written, and each new or changed test in it drives the public interface, asserts an outcome a caller can observe against an independently derived value, and fakes only system boundaries; and question 3 has been run, not reasoned about, with its answer written down.
 
 ## 4. Make it deterministic
 
@@ -45,6 +47,8 @@ A test must pass or fail the same way on every run, in any order, on any machine
 - **Pass time budgets explicitly,** large enough that they cannot bind, rather than inheriting production timeouts. Assert outcomes at scale, never wall-clock durations.
 - **Every skipped test carries a reason and a linked issue.** Commit only full runs: a focus marker such as `.only` turns the suite green on a sliver.
 
+Done when the new or changed tests hold no fixed pause, no unpinned absolute date, no call to a real outside service, no skip without a reason and a linked issue, and no focus marker.
+
 ## 5. Recognize tests that guard nothing
 
 Each of these is better deleted, folded into the nearest test, or rewritten around an outcome:
@@ -56,6 +60,8 @@ Each of these is better deleted, folded into the nearest test, or rewritten arou
 - **Redundant cases:** several tests running the same path with different data; make them one table of cases.
 - **Coverage-chasing:** a line covered only because a report showed it uncovered. An uncovered line may be dead code to delete.
 - **Source scraping:** reading another file's text to check what it contains. Run the code and check its effect.
+
+Done when no new or changed test in the diff matches a pattern above: each one that did is deleted, folded into the nearest test, or rewritten around an outcome.
 
 ## 6. Finish
 
