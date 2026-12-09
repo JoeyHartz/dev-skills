@@ -1,6 +1,6 @@
 # Credits
 
-dev-skills adapts ideas and wording from these projects, each under the MIT License. Each skill that copies material lists its sources at the end of its own credits section as it is added.
+dev-skills adapts ideas and wording from these projects, each under the MIT License unless the table names another. Each skill that copies material lists its sources at the end of its own credits section as it is added.
 
 | Project | Copyright | What dev-skills takes |
 | --- | --- | --- |
@@ -8,8 +8,10 @@ dev-skills adapts ideas and wording from these projects, each under the MIT Lice
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Dietrich Gebert | Smallest-complete-change rules, the `shortcut:` marker, injecting rules into subagents |
 | [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | Evidence before claims, planning and subagent-driven build, skill-testing method, session-start hook pattern |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | Matt Pocock | Per-repo setup config, grilling, specs and slices, domain glossary and ADRs, writing for agents |
-| [VectorLabAU/skills](https://github.com/VectorLabAU/skills) | VectorLab | Recommended-first setup interview |
-| [lsdimi/design-superpowers](https://github.com/lsdimi/design-superpowers) | Dimitrios Arapis | Announcing the design system's maturity |
+| [VectorLabAU/skills](https://github.com/VectorLabAU/skills) | VectorLab | Recommended-first setup interview; the Unproven rule |
+| [lsdimi/design-superpowers](https://github.com/lsdimi/design-superpowers) | Dimitrios Arapis | Announcing the design system's maturity; review report rules |
+| [cuellarfr/design-skills](https://github.com/cuellarfr/design-skills) | Carlos C. | Context-first critique and its feedback formula, "last time" interview questions, jobs-to-be-done grilling |
+| [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (Apache License 2.0) | Anthropic | The critique's first-impression pass |
 
 The foundation release uses:
 
@@ -81,3 +83,7 @@ The 0.15.0 skill uses:
 The 0.17.0 skill uses:
 
 - `skills/design/`: VectorLabAU (the setup interview: facts first, each question with its recommended answer first), lsdimi (design-superpowers: announcing the design system's maturity before design work).
+
+The 0.18.0 skill uses:
+
+- `skills/design/`: cuellarfr (design-critique: context before judging and the feedback formula of what's wrong, the principle, why it matters to the user and a fix; ux-research: "tell me about the last time" story questions; ux-strategy: jobs to be done), anthropics knowledge-work-plugins (design-critique: the first-impression pass), VectorLabAU (a visual claim nobody saw is Unproven, never a pass), lsdimi (design-superpowers: review report rules), Nielsen's usability heuristics as NN/g publishes them (Jakob Nielsen).
