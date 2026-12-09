@@ -325,7 +325,7 @@ From the build:
 ## Phase 5: security-audit
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #13
 - Status: DONE
 
 ### Shipped
