@@ -1,6 +1,6 @@
 # The Design section
 
-The Design section is the block Explore writes for one idea: who it is for, the job it does, its bounds, its flow, its states and its components. A caller, such as shape, places it in a brief under `## Design`; alone, Explore prints it just above the report. Explore fills every slot from `- Users and jobs:` through `- Components:`. Phase 4's shape fills `- Prototype:` and `- Critique rounds:`. When an earlier Design section for the idea has them, Explore copies those two lines as they are; otherwise it writes them as `none yet`.
+The Design section is the block Explore writes for one idea: who it is for, the job it does, its bounds, its flow, its states and its components. A caller, such as shape, places it in a brief under `## Design`; alone, Explore prints it just above the report. Explore fills every slot from `- Users and jobs:` through `- Components:`. shape fills `- Prototype:` and `- Critique rounds:`, in the forms under "The last two lines". When an earlier Design section for the idea has them, Explore copies those two lines as they are; otherwise it writes them as `none yet`.
 
 The block goes into a committed brief, so it holds no real person's name: `- Last time:` keeps the owner's words with each real person's name replaced by their audience name (`a customer`).
 
@@ -40,6 +40,18 @@ Copy the labels exactly, in this order:
 ```
 
 One line per audience under `- Users and jobs:` and `- Last time:`, and one per thing under `- Must not change:`. The flow has as many numbered steps as the idea has. A slot no answer fills reads `Open: <the question>`, and the question goes under `For the owner:` with its recommended answer.
+
+## The last two lines
+
+shape fills them from prototype's answer block and each round's critique block:
+
+```
+- Prototype: Winner <key> (<name>)[, with <parts kept from other variants>]. Why: <the owner's reasons, in their words>. Kept on: prototype/<slug> at <sha7>, <pushed to origin | local only>
+- Critique rounds:
+  - Round <n> (prototype/<slug> variants A <name>, B <name>[, ...]): <each finding as "P<rank> <key>: <what's wrong>", joined by "; ", or "no findings">. Owner's answers: <each answer, in the owner's words, joined by "; ", or "not answered">
+```
+
+One `  - Round <n>` line per round, in order. A logic prototype's answer fills `- Prototype:` the same way and writes `- Critique rounds: none (a logic prototype)`. Explore still writes both as `none yet` when no earlier section has them.
 
 ## The states
 

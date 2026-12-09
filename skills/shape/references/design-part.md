@@ -1,0 +1,53 @@
+# The design part
+
+Read this in step 2 when the idea may add or change a screen, layout, component or flow a person sees, and when plan calls you for a change's design part. The design part gets the idea a Design section and a prototype answer before the brief is written. For a UI idea the prototype is required, not recommended.
+
+A **UI idea** is an idea whose change adds or changes a screen, layout, component or flow a person sees, and none of the nothing-to-see exemptions in design's [design-section.md](../../design/references/design-section.md) applies. design's Explore decides the exemption: its `none:` line means not a UI idea.
+
+Answers and a pick in the prompt, or passed on by a caller, count as the owner's: use them and skip the questions they answer.
+
+## The order
+
+Run these in order. Each design or prototype call says shape is the caller.
+
+1. **Set up, when there's no design file.** When neither the config's `Design file` path nor `docs/design.md` holds a file, call the Skill tool with `design` for Set up, saying shape is the caller. Each item under its report's `For the owner:` is a frontier question. When the owner answers them, call the Skill tool with `design` for Set up again with those answers, saying shape is the caller. Set up leaves the design file it writes uncommitted for you: step 5 commits it.
+2. **Explore.** Call the Skill tool with `design` for Explore, with the idea and every answer so far, saying shape is the caller. Each item under its report's `For the owner:` is a frontier question; when the owner answers, call Explore again with the answers. When Explore prints a `none:` line, the idea is not a UI idea: that line is the brief's `## Design`, and the design part ends here. Otherwise keep its Design section block for step 4.
+3. **Prototype.** Call the Skill tool with `prototype` with the question the Design section leaves: which layout or flow serves the job. Pass the Design section, and say shape is the caller. Pass a pick the owner gave in the prompt, too.
+4. **Each round's critique.** Prototype critiques each round of variants itself and returns its answer block and each round's critique block. Don't call design's Critique a second time. Record each round as "The two lines" below says.
+
+Done when the brief's Design section is ready: Explore's `none:` line, or its block with `- Prototype:` and `- Critique rounds:` filled from prototype's answer; or, with no one to answer, the open questions are printed as "No one to answer" says.
+
+## A round's questions
+
+Each question a critique block asks, other than which variant wins, is a frontier question in shape's format, with the critique's recommended answer. The owner answers it in the round, at prototype's hand-over or in your next round. A question still unanswered at a hand-over that doesn't end in a pick (another round, or `Winner: none`) stays on the frontier.
+
+A pick closes the round. A question still unanswered when the owner picks is recorded as `not answered`, leaves the frontier, and the brief doesn't wait for it.
+
+When the owner asks for another round (a new variant, or a mix to see first), prototype builds it and critiques it as one more round. When prototype returns `Winner: none`, the layout question stays on the frontier: ask the owner what to try next, then call prototype again with the Design section, the owner's reasons and that answer. Number the rounds 1, 2 and on, in the order they ran across the whole design part.
+
+## The two lines
+
+Fill the Design section's `- Prototype:` and `- Critique rounds:` lines in the forms of design's [design-section.md](../../design/references/design-section.md), "The last two lines", copied exactly with their slots filled:
+
+- `- Prototype:` takes the answer block's `Winner:`, `Why:` and `Kept on:` values.
+- Each `  - Round <n>` line takes its subject from the critique block's subject line and its findings from the block's `Findings:` list. Each answer is the owner's answer to one of the block's questions; a question still open when the round closed reads `not answered`.
+
+Every answer from a critique round goes in the brief: on its round's line, and in the Design section slot it changes (a state, a component, a flow step).
+
+## No one to answer
+
+With no one to answer (a headless run, or the caller says the owner isn't there) and no pick in the prompt or from the caller, prototype stops at its hand-over and returns saying no variant was picked. Print every open question, each with its recommended answer, in shape's format: the design part's, the critique's and the pick question. Write no brief, and stop. Name each file the design part wrote but didn't commit, such as a design file from Set up.
+
+When Set up writes no design file, or Explore prints no Design section, there's nothing to prototype yet: print their questions with the rest, write no brief, and stop.
+
+## Plan as caller
+
+When plan calls you for the design part of a change, run only the design part: read as step 1 says for that change, then run "The order". Write no brief, open no pull request and don't call plan.
+
+Return the filled `## Design` block, or the `none:` line under `## Design`, under this line, copied exactly:
+
+`Design section for plan; no brief written.`
+
+Name each file the design part wrote but didn't commit, such as a design file from Set up, above that line, for plan to commit. Plan puts the block in the plan's Spec section.
+
+Done when the line and the block below it are the last thing printed; or, with no one to answer, the open questions are printed as "No one to answer" says.

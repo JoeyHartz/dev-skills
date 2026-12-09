@@ -7,6 +7,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - Review standards: a rule a skill's reference holds is stated in full only there; SKILL.md and the skill's other references point to it.
 - Review standards: a question template's recommended answer names each answer it can take, never a fixed one.
 - Review standards: a done-when that reads the working tree checks only the paths its own step wrote or must not touch.
+- Shape: an idea that changes what people see runs the design part before the brief, in order: design's Set up when there's no design file, Explore, then a required prototype whose rounds prototype critiques itself. Each critique question is a frontier question; a pick closes the round, and what's still unanswered is recorded `not answered`. With no one to answer and no pick, shape prints the open questions and writes no brief. When plan calls it, shape runs only the design part and returns the block under `Design section for plan; no brief written.` The brief template gains `## Design` right after `## Goal`, and design's `design-section.md` gives the `- Prototype:` and `- Critique rounds:` line forms shape fills. A new reference, `design-part.md`, holds the rules; a logic prototype stays a recommendation.
 
 ## 0.19.0 (2026-12-09)
 
