@@ -512,3 +512,67 @@ From the build:
 - Plans for projects with living docs end with a close-out task that calls `living-docs`. Tasks name the entries that change and leave stamping to it.
 - The scenario fixture: careers-industry-wp local branch `scenario/living-docs-phase-7` (setup commit 2072a1f changes `cic_event_slug`'s fallback to `untitled-event` and copies the example config). The streams were in this session's scratch folder and are gone.
 - `rules/skill-routes.md` order is now: security audit, release, bug, plan, domain docs change, living docs update, new idea.
+
+## Phase 8: audit
+
+- Date: 2026-12-09
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- An `audit` skill, started by hand with `/dev-skills:audit [<area>] [fix <numbers>]`. It gives a read-only health report of a repo or one area. Fresh area reviewers run in parallel, at most 8, and read for six things in order: correct, safe, holds under load, tested, fast, lean. They use the deletion test for shallow modules. A validator (review's, plus three audit-only rules) keeps only findings with a concrete case, each labelled Confirmed (run, output quoted) or Plausible (traced). The report keeps at most 20, ranked Must fix, Should fix and Nice to have, with a "Done well" list. A finding whose consequence is negligible at the assumed load goes to Nice to have. A clean repo gets `Healthy. Nothing to fix.`
+- The inventory covers the whole repo: the `shortcut:` debt list (markers with no upgrade trigger tagged `no-trigger`), the debt baselines, feature map gaps (every source file in a feature or the shared paths, every spec in a feature) and invariants with no keeper. Lists cap at 20 rows.
+- `skills/audit/scripts/baseline.sh <file>` counts each shrink-only baseline's matches in tracked files. It prints `BASELINE: PASS`, `RISE` (exit 1), `FELL` (exit 2, lower the file) or `ERROR` (exit 4). The baseline file never counts itself. `tests/test-baseline.sh` has 94 checks.
+- The fix loop runs only for findings the person names. It works one finding at a time on `audit-fix/<date>` with a status table. A correct or load finding gets a failing test first; safe findings go to security-audit. Then verify, then ship. It skips ship when the person has uncommitted changes. On another branch it stops without ship.
+- New config field `Debt baselines` (Domain and docs, after `Shortcut log`; missing means `none`) in the template, both examples and this repo's config.
+- Version 0.11.0.
+
+### Rulings
+
+From the plan: Rulings 1 to 19 in docs/plans/2026-12-08-dev-skills-rest-phase-8-audit.md. They cover: hand-started, with no route; read-only by default, with a fix loop on request; the `Debt baselines` field; baseline.sh in the skill with no CI step, proposed to the owner; the tab-separated baseline format; RISE beats FELL; the feature map check done by the agent rather than a script; map gaps as one finding; smoke specs counting as mapped; reuse of review's validator; Confirmed vs Plausible; at most 8 areas weighted by history; no living docs commands; invariants with no keeper as findings only with a break; safe findings going to security-audit; the report saved only on request; tasks in order; and version 0.11.0.
+
+From the build:
+
+- Ruling: the careers-industry-wp batch-method write-up (`docs/audit-2026-11-22.md`) wasn't read. This session's permission check refused attaching that repo, so the skill follows the brief's and the design doc's description of the method. Joey's own method may differ in detail.
+- Ruling: baseline.sh leaves the baseline file itself out of every count, following symlinks to it. Otherwise a tracked file that names its own pattern counts itself. A project can't count that file.
+- Ruling: baseline.sh strips a UTF-8 byte-order mark and CRs, reads options anywhere and honours `--`. Some editors write a BOM, and the review standard on option loops requires the rest. None.
+- Ruling: in the fix loop, `blocked:` marks one finding and the loop goes on, because the other findings don't depend on it. A person may expect the whole loop to stop.
+- Ruling: feature-map gaps are one Should-fix finding with priority `tested`. A RISE takes the priority its debt fits, `lean` when unsure. Both are Confirmed, with their command as evidence, and skip the validator. The plan gave them no priority, and scenario run 1 labelled the map gap Plausible. A ranking slip inside the Should group.
+- Ruling: the Verdict reads `Healthy.` when every kept finding is Nice to have, because Nice items don't need fixing first. A person may skip worthwhile polish.
+- Ruling: step 6's done-when accepts a tree that differs from step 1 when each difference is named and never restored. A difference is named as changed by the audit (with the command) or changed outside it. A person may edit files while the audit runs, so the read-only promise is checked, not enforced.
+- Ruling: the inventory always covers the whole repo, and with an area target its lines say `(whole repo)`. Counts and the map can't be split by area. An area audit may show findings from outside the area.
+- Ruling: a saved report left uncommitted is the fix loop's first commit, because ship needs a clean tree. The report then ships in the fix pull request.
+- Ruling: a third audit-only validator rule keeps a `tested` or `fast` finding on its concrete case. Review's validator keeps only present-day defects. A weak tested finding can survive.
+- Ruling: a correct, safe or load finding goes to Must fix only when its consequence matters at the assumed load. Scenario run 3 ranked a 0.01 ml rounding gap as Must fix. A real bug judged negligible now ranks low.
+- Ruling: the report starts at `What this repo does:`, and dropped findings with their reasons stay out of it. Two runs added a heading or a `Dropped, with reasons:` block. None.
+- Ruling: the scenario ran nested `claude -p --plugin-dir . --permission-mode acceptEdits --output-format stream-json --verbose --allowedTools "Read,Grep,Glob,Bash(git:*),Bash(bash:*),Bash(ls:*),Bash(cat:*),Task,Agent" -- "/dev-skills:audit"` on two Python practice repos in scratch. Claude Code 2.1.340 calls the subagent tool `Agent`. The narrow tool list blocked `python3` and scratch writes, so most findings stayed Plausible, and confirmation by scratch script is untested.
+- Ruling: the clean fixture ran four times. Runs 1 and 2 found real fixture defects, and run 3 found a negligible rounding gap ranked Must fix. Run 4, after the rank fix, printed the healthy form. None.
+- Ruling: the fix loop's test-first rule applies to correct and load findings; a `tested` finding's test must pass and must fail when the logic is broken; lean, fast, map-gap and rise findings pass the existing checks and show the gap gone — the first wording closed those as "won't fix" — none.
+- Ruling: at the close, uncommitted changes the loop didn't make skip ship (`ship skipped: uncommitted changes in <paths>`). On a branch other than the default (not its own `audit-fix/` branch), the loop verifies and stops without ship. Ship needs a clean tree and could merge unfinished work, so the person ships by hand.
+- Ruling: evidence names a secret by file and line, never its value, because a saved report can be committed and pushed. A reader must open the file to see it.
+- Ruling: inventory lists cap at 20 rows plus `- and <n> more`. A rise quotes matching lines added since `<default>` (or `origin/<default>`), and a git error is labelled `Added lines unknown` before the first-20 fallback. A big repo would otherwise fill the report. A shallow clone shows first matches, not new ones.
+- Ruling: parallel reviewers run only their own area's tests. A shared-resource failure isn't evidence until it is rerun alone, and outside the fix loop no living docs command runs. Parallel suites collide, and docs commands write files. Docs drift is named under `Not checked:`.
+- Ruling: the shortcut grep is `(^[[:space:]]*|#|//|/?\*|--|;|<!--|"""|''') ?shortcut:`. It also matches block-comment continuation lines and docstrings. A settings key named `shortcut:` matches too and is skipped as a non-deferral.
+- Ruling: inventory.md (7,024 bytes) and fix-loop.md (4,311) pass the plan's 6,000 and 4,000 targets. They carry the review Rulings, and the targets aren't checks. None.
+- Ruling: whole-branch review used 5 lenses and found 20 findings. The validator kept 9 (1 Must, 7 Should, 1 Nice) and dropped 11. The dropped ones were: a report path the person names, a regex from the project's own config, edits made during the loop, a same-day branch collision, git log size, reviewer output size, sparse checkouts, lean wording, setup-project discovery, baseline.sh size, submodule recursion, the CI ratchet already in the template, and options the review standard requires. All 9 were fixed in one wave. The re-review found 3 new Shoulds (the loop never shipping, the rise diff on a clone without a local default, the docs ban inside the fix loop), all fixed in round 2.
+- Ruling: Task 5's and Task 6's reviews, and review round 2, were the controller's read of short diffs. Each fix used the reviewer's or a Ruling's own wording. A slip waits for retro.
+- Ruling: subagents ran on opus as the strongest tier and sonnet as the mid tier. None.
+
+### Parked or left over
+
+- The scenario wasn't re-run after the whole-branch review fixes. Those fixes cover test-first by finding kind, the ship skips, list caps, rise quoting, secrets, parallel tests and the shortcut grep. The fix loop never ran in a scenario.
+- baseline.sh: `GIT_LITERAL_PATHSPECS=1` makes every count 0. A baseline file reached through a symlinked folder still counts itself (`cd -P` fixes it). Sparse checkouts undercount. No bash 3.2 run.
+- inventory.md: it doesn't say that the non-zero exits of baseline.sh and git grep are results, not failures. A regex holding `'` breaks the hand-built commands. A Shortcut log row's line is its heading, which the text doesn't say. The rise quotes carry no file or line. The grep misses `%`, `'`, `REM`, `{-` and `!` comment openers.
+- fix-loop.md: it names no check when the repo has no config. A `tested` finding's test doesn't go through `testing`, and nothing says a test that fails on the current code makes the finding a correct bug. It doesn't name who reruns a shared-resource failure alone. On a non-default branch it still commits a saved report there. It doesn't call living-docs after a code fix, so ship's docs check may fail.
+- Report shape: the healthy run printed `Done well:`, and `Not checked:` listed dropped edge cases with reasons.
+- setup-project doesn't look for an existing baseline file (the format is new).
+- Earlier phases' parked items are still open.
+
+### For the next phase
+
+- audit is started by hand and has no prompt route. review's description still says "audit a change before merge", so "audit this pull request" goes to review, as intended.
+- `skills/audit/scripts/baseline.sh` is the pattern for a small counting script with tests: `tests/test-baseline.sh` builds practice repos with `t_git_repo`.
+- The scenario fixtures (`build.sh`, `run.sh`, `extract.py`, the `tally` and `units` repos) were in this session's scratch folder and are gone.
+- Nested runs that dispatch subagents need `Agent` in `--allowedTools` (Claude Code 2.1.340).
+- `skills/audit/SKILL.md` is 10,948 bytes; inventory.md is 7,024 bytes. New detail goes in a new reference.
