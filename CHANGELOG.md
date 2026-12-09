@@ -2,6 +2,17 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.13.0 (2026-12-09)
+
+- writing-skills skill: write or change a skill by evidence. Six steps: place it (new skill or a reference of an installed one, or a config fact), run the control (a fresh agent without the new guidance, under the same pressures as the pressure run), pick the form, write it, check it, then pressure-test, record and credit. The four forms are prohibition, recipe (also for a step nobody stated), template slot and conditional. References: `rules.md`, `testing.md` and `discipline.md`.
+- A skill commit carries a test record in its body, written with `-F` and printed last. A wording-only change records `none — wording only`. A control that already passes, a control that can't be made, a config fact, or an installed skill that covers the target each end with a `No skill change:` line or the matching record. A skill commit on the default branch goes on `skill/<name>` first.
+- `scripts/check_skills.py` has two new rules. Every numbered step `## <n>.` needs a `Done when`. A model-invoked description starts `Use when`, `Use before` or `Use after`; a hand-started one is one line of at most 200 characters. The first run added done-whens to review step 5, setup-project steps 2 and 4, and testing steps 3, 4 and 5.
+- Prompt hook route `a skill change`: write a skill, writing a skill, write a new skill, edit the skill, tighten the skill, the skill's description and writing skills point to `writing-skills`.
+- AGENTS.md's "Writing a skill" is now a three-sentence pointer to the skill.
+- The set now follows the rules: 54 wording and shape fixes across the skills (labels copied exactly, done-whens written down, prohibitions paired, neutral examples, repeated rules removed). Findings that would change behavior were parked.
+- A scenario fixture in `tests/scenarios/writing-skills/` re-runs the two-run scenario.
+- No new config field.
+
 ## 0.12.1 (2026-12-09)
 
 - audit's fix loop writes each fix commit's message to a file and commits with `-F`, so a finding's title with backticks or `$( )` no longer runs in the shell. Fixed values in audit's and security-audit's commit and stash messages are single-quoted.
