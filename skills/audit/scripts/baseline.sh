@@ -22,7 +22,8 @@ Options:
 The baseline file: UTF-8 text, one baseline per line,
   <max> TAB <label> TAB <extended regex> [TAB <pathspec>...]
 <max> is a whole number. Pathspecs are git pathspecs from the repository root; with none, every
-tracked file counts. Blank lines and lines starting with # are skipped.
+tracked file counts. Blank lines and lines starting with # are skipped. The baseline file itself
+never counts, even when it is tracked.
 
 Output, on stdout: one row per baseline, in file order,
   <label> TAB <count now> TAB <max> TAB <rise|same|fell>
@@ -64,9 +65,18 @@ lines=()
 while IFS= read -r line || [ -n "$line" ]; do
   lines+=("${line%$'\r'}")
 done < "$file" || fail "cannot read $file"
+# Some Windows editors start UTF-8 files with a byte-order mark, which would end up in line 1's max.
+[ ${#lines[@]} -gt 0 ] && lines[0]=${lines[0]#$'\xef\xbb\xbf'}
+file_dir=$(cd "$(dirname -- "$file")" && pwd -P) || fail "cannot read $file"
+file_abs="$file_dir/$(basename -- "$file")"
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "not inside a git work tree"
+root=$(cd "$root" && pwd -P)
 cd "$root"
+
+# A tracked baseline file names its own patterns, so it would count itself and never reach 0.
+own=()
+case $file_abs in "$root"/*) own=(":(exclude,top,literal)${file_abs#"$root"/}") ;; esac
 
 errfile=$(mktemp)
 trap 'rm -f "$errfile"' EXIT
@@ -107,7 +117,7 @@ for line in ${lines[@]+"${lines[@]}"}; do
   # git grep exits 1 when nothing matches; anything else non-zero is a bad regex or pathspec.
   # Submodules are another repository's files, so they never count, whatever git's config says.
   rc=0
-  counts=$(git grep --no-recurse-submodules -I -h -c -E -e "$regex" -- ${paths[@]+"${paths[@]}"} 2>"$errfile") || rc=$?
+  counts=$(git grep --no-recurse-submodules -I -h -c -E -e "$regex" -- ${paths[@]+"${paths[@]}"} ${own[@]+"${own[@]}"} 2>"$errfile") || rc=$?
   if [ "$rc" -gt 1 ]; then
     fail "line $n: git grep rejected it: $(head -1 "$errfile")"
   fi

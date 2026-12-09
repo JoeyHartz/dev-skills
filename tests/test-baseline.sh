@@ -224,6 +224,35 @@ regex_like_git_grep() {
     "alternation${T}2${T}2${T}same"$'\n'"paren${T}1${T}1${T}same"$'\n'"dash${T}1${T}1${T}same"$'\n'"BASELINE: PASS" "$out"
 }
 
+own_file_left_out() {
+  repo o
+  put src/one.txt 'TODO\n'
+  put docs/debt-baselines.tsv '# counts TODO lines\n1\ttodo\tTODO\n'
+  run_in "$R" docs/debt-baselines.tsv
+  check_eq "(o) tracked baseline file: exit 0" "0" "$code"
+  check_eq "(o) tracked baseline file doesn't count itself" "todo${T}1${T}1${T}same"$'\n'"BASELINE: PASS" "$out"
+  run_in "$R/src" ../docs/debt-baselines.tsv
+  check_eq "(o) from a subfolder, still left out" "todo${T}1${T}1${T}same"$'\n'"BASELINE: PASS" "$out"
+  baselines "1\ttodo\tTODO\n"
+  run_in "$R" "$B"
+  check_eq "(o) a file outside the repo leaves every tracked file in" "todo${T}3${T}1${T}rise" "$(printf '%s\n' "$out" | head -1)"
+  repo o2
+  put src/one.txt 'TODO\n'
+  put 'odd [x]*.tsv' '1\ttodo\tTODO\n'
+  put 'odd x1.tsv' 'TODO\n'
+  run_in "$R" 'odd [x]*.tsv'
+  check_eq "(o) a name with glob characters leaves out only itself" "todo${T}2${T}1${T}rise" "$(printf '%s\n' "$out" | head -1)"
+}
+
+byte_order_mark() {
+  repo p
+  put src/one.txt 'TODO\nTODO\n'
+  baselines "\xef\xbb\xbf2\ttodo\tTODO\n"
+  run_in "$R" "$B"
+  check_eq "(p) byte-order mark: exit 0" "0" "$code"
+  check_eq "(p) byte-order mark: line 1 reads normally" "todo${T}2${T}2${T}same"$'\n'"BASELINE: PASS" "$out"
+}
+
 usage() {
   repo n
   baselines "0\ttodo\tTODO\n"
@@ -262,5 +291,7 @@ from_subfolder
 line_endings
 errors
 regex_like_git_grep
+own_file_left_out
+byte_order_mark
 usage
 t_done
