@@ -36,7 +36,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 
 ## Status
 
-Version 0.8.0 adds the security-audit skill, on top of the retro skill, the runner's retro step after each merge and the `Review standards` config field, on top of the git, prompt and stop hooks and setup-project's branch protection step, the ship skill with automatic versioning (build ends by calling it), the debugging skill, the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: domain-docs.
+Version 0.8.0 adds the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check). Next: domain-docs.
 
 ## Running a program of phases
 
