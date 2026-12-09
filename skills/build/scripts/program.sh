@@ -76,11 +76,12 @@ program_name() {
 # chained session can load the same skills as the session that scheduled it.
 program_plugin_source() {
   local root url branch="" top
-  root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd) || return 1
+  # pwd -P because git reports the top level with symlinks resolved.
+  root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P) || return 1
   url=$(sed -n 's/.*"repository"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$root/.claude-plugin/plugin.json" 2>/dev/null | head -1)
   [ -n "$url" ] || return 1
   top=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null) || top=""
-  if [ -n "$top" ] && [ "$(cd "$top" && pwd)" = "$root" ]; then
+  if [ -n "$top" ] && [ "$(cd "$top" && pwd -P)" = "$root" ]; then
     branch=$(git -C "$root" symbolic-ref --quiet --short HEAD 2>/dev/null) || branch=""
     [ "$branch" != main ] || branch=""
   fi

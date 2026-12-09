@@ -39,6 +39,11 @@ while [ $# -gt 0 ]; do
         --delay) delay=$2 ;;
       esac
       shift 2 ;;
+    --) shift
+      for word in "$@"; do
+        [ -z "$brief" ] || fail 64 "one brief at a time"; brief=$word
+      done
+      break ;;
     -*) fail 64 "unknown option $1" ;;
     *) [ -z "$brief" ] || fail 64 "one brief at a time"; brief=$1; shift ;;
   esac

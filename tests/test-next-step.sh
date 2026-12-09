@@ -123,6 +123,16 @@ after_retro_other_done() {
   check_eq "after retro, DONE with no pr: exit 2" "2" "$code"
 }
 
+double_dash() {
+  next_step --after phase --phase 1 --status "STATUS: DONE pr=11" -- "$brief"
+  check_eq "--: the brief after it" "0" "$code"
+  check_eq "--: the brief after it, retro 1" "NEXT: retro 1 pr=11" "$(line_of NEXT:)"
+  # After --, every word is positional, so an option there is a second brief.
+  next_step -- "$brief" --after phase --phase 1 --status "STATUS: DONE pr=11"
+  check_eq "--: options after it are positional, exit 64" "64" "$code"
+  check_contains "--: says one brief at a time" "next-step: one brief at a time" "$err"
+}
+
 phase_from_the_log() {
   next_step "$brief" --after phase --status "STATUS: DONE pr=11"
   check_eq "phase from the log: exit 0" "0" "$code"
@@ -240,6 +250,12 @@ plugin_source() {
   git -C "$plugin" checkout -q main
   got="$(source "$plugin/skills/build/scripts/program.sh" && program_plugin_source)"
   check_eq "plugin source: main, empty branch" "$url " "$got"
+
+  # Reached through a symlink (as /var is on macOS), the branch must still be found.
+  git -C "$plugin" checkout -q feature-x
+  ln -s "$T_TMP" "$T_TMP/link"
+  got="$(source "$T_TMP/link/plugin/skills/build/scripts/program.sh" && program_plugin_source)"
+  check_eq "plugin source: through a symlink, branch feature-x" "$url feature-x" "$got"
 }
 
 chain_prompts() {
@@ -272,6 +288,7 @@ after_retro_of_last_phase
 after_retro_needs_owner
 after_retro_other_done
 phase_from_the_log
+double_dash
 at_time
 bad_arguments
 program_functions
