@@ -20,7 +20,7 @@ Done when the header line is at the top of the main file with every variant and 
 
 ## The variants
 
-Draft the variants step 1 keyed, each with its key and short name: `B (sidebar layout)`.
+Draft one variant for each key step 1 picked.
 
 Each variant:
 
