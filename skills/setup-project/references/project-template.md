@@ -42,13 +42,20 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 - Shortcut log: <path for shortcuts no single code line carries, for example docs/shortcuts.md, or none; code shortcuts are the shortcut: markers>
 - Tried already: <path to ideas tried and dropped, for example docs/tried-already.md, or none>
 - Developer reference: <path, or none>
-- Living docs: <none, or the commands below>
+- Living docs: <none, or the lines below>
+  - Writing guide: <path to the project's rules for entries, facts and code notes, or none>
+  - Entries: <where entries live, and how an entry names its unit and hash>
+  - Facts: <where facts live, or none>
+  - Code notes: <path, or none>
   - Index units: <command>
-  - Coverage report: <command>
+  - Coverage report: <command that lists missing, orphan and stale entries>
+  - Strict: <on | off, and the file that sets it>
   - Stamp a checked page: <command, with {page}>
-  - Regenerate agent docs: <command>
+  - Stamp a code note: <command, with {id}, or none>
+  - Regenerate agent docs: <command, or none>
+  - Docs check: <command that fails on any docs problem, or none>
   - Unit extractors: <language: extractor script>
-  - Exclude from coverage: <vendored or generated paths>
+  - Exclude from coverage: <vendored or generated paths, or none>
 - Prose that no check covers, to sweep after a change: <paths>
 - Generated files, never edited by hand: <path: command that regenerates it>
 

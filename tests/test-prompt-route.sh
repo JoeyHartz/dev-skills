@@ -45,6 +45,12 @@ routes() {
   matches "Add this to the tried-already log" "a domain docs change" domain-docs
   matches "The glossary page is broken" "a bug" debugging
   matches "I have an idea for the glossary" "a domain docs change" domain-docs
+  matches "Fix the stale entries in the coverage report" "a living docs update" living-docs
+  matches "Write a code note for this" "a living docs update" living-docs
+  matches "Regenerate the agent reference" "a living docs update" living-docs
+  # Test-coverage and agent-file talk is not a living docs update.
+  silent "Add the coverage report to CI" "Update the agent docs"
+  matches "Add cohort to the glossary" "a domain docs change" domain-docs
   matches "Let's ship it" "a release" ship
   matches "I have an idea for exports" "a new idea" shape
   matches "Please write a plan for phase 2" "a plan" plan

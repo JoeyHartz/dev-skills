@@ -458,3 +458,57 @@ From the build:
 - The scenario fixture (`build.sh`, `prompt.txt`, three run streams and `extract.py`) was in this session's scratch folder and is gone. The pull request describes it.
 - `rules/skill-routes.md` order is now: security audit, release, bug, plan, domain docs change, new idea.
 - `skills/domain-docs/SKILL.md` is about 10,900 bytes; new detail goes in `references/`.
+
+## Phase 7: living-docs
+
+- Date: 2026-12-09
+- Pull request: #18 (https://github.com/JoeyHartz/dev-skills/pull/18)
+- Status: DONE
+
+### Shipped
+
+- A `living-docs` skill keeps a project's hash-checked docs true to the code, using only the commands its config names. It indexes, runs the coverage report, and fixes every stale and orphan entry, stale walkthrough, and stale or orphan code note. It writes missing entries only for what the change touched. It re-reads each changed unit before stamping, and records disagreements as code notes (open, intended, fixed) rather than bending prose. Then it sweeps the prose no hash covers, regenerates the agent reference, runs the docs check, commits by explicit paths, and prints a fixed report with `Skipped:` and `Left as is:` lines.
+- `references/adoption.md`: how to start living docs in a repo with none, the default shapes (entry marker, hash rule, facts, code notes), and the design doc's eight problems, each built in as a rule.
+- The `Living docs` config block gains named lines: `Writing guide`, `Entries`, `Facts`, `Code notes`, `Strict`, `Stamp a code note`, `Docs check`, beside the old ones. A missing line means `none`. A config written before 0.10.0 is read for the paths and commands its text names, and the owner is asked to update it. These lines are in the template and the careers-industry-wp example; the job board keeps `Living docs: none`.
+- plan's docs close-out task calls the skill, at most the config's fix rounds. Plan tasks no longer stamp on their own. build calls the skill when the close-out didn't run clean. verify's "Docs current" row names `Docs check`. review's rules lens checks that touched units aren't stale and that a restamp was re-read, as the docs commit's `Stale:` line says.
+- The prompt hook routes `a living docs update` (living docs, stale entry, orphan entry, docs coverage, restamp, code note, agent reference).
+- Version 0.10.0.
+
+### Rulings
+
+From the plan: Rulings 1 to 16 in docs/plans/2026-12-08-dev-skills-rest-phase-7-living-docs.md (no plugin script or indexer; named config sub-lines, additive so no owner stop; scope limits missing entries to the change; per-unit stamping as a skill rule; the eight problems as adoption guidance; callers point at the skill; the route row after domain docs; careers-industry-wp's Docs check is index + coverage + agents --check; this repo stays `Living docs: none`; the scenario setup; SKILL.md under 12,000 bytes; tasks in order; version 0.10.0).
+
+From the build:
+
+- Ruling: adoption.md's stamp default is page-level after re-reading every changing unit on the page; a unit-id form is optional — the config line `Stamp a checked page` takes {page} only — per-unit proof rests on the re-read rule, not the tool.
+- Ruling: binary and asset files go in `Exclude from coverage` in adoption's defaults; a project's own guide may cover them with a glob — they have no units and re-exports would make them stale — none.
+- Ruling: the report gains a `Skipped:` line before `For the owner:` — several skipped steps (index, page stamp, note stamp) had no report line — callers reading the plan's shape see one more line.
+- Ruling: the skill marks new source files intent-to-add (`git add -N`) before indexing, treats untracked files from before the run as uncommitted, stages the files it created by explicit path, and commits by explicit paths — an index of tracked files misses new files, a plain add could commit the owner's work, and `git commit -- <new path>` fails on an untracked file — none.
+- Ruling: a config written before 0.10.0 is read for paths and commands named anywhere in its Living docs lines, and the run asks the owner to update it through setup-project — careers-industry-wp's live config has no sub-lines — a misread free-text line runs the wrong command; the report names every command run.
+- Ruling: the docs commit's message body carries the report's `Coverage:` and `Stale:` lines, and review's lens reads the re-read units from it — reviewers see only the diff and commits — a hand-edited message could claim a re-read that didn't happen.
+- Ruling: the plan close-out calls living-docs once and at most the config's fix rounds more, done at `Docs check: pass` or `not run` with every remaining problem under `Left as is:` or `For the owner:`, committing each hand-back before the next call; a file an earlier run changed isn't the owner's work unless that run listed it under `Not committed` — the first wording could never finish on a config without `Docs check` — a failure outside the change stays for the owner.
+- Ruling: "coverage report" and "agent docs" left the route words — they caught ordinary test-coverage prompts — a living-docs prompt that uses only those words gets no hint.
+- Ruling: the scenario task changed no skill files, so its review was the controller's own read of the run's tool calls and the scenario branch's entry diff — there was no diff to review — a misread run goes unnoticed.
+- Ruling: the runs ran the Docs check as its pieces (index, coverage, agents -- --check) instead of the configured line as one command; a guidance sentence didn't change that and was reverted — same result, no extra skill text — a report may quote a check command that never ran as written.
+- Ruling: nested runs couldn't run the project's unit checks (refused by the narrow tool list); the run recorded the disagreement with the check as an open code note and an owner question — the code is the truth — the scenario didn't prove the failing check, by design.
+- Ruling: whole-branch review: 4 lenses, 26 findings; the validator kept 6 (2 Must, 4 Should) and dropped 20 (anecdotes kept as rule origins, repeated rules per plan Ruling 6, untrusted-input items where the input is the owner's own config, the step 5 loop already bounded by its skipped-step exception, scope and facts vocabulary left to the project's index command and writing guide). All 6 fixed in one wave, re-reviewed clean after 2 rounds.
+- Ruling: three small fixes (Task 1 round 2, review round 2) were checked by the controller from the diff — each is the reviewer's own wording — a slip waits for retro.
+
+### Parked or left over
+
+- The scenario wasn't re-run after the whole-branch review fixes (staging new files, the commit message body, the close-out bounds, the repeat-run rule). A retro or the next real close-out shows them.
+- Both scenario runs ran the `Docs check` line as its pieces, and one added `--quiet`. The report then quotes a command that didn't run as written.
+- Nested runs tried `cd <root> && git` (refused by the session's git check) before `git -C`. Harmless.
+- `skills/living-docs/SKILL.md` is 11,998 bytes against the 12,000 target, and adoption.md is 8,969 against 9,000. New detail needs a trim or a new reference.
+- careers-industry-wp's live `.claude/project.md` predates the new lines (no `Docs check`; the note stamp sits inside the page stamp line, without its `cd docs/site &&`). The skill copes, and asks the owner to rerun setup-project there. Its `Exclude from coverage` names qr.js, but the index doesn't exclude it yet.
+- Minors: adoption.md doesn't say whether orphan code notes fail strict; step 5's "Done when" doesn't repeat the skipped-step exception; "Stamp each page whose entries you checked" doesn't name walkthrough-only pages; the duplicated glossary route test.
+- Dropped review findings worth a later look: a huge stale list (a hash-rule change) has no stop-and-ask threshold; quoting a few words as evidence in a security note could copy a secret; no config line for index scope.
+- The local branch `scenario/living-docs-phase-7` stays in careers-industry-wp (branch deletion is blocked); the owner may delete it.
+- Earlier phases' parked items are still open.
+
+### For the next phase
+
+- audit (phase 8) can read the coverage report's counts and the `shortcut:` markers. living-docs' `Left as is:` line is where untouched missing entries are counted.
+- Plans for projects with living docs end with a close-out task that calls `living-docs`. Tasks name the entries that change and leave stamping to it.
+- The scenario fixture: careers-industry-wp local branch `scenario/living-docs-phase-7` (setup commit 2072a1f changes `cic_event_slug`'s fallback to `untitled-event` and copies the example config). The streams were in this session's scratch folder and are gone.
+- `rules/skill-routes.md` order is now: security audit, release, bug, plan, domain docs change, living docs update, new idea.

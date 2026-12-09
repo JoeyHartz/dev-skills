@@ -38,11 +38,18 @@ A filled config for [careers-industry-wp](https://github.com/JoeyHartz/careers-i
 - Shortcut log: none
 - Tried already: none
 - Developer reference: docs/developing.md
-- Living docs: yes
+- Living docs: yes, with the lines below
+  - Writing guide: `docs/site/WRITING.md`
+  - Entries: pages under docs/site/src/content/docs/codebase/, one per source file; each unit's entry is a <Function file name hash> tag; Learn walkthroughs under docs/site/src/content/docs/learn/ carry a hash too
+  - Facts: `docs/site/src/data/facts/<source path>.json`
+  - Code notes: `docs/site/src/data/code-notes.json`
   - Index units: `cd docs/site && npm run index`
   - Coverage report: `cd docs/site && npm run coverage`
-  - Stamp a checked page: `cd docs/site && node scripts/stamp.mjs {page}`; for a code note, `npm run stamp-notes -- {id}`
+  - Strict: on (`docs/site/coverage.config.json`)
+  - Stamp a checked page: `cd docs/site && node scripts/stamp.mjs {page}`
+  - Stamp a code note: `cd docs/site && npm run stamp-notes -- {id}`
   - Regenerate agent docs: `cd docs/site && npm run agents`
+  - Docs check: `cd docs/site && npm run index && npm run coverage && npm run agents -- --check`
   - Unit extractors: PHP `docs/site/scripts/units/php-units.php`; JavaScript `js-units.mjs`; Python `py-units.py`; shell `sh-units.mjs`; YAML `yml-units.mjs`
   - Exclude from coverage: careers-industry/assets/js/qr.js (a bundled third-party QR code library; the project's own code calls it but does not maintain it)
 - Prose that no check covers, to sweep after a change: `docs/site/src/content/docs/` overviews, tours, lessons and quizzes; `docs/site/src/data/glossary.json`; `docs/*.md`; the READMEs; CONTEXT.md

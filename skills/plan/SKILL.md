@@ -44,7 +44,7 @@ Each task gets the fields in [plan-template.md](references/plan-template.md): Mo
 
 **Model tier** per task, from the config's tiers: the strongest for data models, security, tricky rules and anything the brief calls design judgment; mid-tier for mechanical changes that follow a pattern already in the code.
 
-When the project has living docs, the last task is the docs close-out from the config's Domain and docs commands, followed by the full suite.
+When the project has living docs, the last task is the docs close-out: it calls the Skill tool with `living-docs`, re-running it at most the config's fix rounds until its report shows `Docs check: pass` or `not run` with the reason, and every remaining problem under `Left as is:` or `For the owner:`; then it runs the full suite.
 
 Done when every point of this phase in the brief maps to a task, and every task's Files and Interfaces are filled.
 
