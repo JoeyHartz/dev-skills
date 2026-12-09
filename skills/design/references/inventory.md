@@ -1,6 +1,8 @@
 # The inventory
 
-Read this at System's inventory and drift steps (system.md). The inventory lists every value the code writes out that a token could hold, each at its place, so the deck can say which token each place will use. Each place is `<path>:<line>`, listed once.
+Read this at System's inventory and drift steps (system.md). The inventory lists every value the code writes out that a token could hold, each at its place, so the deck can say which token each place will use.
+
+**A place** is one value at one path and line. A line that sets two values, such as `background` and `color`, holds two places. Write a place as `<path>:<line>`; for a prototype's provisional values, as `'<branch>':<path>:<line>`. Each place is listed once, on the row of its own token. When two places on one line land on the same row, write that `<path>:<line>` once, followed by ` (2)`, or the count it holds.
 
 ## Where to look
 
@@ -15,7 +17,7 @@ Skip:
 - tests and their fixtures;
 - docs and specs.
 
-For a prototype's provisional values, read the winning variant's files on its branch, never switching to it: list them with `git ls-tree -r --name-only '<branch>'` and read each with `git show '<branch>:<path>'`, the branch in single quotes. A place there is `<path>:<line>` as the file reads on that branch. Inventory the current branch's tracked files too.
+For a prototype's provisional values, read the winning variant's files on its branch, never switching to it. The variant's files are the ones the caller names; else the files the prototype's commits changed, `git diff --name-only '<current branch>'...'<branch>'`, keeping only the winning variant's where the file names or the prototype's header line tell the variants apart. Read each with `git show '<branch>:<path>'`, the branch in single quotes, and write its places as `'<branch>':<path>:<line>`, as the file reads on that branch. Inventory the current branch's tracked files too, their places written `<path>:<line>`.
 
 Find each place with `grep -n`, so its line number is the file's own.
 
@@ -63,8 +65,9 @@ The group's canonical value is the most used. On a tie, it is the one a token al
 
 Check drift when the start is `a system with gaps or drift`, and for a prototype's provisional values when a token source exists. Read every token's value in each theme the source defines. Then sort each found value:
 
-- equal to a token's value, in any theme: `### Hard-coded values that match a token`, with that token;
+- equal to a token's value in every theme: `### Hard-coded values that match a token`, with that token;
+- equal to a token's value in some themes only: `### Hard-coded values that match a token`, its Token to use cell reading `<token> (<the themes it matches>) only`, and a To confirm item asking what the place should use in the other themes, with a recommended answer from the tokens the source holds;
 - a near-duplicate of a token's value: `### Near-duplicates of a token`, with the nearest token and its value;
 - matching no token, near or equal: the tier tables, as a proposed new token.
 
-A token that no tracked file outside the source references goes under `### Tokens nobody uses`, with the line that defines it.
+A token that no tracked file references, outside the source and the files Where to look skips (docs and specs, earlier decks among them), goes under `### Tokens nobody uses`, with the line that defines it.
