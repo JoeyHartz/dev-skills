@@ -19,21 +19,21 @@ Skip:
 
 For a prototype's provisional values, read the winning variant's files on its branch, never switching to it. The variant's files are the ones the caller names. Else:
 
-1. List the files the prototype's commits changed: `git diff --name-only '<base>'...'<branch>'`. `<base>` is the current branch step 1 noted; with a detached HEAD, the sha on the `Started from:` line of the prototype's work-in-progress commit (`git log '<branch>'`), else `HEAD`.
+1. List the files the prototype's commits changed: `git diff --name-only '<base>'...'<branch>'`. `<base>` is the sha on the `Started from:` line of the prototype's work-in-progress commit (`git log '<branch>'`). With no such line, it is the current branch step 1 noted, when that is a branch other than `<branch>`. Else ask the owner, in shape's format, with a recommended answer from the facts (such as `git merge-base` of `<branch>` and the default branch): `❓ Which commit did '<branch>' start from?` Write no deck and call no shape until it is answered. With no one to answer, put the question under `For the owner:` and go to the report.
 2. Drop the switcher bar's files and every file the prototype's header line marks as its own scaffolding: their styling is throwaway.
 3. Keep the winning variant's files, where the file names or the header line tell the variants apart. From a host page the variants share, keep only the changed lines the winning variant uses.
 4. When nothing tells the variants apart, ask the owner, in shape's format, with a recommended answer from the facts: `❓ Which files on '<branch>' are the winning variant's?` Write no deck and call no shape until it is answered. With no one to answer, put the question under `For the owner:` and go to the report.
 
-Read each with `git show '<branch>:<path>'`, the branch in single quotes, and write its places as `'<branch>':<path>:<line>`, as the file reads on that branch. Inventory the current branch's tracked files too, their places written `<path>:<line>`.
+Read each with `git show '<branch>:<path>'`, the branch in single quotes, and write its places as `'<branch>':<path>:<line>`, as the file reads on that branch. Inventory only the winning variant's files. Read the current branch's token source, when one exists, only to check drift (Drift, below); inventory none of the current branch's other files.
 
 Find each place with `grep -n`, so its line number is the file's own.
 
 ## What counts
 
-Count each value by kind:
+Count every kind below, even when the request names only some, such as "colour and spacing": the deck becomes the brief's spec, and a kind left out stays hard-coded with no question asked. Count each value by kind:
 
 - **colour:** hex, `rgb()`, `rgba()`, `hsl()`, `hsla()` and other colour functions, and named colours. Not `transparent`, `currentColor`, `inherit`, `initial` or `unset`.
-- **size:** font sizes, line heights, border widths, icon sizes and media-query breakpoints.
+- **size:** font sizes, line heights, border widths and icon sizes. A media-query breakpoint counts only when the token source's format, existing or proposed, can be used in a media query condition (for example a preprocessor variable or a platform theme setting). CSS custom properties can't, so with them, leave breakpoints out of the inventory.
 - **spacing:** margin, padding, gap, and offsets such as `top` or `inset`.
 - **radius.**
 - **shadow:** the whole value.
@@ -66,7 +66,9 @@ A near-duplicate group is a candidate the owner confirms. Two values of the same
 
 The group's canonical value is the most used. On a tie, it is the one a token already holds; else the first in `git ls-files` order, then line order. The group shares one row, with every place in it, and is one To confirm item, copied exactly with its slots filled in:
 
-`- [ ] Use <canonical> for <the others> (<places>)? Recommended: yes, <why>.`
+`- [ ] Use <canonical> for <the others> (<places>)? Recommended: <yes | no>, <why>.`
+
+The recommended answer comes from the facts. Yes, when the values set the same property for the same purpose. No, when they sit side by side as distinct steps: steps of one scale, or a border beside a focus ring. The why names the property and purpose, or the steps, that decided it.
 
 ## Drift
 

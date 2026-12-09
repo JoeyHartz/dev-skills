@@ -1,6 +1,6 @@
 # System
 
-Read this at System. System makes, finds or repairs a design system's tokens: it lists the values the code writes out, proposes tokens for them in a token deck, and calls shape to turn the deck into a brief. It writes the deck only: no code, token source, component or design file changes. Every value in the deck is one the project holds or the owner gave, and every name, scale or colour choice is a `To confirm` item with a recommended answer.
+Read this at System. System makes, finds or repairs a design system's tokens: it lists the values the code writes out, proposes tokens for them in a token deck, and calls shape to turn the deck into a brief. It writes the deck only: no code, token source, component or design file changes. Every value in the deck is one the project holds or the owner gave, and every name, scale or colour choice goes under `To confirm` with a recommended answer, as token-deck.md's To confirm says.
 
 ## Pick the start
 
@@ -11,7 +11,7 @@ Take the first that holds:
 3. The tracked files hold UI code (markup, style sheets, templates, components): `code with no system`.
 4. Else: No code yet (below).
 
-The fourth start, `an adopted system`, is No code yet's adopt answer.
+No code yet is not a `Start:` value. Its adopt answer writes a deck whose start is `an adopted system`.
 
 ## Facts first
 
@@ -24,7 +24,7 @@ Never switch branches. Read a prototype winner with `git show '<branch>:<path>'`
 1. **Inventory.** List every place as [inventory.md](inventory.md) says: where to look, what counts, what never counts, same value and near-duplicates.
 2. **Drift.** For `a system with gaps or drift`, and for a prototype's provisional values when a token source exists, sort each found value as inventory.md's Drift says.
 3. **Tiers.** Group what's left into Raw values, Roles and Component tokens, as [token-deck.md](token-deck.md)'s The tiers says. Every place lands on exactly one row.
-4. **To confirm.** List the decisions token-deck.md's Filling it in names under To confirm, each with its recommended answer. A `frontend-design` skill listed in the session may inform these recommended answers; it adds no rule.
+4. **To confirm.** List the decisions token-deck.md's Filling it in names under To confirm, each with its recommended answer. When a `frontend-design` skill is listed in the session, read it: its aesthetic direction informs these recommended answers, and it adds no rule.
 5. **Deck.** Write the deck at the path and in the shape token-deck.md gives. **Nothing to change:** when the inventory finds no value written out and drift finds no token nobody uses, write no deck, call no shape, and put this line under `For the owner:`, copied exactly with its slot filled in:
 
    `Every value in <scope> already uses a token; no token deck needed.`
@@ -66,4 +66,4 @@ A deck path already taken gets token-deck.md's earlier-deck line.
 
 ## Done when
 
-The deck is written at its path with shape called on it; or the nothing-to-change line, the phase 4 line, the adopt-or-build question and its unanswered line, or inventory.md's question about the winning variant's files is ready for the report; and `git status` shows no changed file but the deck.
+The deck is written at its path with shape called on it; or the nothing-to-change line, the phase 4 line, the adopt-or-build question and its unanswered line, or a question inventory.md's prototype steps ask is ready for the report; and `git status` shows no file this step wrote other than the deck (shape's files are shape's).

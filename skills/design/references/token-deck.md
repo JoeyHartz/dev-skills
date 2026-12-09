@@ -4,7 +4,7 @@ Read this when system.md says to write the deck. A token deck lists the tokens S
 
 ## Where it goes
 
-The deck is a markdown file at `<the config's Specs and briefs folder>/<YYYY-MM-DD>-tokens-<scope>.md`. With no `Specs and briefs` line, the folder is `docs/specs/`. `<YYYY-MM-DD>` is today's date. `<scope>` is a few lowercase words joined by hyphens naming what the deck covers, for example `whole-app`.
+The deck is a markdown file at `<the config's Specs and briefs folder>/<YYYY-MM-DD>-tokens-<scope>.md`. With no `Specs and briefs` line, the folder is `docs/specs/`. `<YYYY-MM-DD>` is today's date. `<scope>` is a few words naming what the deck covers, joined by hyphens, for example `whole-app`. It holds only lowercase letters, digits and hyphens, so the path is safe in `git add -- <path>`.
 
 Never overwrite a deck file: it may hold the owner's edits or approval. When the path is taken, write the next free name, `<YYYY-MM-DD>-tokens-<scope>-2.md`, then `-3`, and so on, and put this line under `For the owner:`, copied exactly with its slots filled in, naming each deck already at those paths:
 
@@ -75,7 +75,16 @@ Each table proposes tokens. Token is the proposed name, Value is what it holds, 
 - **Design file:** the design file read, or `none`.
 - **Token source:** the existing source and its format, marked `existing`; with none, the path and format system.md's Token source gives, marked `proposed`.
 - **Found:** from the inventory: `<p>` places, as inventory.md defines a place (so a line with two values counts two), the `<m>` files they sit in, and `<v>` distinct values after inventory.md's Same value.
-- **To confirm:** one checkbox per line, each a decision with its recommended answer and why: each near-duplicate group, in inventory.md's form; each value that matches a token in some themes only, as inventory.md's Drift says; the naming scheme; a proposed token source's path; each name or role you're unsure of; with an adopted system, each mapping. With nothing to confirm, the section holds the line `None.`
+- **To confirm:** one checkbox per line, each a decision with its recommended answer and why, in this order:
+  1. the naming scheme;
+  2. one item per kind the deck holds raw values for (colour, size, spacing and so on): its scale, the kind's values in order, with the recommended answer to keep it as found, or to keep it with the merges the near-duplicate items recommend;
+  3. each near-duplicate group, in inventory.md's form;
+  4. each value that matches a token in some themes only, as inventory.md's Drift says;
+  5. the token source's path: a proposed one, or the existing one the deck extends;
+  6. each name or role you're unsure of, and each role that uses several raw tokens, as The tiers says;
+  7. with an adopted system, each mapping.
+
+  With nothing to confirm, the section holds the line `None.`
 - **Token:** the recommended name, in backticks, in the naming scheme the To confirm item recommends: the token source's existing naming, else the naming the code already uses for any shared value, else kind then step (for example `color-1`, `space-2`). A name is a proposal, never settled.
 - **Value:** on a Raw values row, the canonical value. On a Roles row, the raw token it points to, in backticks; with themes, `<theme>: <value>; <theme>: <value>`. Every value is one the project holds or the owner gave: never one of your own.
 - **Source:** `found: <value> (<n>)` for each value grouped on the row, comma-separated, the canonical value first, each near-duplicate followed by ` near-duplicate`; or `owner`; or `provisional in '<branch>':<path>`; or the adopted system's name. A Roles row counts only its own places.

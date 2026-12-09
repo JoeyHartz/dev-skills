@@ -65,7 +65,7 @@ Use the template in [brief-template.md](references/brief-template.md). Save it w
 - Each phase is one session and one pull request, sized so one session's context can plan, build and review it. Each ends on a "Done when" a person can check.
 - Global constraints are the rules every phase obeys. Plans copy them word for word, and every review checks against them.
 - Words people will read (labels, messages, emails) are written out in full, following the voice file. With a copy deck, the brief points at the deck for them instead of copying them.
-- With either deck, the deck is the brief's spec: the brief names it on a `Copy deck: <path>` or `Token deck: <path>` line under its `Progress log:` line. A copy deck's phases split it by screen, and voice's Write takes the approved deck as approved wording. A token deck's first phase makes the token source, later phases swap the hard-coded values by file or screen, and the last points the design file's `## Design system` at the source, through design's Set up.
+- With either deck, the deck is the brief's spec: the brief names it on a `Copy deck: <path>` or `Token deck: <path>` line under its `Progress log:` line. A copy deck's phases split it by screen, and voice's Write takes the approved deck as approved wording. A token deck's first phase makes or extends the token source (the deck's `Token source:` line says which; with an adopted system, it adds the role tokens), later phases swap the hard-coded values by file or screen, and the last points the design file's `## Design system` at the source, through design's Set up.
 
 Done when the brief is saved, every frontier answer appears in it, and every file domain-docs changed in step 2 is saved too.
 

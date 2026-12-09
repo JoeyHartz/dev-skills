@@ -17,7 +17,7 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 - Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job, which arrives in phase 5 of the design program; until then the line asks the owner to measure it with a tool.
 - Explore and Critique write no file in the repository, change no code and commit nothing: they print their block, and a caller places it.
 - System writes the token deck only and changes no code, token source, component or design file: the approved deck goes to shape, and plan and build make the tokens.
-- Never put a token value in the deck that the project doesn't hold or the owner didn't give, and never a name, scale or colour choice as settled: each is a `To confirm` item with a recommended answer.
+- Never put a token value in the deck that the project doesn't hold or the owner didn't give, and never a name, scale or colour choice as settled: each goes under `To confirm` with a recommended answer, as [references/token-deck.md](references/token-deck.md)'s To confirm lists.
 - Never answer your own question. Put it under `For the owner:` with its recommended answer. A slot it leaves empty, in Explore's block or on a Critique Context line, reads `Open: <the question>`; Critique's questions also sit under its block's `Questions for the owner:`.
 - Never save a screenshot inside the repository or commit one: save it in the scratch folder and cite its path.
 - Never put a visual or interaction claim under `What works:` or state it as a finding, or as fact anywhere in the reply, without a screenshot or a run that shows it: list it under `Unproven:`.
@@ -116,7 +116,7 @@ Read [references/system.md](references/system.md) and follow it. It gives the fo
 3. Write the deck only, at the path token-deck.md gives, in its shape: copy its headings, lines and paragraph exactly.
 4. Call shape on the deck, as system.md's Shape step says, even with no one to answer. Put shape's open questions, uncommitted files and next step under `For the owner:` inside the report block.
 
-Done when the deck is written with shape called on it, or a line or question that leaves no deck, as system.md's Done when lists, is ready for the report; and `git status` shows no changed file but the deck.
+Done when the deck is written with shape called on it, or a line or question that leaves no deck, as system.md's Done when lists, is ready for the report; and `git status` shows no file this step wrote other than the deck (shape's files are shape's).
 
 ## 6. Report and commit
 
