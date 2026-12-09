@@ -580,7 +580,7 @@ From the build:
 ## Phase 9: prototype
 
 - Date: 2026-12-09
-- Pull request: pending
+- Pull request: #22 (https://github.com/JoeyHartz/dev-skills/pull/22)
 - Status: DONE
 
 ### Shipped
