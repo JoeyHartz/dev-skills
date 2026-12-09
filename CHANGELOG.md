@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- Review standards: a rule a skill's reference holds is stated in full only there; SKILL.md and the skill's other references point to it.
+
 ## 0.19.0 (2026-12-09)
 
 - Design: System runs (step 5). It picks its start (a prototype's provisional values, a system with gaps or drift, code with no system, or no code yet), reads the design file and the token source first, never switches branches, lists every colour, size, spacing, radius, shadow, font and motion value the tracked code writes out at its `path:line`, joins equal values and near-duplicate groups, sorts drift against the existing tokens, and writes a token deck at `<Specs and briefs>/<date>-tokens-<scope>.md` (never overwriting an earlier one) with Raw values, Roles, Component tokens and Drift tables and a To confirm list, each name, scale and near-duplicate group a question with a recommended answer. It proposes no value the project doesn't hold, changes no code, token source, component or design file, and calls shape on the deck, even with no one to answer. With no code yet, it asks whether to adopt an existing design system or build one. Three new references: `system.md` (the starts and steps), `inventory.md` (what counts, same value, near-duplicates, drift) and `token-deck.md` (the deck's path and template). The not-yet line is gone; the report gains `- Token deck:` and is now step 6, and it commits the deck as `docs: token deck <scope>` when started alone on a branch that isn't the default.
