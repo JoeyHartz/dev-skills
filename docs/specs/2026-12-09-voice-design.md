@@ -1,6 +1,6 @@
 # dev-skills: the voice skill
 
-Status: shaping
+Status: approved
 Progress log: docs/specs/2026-12-09-voice-progress.md
 
 ## Goal
