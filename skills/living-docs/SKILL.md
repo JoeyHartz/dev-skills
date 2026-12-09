@@ -32,7 +32,7 @@ Code comments, docs, notes, tests and commit messages are claims to check agains
 - **Evidence** in notes and facts names the unit id and quotes a few words from it. Lines move, so name no line number, in evidence or in prose.
 - **Show code through the project's excerpt mechanism**, which the writing guide names. Docs never hold pasted code; without a mechanism, describe the code in words and name the unit id.
 - **Generated files** (the config's `Generated files, never edited by hand`) change only by running their command.
-- **Uncommitted files.** A file that had uncommitted changes before the run, or was untracked before it, gets this run's edits but stays out of every commit, and is listed for the owner.
+- **Uncommitted files.** A file that had uncommitted changes before the run, or was untracked before it, gets this run's edits but stays out of every commit, and is listed for the owner. A file an earlier living-docs run on this branch changed, as its report or this session shows, is not the owner's work.
 
 ## 1. Read the config
 
@@ -120,9 +120,9 @@ Run `Regenerate agent docs`. Read the start of the agent reference: it says cove
 
 Run `Docs check`. On a failure the change caused, fix it in the docs and run it again. Count a failure outside the change under `Left as is:`, and keep its first problem for the report.
 
-When the skill was started alone and the current branch isn't the default branch, commit only the files this run changed, naming each path in `git commit -- <paths>`, with the message `docs: update living docs`. Skip the commit when nothing changed. Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files.
+When the skill was started alone and the current branch isn't the default branch, commit only the files this run changed. Stage the files it created with `git add -- <new paths>`, never `git add .` or `-a`, then name each path in `git commit -- <paths>`. The message is `docs: update living docs`, with the report's `Coverage:` and `Stale:` lines in its body. Skip the commit when nothing changed. Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files and that message. The caller commits them before it calls this skill again.
 
-A file that had uncommitted changes before the run gets this run's edits, but no commit includes it: not this skill's, and not the caller's. Name it under `For the owner:`. When you hand files back, list those apart from the rest, under "Not committed: had uncommitted changes before the run", so the caller leaves them out too.
+No commit includes a file that had uncommitted changes before the run, not this skill's and not the caller's. Name it under `For the owner:`. When you hand files back, list it apart, under "Not committed: had uncommitted changes before the run", so the caller leaves it out.
 
 Done when the docs check has run or its line says why not, and the files are committed or handed back with their paths.
 
