@@ -73,15 +73,15 @@ Done when every threat has its Assessment line, and every kept finding has all f
 
 ## 5. Prove each finding
 
-For each finding, call the Skill tool with `testing` to write a test in its own new test file, named after the finding (such as `f1-other-account-export`), so fixing one finding commits only its own test. The test goes through the real entry point and asserts the safe behavior (the other account gets refused, the input is escaped). Run it with the command in the config's `Checks` row for the layer that runs tests (unit or feature), and confirm it fails for the reason the finding gives. Quote the one failing assertion line from the run.
+For each finding, call the Skill tool with `testing` to write a test in its own new test file, named in the project's test-file pattern with the finding id in it, so fixing one finding commits only its own test. The test goes through the real entry point and asserts the safe behavior (the other account gets refused, the input is escaped). Run it with the command in the config's `Checks` row for the layer that runs tests (unit or feature), and confirm it fails for the reason the finding gives. Quote the one failing assertion line from the run.
 
 A test that passes means the finding is wrong: fix the trace, or drop the finding and its test.
 
-Reproducer tests stay uncommitted, set aside in a named stash until their fix, so the default branch never carries a failing test and the working tree stays clean for verify and ship. At the end of the run, when there are reproducer files, set them aside with `git stash push --include-untracked -m "security-audit reproducers <branch> <date>" -- <paths>`. Name every path: with an empty path list the push takes the owner's own uncommitted work too, so with no reproducer files, skip the stash. When `git stash list` already shows a reproducer stash for this branch from an earlier run, leave it and say so in the report. The report names the test paths, the stash's exact name, and how to restore it (`git stash pop` or `git stash apply` with its `stash@{<n>}`).
+Reproducer tests stay uncommitted, set aside in a named stash until their fix, so the default branch never carries a failing test and the working tree stays clean for verify and ship. At the end of the run, when there are reproducer files, set them aside with `git stash push --include-untracked -m "security-audit reproducers <head sha7> <YYYY-MM-DD HH:MM>" -- <paths>`, so each run's message is unique. Name every path: an empty path list takes the owner's own uncommitted work too, so with no reproducer files, skip the stash. Leave any earlier run's reproducer stash alone, and name it in the report. The report prints the test paths and this run's exact stash message; to restore, find the entry in `git stash list` whose message matches it exactly, then `git stash pop` that entry.
 
 When no automated test can express a finding (it needs a second deployment, a real third-party service, a timing window), write `- Test: none — <why no test can run it>`, and its confidence is at most 3/5. When the config's `Checks` has no layer that runs tests, every finding gets `- Test: none — the project has no test runner`, and `Not checked:` says so.
 
-Done when every finding has a test that was run in this session and failed for its reason, with the line quoted, or a `Test: none` line with the reason, and `git status --porcelain` shows none of the tests outside the named stash.
+Done when every finding has a test that was run in this session and failed for its reason, with the line quoted, or a `Test: none` line with the reason; each run's output shows the new test ran; and `git status --porcelain` shows none of the tests outside the named stash.
 
 ## 6. Report
 
@@ -126,20 +126,20 @@ Not checked: <what mattered and couldn't be checked, and why>
 - Add a `For the review standards:` line, in the shape of the config's review standards file, for each class of finding that could recur. Omit the heading when there are none.
 - `Not checked:` is always present; write `nothing` when nothing.
 
-Done when the report has every part in this order, each threat appears once under Assessment, and each finding's test path and the stash that holds it are named.
+Done when the report has every part in this order, each threat appears once under Assessment, and each finding has its test path and the exact stash message, or its `Test: none` reason.
 
 ## 7. Fix, when asked
 
 Only when the owner or the calling skill asks for fixes, take one finding at a time:
 
-1. Restore the named stash: find it with `git stash list`, then `git stash pop stash@{<n>}`.
-2. Pick the finding to fix.
+1. Before the first fix commit, make sure you are on a branch that isn't the default branch. When the audit ran on the default branch or a detached pull request head, create `security-fix/<short target>` from where you are and commit there. Never delete a branch.
+2. Restore the reproducers: in `git stash list`, find the entry whose message matches the report's stash message exactly, never a remembered `stash@{<n>}`, and `git stash pop` it. Pick the finding to fix.
 3. Make the smallest fix from its `Fix` line.
 4. Run its test and confirm it now passes.
 5. Commit the fix and its test together.
-6. When findings not being fixed have tests, set those aside again with `git stash push --include-untracked -m "security-audit reproducers <branch> <date>" -- <paths>`, naming each path, so verify runs on a clean tree.
+6. When findings not being fixed have tests, set those aside again as in step 5, with a fresh message and each path named, so verify runs on a clean tree. Print the new message.
 7. Call the Skill tool with `verify` to run the checks.
 
-A finding that isn't fixed keeps its test in the named stash, and the report names both.
+A finding that isn't fixed keeps its test in the stash, and the report names both.
 
-Done when each fix asked for has its test passing, is committed with that test, the other reproducers are in the named stash, and verify's report shows every check passing.
+Done when each fix asked for has its test passing, is committed with that test on a branch that isn't the default branch, the other reproducers are in a stash whose message you printed, verify's report shows every check passing, and you have said which branch holds the fixes.
