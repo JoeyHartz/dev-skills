@@ -6,7 +6,9 @@ Read this in step 7, when the person names findings to fix: "fix 2 and 5" after 
 
 Work on `audit-fix/<YYYY-MM-DD>`, made from the default branch, when you are on the default branch. When the current branch isn't the default, work on it. The config's `Default branch` names the default; when it's missing, use the remote's default.
 
-Done when the branch is checked out and the tree is as clean as it was at the audit's start.
+Committing a path commits all of its working-tree content, so a person's uncommitted edits in that path would land in the fix commit. Run `git status --porcelain` before the first fix and keep its list of changed paths.
+
+Done when the branch is checked out and the changed paths are recorded (an empty list when the tree is clean).
 
 ## The status table
 
@@ -30,12 +32,13 @@ Take the named findings in report order. For each:
 
 1. Set it to `fixing`.
 2. **A safe finding** isn't fixed here. Call the Skill tool with `security-audit`, with the finding's paths as the target, and set it to `blocked: sent to security-audit`.
-3. **A fix that needs a change on the config's `Changes that always wait for the owner` list** stops: set it to `blocked: needs the owner, <the list item>` and go to the next finding. When the list is `none` or missing, no fix stops here.
-4. **Write the test first.** Call the Skill tool with `testing` for a test that fails on the current code and shows the finding's case. A pure delete (lean, kind `delete`, nothing added) needs no new test: the existing checks must still pass after it. When the test passes on the current code, the finding is wrong: set it to `won't fix: <why>` with the test run as evidence.
-5. **Fix** with the smallest change the finding names.
-6. **Run the cheapest check that proves it**, from the config's Checks: the new test, then the layer that covers the changed files.
-7. **Commit** by path: `git add -- <path>` for each new file, then `git commit -m "fix: <the finding's title> (audit finding <n>)" -- <paths>`. One commit per finding.
-8. Set it to `fixed <sha7>` and print the table.
+3. **A fix that touches a path with uncommitted changes** from the list above stops: set it to `blocked: uncommitted changes in <path>` and go to the next finding.
+4. **A fix that needs a change on the config's `Changes that always wait for the owner` list** stops: set it to `blocked: needs the owner, <the list item>` and go to the next finding. When the list is `none` or missing, no fix stops here.
+5. **Write the test first.** Call the Skill tool with `testing` for a test that fails on the current code and shows the finding's case. A pure delete (lean, kind `delete`, nothing added) needs no new test: the existing checks must still pass after it. When the test passes on the current code, the finding is wrong: set it to `won't fix: <why>` with the test run as evidence.
+6. **Fix** with the smallest change the finding names.
+7. **Run the cheapest check that proves it**, from the config's Checks: the new test, then the layer that covers the changed files.
+8. **Commit** by path: `git add -- <path>` for each new file, then `git commit -m "fix: <the finding's title> (audit finding <n>)" -- <paths>`. One commit per finding.
+9. Set it to `fixed <sha7>` and print the table.
 
 Done when every named finding is `fixed`, `won't fix` or `blocked`.
 

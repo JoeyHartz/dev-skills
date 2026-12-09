@@ -14,18 +14,15 @@ Every deliberate shortcut carries a `shortcut: <the limit>, <when to upgrade>` m
 
    The comment prefix keeps out most prose that only mentions the convention. Skip any hit that is still prose about it, in Markdown docs or skill text, and any hit that isn't a deferral.
 2. When the config's `Shortcut log` names a file, read its entries too: each `## <name>` with its `Limit:` and `Upgrade when:` lines is one row, at the line of its heading. When the field is `none`, missing, or names a file that doesn't exist, use the markers alone; a missing file goes under `For the owner:`.
-3. Write one row per marker or entry, grouped by file:
-
-   ```
-   <file>:<line>, <what was simplified>. ceiling: <limit>. upgrade: <trigger>.
-   ```
-
-   Take the limit and the trigger from the marker: the limit is the text before the first `,`, the trigger the text after it. A marker with no `,` after its limit, or no trigger, gets `upgrade: none.` and ` no-trigger` at the end of its row. So does a log entry with no `Upgrade when:`.
-4. Count. `N` is every row, `M` the rows tagged `no-trigger`:
+3. Read each marker's whole comment block: a marker often runs over several comment lines, and its limit can hold commas. The limit is what the shortcut can't do; the trigger is the clause that says when to upgrade ("when ...", "if ... is seen", "raise it once ..."), wherever it sits in the block. A marker with no such clause gets `upgrade: none.` and `no-trigger` at the end of its row. So does a log entry with no `Upgrade when:`.
+4. Write the count line, then one row per marker or entry under it, grouped by file. `N` is every row, `M` the rows tagged `no-trigger`:
 
    ```
    Shortcut debt: <N> markers, <M> with no trigger.
+   - <file>:<line>, <what was simplified>. ceiling: <limit>. upgrade: <trigger>. [no-trigger]
    ```
+
+   The row's line is the line of the `shortcut:` marker. Print `no-trigger` only on the rows that have it.
 
    With no rows, print `Shortcut debt: 0 markers, 0 with no trigger.` and no list.
 
@@ -42,13 +39,13 @@ bash <this skill's folder>/scripts/baseline.sh <file>
 It prints one row per baseline, `<label><TAB><now><TAB><max><TAB><rise|same|fell>`, then one `BASELINE:` line. Copy that last line into the report as `Baselines: <the BASELINE line>`, and act on it:
 
 - `BASELINE: PASS`: nothing more.
-- `BASELINE: RISE <labels>`: one Should fix finding per label that rose, Confirmed, with the priority the debt fits (`lean` when unsure). The case is the new matches: run `git grep -n -E -e '<regex>' -- <pathspecs>` and quote the lines.
+- `BASELINE: RISE <labels>`: one Should fix finding per label that rose, Confirmed, with the priority the debt fits (`lean` when unsure). The case is the new matches: run `git grep -n -I -E -e '<regex>' -- <pathspecs> ':(exclude,top,literal)<file>'` and quote the lines. `-I` and the exclude make it count what `baseline.sh` counts: no binary files, and never the baseline file itself.
 - `BASELINE: FELL <labels>`: one `For the owner:` line per label, `lower <label> to <now>`.
 - `BASELINE: ERROR <reason>`: no finding; add `fix <file>: <reason>` under `For the owner:`.
 
 When `Debt baselines` is `none` or missing, skip the script and print `Baselines: none in the config.`
 
-The audit never writes the baseline file. When it finds countable debt (a pattern that recurs and should only shrink), count it now with `git grep -I -c -E -e '<regex>' -- <pathspecs>`, summed, and propose a ready-to-paste line under `For the owner:`: `add to <file>: <now><TAB><label><TAB><regex>[<TAB><pathspec>...]`, with a real tab for each `<TAB>`. With no baseline file in the config, propose `Debt baselines: docs/debt-baselines.tsv` with that line as its first.
+The audit never writes the baseline file. When it finds countable debt (a pattern that recurs and should only shrink), count it now with `git grep -I -c -E -e '<regex>' -- <pathspecs> ':(exclude,top,literal)<file>'`, summed, as `baseline.sh` will, and propose a ready-to-paste line under `For the owner:`: `add to <file>: <now><TAB><label><TAB><regex>[<TAB><pathspec>...]`, with a real tab for each `<TAB>`. With no baseline file in the config, propose `Debt baselines: docs/debt-baselines.tsv` with that line as its first.
 
 ## Feature map
 
