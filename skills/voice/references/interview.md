@@ -6,10 +6,10 @@ Read this at Set up. Facts are found, decisions are asked: look up what the repo
 
 Find these before round 1, and write each down with where it came from:
 
-- **An existing voice or style file:** the path the config's `Voice and tone` names, `docs/voice.md`, and any file named like a voice, tone, style or copy guide. When one exists, the interview updates it: read it, and ask only about what it lacks or what the owner wants changed.
+- **An existing voice or style guide:** at the path the config's `Voice and tone` names, at `docs/voice.md`, or named like a voice, tone, style or copy guide. When one exists, it is the file Set up updates, at its own path: it moves into the template's headings and keeps every rule the answers don't change. Read it, and ask only about what it lacks or what the owner wants changed. When its path isn't the config's `Voice and tone`, propose that line with its path under `For the owner:`.
 - **The organization:** who the product speaks for, from the README, the page titles, the footer or the license.
 - **Its country and language:** from the copy itself, its spelling, and its date and time formats.
-- **Where copy lives and how it's keyed:** the files where the strings people read are defined, and how each is named (a key such as `notes.save_failed`, an id, a label in a template). When strings sit across many code files with no one place, the value is `scattered`. This is the `Copy lives in` value.
+- **Where copy lives and how it's keyed:** the files where the strings people read are defined, and how each is named (a key such as `checkout.pay_failed`, an id, a label in a template). When strings sit across many code files with no one place, the value is `scattered`. This is the `Copy lives in` value.
 - **A sample of existing copy:** about ten strings across buttons, errors, empty states and headings. Note what the copy already does well and which strings break a rule the owner is likely to pick.
 
 ## The question format
@@ -39,10 +39,10 @@ Look up the organization's published style guide, if the session can reach the w
 
 When you can't look it up, print one of these lines, copied exactly with its slot filled in, then ask which guide to follow:
 
-- The session has no web search or fetch tool: `I can't reach the web from this session, so I couldn't look up a published style guide.`
+- The session has no web search or fetch tool, or the search was refused or failed: `I can't reach the web from this session, so I couldn't look up a published style guide.`
 - You searched and found none: `I found no published style guide for <organization>.`
 
-Pick the line by what happened, not by what the owner said: the second line claims a search ran. With no web search or fetch tool, print the first line, even when the owner says their guide isn't online.
+Pick the line by what happened, not by what the owner said: the second line claims a search ran. With no web search or fetch tool, or a search that was refused or failed, print the first line, even when the owner says their guide isn't online.
 
 Recommend the closest common guide for the project's country and language: AP style for American English. Print the line even when the owner already named a guide; then take that answer.
 
@@ -85,4 +85,4 @@ Ask about success measures per audience only when the owner asks for them.
 
 Fill the file only from the owner's answers, the default rules they kept, and the facts you found. A template slot no answer fills (a tone scale, the one reader, a rule of your own) stays out of the file; put its question, with your recommended answer, under `For the owner:`.
 
-The Examples come from the sample of existing copy: each row quotes a string as it is today and the same string fixed by the rules above. Set up writes the voice file only; it changes no copy.
+The Examples come from the sample of existing copy: each row quotes a string as it is today and the same string fixed by the rules above. Set up writes the voice file only; it changes no copy. Revising existing copy is Audit's job, which arrives in phase 2 of the voice program.

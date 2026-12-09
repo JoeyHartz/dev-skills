@@ -39,22 +39,24 @@ Done when the `git status --short` output is noted and the job is Set up or Writ
 
 Read [references/interview.md](references/interview.md) and follow it. It lists the facts to find before you ask anything, the four rounds in order, the question format, the style guide lookup, and which voice file section each answer fills.
 
-Find the facts first: an existing voice or style file, the organization, its country and language, where copy lives and how it's keyed, and a sample of existing copy. Ask the owner only about audiences, goals, tone and wording choices. Every question uses shape's format, copied:
+Find the facts first: an existing voice or style guide, the organization, its country and language, where copy lives and how it's keyed, and a sample of existing copy. Ask the owner only about audiences, goals, tone and wording choices. Every question uses shape's format, copied:
 
 ```
 ❓ <the question, in the project's words>
 ➡️ Recommended: <your answer, and one line of why>
 ```
 
-Answers in the prompt, or passed on by a caller, count as the owner's: use them and skip the questions they answer. Never answer your own question. When no one is there to answer (a headless run, or an owner who says they're away) and round 1 isn't answered, ask round 1 by listing its questions under `For the owner:` in step 4's report, write no file, and stop.
+Answers in the prompt, or passed on by a caller, count as the owner's: use them and skip the questions they answer. Never answer your own question. When no one is there to answer (a headless run, or an owner who says they're away) and round 1 isn't answered, write no file and go to step 4: its report says `- Voice file: none (not written yet)`, copied exactly, and lists round 1's questions under `For the owner:`. Then stop.
 
-When you can't look up the organization's published style guide, print the interview's fallback line that fits, copied exactly, even when the owner already named a guide: the first when the session has no web search or fetch tool, the second only after a search ran and found none. An owner who says their guide isn't online doesn't make the second line true.
+When you can't look up the organization's published style guide, print the interview's fallback line that fits, copied exactly, even when the owner already named a guide: the first when the session has no web search or fetch tool, or the search was refused or failed; the second only after a search ran and found none. An owner who says their guide isn't online doesn't make the second line true.
 
-Write the voice file at the config's `Voice and tone` path; when that is `none` or missing, at `docs/voice.md`. Use [references/voice-file-template.md](references/voice-file-template.md): every heading, in its order, with its tables. Write only what the owner answered, the default rules they kept, and the facts you found; a question no answer covers goes under `For the owner:` with its recommended answer, not into the file. A section the owner has nothing for holds the line `None yet.` Write `## Measures` only when the owner asked for measures. [references/example-voice-file.md](references/example-voice-file.md) shows a filled one: copy its structure, never its rules.
+**Which file.** When the facts search found an existing voice or style guide (at the config's `Voice and tone` path, at `docs/voice.md`, or named like a voice, tone, style or copy guide), that is the file to update, at its own path: move it into the template's headings and keep every rule it holds that the answers didn't change. Otherwise write a new file at the config's `Voice and tone` path; when that is `none` or missing, at `docs/voice.md`.
 
-An existing voice file is updated in place: change what the answers changed, and keep every other rule as it is.
+Use [references/voice-file-template.md](references/voice-file-template.md): every heading, in its order, with its tables. Write only what the owner answered, the default rules they kept, and the facts you found; a question no answer covers goes under `For the owner:` with its recommended answer, not into the file. A section the owner has nothing for holds the line `None yet.` Write `## Measures` only when the owner asked for measures. [references/example-voice-file.md](references/example-voice-file.md) shows a filled one: copy its structure, never its rules.
 
-Set up's report always lists these lines under `For the owner:`, each written in full:
+Set up writes the voice file only; it changes no copy. When existing copy breaks the new rules, say under `For the owner:` that revising it is Audit's job, which arrives in phase 2 of the voice program; never offer Write for it.
+
+Once the voice file is written, Set up's report lists these lines under `For the owner:`, each written in full:
 
 - `- Voice and tone: <path>`, when the config doesn't already name that path.
 - `- Copy lives in: <the value you found>`, when the config lacks the field.
@@ -76,7 +78,7 @@ Write covers labels, buttons, messages, errors, empty states, emails, notificati
 
 2. **Find where copy goes.** The config's `Copy lives in` names it. When the field is missing, find it: the file where similar strings sit, and how they're keyed. Propose the line under `For the owner:` as `- Copy lives in: <what you found>`. A new string goes beside the strings like it, keyed the way the project keys them.
 
-3. **Count before writing.** Count the strings and the screens the change touches. One screen at most and 20 strings at most: go on. Otherwise change nothing, put this line under `For the owner:`, copied exactly with its slots filled in, and go to step 4:
+3. **Count before writing.** Count the strings and the screens the change touches. A screen is one page or view a person sees at once: a section with its own nav link or route, a dialog, or an email each counts as one. One screen at most and 20 strings at most: go on. Otherwise change nothing, put this line under `For the owner:`, copied exactly with its slots filled in, and go to step 4:
 
    `This change touches <n> strings on <m> screens, more than one screen or 20 strings: it needs a copy deck and a brief. Audit, which writes the deck, arrives in phase 2 of the voice program.`
 
@@ -93,22 +95,22 @@ Print the report last, in this order, with every line present. Write `none` when
 ```
 Voice:
 - Job: <Set up | Write>
-- Voice file: <path> (<written | updated | read>), or none (default rules)
+- Voice file: <path> (<written | updated | read>), or none (default rules), or none (not written yet)
 - Changed: <each string written or changed, as file and key, or none>
 - Rules followed: <for each string: "<the string>" follows "<the rule, quoted from the voice file or the default rules>", or none>
-- Not committed: <paths that had uncommitted changes before the run, or none>
+- Not committed: <files this run edited that had uncommitted changes before the run, or none>
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
 Set up lists no strings on `Changed:` or `Rules followed:`; the voice file goes on the `Voice file:` line. With several strings, write each on its own indented line under the label. Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block.
 
-Commit when you were started alone and the current branch isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the files this run changed, staging each with `git add -- <path>`, with this message, copied exactly:
+Commit when you were started alone and the current branch isn't the default branch (the config's `Default branch`, or the branch `origin/HEAD` names). Commit only the files this run changed: stage each with `git add -- <path>`, write the message to a file outside the repo, and run `git commit -F <message file> -- <those paths>`, so nothing else staged rides along. The message, copied exactly:
 
 - Set up: `docs: voice file`
 - Write: `copy: <what changed, a few words>`
 
 Otherwise leave the commit to the caller, or to the owner on the default branch, and name the changed files in the reply above the report.
 
-A file that had uncommitted changes before the run still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`.
+A file this run edits that had uncommitted changes before the run still gets this run's edits, but no commit includes it: not this skill's and not the caller's. List it on `Not committed:`. A file the run didn't edit never goes on that line. When a caller started you, a file the caller changed earlier in the same session is its own work, not uncommitted changes from before the run: leave it off `Not committed:`, and the caller commits it.
 
 Done when the report is printed last, and the changed files are committed or named for the caller or the owner.
