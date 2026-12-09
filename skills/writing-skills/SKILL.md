@@ -5,11 +5,11 @@ description: "Use when writing a new skill or changing an existing one: its step
 
 # Writing skills
 
-A skill is guidance a fresh agent follows. It earns its place only by changing what agents do, so you watch a fresh agent fail before you write the fix, and watch one succeed with the fix before you commit it.
+A skill is guidance a fresh agent follows. It earns its place only by changing what agents do, so you see the failure before you write the fix.
 
 Read `.claude/project.md` first. In its Checks section, the Static row is the hygiene check and the Scenario row is how to run a fresh agent; its Stack notes may say where scenario fixtures live. A missing config, or a missing field, is no stop: use rules.md's by-hand commands for the hygiene check, a subagent for each run, and the test record for the prompts.
 
-Keep one notes file for the whole run, in a scratch or temp folder outside the repository. Its first line is `Target: <the file path the change goes in>`; under it sits the test record from [references/testing.md](references/testing.md), filled in as the steps go.
+Keep one notes file for the whole run, in a scratch or temp folder outside the repository. Its first lines are `Target: <the file path the change goes in>` and `Guess: <the failure you expect>`; under them sits the test record from [references/testing.md](references/testing.md), filled in as the steps go.
 
 **Hard limits**, each with what to do instead:
 
@@ -19,25 +19,27 @@ Keep one notes file for the whole run, in a scratch or temp folder outside the r
 
 ## 1. Place it
 
-Name the failure in one line: what agents do wrong today, and the target, what they should do instead.
+Name the failure you expect in one line: what agents do wrong today, and the target, what they should do instead. It is a guess until the control run shows it, so it goes on the notes file's `Guess:` line, not in the record.
 
-Read [references/rules.md](references/rules.md), its Placement group, and decide where the fix goes: a new skill, a reference in an existing skill, or a fact in the project's config. A config fact is not a skill change: write it in the config and stop here.
+Read [references/rules.md](references/rules.md), its Placement group, and decide where the fix goes: a new skill, a reference in an existing skill, or a fact in the project's config. A config fact is not a skill change: tell the person the fact belongs in `.claude/project.md` and that `/dev-skills:setup-project` updates it, print this line, filled in, and stop:
+
+`No skill change: <the fact> belongs in .claude/project.md; run /dev-skills:setup-project.`
 
 Read the existing skill nearest the job, in full, as the house style: its opening, its hard limits, its step headings and its done-whens.
 
-Done when the notes file holds the `Target:` line and the record's first line and `- Failure:` line.
+Done when the notes file holds the `Target:` and `Guess:` lines and the record's first line; or, for a config fact, the `No skill change:` line above is printed.
 
 ## 2. Run the control
 
 Read [references/testing.md](references/testing.md), "The control run" and "How to run them", and run it: a fresh agent, a realistic task, no guidance (for a change, the skill as it is now).
 
-Write the `- Control run:` line in the notes file, quoting what the agent did.
+Write the `- Control run:` line in the notes file, quoting what the agent did. When it failed, write the `- Failure:` line from that quote.
 
 - **It failed:** go to step 3.
-- **It passed:** write nothing in the repository. Print the record with the `No skill change:` lines from testing.md, copied exactly, and stop.
-- **The change doesn't alter what a session does** (a typo, a broken link, a size trim that keeps every rule): run no control. Write the two `none — wording only` lines from testing.md, copied exactly, and go to step 4.
+- **It passed:** write nothing in the repository. Print the record with the control-passed lines from testing.md's "The test record", copied exactly, ending on the `No skill change:` line, and stop.
+- **The change doesn't alter what a session does** (a typo, a broken link, a size trim that keeps every rule): run no control. Write the four `none — wording only` lines from testing.md's "The test record", copied exactly, and go to step 4.
 
-Done when the notes file holds the `- Control run:` line, quoting the agent or reading `none — wording only`.
+Done when the notes file holds the `- Control run:` and `- Failure:` lines, quoting the agent or reading `none — wording only`; or the control-passed record is printed.
 
 ## 3. Pick the form
 
@@ -71,13 +73,13 @@ Done when the skill's files exist and each step in them ends on a `Done when`.
 
 ## 5. Check it
 
-Run the config's Static check. With no Static row, run each `[check]` rule's by-hand command from rules.md. Fix what it reports and run it again.
+Run the config's Static check. Run a `[check]` rule's by-hand command from rules.md when there is no Static row, or when the Static check doesn't cover that rule. Fix what it reports and run it again.
 
 Then read the skill against every rule in rules.md, group by group: Placement, Description, Body, Size, Neutral, Scripts, Credit. Fix each rule it breaks.
 
 Write the `- Hygiene:` line: the command, then its result line.
 
-Done when the check prints 0 problems (with no Static row, each by-hand command's output shows its rule holds), the `- Hygiene:` line is in the notes file, and each rules.md group has been read against the skill.
+Done when the Static check prints 0 problems and each by-hand command run shows its rule holds (with no Static row, the by-hand commands alone), the `- Hygiene:` line is in the notes file, and each rules.md group has been read against the skill.
 
 ## 6. Pressure-test, record and credit
 
@@ -91,10 +93,10 @@ Credit any material the skill adapts from another project, by rules.md's Credit 
 
 Fill in `- Not tested:` (`none`, or each run not made and why), then commit:
 
-1. Write the commit message to a file outside the repository: a subject line in the project's commit style, a blank line, then the record from the notes file without its `Target:` line.
+1. Write the commit message to a file outside the repository: a subject line in the project's commit style, a blank line, then the record from the notes file without its `Target:` and `Guess:` lines.
 2. `git add -- <each file created or changed>`, including fixtures and the credits file.
 3. `git commit -F <message file> -- <those paths>`.
 
 Print the record, as the last thing in your reply.
 
-Done when the commit exists with the record in its body (`git log -1 --format=%B` shows it), or the `No skill change:` record was printed in step 2.
+Done when the commit exists with the record in its body (`git log -1 --format=%B` shows it), or a `No skill change:` line was printed in step 1 or 2.

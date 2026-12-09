@@ -75,18 +75,23 @@ Skill test record: <name> (<new | changed>)
 - Not tested: <none | what wasn't run, and why>
 ```
 
-A change that doesn't alter what a session does (a typo, a broken link, a size trim that keeps every rule) writes these two lines:
+A change that doesn't alter what a session does (a typo, a broken link, a size trim that keeps every rule) writes these four lines, and fills in `- Hygiene:` and `- Not tested:` as usual:
 
 ```
+- Failure: none — wording only
+- Form: none — wording only
 - Control run: none — wording only
 - Pressure run: none — wording only
 ```
 
-When the control run already does the target, nothing is written. The record is printed with these lines, and the line under it:
+When the control run already does the target, nothing is written in the repository. The record is printed with the Control run line as recorded, these lines, and the line under them:
 
 ```
+- Failure: none — the control run passed
 - Form: none
 - Pressure run: none — the control run passed
+- Hygiene: not run — nothing written
+- Not tested: none
 No skill change: the control run already <does the target>.
 ```
 
