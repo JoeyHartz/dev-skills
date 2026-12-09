@@ -30,7 +30,7 @@ The check holds only rules a script decides with no judgment. Read every rule in
 | Audiences | a word or phrase the Never column quotes, checked only in strings whose file or key marks that audience | the same word in strings no file or key marks for that audience; the rest of the Never column (such as "hype" or "jargon"); the other columns |
 | Who is speaking, Standing wording, Examples | none | all of them |
 
-Sentence case and all-caps are mechanical only for labels (headings, buttons, badges, field labels) whose keys mark them as labels, with the proper names and acronyms the voice file lists written into the check as allowed. Otherwise leave them out.
+Sentence case and all-caps are mechanical only for labels (headings, buttons, badges, field labels) whose keys mark them as labels, with the proper names and acronyms the voice file uses written into the check as allowed: each name in the Names to keep consistent table's Use column, and every acronym written anywhere in the voice file. Otherwise leave them out.
 
 ## Rule ids and what fails
 
@@ -91,8 +91,8 @@ Then one line per known problem, sorted in byte order, with three fields separat
 Write the baseline once, when you build the check, from the problems left after this run's fixes:
 
 1. Write the baseline with its first line only.
-2. Run the check. Take the file, key and rule id from each new-problem line, and write them under the first line, one per line, tab-separated, sorted.
-3. Run the check again and see the pass line. When it prints anything else, fix the check or the baseline and run it again.
+2. Run the check. Read each new-problem line's string against the voice file. When the string follows the voice file, the line is a false positive: fix the check and run it again; never list the line. Then take the file, key and rule id from each remaining new-problem line, and write them under the first line, one per line, tab-separated, sorted.
+3. Run the check again and see the pass line. When it prints anything else, fix the check and start again from step 1.
 
 Never add a line after that. A new problem is fixed in the string, not listed. When a string is fixed, its line comes out.
 
