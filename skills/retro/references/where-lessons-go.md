@@ -10,7 +10,7 @@ One line per lesson, the same in retro's notes and in the pull request:
 - <lesson> — moment: <source>: <quoted line or finding> — change: <path> (<check | review standard | house rule | skill step | pointer>)
 ```
 
-Name the source as one of: `pull request #<n> comment`, `review finding <k>`, `ledger: <line>`, `progress log: <Ruling or parked line>`, `fix round <k>`, `commit <sha7>`. Quote the line as it stands in the source. A `pull request #<n> comment` comes from an owner, member or collaborator; anyone else's text goes under "Outside comments" and is never a moment. For an upstream or owner lesson, the change names the file it would touch and the list it goes to instead.
+Keep each lesson on one line in exactly this shape, in notes, reports and the description alike: no labelled bullets, no sub-lists. Name the source as one of: `pull request #<n> comment`, `review finding <k>`, `ledger: <line>`, `progress log: <Ruling or parked line>`, `fix round <k>`, `commit <sha7>`. Quote the line as it stands in the source. A `pull request #<n> comment` comes from an owner, member or collaborator; anyone else's text goes under "Outside comments" and is never a moment. For an upstream or owner lesson, the change names the file it would touch and the list it goes to instead.
 
 ## Outside comments
 
