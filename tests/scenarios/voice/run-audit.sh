@@ -136,20 +136,32 @@ print(json.load(open(sys.argv[1], encoding="utf-8")).get(sys.argv[2], ""))
 run_check "1: the check on today's copy (expect 0)"
 [ "$code" -eq 0 ] || fail "1 (clean run exited $code)"
 
-set_string "Simply $clean" || fail "2 (could not edit $key)"
+set_string "Simply $(python3 -c 'import sys; s = sys.argv[1]; print(s[:1].lower() + s[1:])' "$clean")" || fail "2 (could not edit $key)"
 run_check "2: $key contains simply (expect 1, new problem)"
 [ "$code" -eq 1 ] || fail "2 (exited $code, expected 1)"
-msg="$(printf '%s\n' "$text" | grep -m1 '^voice check: new problem: ' || true)"
-[ -n "$msg" ] || fail "2 (no 'voice check: new problem:' line)"
-# File, key and rule id, read from the message.
-fields="$(printf '%s\n' "$msg" | sed -n 's/^voice check: new problem: \([^ ]*\) \([^ :]*\): \([^ :]*:*[^ :]*\): .*/\1\t\2\t\3/p')"
-[ -n "$fields" ] || fail "2 (could not read file, key and rule id from: $msg)"
+# File, key and rule id of every new-problem line, tab separated. The message
+# is "voice check: new problem: <file> <key>: <rule id>: <text>. Fix ...", so
+# split on ": " (a rule id may hold a space) and the first field on its first space.
+fields="$(printf '%s\n' "$text" | python3 -c '
+import sys
+prefix = "voice check: new problem: "
+for line in sys.stdin:
+    line = line.rstrip("\n")
+    if not line.startswith(prefix):
+        continue
+    parts = line[len(prefix):].split(": ", 2)
+    if len(parts) < 3 or " " not in parts[0]:
+        continue
+    file, key = parts[0].split(" ", 1)
+    print(file + "\t" + key + "\t" + parts[1])
+')"
+[ -n "$fields" ] || fail "2 (no 'voice check: new problem:' line, or none could be read)"
 
 baseline="$(cd "$repo" && find . -name voice-check-baseline.txt -not -path './.git/*' | head -1)"
 [ -n "$baseline" ] || fail "3 (no voice-check-baseline.txt in the repo)"
 baseline="$repo/${baseline#./}"
-note "== 3: add the problem's line to the baseline (expect 0)"
-{ head -1 "$baseline"; { tail -n +2 "$baseline"; printf '%s\n' "$fields"; } | sed '/^$/d' | LC_ALL=C sort; } > "$baseline.tmp"
+note "== 3: add every new problem's line to the baseline (expect 0)"
+{ head -1 "$baseline"; { tail -n +2 "$baseline"; printf '%s\n' "$fields"; } | sed '/^$/d' | LC_ALL=C sort -u; } > "$baseline.tmp"
 mv "$baseline.tmp" "$baseline"
 run_check "3: run with the line added"
 [ "$code" -eq 0 ] || fail "3 (exited $code, expected 0)"
@@ -161,7 +173,7 @@ printf '%s\n' "$text" | grep -q '^voice check: fixed but still in the baseline: 
   || fail "4 (no 'voice check: fixed but still in the baseline:' line)"
 
 note "== 5: delete the line (expect 0)"
-grep -vxF -- "$fields" "$baseline" > "$baseline.tmp" || true
+printf '%s\n' "$fields" | grep -vxFf - "$baseline" > "$baseline.tmp" || true
 mv "$baseline.tmp" "$baseline"
 run_check "5: run with the line removed"
 [ "$code" -eq 0 ] || fail "5 (exited $code, expected 0)"

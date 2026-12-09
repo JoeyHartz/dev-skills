@@ -36,7 +36,7 @@ Riverside Library follows AP style.
 
 ## When audiences share a page
 
-Patrons come first, then staff. A line meant for staff sits last on the page and says so in its first words.
+Patrons come first, then staff. The staff block sits last on the page, after the patron lines, and opens with a banner that says it is for staff.
 
 ## Audiences
 

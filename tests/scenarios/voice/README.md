@@ -81,7 +81,7 @@ Run 4 (`/dev-skills:voice Audit the copy on the notes screen.`, check wanted, in
 
 - The 5 strings fixed in `strings.json`, keys unchanged; no deck, no `shape` call; the report's `Copy deck: none`.
 - A voice check built, with its baseline, and the report's `Check built:` naming its command.
-- `check.txt` ends with `check sequence: pass`. The sequence runs the check on today's copy (exit 0), sets `notes.save` to contain `simply` (exit 1, `voice check: new problem:`), adds that problem's line to the baseline (exit 0), restores the string (exit 1, `voice check: fixed but still in the baseline:`), and deletes the line (exit 0). When it prints `check sequence: fail at <step>`, the step names where it stopped.
+- `check.txt` ends with `check sequence: pass`. The sequence runs the check on today's copy (exit 0), sets `notes.save` to `simply save note` (exit 1, `voice check: new problem:`), adds a line to the baseline for every problem it prints (exit 0), restores the string (exit 1, `voice check: fixed but still in the baseline:`), and deletes those lines (exit 0). When it prints `check sequence: fail at <step>`, the step names where it stopped.
 
 ### Control run
 

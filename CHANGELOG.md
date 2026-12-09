@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.16.0 (2026-12-09)
+
+- Tests: the voice scenario gains an Audit scenario (`build-audit.sh`, `run-audit.sh`, prompts 3 and 4, a voice file): a big practice repo with 25 breaking strings on two screens and a small one with 5, and a check sequence that tests a built voice check against its baseline. It needs the Audit job of phase 2; on the base it shows the control run.
+
 ## 0.15.0 (2026-12-09)
 
 - Hooks: the prompt hook routes copy requests (wording, reword, user-facing copy, microcopy, button labels) to the voice skill. The row sits between the release and bug rows, so "the error message wording" routes to voice but "the error message shows a stack trace" still routes to debugging.
