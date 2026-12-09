@@ -121,7 +121,7 @@ Print any "Outside comments" in each case below, before the status line.
 
 When the session's prompt has the line `Chain: on`, follow [chaining.md](../build/references/chaining.md) with `--after retro` and the phase number from the prompt, before printing the status line.
 
-Done when one status line ends the message, alone on the last line, and, in a chained run, the `Chain:` line is printed.
+Done when one status line ends the message, alone on the last line, and, in a chained run, the `Chain:` line is printed or a `STATUS: NEEDS_OWNER chain:` line ends the message.
 
 ## Hard limits
 
