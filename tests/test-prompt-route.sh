@@ -61,6 +61,11 @@ routes() {
   # The audit row sits first, so a release or bug word later in the prompt doesn't win.
   matches "Do a security audit of the release workflow" "a security audit" security-audit
   matches "Run a threat model before we ship it" "a security audit" security-audit
+  matches "Prototype the settings page" "a prototype" prototype
+  matches "Can you mock up a few dashboards" "a prototype" prototype
+  matches "Try a few layouts for the home page" "a prototype" prototype
+  matches "Prototype a new feature for exports" "a prototype" prototype
+  matches "The prototype is broken" "a bug" debugging
 }
 
 no_match() {

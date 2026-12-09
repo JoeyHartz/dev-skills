@@ -37,6 +37,7 @@ After each round:
 
 - Move answered items off the frontier and add the new questions the answers opened.
 - When a term is settled or changes meaning, or the owner decides something hard to reverse, call the Skill tool with `domain-docs` with the terms and decisions. It updates the glossary and decision records in the project's own formats and says which choices need no record.
+- When a frontier question is about how something looks, which layout, or whether a state model or flow holds up, recommend a prototype. On yes, call the Skill tool with `prototype` with the question, saying shape is the caller. Its answer's Winner and Why become the owner's decision; put its `Kept on:` line in the brief beside that decision. A `Winner: none` answer leaves the question on the frontier.
 - A term the idea uses that the glossary lacks is a question.
 - Each `For the owner:` item domain-docs returns (a glossary clash, a proposed lock, a refused config line, a locked decision it couldn't change, code that still assumes an old decision, a file proposed for a `none` field, a file left uncommitted, and any other item) becomes a question in the next round.
 - When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
