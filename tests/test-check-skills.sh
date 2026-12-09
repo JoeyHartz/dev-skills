@@ -84,6 +84,15 @@ nested_fence_done_when_fails() {
   check_eq "a fence line with an info string does not close: exit 1" "1" "$code"
 }
 
+# An unclosed fence would hide every later step from the check, so it is a problem of its own.
+unclosed_fence_fails() {
+  tree unclosed
+  skill $'## 1. Step\n\nDone when it is done.\n\n```text\nexample\n\n## 2. Later\n\nNo ending here.\n'
+  run_check
+  check_eq "unclosed fence: exit 1" "1" "$code"
+  check_contains "names the fence's line" "skills/demo/SKILL.md:10: a fence opened here never closes" "$out"
+}
+
 subheading_done_when_passes() {
   tree subheading
   skill $'## 1. Step\n\nDo it.\n\n### Detail\n\nMore.\n\nDone when it is done.\n'
@@ -134,6 +143,7 @@ step_without_done_when_fails
 fenced_heading_is_not_a_step
 done_when_only_in_fence_fails
 nested_fence_done_when_fails
+unclosed_fence_fails
 subheading_done_when_passes
 unnumbered_sections_skipped
 description_form
