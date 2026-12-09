@@ -96,4 +96,4 @@ Write a `|` inside a cell as `\|`.
 
 ## After it's approved
 
-shape asks the To confirm items and the approval question in its step 2, and its step 4 makes the approved deck the brief's spec: its first phase makes the token source, later phases swap the hard-coded values by file or screen, and the last points the design file's `## Design system` at the source, through design's Set up.
+shape asks the To confirm items and the approval question, sets `Status: approved`, and makes the approved deck the brief's spec. How it does each, and the brief's phases, are in shape's `SKILL.md`.
