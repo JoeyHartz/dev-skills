@@ -101,3 +101,7 @@ The 0.20.0 skills use:
 The 0.21.0 skills use:
 
 - `skills/accessibility/`: cuellarfr (design-skills: the five-layer WCAG 2.2 audit), VectorLabAU (a visual or interaction claim nobody saw is Unproven, never a pass). Deque's axe-core is only a tool the guidance runs in a browser, not adapted material.
+
+The 0.22.0 change uses:
+
+- `skills/review/`, `skills/verify/` and `rules/skill-routes.md`: no outside source. The lens and the check apply the design and accessibility skills' own rules.

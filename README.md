@@ -1,6 +1,6 @@
 # dev-skills
 
-Language-neutral development skills for Claude Code. They carry one workflow from idea to merged change: shape, plan, build with subagents, verify, review, ship, and learn from each merge. Everything project-specific lives in one file per repo, `.claude/project.md`, so the skills work with any language or codebase.
+Language-neutral development skills for Claude Code. They carry one workflow from idea to merged change: shape (for an idea that changes what people see, with design's Explore and a critiqued prototype), plan, build with subagents, verify (with an accessibility check), review (with a design and accessibility lens), ship, and learn from each merge. Everything project-specific lives in one file per repo, `.claude/project.md`, so the skills work with any language or codebase.
 
 The design, and where each rule comes from, is in the [design doc](https://claude.ai/code/artifact/ca7f691b-9670-461f-a41a-668aaecb878c).
 
@@ -44,7 +44,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 
 ## Status
 
-Version 0.21.0 added the accessibility skill. Version 0.20.0 made a prototype required for every change to what people see, added the direction prototype and plan's prototype gate. Version 0.19.0 added the design skill's System and the token deck. Version 0.18.0 added the design skill's Explore and Critique. Version 0.17.0 added the design skill (Set up) and the Design file, Accessibility target and Accessibility check config lines. Version 0.16.0 added the voice skill's Audit, the copy deck and the voice check. Version 0.15.0 added the voice skill (Set up and Write). Version 0.14.0 lets cloud sessions start the next phase on their own. Version 0.13.0 added the writing-skills skill, the last of the set. Version 0.12.0 added the prototype skill. Version 0.11.0 added the audit skill. Version 0.10.0 added the living-docs skill. Version 0.9.0 added the domain-docs skill. Version 0.8.0 added the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check).
+Version 0.22.0 added review's design and accessibility lens, verify's accessibility check and the design and accessibility routes. Version 0.21.0 added the accessibility skill. Version 0.20.0 made a prototype required for every change to what people see, added the direction prototype and plan's prototype gate. Version 0.19.0 added the design skill's System and the token deck. Version 0.18.0 added the design skill's Explore and Critique. Version 0.17.0 added the design skill (Set up) and the Design file, Accessibility target and Accessibility check config lines. Version 0.16.0 added the voice skill's Audit, the copy deck and the voice check. Version 0.15.0 added the voice skill (Set up and Write). Version 0.14.0 lets cloud sessions start the next phase on their own. Version 0.13.0 added the writing-skills skill, the last of the set. Version 0.12.0 added the prototype skill. Version 0.11.0 added the audit skill. Version 0.10.0 added the living-docs skill. Version 0.9.0 added the domain-docs skill. Version 0.8.0 added the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check).
 
 ## Running a program of phases
 
@@ -113,4 +113,4 @@ Run `python3 scripts/check_skills.py` and `bash tests/run.sh` before every commi
 
 ## Credits
 
-dev-skills adapts material from four MIT-licensed projects. See [CREDITS.md](CREDITS.md).
+dev-skills adapts material from ten projects, eight under the MIT License and two under the Apache License 2.0. See [CREDITS.md](CREDITS.md).
