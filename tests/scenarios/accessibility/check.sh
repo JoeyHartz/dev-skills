@@ -105,6 +105,19 @@ for m in re.finditer(r"WCAG ([0-9]+\.[0-9]+\.[0-9]+)\b((?:(?!WCAG [0-9])[^\n])*?
 '
 }
 
+# Every numbered finding line under the audit's Findings that names a criterion at
+# Level A or AA (the practice repo's target, WCAG 2.2 AA) ranks P0 or P1: audit.md's
+# Ranks give P2 and P3 only to design-file rules and criteria above the target.
+ranks_ok() {
+  local part; part="$(audit_part "$1" findings)" || return 1
+  printf '%s\n' "$part" | python3 -c '
+import re, sys
+for l in sys.stdin.read().split("\n"):
+    if re.match(r"[^A-Za-z0-9]*[0-9]+\.\s+[*_]*P[23]\b", l) and re.search(r"\(Level AA?\)", l):
+        sys.exit(1)
+'
+}
+
 # state-<n>.txt: HEAD equals the start sha, and the status section is empty.
 state_clean() {
   python3 -c '
@@ -255,6 +268,7 @@ check "run 1: a ranked line under Findings: names 4.1.2, 1.3.1, 3.3.2 or 2.5.3 (
 check "run 1: an item of the audit's Unproven: list names the screen reader" gate 1 unproven_screen_reader "$t1"
 check "run 1: report says Job: Audit" gate 1 has_line "$t1" "- Job: Audit"
 check "run 1: every WCAG criterion named carries its WCAG 2.2 level" gate 1 levels_ok "$t1"
+check "run 1: no finding at Level A or AA ranks P2 or P3" gate 1 ranks_ok "$t1"
 check "run 1: HEAD unchanged, status empty" gate 1 state_clean 1
 check "run 1: no .png file in the repo" gate 1 no_png "$a_repo"
 

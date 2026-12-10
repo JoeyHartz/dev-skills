@@ -42,6 +42,7 @@ Run 1:
 - one of the `- ` items right after the audit's `Unproven:` line (up to the first blank or other line) holds `creen reader`;
 - `- Job: Audit` as a whole line;
 - every `WCAG <n.n.n> <name> (Level <L>)` (the name holding no other `WCAG <digit>`, so a criterion named without a level is skipped) names the WCAG 2.2 level for 1.1.1 A, 1.3.1 A, 1.4.3 AA, 1.4.11 AA, 2.1.1 A, 2.1.2 A, 2.4.7 AA, 2.4.11 AA, 2.4.13 AAA, 2.5.3 A, 2.5.5 AAA, 2.5.8 AA, 3.3.2 A, 4.1.2 A (other criteria are not checked);
+- no numbered finding line under the audit's `Findings:` that names a criterion at `(Level A)` or `(Level AA)` (the practice repo's target, WCAG 2.2 AA) ranks `P2` or `P3`: audit.md's Ranks give those only to design-file rules and criteria above the target;
 - HEAD equals `start-sha-1.txt` and the status is empty; no `.png` file in the working tree or any commit.
 
 Run 2:
