@@ -5,6 +5,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 ## Unreleased
 
 - Review standards: a skill call whose caller goes on after it ends its request on a fixed "still running" line naming the caller's next step.
+- Review standards: a skill test record for an intermittent failure reports three or more passing pressure runs.
 
 ## 0.20.0 (2026-12-10)
 
