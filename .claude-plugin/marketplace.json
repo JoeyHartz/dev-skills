@@ -9,7 +9,7 @@
     {
       "name": "dev-skills",
       "source": "./",
-      "version": "0.19.0",
+      "version": "0.20.0",
       "description": "Language-neutral development skills: setup, shaping, planning, building, testing, review, security audits, health audits, prototypes, voice and copy, the design file, writing skills, domain docs, living docs and shipping.",
       "category": "engineering"
     }

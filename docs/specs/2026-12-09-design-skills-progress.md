@@ -153,3 +153,55 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - Phase 4: prototype's provisional-value marker should be what `skills/design/references/inventory.md`'s prototype start reads (it now takes every hard-coded value in the winner's files); No code yet's build answer prints `A direction prototype arrives in phase 4 of the design program. For now, System can write a token deck from a system you adopt.` in `system.md`: replace it with the call to prototype's direction prototype.
 - shape's step 2 already handles both decks; phase 4's shape changes (Design section, Set up/Explore/prototype/Critique order) sit beside those bullets.
 - The scenario is `bash tests/scenarios/design/run-3.sh <fresh dir>` then `check-3.sh <dir>` (about 10 minutes, two runs). Nested runs commit with the session's trailers in scratch repos only.
+
+## Phase 4: The required prototype
+
+- Date: 2026-12-10
+- Pull request: #41
+- Status: DONE
+
+### Shipped
+
+- shape's **design part** (`skills/shape/references/design-part.md`): an idea that changes a file people see runs design's Set up (with no design file), Explore, then a required prototype, critiqued each round; the owner answers, picks or asks for another round. The brief gets `## Design` right after `## Goal`, holding the Design section with `- Prototype: Winner ...` and `- Critique rounds:` lines (form in `skills/design/references/design-section.md`), or one of four `none:` lines (a fourth for a token deck). With plan as caller it returns only the block, then `For plan to hand the owner:`. Run for an existing brief's phase, it writes `## Design` into that brief and commits it. On a project with no UI code it stops and points to design's System.
+- **prototype**: variants reproduce the host page, use the design file's tokens and components, and mark each value they invent with a same-line `provisional` comment; the header line counts them. Before each hand-over it calls design's Critique (UI and direction kinds) and copies its other questions under `The critique also asks:`. A pick given in the prompt or by a caller counts (`You already picked <key> (<name>); going on with that pick.`). Caller-named paths are carried with no question; the work-in-progress commit records `Round: <n>`.
+- The **direction prototype** (`skills/prototype/references/direction.md`, kind `direction`): two or three looks on a standalone page for a project with no code, each with its own provisional token set (palette, type, spacing, shape) and a `Values:` sentence naming each group's source. design's System calls it on "build", then writes a token deck from the winner (`Start: a prototype's provisional values`) and calls shape; values the owner didn't give are To confirm items.
+- **plan's gate** (`skills/plan/references/design-gate.md`): a phase that changes files people see needs a prototype answer (`Winner <key>`, not `none`, or a `none:` line). With the owner there, plan calls shape's design part first; unattended, it writes no plan, commits and pushes a `Status: NEEDS_OWNER` progress log entry (on `<slug>-needs-prototype` when on the default branch), follows build's chaining.md in a chained run, and ends with `STATUS: NEEDS_OWNER prototype: <the change> has no prototype answer`.
+- `tests/scenarios/design/`: `build-5.sh` to `build-7.sh`, prompts 7 to 9, `run-4.sh`, `check-4.sh` (19 checks). Control on the base: 6 ok, 12 FAIL (18 checks then). On the branch: run 7 6/6 and run 9 6/6 (at dc81cca); run 8 was flaky (one in two stopped after Critique) until c28ce12, then 7/7 in three runs in a row.
+- Version 0.20.0; README, CHANGELOG, CREDITS (superdesign-skill, frontend-design).
+
+### Rulings
+
+- Ruling: prototype calls design's Critique before each hand-over, and shape uses those blocks instead of calling Critique again — Decision 3 says shape calls Critique, phase 4 says prototype does — a caller other than shape gets the critique too.
+- Ruling: a pick closes a round; critique questions the owner left unanswered are recorded `not answered` and don't block the brief — a scripted pick can't foresee the questions — a brief may carry unanswered critique questions.
+- Ruling: a `Winner none` answer is no prototype answer for plan's gate — shape keeps the question open — an owner who rejected every variant runs another round before planning.
+- Ruling: a UI phase is judged by the files it changes (markup, templates, style sheets, components, screens, and the images and fonts they load), and an unclear phase counts as UI; shape uses the same test to run the design part or write `none: no change to what people see.` — Decision 5 — a markup-only refactor stops.
+- Ruling: the provisional marker is the word `provisional` in a same-line comment; inventory gives marked values the `provisional in` source and still inventories unmarked ones — phase 3 asked phase 4 to narrow the prototype start — two sources in one deck.
+- Ruling: the direction prototype is a third kind, `direction`, in its own reference; its values come from the owner or `frontend-design`, else the session proposes them, and every value not the owner's is a To confirm item (design's hard limit and token-deck.md widened to allow it) — Anti-goal 1 — a longer To confirm list.
+- Ruling: `## Design` sits right after `## Goal`; one Design section per brief, and a brief's phase design part replaces it — a builder reads who and why first — a brief with several UI phases keeps only the latest phase's section.
+- Ruling: prototype reproduces the host page first and self-reviews each variant against the Design section, crediting superdesign and frontend-design — Decision 16 — a slower first round.
+- Ruling: logic prototypes get no critique (`- Critique rounds: none (a logic prototype)`) — Critique judges what people see — none.
+- Ruling: a token deck from design's System skips shape's design part and writes `none: a token deck is this brief's spec; design's System chose its values.` — its values were chosen in System — plan's gate accepts it.
+- Ruling: shape names every file its step 5 would commit as paths for prototype to carry, and prototype skips its dirty-tree question for them; with no one to answer that question for other paths, prototype builds nothing and returns it — else the design part stalls — a headless run stops early on stray files.
+- Ruling: shape's step 5 writes the design config lines the owner said yes to, as voice's — design reports propose them — none.
+- Ruling: each design or prototype call shape, prototype or System makes ends on a fixed line naming the caller's next step — a callee's "print the report last" ended the turn in scenario runs — longer call requests.
+- Ruling: System writes no deck on a `prototype/*` branch or in a repository with no commit, and says what to do — the deck would land on the prototype branch; prototype can't record a start sha — one more owner step.
+- Ruling: plan's gate commits on the current branch, or on `<slug>-needs-prototype` (checked against origin too) from the default branch, pushes it, and in a chained run follows build's chaining.md read-only; build's program.sh prompts stay unchanged — Global Constraint 5 bars changing build — a runner prompt still says "Then call build".
+- Ruling: shaping a UI idea on a repo with no UI code stops before the prototype with `This project has no screens yet. Run the design skill's System first to adopt a design system or pick a direction, then shape this idea again.` — UI prototypes need a host page — one extra owner step.
+- Ruling: a `Round: <n>` line in the work-in-progress commit carries the round number across sessions; earlier rounds' critique blocks are not restored (parked) — none.
+- Ruling: run 7's last check is "not left on a prototype/ branch", since shape commits the brief on a new brief branch; prompt 9 uses the runner's kickoff, not the chain form — the chain form needs tools the nested run lacks — the chain prompt is checked by reading only.
+- Ruling: Task 5's fixtures were reviewed in the whole-branch review; small fix rounds (Task 1 round 3, Task 2 round 1, Task 3 round 2, Task 4 round 1, Task 6, the branch fixes) were re-checked by reading — named fixes — a fresh re-reviewer might find one more.
+- Ruling: after c28ce12 only run 8 was re-run (three times); runs 7 and 9 passed at dc81cca — c28ce12 only adds a fixed line to two call requests — run 7 is unrun on the final text.
+- Ruling: version 0.20.0 — the brief's rule — a release merged meanwhile moves it at ship.
+
+### Parked or left over
+
+- Checked by reading only: Set up first in the design part, plan as caller, a brief's phase write, the no-screens stop, the chained gate stop, `Winner none`, several rounds, resuming in a new session, the `not answered` path (Review Focus 1), a project with a start command for directions, values from the owner or frontend-design, any browser path.
+- A resumed prototype gets its round number back but not earlier rounds' critique blocks.
+- Minor review notes: how a shorthand line with two written-out values is counted; where gap lines go; `file://` example slashes; header sentence order when two apply; a mixed winner's kept parts drop out of `- Rewrite:`; direction's hand-over half repeats ui.md; check-4's critique_ok matches words anywhere later in the stream; a typed `Chain: off` counts as unattended.
+- build's program.sh prompts still say "Then call build"; a later program may word them for the gate.
+
+### For the next phase
+
+- Phase 5 (accessibility): design's Critique should call the accessibility skill for its accessibility findings; Critique's P-rank rules are in `skills/design/references/critique.md`.
+- Nested skill calls end their turn early unless the call request ends on a fixed "still running, next step" line; copy that pattern (design-part.md, prototype step 4.1, system.md) for any new skill-to-skill call.
+- The scenario is `bash tests/scenarios/design/run-4.sh <fresh dir>` then `check-4.sh <dir>` (about 25 minutes, three runs). design's SKILL.md is about 18,300 bytes of its 20,000 cap: put new detail in references.

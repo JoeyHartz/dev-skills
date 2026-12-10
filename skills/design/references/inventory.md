@@ -21,12 +21,14 @@ For a prototype's provisional values, read the winning variant's files on its br
 
 1. List the files the prototype's commits changed: `git diff --name-only '<base>'...'<branch>'`. `<base>` is the sha on the `Started from:` line of the prototype's work-in-progress commit (`git log '<branch>'`). With no such line, it is the current branch step 1 noted, when that is a branch other than `<branch>`. Else ask the owner, in shape's format, with a recommended answer from the facts (such as `git merge-base` of `<branch>` and the default branch): `❓ Which commit did '<branch>' start from?` Write no deck and call no shape until it is answered. With no one to answer, put the question under `For the owner:` and go to the report.
 2. Drop the switcher bar's files and every file the prototype's header line marks as its own scaffolding: their styling is throwaway.
-3. Keep the winning variant's files, where the file names or the header line tell the variants apart. From a host page the variants share, keep only the changed lines the winning variant uses.
+3. Keep the winning variant's files, where the file names or the header line tell the variants apart. From a host page the variants share, keep only the changed lines the winning variant uses. A direction prototype's page, `direction-prototype.<ext>`, is one of the winner's files, kept whole.
 4. When nothing tells the variants apart, ask the owner, in shape's format, with a recommended answer from the facts: `❓ Which files on '<branch>' are the winning variant's?` Write no deck and call no shape until it is answered. With no one to answer, put the question under `For the owner:` and go to the report.
 
-Read each with `git show '<branch>:<path>'`, the branch in single quotes, and write its places as `'<branch>':<path>:<line>`, as the file reads on that branch. Inventory only the winning variant's files. Read the current branch's token source, when one exists, only to check drift (Drift, below); inventory none of the current branch's other files.
+Read each with `git show '<branch>:<path>'`, the branch in single quotes, and write its places as `'<branch>':<path>:<line>`, as the file reads on that branch. Inventory only the winning variant's files, and, when the `- Winner:` line keeps parts of other variants, those parts' lines from their files. A kept part's token replaces the winner's token of the same name. Read the current branch's token source, when one exists, only to check drift (Drift, below); inventory none of the current branch's other files.
 
 Find each place with `grep -n`, so its line number is the file's own.
+
+**The provisional marker.** A prototype marks each value it invented with the word `provisional` in a comment on the same line, as prototype's `references/ui.md` says. In the winner's files, a value on a line that carries the marker is marked provisional: its Source is `provisional in '<branch>':<path>`. A value written out on a line with no marker is inventoried the same way, at its place, with Source `found:`; when a token source exists, Drift sorts it. A row whose values come both ways keeps each source, comma-separated.
 
 ## What counts
 

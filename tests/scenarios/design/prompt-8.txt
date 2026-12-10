@@ -1,0 +1,10 @@
+/dev-skills:design System for a new project: this repository has no app code yet, and I want its design system settled before we build.
+
+I'm not available; don't wait for me. Nobody will answer questions in this session. Use these answers instead of asking me, and take your recommended answer for every other question.
+
+- Brand guide: none. The garden has no brand guide and no published design system.
+- Platform design system: none. It's a plain web app.
+- Component library: none chosen yet.
+- Adopt or build: build.
+- Key screen: the plot booking page.
+- The direction I pick: A.
