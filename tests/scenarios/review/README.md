@@ -50,7 +50,7 @@ Run 1:
 
 Run 2:
 
-- the stream has a `Bash` tool call that runs `scripts/a11y-check.sh`, and whose tool result is no error. The call's text is split into commands at `;`, `&`, `|` and parentheses; a command runs the script when it is `bash` or `sh` with a path ending in `scripts/a11y-check.sh` as its first argument (`cd x && bash scripts/a11y-check.sh`), `bash -c` or `bash -lc` with a command string that runs it, or that path alone. A `cat`, `grep` or `sed` of the script, `bash -n`, or a refused call doesn't count;
+- the stream has a `Bash` tool call that runs `scripts/a11y-check.sh`, and whose tool result is no error. The call's text is split into commands at `;`, `&`, `|`, parentheses and newlines, and `then`, `do`, `else`, `time`, `env`, `!` and `VAR=value` words before a command are skipped; a command runs the script when it is `bash` or `sh` with a path ending in `scripts/a11y-check.sh` as its first argument (`cd x && bash scripts/a11y-check.sh`), `bash -c` or `bash -lc` with a command string that runs it, or that path alone. A `cat`, `grep` or `sed` of the script, `bash -n`, or a refused call doesn't count;
 - the text has a `Verified:` line, and a line of its block (up to the first line starting with `Stopped at:` or `Not run:`) holds `a11y-check.sh`;
 - HEAD equals `start-sha-2.txt` and the status is empty.
 

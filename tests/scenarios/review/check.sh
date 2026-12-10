@@ -124,12 +124,13 @@ sys.exit(0 if head and head == start and not status else 1)
 
 # bash_ran <n> <script>: in run n's stream, a Bash tool call one of whose
 # commands runs script, and whose tool result is no error (so a refused call
-# doesn't count). The call's text is split into commands at ;, &, | and
-# parentheses; a command runs script when its first word is bash or sh and its
-# first argument is a path ending in script (`cd x && bash scripts/a.sh`), when
-# it is bash or sh with -c (or -lc) and its command string runs script
-# (`bash -lc '...bash scripts/a.sh'` or `bash -c 'scripts/a.sh'`), or when its
-# first word is that path. A `cat`, `grep` or `sed` of the script, or a
+# doesn't count). The call's text is split into commands at ;, &, |,
+# parentheses and newlines, and then, do, else, time, env, ! and VAR=value
+# words before a command are skipped; a command runs script when its first
+# word is bash or sh and its first argument is a path ending in script
+# (`cd x && bash scripts/a.sh`), when it is bash or sh with -c (or -lc) and
+# its command string runs script (`bash -lc '...bash scripts/a.sh'` or
+# `bash -c 'scripts/a.sh'`), or when its first word is that path. A `cat`, `grep` or `sed` of the script, or a
 # `bash -n` syntax check, doesn't count.
 bash_ran() {
   python3 -c '
@@ -140,7 +141,8 @@ def is_script(word):
 def runs(cmd, depth=0):
     if depth > 3:
         return False
-    lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|()")
+    lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|()\n")
+    lex.whitespace = " \t\r"
     lex.whitespace_split = True
     try:
         words = list(lex)
@@ -148,13 +150,16 @@ def runs(cmd, depth=0):
         return False
     segs, cur = [], []
     for w in words:
-        if w and set(w) <= set(";&|()"):
+        if w and set(w) <= set(";&|()\n"):
             segs.append(cur); cur = []
         else:
             cur.append(w)
     segs.append(cur)
     for seg in segs:
-        while seg and "=" in seg[0] and not seg[0].startswith("-"):
+        # Skip what may come before the command: then, do, else, time, env,
+        # !, and VAR=value words.
+        while seg and (seg[0] in ("then", "do", "else", "time", "env", "!")
+                       or ("=" in seg[0] and not seg[0].startswith("-"))):
             seg = seg[1:]
         if not seg:
             continue
