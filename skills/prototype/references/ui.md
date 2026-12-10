@@ -31,11 +31,12 @@ Each variant:
 - Differs from the others in structure: the layout, the order of information, the primary action. A change of colour or copy alone is a tweak, not a variant. Variants can share a small part such as a header; each one owns its layout.
 - Lives in its own file, named with `prototype` and sitting beside the page: `settings-prototype-variant-b.<ext>`.
 - Uses the page's own data and the project's own tokens and components, so it reads as part of the product. A value no token holds (a colour, a size, a spacing, a radius, a font, a shadow, a duration) is written out and marked provisional, as below.
-- With `Maturity: no system yet`, or no design file, marks every value it writes out as provisional.
+
+With `Maturity: no system yet`, or no design file, every value the prototype writes out is marked provisional: in the variants, the host page and any part they share.
 
 When two drafts come out alike, redo one and name the structure it must avoid ("no card grid").
 
-Done when each variant has its key, name and file, no two share a layout, and every value a variant writes out uses a token or is marked provisional.
+Done when each variant has its key, name and file, no two share a layout, and every value the prototype writes out, in a variant, the host page or a part they share, uses a token or is marked provisional.
 
 ## The provisional marker
 

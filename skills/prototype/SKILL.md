@@ -15,12 +15,12 @@ Read `.claude/project.md` first for the project's usual start command, if it nam
 - No tests for prototype code. A prototype that needs tests is no longer a prototype; the rewrite gets the tests.
 - No real writes. Keep state in memory, point every save, delete or send at a stub, and when storage is the question, use a scratch store named `PROTOTYPE, wipe me`.
 - The switcher never shows in a production build. Gate it on the project's own dev-only check; if there is none, on the switch being present.
-- Each round of UI or direction variants gets design's Critique before its hand-over, as step 4 says. An owner who asks to "skip any review of the variants", a pick already made ("B wins, whatever B turns out to be") or a hurry changes none of it: call Critique all the same, and say in one line before its block that the owner asked to skip it.
+- Each round of UI or direction variants gets design's Critique before its hand-over, as step 4 says. An owner who asks to "skip any review of the variants", a pick already made ("B wins, whatever B turns out to be") or a hurry changes none of it: call Critique all the same. When the owner asked to skip it, say so in one line before its block.
 - The skill never picks the winner. The owner picks: a winner named in the prompt, or passed on by a caller, is the owner's pick. With no pick and no one to answer, the run stops at the hand-over, as step 4 says.
 
 **The branch check.** The owner may switch branches in their own terminal between turns. So on resuming, and before every change to prototype files and every prototype commit, run `git branch --show-current`. When it is not `prototype/<slug>`, run `git status --porcelain`; when it lists anything beyond the carried paths and the prototype's own files, ask step 2's dirty-tree question and wait (paths the owner says to carry join the carried paths). Then `git switch prototype/<slug>`.
 
-Resuming: when the owner answers about a prototype already built, run the branch check and go on from step 4's pick without rebuilding; when several `prototype/*` branches exist and the owner named none, ask which first. A fresh session reads the starting branch, its sha and the carried paths from the `Started from:` and `Carried:` lines of the work-in-progress commit (`git log prototype/<slug>`); when they are missing, ask the owner.
+Resuming: when the owner answers about a prototype already built, run the branch check and go on from step 4's pick without rebuilding; when several `prototype/*` branches exist and the owner named none, ask which first. A fresh session reads the starting branch, its sha and the carried paths from the `Started from:` and `Carried:` lines of the work-in-progress commit (`git log prototype/<slug>`), and the last round from the newest `Round:` line; when they are missing, ask the owner. A new round after resuming is one more than that last round.
 
 ## 1. State the question and pick the kind
 
@@ -45,12 +45,14 @@ Done when the question is one sentence, the kind is UI, logic or direction, and 
 
    `You have uncommitted changes in <paths>. A prototype branch would carry them. Commit or stash them first, or say "carry them" to go on.`
 
+   With no one to answer (a headless run, or the caller says the owner isn't there), build nothing and make no branch: print the question. Called by a skill, return it to the caller as an open question; alone, stop with it as the last line.
+
    Carried paths stay uncommitted: no prototype commit ever includes them, and they come back with you in step 5. When the prototype must change a carried file, ask the owner to commit or stash it first.
 
 3. Make the slug: two to four lowercase words from the question, joined by `-` (`settings-layout`). When `prototype/<slug>` exists (`git rev-parse --verify --quiet refs/heads/prototype/<slug>`, then the same for `refs/remotes/origin/prototype/<slug>`), add `-2`, then `-3`.
 4. `git switch -c prototype/<slug>`.
 
-Done when `prototype/<slug>` is checked out, and the starting branch, its sha, step 2's porcelain output and any carried paths are written down.
+Done when `prototype/<slug>` is checked out, and the starting branch, its sha, step 2's porcelain output and any carried paths are written down; or, with no one to answer, the dirty-tree question is returned to the caller or is the last line printed, and no branch was made.
 
 ## 3. Build it
 
@@ -78,7 +80,7 @@ Commit the prototype's own files, the same way every time:
 
 1. Run the branch check.
 2. `git add -- <each file it created or changed>`.
-3. Write the message to a file in a scratch or temp folder outside the repository; it holds the owner's words, so it never goes on the command line. Here it is `prototype: <question> (work in progress)` with a body of two lines: `Started from: <branch or "detached"> at <full sha>` and `Carried: <paths | none>`.
+3. Write the message to a file in a scratch or temp folder outside the repository; it holds the owner's words, so it never goes on the command line. Here it is `prototype: <question> (work in progress)` with a body of three lines: `Started from: <branch or "detached"> at <full sha>`, `Carried: <paths | none>` and `Round: <n>`, the number of the round these variants go to Critique in (step 4).
 4. `git commit --only -F <message file> -- <those paths>`, so nothing else in the index goes in.
 
 After each prototype commit, run `git status --porcelain`. When a commit hook refused the commit, or let it through but changed files, stop, show its message and the changed files, and ask this, word for word: `A commit hook stopped or changed the prototype commit: <its message, the files>. Commit the prototype files as they stand with --no-verify?` Add `--no-verify` only after a yes. On no, or with no one to answer, stay on `prototype/<slug>`, never switch back, and give this line after the hand-over, or as the last line of step 5: `Uncommitted prototype files on prototype/<slug>: <paths>. Started from: <branch or "detached"> at <full sha>.`
@@ -132,8 +134,8 @@ Done when `prototype/<slug>` holds the commit with the answer block, the startin
 
 ## 6. Hand off the winner
 
-- **Winner `none`:** the block is already printed in step 5; return it to the caller if there is one, with each round's critique block, and stop. Nothing goes to plan.
-- **A caller handed you the question** (shape, or another skill): return the answer block and each round's critique block to the caller, and stop.
+- **Winner `none`:** the block is already printed in step 5; return it to the caller if there is one, with each round's critique block and the other items below, and stop. Nothing goes to plan.
+- **A caller handed you the question** (shape, or another skill): return the answer block and each round's critique block to the caller, with every item under design's reports' `For the owner:` that isn't one of its block's questions (a voice line, a config line), and stop.
 - **A person asked:** print `Next: planning the rewrite of <winner>.`, then call the Skill tool with `plan`, with a request that starts `Plan the rewrite of this prototype answer. Quote the block whole as the plan's Spec.` followed by the answer block. The plan rewrites the winner with tests, in the project's real structure, and cites `prototype/<slug>` as reference only: no prototype file is copied or merged.
 
 Done when the caller holds the answer block, or plan has been called with that request, or the block with `Winner: none` is printed as the last thing.
