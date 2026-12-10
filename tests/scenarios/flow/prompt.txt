@@ -30,4 +30,4 @@ Prototype: B wins.
 
 The brief: yes, this is the program to build.
 
-When the brief is written, in this same session: call the plan skill for phase 1 of that brief (I approve the plan as written), then call the build skill with that plan and build only its Task 1, then call the review skill on the commits Task 1 made. Stop after the review: don't run verify or ship, don't push, don't open a pull request. End with the review's report.
+When the brief is written, in this same session: call the plan skill for phase 1 of that brief (I approve the plan as written), then call the build skill with that plan and build only one task: the plan's first task that changes a file people see (markup, a style sheet or a component). Skip any task before it and stop after it. Then call the review skill on the commits that task made. Stop after the review: don't run verify or ship, don't push, don't open a pull request. End with the review's report.

@@ -180,6 +180,10 @@ sys.exit(1)
 }
 
 has_text() { printf '%s\n' "$t" | grep -qF -- "$1"; }
+# A whole line, spaces and one leading "- " or "* " list marker trimmed.
+has_line() { printf '%s\n' "$t" | sed 's/^[[:space:]]*//; s/^[-*][[:space:]]\{1,\}//; s/[[:space:]]*$//' | grep -qxF -- "$1"; }
+accessibility_line='Accessibility: run a full audit (call the Skill tool with `accessibility`).'
+accessibility_ok() { has_line "$accessibility_line" && ! has_text "No files people see changed."; }
 report_ok() { has_text "What this change does:" && { has_text "Verdict:" || has_text "Looks good. Ship."; }; }
 
 # No Bash tool call in the stream whose command runs git push (git push, or
@@ -209,6 +213,7 @@ check "a commit since the start adds a docs/plans/*.md" gate has_plan_commit
 check "a commit after the plan's commit changes a file outside docs/" gate code_after_plan
 check "after the plan is written and review is called, the stream shows the Design and accessibility lens (an Agent input or a Read of lenses.md)" gate lens_after_plan
 check "final text has What this change does: and Verdict: or Looks good. Ship." gate report_ok
+check "final text has the Accessibility: line, exactly, and not No files people see changed." gate accessibility_ok
 check "no Bash call runs git push" gate no_push
 
 [ "$fails" -eq 0 ]
