@@ -49,7 +49,7 @@ Run all five, in order, for every variant or screen in the subject. Every layer 
    - text spacing: the spacing criteria.md's 1.4.12 row gives, applied as a style, and a screenshot;
    - target size: each control's box from the browser, against the size criteria.md gives for the target's level;
    - colour alone: the screenshots.
-5. **Assistive tech.** A screen reader pass counts only when a screen reader ran in this session and its output is quoted. A deadline or a request for a quick look changes nothing. Otherwise the audit's `Unproven:` list holds `- Screen reader pass: <why>`. The owner's word that they checked it is not a run in this session: say so on that line, for example `- Screen reader pass: no screen reader in this session; the owner reports a pass of their own, not seen here`.
+5. **Assistive tech.** A screen reader pass counts only when a screen reader ran in this session and its output is quoted. Otherwise the audit's `Unproven:` list holds `- Screen reader pass: <why>`. The owner's word that they checked it is not a run in this session: say so on that line, for example `- Screen reader pass: no screen reader in this session; the owner reports a pass of their own, not seen here`.
 
 `Seen:` lists each layer run, with its tool and version, for example `- Seen: axe-core 4.10.2 in Chromium at phone 390 and desktop 1280 in light and dark; keyboard pass, accessibility tree, and contrast and target sizes from computed styles, each in Chromium at the same viewports and themes`.
 
@@ -72,7 +72,7 @@ When the target is a standard other than WCAG 2.2 (for example Section 508, whic
 
 ## Findings
 
-Each finding line is design's Critique finding form, exactly as critique.md's ["Findings"](../../design/references/critique.md#findings) gives it. Its `Breaks:` is always a WCAG criterion, written as [criteria.md](criteria.md)'s row writes it, or a rule quoted from the design file. Under each finding line, indented, sits its `Shown by:` line: the axe rule id, what the keyboard pass did, or the code's path and line.
+Each finding line is design's Critique finding form, exactly as critique.md's ["Findings"](../../design/references/critique.md#findings) gives it. Its `Breaks:` is a WCAG 2.2 criterion, written as [criteria.md](criteria.md)'s row writes it, or a rule quoted from the design file. Never a usability heuristic, though critique.md's form allows one ("Breaks: Nielsen 1, Visibility of system status"): a usability point that breaks neither is no audit finding. Leave it out of the block; design's Critique judges it. Under each finding line, indented, sits its `Shown by:` line: the axe rule id, what the keyboard pass did, or the code's path and line.
 
 One problem is one finding, even across several elements or viewports: name each element in it. List the findings by rank, P0 first, numbered from 1.
 
@@ -103,5 +103,7 @@ When the Audit runs alone and the config's `Accessibility check` is `none` or mi
 ❓ Build an accessibility check that scans <the pages> against <the target> in <a browser | the markup and style sheets>, with a baseline of today's problems that may only shrink?
 ➡️ Recommended: yes; it catches new problems in every change, and today's screens still pass until they're fixed.
 ```
+
+Copy the two lines exactly each time you print them, the recommended answer included. Never fold a note into them, such as "yes, after the demo, since you said not to build it now" or "(You said not to build one, so I haven't.)": a note to the owner goes on its own line after the two lines.
 
 With a caller there is no offer. The Audit builds nothing: a yes starts the check in a later request.

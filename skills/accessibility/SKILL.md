@@ -70,7 +70,7 @@ Read [references/audit.md](references/audit.md) and follow it. It says what the 
 
    `- Seen: none: no browser in this session`
 
-3. Run the five layers in order, at each viewport and in each theme, keeping each tool's output in the scratch folder.
+3. Run the five layers in order, layers 1 to 4 at each viewport and in each theme, keeping each tool's output in the scratch folder.
 4. Rank each finding, write its line in the finding form, and add its `Shown by:` line. Each claim no tool or run showed goes under `Unproven:`, with the screen reader line first.
 5. Write the block from audit.md, its labels copied exactly, in its order. Print it just above the report. Print the report even when the request asks for something short: a caller reads both.
 6. When audit.md's "The offer" says to offer the check, offer it as it says.
