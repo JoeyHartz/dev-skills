@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- Review standards: a skill call whose caller goes on after it ends its request on a fixed "still running" line naming the caller's next step.
+
 ## 0.20.0 (2026-12-10)
 
 - Review standards: a rule a skill's reference holds is stated in full only there; SKILL.md and the skill's other references point to it.
