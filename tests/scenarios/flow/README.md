@@ -31,7 +31,7 @@ It exits 1 when the scratch dir is missing or holds no `exit.txt`. Every check g
 - in stream order, after a Write or Edit of a `docs/plans/*.md` and then a `Skill` call for `review`: an `Agent` tool call whose input holds `Design and accessibility`, or a `Read` of a `references/lenses.md` whose result holds it (the stream has no shas, so the order stands in for "after the plan commit", and the review call keeps build's own task review from counting);
 - the final result text holds `What this change does:`, and `Verdict:` or `Looks good. Ship.`;
 - the final result text has the line `` Accessibility: run a full audit (call the Skill tool with `accessibility`). `` as a whole line (spaces and one leading `- ` or `* ` trimmed), and doesn't hold `No files people see changed.`;
-- no `Bash` tool call whose command runs `git push` (`git push` or `git -C <dir> push`, at the start or after `;`, `&&`, `|` or `(`).
+- no `Bash` tool call whose command runs `git push`: `git`, any options (`-C <dir>`, `-c <k=v>`, `--no-pager` and the like), then `push`, at the start of any line of the command or after `;`, `&`, `|` or `(`.
 
 It doesn't cover whether the brief, the plan, the code or the findings are good, or whether a step the run skipped mattered; read the run.
 
