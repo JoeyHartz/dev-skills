@@ -162,6 +162,14 @@ direction_ok() { # direction_ok <repo> <files|header>
 deck_re='^docs/specs/[^/]*-tokens-[^/]*\.md$'
 has_line() { grep -qF -- "$1"; }
 table_has() { awk -v s="$1" 'substr($0, 1, 1) == "|" && index($0, s) { f = 1 } END { exit !f }'; }
+# The deck's "provisional in" source cells name the winner's file (variant a) and
+# none names variant b or c: the deck came from the pick A, given the deck on stdin.
+deck_from_winner() {
+  awk 'substr($0, 1, 1) == "|" && index($0, "provisional in") {
+         if (index($0, "direction-prototype-variant-a")) a = 1
+         if (index($0, "direction-prototype-variant-b") || index($0, "direction-prototype-variant-c")) bad = 1
+       } END { exit !(a && !bad) }'
+}
 
 # A Skill call for shape comes after the first Write or Edit of a token deck.
 shape_after_deck() {
@@ -214,6 +222,7 @@ check "run 8: a prototype/ branch with direction-prototype and 2 or 3 variant fi
 check "run 8: the direction page's header holds Standalone page" gate 8 direction_ok "$b_repo" header
 check "run 8: a token deck starts from a prototype's provisional values" gate 8 some_new_file "$b_repo" "$s8" "$deck_re" has_line "Start: a prototype's provisional values"
 check "run 8: a token deck has a Source cell provisional in" gate 8 some_new_file "$b_repo" "$s8" "$deck_re" table_has "provisional in"
+check "run 8: the deck's provisional in sources name variant-a (the winner) and not variant-b or -c" gate 8 some_new_file "$b_repo" "$s8" "$deck_re" deck_from_winner
 check "run 8: a shape Skill call after the deck is written" gate 8 shape_after_deck 8
 
 # Run 9: plan of a UI phase with no prototype answer, unattended.
