@@ -77,6 +77,8 @@ routes() {
     "Delete the old prototype branch"
   matches "Write a skill for changelog entries" "a skill change" writing-skills
   matches "grill me on the users for this screen" "a design job" design
+  # "the users for this screen" alone is code talk about a screen's data, not a design job.
+  silent "Show the users for this screen in the admin table"
   matches "Set up the design file for this repo" "a design job" design
   matches "Critique the variants on the prototype branch" "a design job" design
   matches "Write a token deck for the hard-coded colours" "a design job" design

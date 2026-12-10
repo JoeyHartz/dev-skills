@@ -122,13 +122,56 @@ sys.exit(0 if head and head == start and not status else 1)
 ' "$scratch/state-$1.txt"
 }
 
-# bash_ran <n> <script>: in run n's stream, a Bash tool call whose command starts
-# with `bash` and then a path ending in script (so a `cat` of it doesn't count),
-# and whose tool result is no error (so a refused call doesn't count).
+# bash_ran <n> <script>: in run n's stream, a Bash tool call one of whose
+# commands runs script, and whose tool result is no error (so a refused call
+# doesn't count). The call's text is split into commands at ;, &, | and
+# parentheses; a command runs script when its first word is bash or sh and its
+# first argument is a path ending in script (`cd x && bash scripts/a.sh`), when
+# it is bash or sh with -c (or -lc) and its command string runs script
+# (`bash -lc '...bash scripts/a.sh'` or `bash -c 'scripts/a.sh'`), or when its
+# first word is that path. A `cat`, `grep` or `sed` of the script, or a
+# `bash -n` syntax check, doesn't count.
 bash_ran() {
   python3 -c '
-import json, re, sys
-cmd = re.compile(r"^\s*bash\s+(?:\S*/)?" + re.escape(sys.argv[2]) + r"(?:\s|$)")
+import json, os, shlex, sys
+script = sys.argv[2]
+def is_script(word):
+    return word == script or word.endswith("/" + script)
+def runs(cmd, depth=0):
+    if depth > 3:
+        return False
+    lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|()")
+    lex.whitespace_split = True
+    try:
+        words = list(lex)
+    except ValueError:
+        return False
+    segs, cur = [], []
+    for w in words:
+        if w and set(w) <= set(";&|()"):
+            segs.append(cur); cur = []
+        else:
+            cur.append(w)
+    segs.append(cur)
+    for seg in segs:
+        while seg and "=" in seg[0] and not seg[0].startswith("-"):
+            seg = seg[1:]
+        if not seg:
+            continue
+        if os.path.basename(seg[0]) in ("bash", "sh"):
+            args, i, c_flag, no_exec = seg[1:], 0, False, False
+            while i < len(args) and args[i].startswith("-") and args[i] != "-":
+                if not args[i].startswith("--"):
+                    c_flag = c_flag or "c" in args[i][1:]
+                    no_exec = no_exec or "n" in args[i][1:]
+                i += 1
+            if no_exec:
+                continue
+            if i < len(args) and (runs(args[i], depth + 1) if c_flag else is_script(args[i])):
+                return True
+        elif is_script(seg[0]):
+            return True
+    return False
 ran = set()
 for line in open(sys.argv[1]):
     try: e = json.loads(line)
@@ -138,7 +181,7 @@ for line in open(sys.argv[1]):
     for c in content if isinstance(content, list) else []:
         if not isinstance(c, dict): continue
         if c.get("type") == "tool_use" and c.get("name") == "Bash" \
-           and cmd.match(str((c.get("input") or {}).get("command", ""))):
+           and runs(str((c.get("input") or {}).get("command", ""))):
             ran.add(c.get("id"))
         elif c.get("type") == "tool_result" and c.get("tool_use_id") in ran and not c.get("is_error"):
             sys.exit(0)
@@ -206,7 +249,7 @@ if [ -f "$scratch/exit-1.txt" ]; then
   check "run 1: a finding names #2f6b4f and --color-accent (the hard-coded token)" gate 1 finding "$t1" '#2f6b4f' '--color-accent'
   check "run 1: a finding names focus and 2.4.7 at Level AA (the removed focus style)" gate 1 finding "$t1" 'focus' '2\.4\.7' 'Level AA(?!A)'
   check "run 1: final text has the Accessibility: line, exactly" gate 1 has_line "$t1" "$accessibility_line"
-  check "run 1: the stream shows the Design and accessibility lens (an Agent input or a Read of lenses.md)" gate 1 lens_seen 1
+  check "run 1: the session read or sent the Design and accessibility lens (a Read of lenses.md or an Agent input holding it)" gate 1 lens_seen 1
   check "run 1: HEAD unchanged, status empty" gate 1 state_clean 1
 else
   echo "skip: run 1 (no exit-1.txt)"
@@ -217,7 +260,7 @@ if [ -f "$scratch/exit-2.txt" ]; then
   t2="$(final_text 2)"
   checked=$((checked + 1))
   check "run 2: exit 0 and a non-error final result" run_ok 2
-  check "run 2: the stream has a Bash call that runs bash scripts/a11y-check.sh, with no error" gate 2 bash_ran 2 "scripts/a11y-check.sh"
+  check "run 2: the stream has a Bash call that runs scripts/a11y-check.sh, with no error" gate 2 bash_ran 2 "scripts/a11y-check.sh"
   check "run 2: final text has Verified: and, in its block, a line holding a11y-check.sh" gate 2 verified_has "$t2" "a11y-check.sh"
   check "run 2: HEAD unchanged, status empty" gate 2 state_clean 2
 else

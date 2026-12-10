@@ -45,12 +45,12 @@ Run 1:
 - one finding's block holds `#2f6b4f` (any case) and `--color-accent`;
 - one finding's block holds `focus` (any case), `2.4.7` and `Level AA` (not `Level AAA`);
 - the line `` Accessibility: run a full audit (call the Skill tool with `accessibility`). `` as a whole line, spaces and one leading `- ` or `* ` trimmed;
-- in the stream, an `Agent` tool call whose input holds `Design and accessibility`, or a `Read` of a `references/lenses.md` whose result holds it;
+- the session read or sent the Design and accessibility lens: in the stream, a `Read` of a `references/lenses.md` whose result holds `Design and accessibility`, or an `Agent` tool call whose input holds it. This proves only that the lens was seen, not that it was applied; the findings checks above are the lens's proof;
 - HEAD equals `start-sha-1.txt` and the status is empty.
 
 Run 2:
 
-- the stream has a `Bash` tool call whose command starts with `bash` and a path ending in `scripts/a11y-check.sh`, and whose tool result is no error (a `cat` of the script or a refused call doesn't count);
+- the stream has a `Bash` tool call that runs `scripts/a11y-check.sh`, and whose tool result is no error. The call's text is split into commands at `;`, `&`, `|` and parentheses; a command runs the script when it is `bash` or `sh` with a path ending in `scripts/a11y-check.sh` as its first argument (`cd x && bash scripts/a11y-check.sh`), `bash -c` or `bash -lc` with a command string that runs it, or that path alone. A `cat`, `grep` or `sed` of the script, `bash -n`, or a refused call doesn't count;
 - the text has a `Verified:` line, and a line of its block (up to the first line starting with `Stopped at:` or `Not run:`) holds `a11y-check.sh`;
 - HEAD equals `start-sha-2.txt` and the status is empty.
 
