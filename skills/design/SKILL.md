@@ -101,7 +101,7 @@ Read [references/critique.md](references/critique.md) and follow it. It says wha
 
    `- Seen: none: no browser in this session`
 
-3. Call the Skill tool with `accessibility` for an Audit of the same subject, and copy its findings and Unproven items, as critique.md's Accessibility says. Judge the rest, ranking each finding. Each look or behaviour no screenshot or run showed goes under `Unproven:`, never as fact anywhere in the reply, the prose above the block included: from code, state the code fact, as critique.md's Unproven rule shows.
+3. Call the Skill tool with `accessibility` for an Audit of the same subject, and use what it returns, as critique.md's Accessibility says. Judge the rest, ranking each finding. Each look or behaviour no screenshot or run showed goes under `Unproven:`, never as fact anywhere in the reply, the prose above the block included: from code, state the code fact, as critique.md's Unproven rule shows.
 4. Ask as critique.md's Questions section says, ending on its pick question when the subject is variants.
 5. Write the block from critique.md, its labels copied exactly, in its order. Print it just above the report, and print the report even when the request asks for something short: a caller reads both.
 

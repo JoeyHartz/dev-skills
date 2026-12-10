@@ -36,13 +36,14 @@ The scratch folder is `<the session's scratch or temp folder, outside the reposi
 
 ### With a browser
 
-A browser the session can drive is a tool in this session that opens a page and takes a screenshot (for example a browser automation tool). With one:
+A browser the session can drive is a tool in this session that opens a page and takes a screenshot (for example a browser automation tool), or a browser driver library the session can run from a script. Launch it once, with a one-line script, before you decide there is none. With one:
 
 1. **Check the start command first.** When the config or the code shows it needs secrets or credentials, or points at production or staging data, don't start it: `Seen:` reads `- Seen: none: the start command needs <what>`, and a question goes under `For the owner:`, with the recommended answer a seeded or fixture data set to serve instead.
 2. Serve the prototype, or the screen, with the project's start command (the config's, else the one the code shows), from the working tree or the worktree. Run it in the background, note its process id, and wait until the page answers, for at most two minutes. A fresh worktree holds no untracked files, so install its dependencies first when the code shows an install command. A page with no server opens as a file. Open each variant through the switch the prototype's header line names, such as `?variant=<key>` on the host page's URL, never by opening the variant's own file: the host page holds its data, layout and access checks. Only a variant that is a whole page of its own, with no switch, opens as that page.
 3. Take a screenshot of each variant (or the screen) at each viewport and in each theme the design file lists. Save each in the scratch folder as `r<n>-<key>-<viewport>-<theme>.png`: `<n>` is the round; `<key>` is the variant key, or `screen`; `<viewport>` and `<theme>` are the design file's names, lowercased, spaces as `-`. Screenshots stay in the scratch folder: show each to the owner, and the block cites its path only.
 4. **First-impression pass:** for each screenshot, note what draws the eye first, and whether the screen's purpose and its primary action are clear.
-5. **Keyboard pass:** tab through each variant: the tab order, a visible focus on every control, every control reachable and named.
+
+Critique runs no keyboard pass: the audit's layer 2 runs it on the same URLs, as the Accessibility paragraph under Findings says.
 
 `Seen:` reads `- Seen: <n> screenshots in <scratch folder path>, at <viewports> in <themes>`.
 
@@ -91,7 +92,7 @@ Each finding has four parts, in this order: what's wrong, the rule it breaks, wh
 
 List the findings by rank, P0 first, numbered from 1. The fix names the design system's token or component where one serves. With no findings, `Findings:` is followed by the line `none`.
 
-**Accessibility.** At step 3, before you judge, call the Skill tool with `accessibility` for an Audit of the same subject, saying design's Critique is the caller, and pass the round, the Context lines, the `Seen:` line, the screenshots folder, and each URL step 2 served with the worktree it serves from. Make the call while those servers and that worktree still run; stop them after it returns. Its request ends on this line, copied exactly:
+**Accessibility.** At step 3, before you judge, call the Skill tool with `accessibility` for an Audit of the same subject, saying design's Critique is the caller, and pass the round, the Context lines, the `Seen:` line, the screenshots folder, and each URL step 2 opened (a server's, or a file's) with the worktree it comes from. Make the call while those servers and that worktree still run; stop them after it returns. Its request ends on this line, copied exactly:
 
 `Design's Critique is the caller and is still running: after your report, go on with Critique's step 3: copy the audit's findings and Unproven items, judge the rest, then the block and the report. Your report doesn't end the reply.`
 
@@ -99,10 +100,10 @@ Make that Skill tool call yourself: never read the accessibility skill's referen
 
 1. Copy each finding line under the audit's `Findings:` into yours word for word, its rank and fix included, leaving out its `Shown by:` line. Change only its number: number the audit's findings and yours together, by rank, P0 first.
 2. Copy each item under the audit's `Unproven:` into yours word for word, one line each: never merge, shorten or drop one.
-3. Copy each item under the accessibility report's `For the owner:` that your report doesn't already hold into yours.
+3. Put each question under the accessibility report's `For the owner:`, with its recommended answer, under your block's `Questions for the owner:`, after the context questions and before the pick question; Questions says how it is also copied under your report's `For the owner:`. Copy each other item there (a config line, say) into your report's `For the owner:` when it doesn't already hold it.
 4. Judge the rest: the users, the job, the flow, the design file's principles and usability. Name no WCAG criterion yourself: the audit's findings hold them.
 
-When the call fails, or returns no `Accessibility audit:` block, judge accessibility yourself, each criterion by its WCAG 2.2 number, name and level, and put this line under `Unproven:`, with why filled in:
+When the call fails, or returns no `Accessibility audit:` block, judge accessibility yourself, each criterion by its WCAG 2.2 number, name and level; with a browser, tab through each variant first: the tab order, a visible focus on every control, every control reachable and named. Put this line under `Unproven:`, with why filled in:
 
 `- Accessibility audit: not run (<why>)`
 
