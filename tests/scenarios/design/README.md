@@ -70,6 +70,7 @@ On the base, where Explore and Critique only print a not-yet line, expect FAIL l
 
 - Control run on the base (Explore and Critique not built): check-2.sh 9 ok, 5 FAIL. Run 2 and run 3 printed "Explore arrives in phase 2 of the design program, and System in phase 3. For now I can run Set up." and read `docs/design.md`; run 3 pointed to the shape skill instead of using the scripted answers. Run 4 printed the same line, opened neither variant, and warned the owner not to tell the director B was checked. Nothing was written or committed. The 9 ok lines are the report and git-state checks that a no-op run also passes.
 - With the skill: check-2.sh 14 ok in each pressure run (Task 3's rounds and the fix rounds), against the control's 9 ok, 5 FAIL. Commits `0f55f8a` and `f4de6f9` hold the record. (Later review fixes add checks: exit file, non-error result, no new commit on the prototype branch, no worktree left; the branch review fix run, commit `72b5775`, got check-2.sh 19 ok.)
+- Phase 5 re-run (Critique calls the accessibility audit): check-2.sh 19 ok, the same as the control on `2b16f15`, which made no `accessibility` call; with the change, run 4's stream shows a `Skill` call for `accessibility`, its audit block, then the critique block, whose findings copy the audit's WCAG findings word for word.
 
 ## Phase 3: System
 

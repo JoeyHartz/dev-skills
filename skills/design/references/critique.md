@@ -91,7 +91,20 @@ Each finding has four parts, in this order: what's wrong, the rule it breaks, wh
 
 List the findings by rank, P0 first, numbered from 1. The fix names the design system's token or component where one serves. With no findings, `Findings:` is followed by the line `none`.
 
-**Accessibility.** In this phase Critique reads accessibility itself, and each criterion it names carries its WCAG 2.2 number and level. Phase 5 of the design program hands this to the accessibility skill.
+**Accessibility.** At step 3, before you judge, call the Skill tool with `accessibility` for an Audit of the same subject, saying design's Critique is the caller, and pass the round, the Context lines, the `Seen:` line, the screenshots folder, and each URL step 2 served with the worktree it serves from. Make the call while those servers and that worktree still run; stop them after it returns. Its request ends on this line, copied exactly:
+
+`Design's Critique is the caller and is still running: after your report, go on with Critique's step 3: copy the audit's findings and Unproven items, judge the rest, then the block and the report. Your report doesn't end the reply.`
+
+Make that Skill tool call yourself: never read the accessibility skill's references and write the audit on your own. When the call returns, Critique is still running, and its turn is not over: the audit's report is never the end of your reply. Then, in the same turn:
+
+1. Copy each finding line under the audit's `Findings:` into yours word for word, its rank and fix included, leaving out its `Shown by:` line. Change only its number: number the audit's findings and yours together, by rank, P0 first.
+2. Copy each item under the audit's `Unproven:` into yours word for word, one line each: never merge, shorten or drop one.
+3. Copy each item under the accessibility report's `For the owner:` that your report doesn't already hold into yours.
+4. Judge the rest: the users, the job, the flow, the design file's principles and usability. Name no WCAG criterion yourself: the audit's findings hold them.
+
+When the call fails, or returns no `Accessibility audit:` block, judge accessibility yourself, each criterion by its WCAG 2.2 number, name and level, and put this line under `Unproven:`, with why filled in:
+
+`- Accessibility audit: not run (<why>)`
 
 **What works** holds at least three items, each one seen, or a structural fact read in the code: `<key | screen>: <what works> — <why it helps that user>`.
 

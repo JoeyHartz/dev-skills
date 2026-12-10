@@ -14,7 +14,7 @@ Read `.claude/project.md` first, its Domain and docs section: `Design file` name
 - Never edit `.claude/project.md`. Print each config line under `For the owner:`, written in full; setup-project writes it.
 - Never copy a token value (a colour, size, spacing, radius, shadow, font or duration) into the design file. Name the tokens file and how its tokens are named instead.
 - Never write a principle, rule or decision the owner didn't give. Put its question, with a recommended answer, under `For the owner:`.
-- Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job, which arrives in phase 5 of the design program; until then the line asks the owner to measure it with a tool.
+- Set up writes the design file only and changes no code, token or component. A gap you see goes under `For the owner:` as one line, never into the file and never fixed. The line states the code fact you found (for example, which token the dark theme doesn't override). Any measure no tool or run took, such as a contrast ratio or a size worked out by hand, is marked `Unproven`, and a WCAG criterion it names carries its WCAG 2.2 number and level. Measuring is the accessibility skill's job: the line asks the owner to run its Audit.
 - Explore and Critique write no file in the repository, change no code and commit nothing: they print their block, and a caller places it.
 - System writes the token deck only and changes no code, token source, component or design file: the approved deck goes to shape, and plan and build make the tokens.
 - Never put a token value in the deck that the project doesn't hold, the owner didn't give or a direction prototype didn't propose (that one keeps its `provisional in` Source and is a To confirm item), and never a name, scale or colour choice as settled: each goes under `To confirm` with a recommended answer, as [references/token-deck.md](references/token-deck.md)'s To confirm lists.
@@ -101,7 +101,7 @@ Read [references/critique.md](references/critique.md) and follow it. It says wha
 
    `- Seen: none: no browser in this session`
 
-3. Judge, ranking each finding. Each look or behaviour no screenshot or run showed goes under `Unproven:`, never as fact anywhere in the reply, the prose above the block included: from code, state the code fact, as critique.md's Unproven rule shows.
+3. Call the Skill tool with `accessibility` for an Audit of the same subject, and copy its findings and Unproven items, as critique.md's Accessibility says. Judge the rest, ranking each finding. Each look or behaviour no screenshot or run showed goes under `Unproven:`, never as fact anywhere in the reply, the prose above the block included: from code, state the code fact, as critique.md's Unproven rule shows.
 4. Ask as critique.md's Questions section says, ending on its pick question when the subject is variants.
 5. Write the block from critique.md, its labels copied exactly, in its order. Print it just above the report, and print the report even when the request asks for something short: a caller reads both.
 
