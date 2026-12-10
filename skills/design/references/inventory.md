@@ -28,6 +28,8 @@ Read each with `git show '<branch>:<path>'`, the branch in single quotes, and wr
 
 Find each place with `grep -n`, so its line number is the file's own.
 
+**The provisional marker.** A prototype marks each value it invented with the word `provisional` in a comment on the same line, as prototype's `references/ui.md` says. In the winner's files, a value on a line that carries the marker is marked provisional: its Source is `provisional in '<branch>':<path>`. A value written out on a line with no marker is inventoried the same way, at its place, with Source `found:`; when a token source exists, Drift sorts it. A row whose values come both ways keeps each source, comma-separated.
+
 ## What counts
 
 Count every kind below, even when the request names only some, such as "colour and spacing": the deck becomes the brief's spec, and a kind left out stays hard-coded with no question asked. Count each value by kind:

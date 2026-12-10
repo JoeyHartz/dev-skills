@@ -1,6 +1,6 @@
 # System
 
-Read this at System. System makes, finds or repairs a design system's tokens: it lists the values the code writes out, proposes tokens for them in a token deck, and calls shape to turn the deck into a brief. It writes the deck only: no code, token source, component or design file changes. Every value in the deck is one the project holds or the owner gave, and every name, scale or colour choice goes under `To confirm` with a recommended answer, as token-deck.md's To confirm says.
+Read this at System. System makes, finds or repairs a design system's tokens: it lists the values the code writes out, proposes tokens for them in a token deck, and calls shape to turn the deck into a brief. It writes the deck only: no code, token source, component or design file changes. A direction prototype it calls for is prototype's, on its own branch. Every value in the deck is one the project holds or the owner gave, and every name, scale or colour choice goes under `To confirm` with a recommended answer, as token-deck.md's To confirm says.
 
 ## Pick the start
 
@@ -17,7 +17,7 @@ No code yet is not a `Start:` value. Its adopt answer writes a deck whose start 
 
 Read the design file: the config's `Design file`, else `docs/design.md`. With none, go on. Take from it the token source and its naming, the themes and the viewports.
 
-Never switch branches. Read a prototype winner with `git show '<branch>:<path>'`, the branch in single quotes, writing each `'` in it as `'\''`.
+Never switch branches yourself: a prototype you call switches to its own branch and back. Read a prototype winner with `git show '<branch>:<path>'`, the branch in single quotes, writing each `'` in it as `'\''`.
 
 ## The steps
 
@@ -46,9 +46,13 @@ Then ask, in shape's format, with a recommended answer that names `adopt <the sy
 `❓ Should this project adopt an existing design system rather than build its own?`
 
 - **Adopt:** write the deck with `Start: an adopted system`, as token-deck.md's With an adopted system says, and call shape.
-- **Build:** write no deck, call no shape, and put this line under `For the owner:`, copied exactly, then go to the report:
+- **Build:** call the Skill tool with `prototype` for a direction prototype, saying design is the caller, with the key screen the request names, the Design section the caller passed (when there is one), any colours, fonts or look the owner gave, the owner's pick when the request or caller names one, and whether the owner is there. prototype builds the directions, critiques them and returns its answer block. Then:
+  - **A winner:** run the prototype start (`Start: a prototype's provisional values`) on the winner's files, as Pick the start's first start, from The steps' inventory on: the winner's file is `direction-prototype-variant-<key lowercased>.<ext>` on the answer block's `prototype/<slug>`, plus the file of each direction the `- Winner:` line keeps parts from, for those parts' lines only. Write the deck from its token set and call shape, as The steps say. The owner picked these values, so they count as the owner's.
+  - **No pick** (prototype returns saying no variant was picked): write no deck and call no shape. Put this line under `For the owner:`, copied exactly with its slot filled in, and under it the hand-over prototype returned, then go to the report:
 
-  `A direction prototype arrives in phase 4 of the design program. For now, System can write a token deck from a system you adopt.`
+    `No token deck yet: pick a direction on prototype/<slug>, then run System again with the pick.`
+
+  - **`Winner: none`:** write no deck and call no shape. Put the answer block under `For the owner:`, then go to the report.
 
 - **No one to answer:** write no deck and call no shape. Print the question with its recommended answer, then this line, copied exactly, and put both under `For the owner:`; then go to the report:
 
@@ -66,4 +70,4 @@ A deck path already taken gets token-deck.md's earlier-deck line.
 
 ## Done when
 
-The deck is written at its path with shape called on it; or the nothing-to-change line, the phase 4 line, the adopt-or-build question and its unanswered line, or a question inventory.md's prototype steps ask is ready for the report; and `git status` shows no file this step wrote other than the deck (shape's files are shape's).
+The deck is written at its path with shape called on it; or the nothing-to-change line, the no-pick line or a `Winner: none` answer block, the adopt-or-build question and its unanswered line, or a question inventory.md's prototype steps ask is ready for the report; and `git status` shows no file this step wrote other than the deck (shape's files are shape's, and a direction prototype's stay on its `prototype/<slug>` branch).
