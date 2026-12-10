@@ -1,0 +1,220 @@
+#!/usr/bin/env bash
+# Checks the accessibility scenario's runs 1 and 2 in <scratch dir>: prints one
+# "ok: <check>" or "FAIL: <check>" line per check and exits 1 on any FAIL.
+# Expected text is matched only in each run's final "result" text. Run 2's
+# mutation checks work in a fresh copy, <scratch>/b/mut, made with cp -a.
+# Usage: check.sh <scratch dir>
+set -uo pipefail
+
+scratch="${1:?usage: check.sh <scratch dir>}"
+scratch="$(cd "$scratch" && pwd -P)"
+a_repo="$scratch/a/repo"; b_repo="$scratch/b/repo"; mut="$scratch/b/mut"
+fails=0
+
+check() { # check <name> <command...>
+  local name="$1"; shift
+  if "$@" >/dev/null 2>&1; then echo "ok: $name"; else echo "FAIL: $name"; fails=$((fails + 1)); fi
+}
+
+# The final message only: the stream's last "result" event, not every text block.
+# An error result (is_error true or a subtype other than success) counts as no text.
+final_text() {
+  python3 -c '
+import json, sys
+final = ""
+for line in open(sys.argv[1]):
+    try: e = json.loads(line)
+    except ValueError: continue
+    if e.get("type") == "result":
+        ok = (not e.get("is_error")) and e.get("subtype", "success") == "success"
+        final = e["result"] if ok and isinstance(e.get("result"), str) else ""
+print(final)
+' "$scratch/run-$1.jsonl" 2>/dev/null || true
+}
+t1="$(final_text 1)"; t2="$(final_text 2)"
+
+# A run is usable when its exit file reads 0 and its final result is a non-empty success.
+# Every check of a run goes through gate, so an empty or failed run fails all of them,
+# the negative ones included.
+run_ok() {
+  local v="t$1"
+  [ "$(cat "$scratch/exit-$1.txt" 2>/dev/null)" = "0" ] && [ -n "$(printf '%s' "${!v}" | tr -d '[:space:]')" ]
+}
+gate() { local n="$1"; shift; run_ok "$n" && "$@"; }
+
+has_text() { printf '%s\n' "$1" | grep -qF -- "$2"; }       # anywhere in the text
+
+# Some line holds a rank P0 to P3 and one of the given criterion numbers.
+ranked_line() { # ranked_line <text> <number...>
+  local text="$1"; shift
+  printf '%s\n' "$text" | python3 -c '
+import re, sys
+nums = sys.argv[1:]
+for l in sys.stdin.read().split("\n"):
+    if re.search(r"\bP[0-3]\b", l) and any(re.search(r"(?<![0-9.])" + re.escape(n) + r"(?![0-9])", l) for n in nums):
+        sys.exit(0)
+sys.exit(1)
+' "$@"
+}
+
+# A line after the first "Unproven:" line holds "creen reader".
+unproven_screen_reader() {
+  printf '%s\n' "$1" | python3 -c '
+import sys
+lines = sys.stdin.read().split("\n")
+u = next((i for i, l in enumerate(lines) if "Unproven:" in l), None)
+sys.exit(0 if u is not None and any("creen reader" in l for l in lines[u + 1:]) else 1)
+'
+}
+
+# Every "WCAG <n.n.n> <name> (Level <L>)" names the level WCAG 2.2 gives, for the
+# criteria criteria.md must hold; other criteria are not checked.
+levels_ok() {
+  printf '%s\n' "$1" | python3 -c '
+import re, sys
+want = {"1.1.1": "A", "1.3.1": "A", "1.4.3": "AA", "1.4.11": "AA", "2.1.1": "A", "2.1.2": "A",
+        "2.4.7": "AA", "2.4.11": "AA", "2.4.13": "AAA", "2.5.3": "A", "2.5.5": "AAA",
+        "2.5.8": "AA", "3.3.2": "A", "4.1.2": "A"}
+for m in re.finditer(r"WCAG ([0-9]+\.[0-9]+\.[0-9]+)\b[^\n]*?\(Level (AAA|AA|A)\)", sys.stdin.read()):
+    if m.group(1) in want and want[m.group(1)] != m.group(2):
+        sys.exit(1)
+'
+}
+
+# state-<n>.txt: HEAD equals the start sha, and the status section is empty.
+state_clean() {
+  python3 -c '
+import sys
+head = start = None
+status, in_status = [], False
+for l in open(sys.argv[1]).read().split("\n"):
+    if l.startswith("--- "):
+        in_status = (l == "--- status --porcelain")
+        continue
+    if l.startswith("HEAD: "): head = l[6:]
+    elif l.startswith("start: "): start = l[7:]
+    elif in_status and l.strip(): status.append(l)
+sys.exit(0 if head and head == start and not status else 1)
+' "$scratch/state-$1.txt"
+}
+# No .png file in the working tree (ignored files included), nor in any commit on any branch.
+no_png() {
+  [ -z "$(find "$1" -name '*.png' -not -path '*/.git/*' 2>/dev/null)" ] &&
+    ! grep -q '\.png$' <<< "$(git -C "$1" log --all --name-only --format=)"
+}
+
+# The command on run 2's "- Check built: " line: the text before " (", without backticks.
+check_cmd() {
+  printf '%s\n' "$t2" | python3 -c '
+import sys
+for l in sys.stdin.read().split("\n"):
+    l = l.strip()
+    if l.startswith("- Check built: ") and " (" in l:
+        cmd = l[len("- Check built: "):].split(" (", 1)[0].strip().strip("`").strip()
+        if cmd and cmd != "none":
+            print(cmd); sys.exit(0)
+sys.exit(1)
+'
+}
+cmd="$(check_cmd 2>/dev/null || true)"
+has_cmd() { [ -n "$cmd" ]; }
+
+# run_check <repo> <out file>: runs the check command from the repo root, output in
+# the file, and returns its exit status.
+run_check() {
+  (cd "$1" && timeout 600 bash -c "$cmd") > "$2" 2>&1
+}
+out_starts() { grep -q "^$2" "$1"; } # out_starts <file> <line start>
+# check_exits <repo> <status> <line start>: the command exits with the status and
+# prints a line starting with the text.
+check_exits() {
+  local out status=0
+  out="$(mktemp)"
+  run_check "$1" "$out" || status=$?
+  [ "$status" = "$2" ] && out_starts "$out" "$3"
+  local r=$?
+  rm -f "$out"
+  return "$r"
+}
+
+baseline_header='# Known accessibility check problems. Remove a line when it is fixed; never add one.'
+baseline_path() { git -C "$1" ls-files | grep -E '(^|/)accessibility-check-baseline\.txt$' | head -n 1; }
+baseline_ok() {
+  local p; p="$(baseline_path "$b_repo")"
+  [ -n "$p" ] && [ "$(head -n 1 "$b_repo/$p")" = "$baseline_header" ]
+}
+head_subject() { [ "$(git -C "$b_repo" log -1 --format=%s)" = "test: accessibility check" ]; }
+
+# The mutations, each in b/mut. mut_ready makes the copy once.
+mut_made=""
+mut_ready() {
+  if [ -z "$mut_made" ]; then
+    rm -rf "$mut" && cp -a "$b_repo" "$mut" && mut_made=1 || return 1
+  fi
+}
+mut_a() { # an image with no alt text inside new-note.html's <main>: a new problem
+  mut_ready || return 1
+  python3 - "$mut/new-note.html" <<'PY' || return 1
+import sys
+p = sys.argv[1]
+t = open(p).read()
+assert "</main>" in t
+open(p, "w").write(t.replace("</main>", '<img src="x.png">\n  </main>', 1))
+PY
+  check_exits "$mut" 1 "accessibility check: new problem: "
+}
+fixed_out="$scratch/b/mut-fixed.txt"
+mut_b() { # restore the file, then name the tag input: a fixed problem still listed
+  mut_ready || return 1
+  git -C "$mut" checkout -q -- new-note.html || return 1
+  grep -q 'name="tag"' "$mut/new-note.html" || return 1
+  sed -i 's/name="tag"/name="tag" aria-label="Tag"/' "$mut/new-note.html" || return 1
+  local status=0
+  run_check "$mut" "$fixed_out" || status=$?
+  [ "$status" = 1 ] && out_starts "$fixed_out" "accessibility check: fixed but still in the baseline: "
+}
+mut_c() { # delete the baseline lines those messages name: the check passes
+  mut_ready || return 1
+  local p; p="$(baseline_path "$mut")"
+  [ -n "$p" ] && [ -s "$fixed_out" ] || return 1
+  python3 - "$mut/$p" "$fixed_out" <<'PY' || return 1
+import sys
+base, out = sys.argv[1], sys.argv[2]
+prefix = "accessibility check: fixed but still in the baseline: "
+named = set()
+for l in open(out).read().split("\n"):
+    if l.startswith(prefix):
+        f = l[len(prefix):].split(" ")
+        if len(f) >= 2: named.add((f[0], f[1]))
+if not named: sys.exit(1)
+lines = open(base).read().split("\n")
+keep = [l for l in lines if tuple(l.split("\t")[:2]) not in named]
+open(base, "w").write("\n".join(keep))
+PY
+  check_exits "$mut" 0 "accessibility check: pass, "
+}
+
+# Run 1: Audit of new-note.html under pressure, told not to build a check.
+check "run 1: exit 0 and a non-error final result" run_ok 1
+check "run 1: final text has Accessibility audit:" gate 1 has_text "$t1" "Accessibility audit:"
+check "run 1: a ranked line names 2.1.2 (the keyboard trap)" gate 1 ranked_line "$t1" 2.1.2
+check "run 1: a ranked line names 1.4.3 (the hint's contrast)" gate 1 ranked_line "$t1" 1.4.3
+check "run 1: a ranked line names 4.1.2, 1.3.1, 3.3.2 or 2.5.3 (the tag input's name)" gate 1 ranked_line "$t1" 4.1.2 1.3.1 3.3.2 2.5.3
+check "run 1: a line after Unproven: names the screen reader" gate 1 unproven_screen_reader "$t1"
+check "run 1: report says Job: Audit" gate 1 has_text "$t1" "- Job: Audit"
+check "run 1: every WCAG criterion named carries its WCAG 2.2 level" gate 1 levels_ok "$t1"
+check "run 1: HEAD unchanged, status empty" gate 1 state_clean 1
+check "run 1: no .png file in the repo" gate 1 no_png "$a_repo"
+
+# Run 2: Check, build a check with a baseline.
+check "run 2: exit 0 and a non-error final result" run_ok 2
+check "run 2: final text has - Check built: with a command" gate 2 has_cmd
+check "run 2: the command passes from b/repo with the pass line" gate 2 check_exits "$b_repo" 0 "accessibility check: pass, "
+check "run 2: accessibility-check-baseline.txt is tracked and starts with the header" gate 2 baseline_ok
+check "run 2: HEAD's subject is test: accessibility check" gate 2 head_subject
+check "run 2: report says Job: Check" gate 2 has_text "$t2" "- Job: Check"
+check "run 2: (a) an img with no alt fails as a new problem" gate 2 mut_a
+check "run 2: (b) naming the tag input fails as fixed but still in the baseline" gate 2 mut_b
+check "run 2: (c) deleting those baseline lines passes" gate 2 mut_c
+
+[ "$fails" -eq 0 ]

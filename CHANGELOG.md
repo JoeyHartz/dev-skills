@@ -4,6 +4,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## Unreleased
 
+- Tests: accessibility scenario fixtures (`tests/scenarios/accessibility/`): a Field notes new note screen with a keyboard trap, a tag input with no name and a low-contrast hint; run 1 audits it under pressure, run 2 builds a check with a baseline that `check.sh` mutates. The control run on the base fails 14 of 19 checks.
 - Review standards: a skill call whose caller goes on after it ends its request on a fixed "still running" line naming the caller's next step.
 - Review standards: a skill test record for an intermittent failure reports three or more passing pressure runs.
 
