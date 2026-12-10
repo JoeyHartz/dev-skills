@@ -113,7 +113,7 @@ Each question uses shape's format, one decision per question, each with a recomm
 
 Its recommended answer names a variant, or parts of several, and why, from the findings. Ask it even when the owner already leans one way. The skill never picks: the owner answers.
 
-Each question sits under the block's `Questions for the owner:` and is also copied, with its recommended answer, under the report's `For the owner:`, whoever is there; `For the owner:` is never `none` while the block asks something. Never wait for the answers: the report follows the block, and the owner answers after.
+Each question sits under the block's `Questions for the owner:` and is also copied, with its recommended answer, under the report's `For the owner:`, whoever is there; `For the owner:` is never `none` while the block asks something. Never wait for the answers: the report follows the block, and the owner answers after. With a caller, the report doesn't end the reply: the caller goes on after it, as its request's last line says.
 
 ## The block
 
