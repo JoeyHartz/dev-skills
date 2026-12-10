@@ -1,6 +1,6 @@
 {
   "name": "dev-skills",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "description": "Joey Hartz's language-neutral development skills for Claude Code: setup, shaping, planning, building, testing, review, security audits, health audits, prototypes, voice and copy, the design file, accessibility audits and checks, writing skills, domain docs, living docs and shipping.",
   "author": {
     "name": "Joey Hartz",

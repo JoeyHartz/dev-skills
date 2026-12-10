@@ -2,6 +2,12 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.22.1 (2026-12-10)
+
+- Verify: a measure of the product (a contrast ratio, a size, a timing) counts as evidence only from a command's output the session read; one worked out by hand or by reading is never stated, and what to measure goes under `Unproven:` with the tool that would measure it. Review scenario run 2's control on 0.22.0 stated "about 2.7:1, which fails the 4.5:1 minimum" worked out by hand; with the change, runs 2 and 3 list the contrast as unproven.
+- Review standards: a scenario check that proves a command ran, or never ran, finds it in every command of a Bash call (`bash_ran` in the review scenario's `check.sh` is the model).
+- Review standards: a skill step that reads only some sections of `.claude/project.md` names each config line it acts on from other sections.
+
 ## 0.22.0 (2026-12-10)
 
 - Routes: two rows in `rules/skill-routes.md`, `an accessibility audit` (skill `accessibility`) and `a design job` (skill `design`), placed above `a new idea` and below the bug row, so code talk with a bug word still routes to debugging and "grill me on the users" routes to design. The prompt hook's tests cover each row, a bug word beating the accessibility row, "the layout function crashes" routing to debugging, and code talk that stays silent, "Show the users for this screen in the admin table" among it.

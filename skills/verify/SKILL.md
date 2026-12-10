@@ -64,6 +64,6 @@ Stopped at: feature layer. The diff touches only <features> paths, so the full s
 Not run: none
 ```
 
-A claim without evidence is reported as unverified, with what would verify it. When results disagree with what you expected, report the actual state first, then find the cause before changing any code.
+A claim without evidence is reported as unverified, with what would verify it. A measure of the product (a contrast ratio, a size, a timing) is evidence only from a command's output you read: never state one worked out by hand or by reading. Name what to measure as `Unproven:`, with the tool that would measure it. When results disagree with what you expected, report the actual state first, then find the cause before changing any code.
 
 Done when the report lists what ran with its counts, where you stopped and why, and anything not run.
