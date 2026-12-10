@@ -30,13 +30,15 @@ Write the question in one sentence, in the owner's words: "Which layout makes th
 - **Logic** when the question is whether a state model, a set of rules or a flow holds up.
 - **Direction** only when design's System, No code yet, calls you for one: which visual direction a new project takes. [references/direction.md](references/direction.md) sets its count, keys and names.
 
+A request for directions or looks for a project whose tracked files hold no UI code, from anyone but design's System, is System's to start: call the Skill tool with `design` for System with the request, saying prototype is the caller, and stop. System calls back for the direction prototype.
+
 A question that needs proven correctness over many cases ("make sure these 30 cases come out right") is not a prototype question. When a caller handed you the question, return to it saying so; otherwise say so and call the Skill tool with `plan` with the question.
 
 When the question could be either and nobody can answer, pick by the code it touches: a page means UI, a module means logic. Say so in the header line.
 
 Pick the variant count: three by default, at most five, and at least two, except a logic prototype of one model, which has one (`A <model name>`). Key them `A` to `E`, each with a short name (`B (sidebar layout)`).
 
-Done when the question is one sentence, the kind is UI, logic or direction, and each variant has its key and name; or the question went back to the caller or to plan.
+Done when the question is one sentence, the kind is UI, logic or direction, and each variant has its key and name; or the question went back to the caller, to plan or to design's System.
 
 ## 2. Start the prototype branch
 

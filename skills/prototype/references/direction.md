@@ -6,11 +6,11 @@ A direction prototype shows two or three looks for one key screen of a project t
 
 ## When
 
-Build a direction prototype only when design's System calls you for one, from its No code yet build answer. A request for directions from anyone else is a UI prototype when a page exists to host it ([ui.md](ui.md)). With no UI code at all, call the Skill tool with `design` for System with the request, saying prototype is the caller, and stop: System calls back for the direction prototype.
+Build a direction prototype only when design's System calls you for one, from its No code yet build answer. Step 1 says where other requests for directions go.
 
 Pick two or three directions, three by default, keyed `A` to `C`. Name each for its look: `B (warm paper)`. This replaces step 1's count of two to five.
 
-Done when design's System is the caller, and each direction has its key and a name for its look; or System was called with the request.
+Done when design's System is the caller, and each direction has its key and a name for its look.
 
 ## The key screen
 
@@ -47,6 +47,8 @@ Where the values come from, take the first that holds:
 2. A `frontend-design` skill listed in this session: read it, and let its aesthetic direction choose each direction's values.
 3. Else your own proposals. They stay marked provisional like the rest, and the critique round asks the owner to confirm them (below).
 
+Say which in the header line, before `Throwaway:`, copied exactly with its slot filled in: `Values: <the owner's | the frontend-design skill's | this session's proposals>.` design's System reads it to know which values the owner has yet to confirm.
+
 The directions differ from each other in palette, type, spacing and shape, and never in structure: each shows the key screen with the same content, layout and order. When two come out alike, redo one and name what it must avoid ("no serif type, no warm palette").
 
 Done when each direction has its file with its token set at the top, every value in the set is marked provisional, the rest of the file uses only the set's names, and no two directions share a palette or type.
@@ -63,13 +65,13 @@ Done when the page shows each direction by its key, a missing or unknown key sho
 
 ## Before the hand-over
 
-Open each direction once: with the project's start command when it has one, else by opening the page's file in a browser. Note what the owner will use: the start command and its URL with `?variant=A`, or, with no start command, the page's `file://` path with `?variant=A`.
+Open each direction once: with the project's start command when it has one, else by opening the page's file in a browser. With no browser and no run that shows a direction, put this line before the hand-over, copied exactly with its slots filled in: `Unproven: how A (<name>), B (<name>)[, C (<name>)] render; no browser or run in this session showed them.` Note what the owner will use: the start command and its URL with `?variant=A`, or, with no start command, the page's `file://` path with `?variant=A`.
 
 Check each direction against the caller's Design section, as [ui.md](ui.md)'s "Before the hand-over" says, with its gap lines.
 
 When the values are your own proposals, tell design's Critique, in the step 4 call, that each direction's token set is a proposal, so the block asks the owner to confirm the winner's palette, type, spacing and shape.
 
-Done when every direction renders on the page, you have the start command and URL or the `file://` path, each carrying `?variant=A`, and each direction was checked against the caller's Design section.
+Done when every direction renders on the page, or the `Unproven:` line names each direction no browser or run showed; you have the start command and URL or the `file://` path, each carrying `?variant=A`, and each direction was checked against the caller's Design section.
 
 ## The hand-over
 
