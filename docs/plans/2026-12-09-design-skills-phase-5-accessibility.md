@@ -75,8 +75,9 @@ This phase's own constraints:
   - The offer (Audit alone, when the config's `Accessibility check` is `none` or missing; the Check job skips it when the request already asks for the check):
     ```
     ❓ Build an accessibility check that scans <the pages> against <the target> in <a browser | the markup and style sheets>, with a baseline of today's problems that may only shrink?
-    ➡️ Recommended: yes; it catches new problems in every change, and today's screens still pass until they're fixed.
+    ➡️ Recommended: <yes | no>; <the fact that picks it>
     ```
+    The recommended answer is no when the owner already declined a check in the request, or the pages need a server that can't start; yes otherwise, because the check catches new problems in every change while today's screens still pass until they're fixed.
   - The config lines the Check job prints under `For the owner:` once the check passes:
     - `- Accessibility check: <command>`
     - `| Accessibility | <command> | built screens meet <the target> as far as <axe in a browser | the static fallback> can see; the baseline only shrinks | changes to what people see | <seconds | minutes> |`

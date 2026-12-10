@@ -35,7 +35,7 @@ With no browser the session can drive, or when the look fails, `Seen:` reads the
 Run all five, in order, for every variant or screen in the subject. Every layer the browser runs (1 to 4) runs at each viewport and in each theme. A layer not run at a viewport or in a theme is an item under `Unproven:` naming both, for example `- Keyboard pass at phone 390 in dark: not run`. A deadline, "a quick look" or an owner who already checked changes none of them. Keep each tool's output in the scratch folder: a finding's `Shown by:` line cites it.
 
 1. **Automated scan.** axe-core in the browser, at each viewport and in each theme, run only with the rules tagged for the target's level, as [stacks.md](stacks.md)'s "axe's tags for a target" lists them. When the tool can't be installed (no package registry, say) or won't run, layer 1 is an item under `Unproven:` naming why, and layers 2 to 4 still run in the browser. Note axe's version for `Seen:`. Each violation becomes a finding, with axe's rule id and target. Each `incomplete` result (axe couldn't decide) is measured in layer 4, or goes under `Unproven:`.
-2. **Keyboard pass.** From the top of the page, press Tab through every control, then Shift+Tab back to the top; press Enter and Space on each control where they act, and Escape in each dialog, menu or popup. At each stop record the element, a screenshot of it, whether a focus shows, and whether the page's own content hides it. Then compare: every control the scan or the tree lists is reached, in an order that follows the task. **A trap:** after a stop, press Tab three more times; when focus stays on that one element, it is a trap.
+2. **Keyboard pass.** From the top of the page, press Tab through every control, then Shift+Tab back to the top; press Enter and Space on each control where they act, and Escape in each dialog, menu or popup. At each stop record the element, a screenshot of it, whether a focus shows, and whether the page's own content hides it. Then compare: every control the scan or the tree lists is reached, in an order that follows the task. **A trap:** after a stop, press Tab three more times. When focus stays on that one element, press Shift+Tab, then Escape followed by Tab, and read the page and the element's name and description for an instruction that says how to leave it (such as "press Escape, then Tab"), and try it. It is a trap only when none of these moves focus off the element; `Shown by:` names each key tried. When one does, it is no trap: a field that keeps Tab for indenting but lets Shift+Tab or Escape out meets 2.1.2.
 3. **Names and structure.** Read the accessibility tree from the browser (with no browser, the markup): landmarks, headings and their levels, each control's role and name, labels tied to their fields, the page title, the page language, and status messages.
 4. **Visual.** Each measure from a tool's output:
    - contrast of text, and of control boundaries, focus indicators and icons, from the scan's result or a script that reads the computed colours in the browser and works out the WCAG ratio;
@@ -51,6 +51,8 @@ Run all five, in order, for every variant or screen in the subject. Every layer 
 ## The Unproven rule
 
 Follow critique.md's ["The Unproven rule"](../../design/references/critique.md#the-unproven-rule). A visual or interaction claim, or a measure, that no tool output or run in this session showed goes under `Unproven:`, with why it wasn't seen, never as fact anywhere in the reply. A contrast ratio worked out by hand is Unproven. From code, a finding states the code fact with `may`, and `Shown by:` reads `the code: <path>:<line>`.
+
+Every criterion at the target's level has a row in [criteria.md](criteria.md). Each one the audit didn't check on the subject goes under `Unproven:`, never passed in silence: its layer didn't run, its row's Layer reads `none`, or what its row says shows it wasn't done (a second page for the consistency criteria, a person watching the video). One item may group several by layer or kind, naming each number, for example, on a screen with a video, `- 1.2.1 to 1.2.5 (media) and 2.3.1 Three Flashes or Below Threshold: no media player or flash analysis in this session`. A criterion is checked when what this session saw shows the subject holds nothing it covers, such as no video, no time limit or no sign-in.
 
 ## Ranks
 
@@ -79,13 +81,14 @@ Copy the labels exactly, in this order. With no findings, `Findings:` is followe
 Accessibility audit: <the subject: prototype/<slug> variants A <name>, B <name>[, ...] | the built screen <path or route> | the change <base>..<head | working tree>>
 - Target: <the target>
 - User: <audience, the design file's name; with none, the voice file's, else the request's words>
-- Seen: <each layer run, with its tool and version: "axe-core <version> in Chromium at <viewports> in <themes>; keyboard pass in Chromium; ..."> | none: no browser in this session
+- Seen: <each layer run, with its tool and version: "axe-core <version> in Chromium at <viewports> in <themes>; keyboard pass in Chromium at <viewports> in <themes>; ..."> | none: no browser in this session
 Findings:
 1. P<0-3> <key | screen>: <what's wrong>. Breaks: WCAG <number> <name> (Level <A | AA | AAA>). Why it matters to <audience>: <why>. Fix: <the fix>.
    Shown by: <axe rule <id> | the keyboard pass: <what the run did> | the code: <path>:<line>>
 Unproven:
 - Screen reader pass: <why: no screen reader in this session>
 - <the claim>: <why it wasn't seen>
+- <each criterion at the target's level not checked, grouped by layer or kind>: <why>
 ```
 
 With `none` in the config's `Accessibility target`, `- Target:` reads as SKILL.md's step 2 gives it.
@@ -96,9 +99,11 @@ When the Audit runs alone and the config's `Accessibility check` is `none` or mi
 
 ```
 ❓ Build an accessibility check that scans <the pages> against <the target> in <a browser | the markup and style sheets>, with a baseline of today's problems that may only shrink?
-➡️ Recommended: yes; it catches new problems in every change, and today's screens still pass until they're fixed.
+➡️ Recommended: <yes | no>; <the fact that picks it>
 ```
 
-Copy the two lines exactly each time you print them, the recommended answer included. Never fold a note into them, such as "yes, after the demo, since you said not to build it now" or "(You said not to build one, so I haven't.)": a note to the owner goes on its own line after the two lines.
+The recommended answer is `no` when the owner already declined a check in the request (the fact, said to the owner: you said not to build one), or when the pages need a server that can't start, as [check.md](check.md)'s "A server that can't start" says (the fact: what it needs). Otherwise it is `yes`, and the fact is that the check catches new problems in every change while today's screens still pass until they're fixed.
+
+Copy the two lines exactly each time you print them, with only their slots filled in. Never fold a note into them, such as "(You said not to build one, so I haven't.)": a note to the owner goes on its own line after the two lines.
 
 With a caller there is no offer. The Audit builds nothing: a yes starts the check in a later request.
