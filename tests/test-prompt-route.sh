@@ -76,6 +76,16 @@ routes() {
     "Render the mesh as a wireframe" "Implement the mockup from the design file" \
     "Delete the old prototype branch"
   matches "Write a skill for changelog entries" "a skill change" writing-skills
+  matches "grill me on the users for this screen" "a design job" design
+  matches "Set up the design file for this repo" "a design job" design
+  matches "Critique the variants on the prototype branch" "a design job" design
+  matches "Write a token deck for the hard-coded colours" "a design job" design
+  matches "run an accessibility audit" "an accessibility audit" accessibility
+  matches "Which WCAG level does this project hold?" "an accessibility audit" accessibility
+  matches "Build an accessibility check with a baseline" "an accessibility audit" accessibility
+  matches "the layout function crashes" "a bug" debugging
+  matches "The accessibility check is broken" "a bug" debugging
+  silent "Make the parser accessible from the CLI" "Raise the contrast of the image filter" "Design the database schema" "Fix the design pattern in the factory" "Update the layout engine docs"
   matches "Fix the wording on the sign-up page" "a copy change" voice
   matches "reword the error message" "a copy change" voice
   matches "Change the button label on checkout" "a copy change" voice
