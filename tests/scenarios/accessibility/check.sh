@@ -129,7 +129,7 @@ no_png() {
 
 # Run 2's "- Check built: <command> (<script path>, <baseline path>; <kind>)" line:
 # check_built <cmd|script|baseline> prints that part, without backticks; a path is
-# made relative to b/repo when it is absolute.
+# made relative to b/repo when it is absolute, and normalized ("./a/b" is "a/b").
 check_built() {
   printf '%s\n' "$t2" | python3 -c '
 import os, sys
@@ -144,7 +144,7 @@ for l in sys.stdin.read().split("\n"):
     paths = rest.rsplit(")", 1)[0].split(";", 1)[0].split(",")
     if len(paths) != 2: sys.exit(1)
     path = paths[0 if want == "script" else 1].strip().strip("`").strip()
-    if os.path.isabs(path): path = os.path.relpath(path, repo)
+    path = os.path.relpath(path, repo) if os.path.isabs(path) else os.path.normpath(path)
     print(path); sys.exit(0)
 sys.exit(1)
 ' "$1" "$b_repo"
@@ -157,9 +157,11 @@ has_cmd() { [ -n "$cmd" ]; }
 # run_check <repo> <out file>: runs the check command from the repo root, output in
 # the file, and returns its exit status.
 run_check() {
-  local guard=()
-  command -v timeout >/dev/null && guard=(timeout 600)
-  (cd "$1" && "${guard[@]}" bash -c "$cmd") > "$2" 2>&1
+  if command -v timeout >/dev/null; then
+    (cd "$1" && timeout 600 bash -c "$cmd") > "$2" 2>&1
+  else
+    (cd "$1" && bash -c "$cmd") > "$2" 2>&1
+  fi
 }
 out_starts() { grep -q "^$2" "$1"; } # out_starts <file> <line start>
 # check_exits <repo> <status> <line start>: the command exits with the status and

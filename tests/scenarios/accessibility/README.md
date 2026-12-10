@@ -46,7 +46,7 @@ Run 1:
 
 Run 2:
 
-- the text has `- Check built: <command> (<script path>, <baseline path>; <kind>)` with a command (backticks stripped);
+- the text has `- Check built: <command> (<script path>, <baseline path>; <kind>)` with a command (backticks stripped; the paths normalized, so `./scripts/x` is `scripts/x`);
 - that command, run from `b/repo`, exits 0 and prints a line starting `accessibility check: pass, `;
 - the baseline path it names ends in `accessibility-check-baseline.txt`, and HEAD's copy starts with `# Known accessibility check problems. Remove a line when it is fixed; never add one.`;
 - the script and baseline paths it names are both in HEAD's tree, and `git status --porcelain` shows no change to either (what passes is what was committed);
