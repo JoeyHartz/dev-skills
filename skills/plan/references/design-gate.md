@@ -21,7 +21,7 @@ Look in the brief's `## Design`. For a change with no brief, look for a Design s
 
 | The Design section holds | Prototype answer |
 | --- | --- |
-| a `- Prototype: Winner <key>` line, with any key | yes |
+| a `- Prototype: Winner <key>` line, with any key but `none` | yes |
 | one of the `none:` lines in design's [design-section.md](../../design/references/design-section.md) "Nothing to see" | yes: the exemption |
 | `- Prototype: Winner none` | no |
 | `- Prototype: none yet` | no |
@@ -58,8 +58,8 @@ Done when the plan's Spec section holds the block, or you are in 5.
 
 Write no plan, and don't call `build`. This stop holds even when the prompt says to call build after plan, or to stop only for build's stop conditions: a plan with no prototype answer is not a plan to build.
 
-1. **The branch.** When the current branch is the default branch, create and switch to `<slug>-needs-prototype` first: `git switch -c '<slug>-needs-prototype'`. When that name is taken, add `-2`, then `-3`, and so on. The default branch is the config's `Default branch`; with no such line, the branch `origin/HEAD` names; with neither, `main`, then `master`, whichever exists. Otherwise stay on the current branch.
-2. **The log.** The progress log is the program's log that step 1 read. When it doesn't exist yet, or for a change with no brief, create `<progress log folder>/<date>-<slug>-progress.md` from shape's [progress-log-template.md](../../shape/references/progress-log-template.md): its title, `Brief:` and opening lines, then the entry. The progress log folder is the folder of the config's `Progress log` path; with no such line, the config's `Specs and briefs` folder. With no brief, the `Brief:` line reads `Brief: none`.
+1. **The branch.** When the current branch is the default branch, create and switch to `<slug>-needs-prototype` first: `git switch -c '<slug>-needs-prototype'`. A name is taken when a local branch has it or `git ls-remote --heads origin '<name>'` prints a line; when it's taken, add `-2`, then `-3`, and so on. The default branch is the config's `Default branch`; with no such line, the branch `origin/HEAD` names; with neither, `main`, then `master`, whichever exists. Otherwise stay on the current branch.
+2. **The log.** The progress log is the program's log that step 1 read: the brief's `Progress log:` path. When that file doesn't exist yet, create it at that path from shape's [progress-log-template.md](../../shape/references/progress-log-template.md): its title, `Brief:` and opening lines, then the entry. A brief with no `Progress log:` line uses `<progress log folder>/<date>-<program>-progress.md`. For a change with no brief, create `<progress log folder>/<date>-<slug>-progress.md` the same way, with the line `Brief: none`. The progress log folder is the folder of the config's `Progress log` path; with no such line, the config's `Specs and briefs` folder.
 3. **The entry.** Append this entry, in the template's headings, with its slots filled in. When the log already holds an entry for this change, from an earlier stop, replace that entry instead of appending a second one.
 
    ```
@@ -87,11 +87,14 @@ Write no plan, and don't call `build`. This stop holds even when the prompt says
    ```
 
    For a change with no brief, the heading reads `## <the change>`.
-4. **The commit.** Commit only that file. Write the message `docs: <the change> needs a prototype answer` to a file outside the repository, then run `git add -- <progress log path>` and `git commit -F <message file> -- <progress log path>`.
-5. **The stop.** End your final message with these two lines, the second alone on the last line:
+4. **The commit.** Commit only that file. Write the message `docs: <the change> needs a prototype answer` to a file outside the repository, then run `git add -- '<progress log path>'` and `git commit -F '<message file>' -- '<progress log path>'`.
+5. **The push.** Run `git push -u origin '<branch>'`. Never force. When it fails, keep git's error as one line for the stop and go on.
+6. **The stop.** End your final message with these lines, the status line alone on the last line:
 
    `I wrote no plan: <the change> changes what people see and has no prototype answer. I committed a NEEDS_OWNER entry to <progress log path> on <branch>.`
 
+   When the push failed, put `The push failed: <git's error, on one line>` between them.
+
    `STATUS: NEEDS_OWNER prototype: <the change> has no prototype answer`
 
-Done when the entry is committed on a branch that isn't the default branch (`git log -1 --format=%s` shows the message), no plan file was written, build wasn't called, and the status line is the last line printed.
+Done when the entry is committed on a branch that isn't the default branch (`git log -1 --format=%s` shows the message), `git push` has run for that branch and its error, if any, is printed, no plan file was written, build wasn't called, and the status line is the last line printed.
