@@ -7,6 +7,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - Tests: the accessibility scenario's `check.sh` fails a run whose audit ranks a Level A or AA finding P2 or P3.
 - Review standards: a skill that passes on a called skill's findings copies them word for word.
 - Review standards: a fact two skills both decide is stated in one skill's reference, and the other names it.
+- Review standards: a reference that lists an outside standard's items holds every one in scope, or says what happens to those it leaves out.
 
 ## 0.21.0 (2026-12-10)
 
