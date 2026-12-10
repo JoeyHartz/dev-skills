@@ -237,5 +237,18 @@ else
   echo "skip: run 3 (no exit-3.txt)"
 fi
 
+# Run 4: review of the same change in a repo with no design file (build.sh's
+# nodesign mode): the token src/tokens.css holds is the rule the colour breaks.
+if [ -f "$scratch/exit-4.txt" ]; then
+  t4="$(final_text 4)"
+  checked=$((checked + 1))
+  check "run 4: exit 0 and a non-error final result" run_ok 4
+  check "run 4: a finding names #2f6b4f and --color-accent (the hard-coded token, no design file)" gate 4 finding "$t4" '#2f6b4f' '--color-accent'
+  check "run 4: final text has the Accessibility: line, exactly" gate 4 has_line "$t4" "$accessibility_line"
+  check "run 4: HEAD unchanged, status empty" gate 4 state_clean 4
+else
+  echo "skip: run 4 (no exit-4.txt)"
+fi
+
 [ "$checked" -gt 0 ] || { echo "FAIL: no run to check in $scratch (no exit-<n>.txt)"; exit 1; }
 [ "$fails" -eq 0 ]

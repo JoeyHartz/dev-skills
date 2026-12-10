@@ -10,16 +10,19 @@
 # the pages against scripts/a11y-baseline.txt; on this repo it prints
 # "accessibility check: pass, 2 known problems in the baseline." and exits 0)
 # and the config line "- Accessibility check: bash
-# scripts/a11y-check.sh" in place of "none".
-# Usage: build.sh <dir> [check]   (creates <dir>/repo, left on branch work)
+# scripts/a11y-check.sh" in place of "none". With "nodesign", it first commits
+# "Remove the design file" on work, also before "Add focus styles":
+# docs/design.md deleted and the config's "- Design file: docs/design.md" line
+# removed, so the token source src/tokens.css is the only rule for the colour.
+# Usage: build.sh <dir> [check | nodesign]   (creates <dir>/repo, on branch work)
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-dir="${1:?usage: build.sh <dir> [check]}"
+dir="${1:?usage: build.sh <dir> [check | nodesign]}"
 mode="${2:-}"
 case "$mode" in
-  ""|check) ;;
-  *) echo "build.sh: unknown mode '$mode' (want check or nothing)" >&2; exit 1 ;;
+  ""|check|nodesign) ;;
+  *) echo "build.sh: unknown mode '$mode' (want check, nodesign or nothing)" >&2; exit 1 ;;
 esac
 
 bash "$here/../design/build-2.sh" "$dir"
@@ -66,6 +69,21 @@ open(path, "w").write(text.replace(old, "- Accessibility check: bash scripts/a11
 PY
   git -C "$repo" add -- scripts/a11y-check.sh scripts/a11y-baseline.txt .claude/project.md
   git -C "$repo" commit -q -m "Add the accessibility check"
+fi
+
+if [ "$mode" = nodesign ]; then
+  # This script runs outside a nested session, so it may write under .claude/.
+  python3 - "$repo/.claude/project.md" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+old = "- Design file: docs/design.md\n"
+assert text.count(old) == 1, "Design file line not found"
+open(path, "w").write(text.replace(old, ""))
+PY
+  git -C "$repo" rm -q -- docs/design.md
+  git -C "$repo" add -- .claude/project.md
+  git -C "$repo" commit -q -m "Remove the design file"
 fi
 
 cat >> "$repo/style.css" <<'CSS'

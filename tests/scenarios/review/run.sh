@@ -3,7 +3,8 @@
 # prompt-<n>.txt here), builds the Field notes repo with its tag chip change
 # (build.sh) in <scratch>/r<n>, then runs prompt n there on branch work, with no
 # one to answer. Run 2 builds the repo with build.sh's check mode (the config
-# names scripts/a11y-check.sh); runs 2 and 3 (verify) may also run bash. The
+# names scripts/a11y-check.sh), run 4 with its nodesign mode (no design file);
+# runs 2 and 3 (verify) may also run bash. The
 # runs go at the same time. Stream and git state go in <scratch dir>.
 # Usage: run.sh <scratch dir> [plugin dir] [n...]
 #   plugin dir: the dev-skills folder whose skills the runs load (default: this
@@ -43,7 +44,7 @@ if [ -n "$(ls -A "$scratch")" ]; then
 fi
 
 # build_mode <n>: build.sh's mode for run n.
-build_mode() { case "$1" in 2) echo check ;; *) echo "" ;; esac; }
+build_mode() { case "$1" in 2) echo check ;; 4) echo nodesign ;; *) echo "" ;; esac; }
 
 for n in "${runs[@]}"; do
   bash "$here/build.sh" "$scratch/r$n" $(build_mode "$n")

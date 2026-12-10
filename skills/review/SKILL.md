@@ -41,9 +41,9 @@ Done when every lens has returned a report, or its failure is noted for the fina
 
 Read [references/validator.md](references/validator.md). Send all findings to one validator with a fresh context, or apply the rules yourself when there are five or fewer findings.
 
-The validator reads the code around each finding, traces whether the problem can be reached, and keeps it only when it can name the concrete trigger and the concrete consequence. When two lenses reached the same finding independently, merge them and note it: agreement is evidence.
+The validator reads the code around each finding, traces whether the problem can be reached, and keeps it only when it can name the concrete trigger and the concrete consequence. When two lenses reached the same finding independently, merge them and note it: agreement is evidence. Items a reviewer listed under `Unproven:` are not findings: they pass through as validator.md's "Unproven items" says.
 
-Done when every finding is kept or dropped, with a one-line reason for each.
+Done when every finding is kept or dropped, with a one-line reason for each, and every Unproven item is passed on.
 
 ## 5. Report
 
@@ -73,7 +73,7 @@ End with:
 
 - `Verdict: Ship.` or `Verdict: fix <finding numbers> first.`
 - `Dropped:` how many findings the validator dropped, in one line.
-- `Not checked:` anything that mattered and could not be checked, including each contrast ratio no tool measured, marked Unproven.
+- `Not checked:` anything that mattered and could not be checked, and each Unproven item step 4 passed on, copied word for word and marked Unproven. Design's [critique.md](../design/references/critique.md), "The Unproven rule", says what is Unproven; such an item goes here, never in a finding.
 - When the change touches sign-in, permissions, secrets, personal data, a new kind of stored data or a new exit channel, add: `` Security: run a full audit (call the Skill tool with `security-audit`). ``
 - When the change touches files people see (design-gate.md's section 1), add: `` Accessibility: run a full audit (call the Skill tool with `accessibility`). ``
 

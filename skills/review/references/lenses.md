@@ -14,7 +14,7 @@ Report only problems a real input or situation can trigger. Every finding names:
 
 A problem you cannot give a trigger for is not a finding. A limit the code marks with a `shortcut:` comment is a decision, unless the project's real load already crosses it.
 
-You only read and report: change no files, run only a focused test when one specific doubt needs it, call no skills, start no subagents. Keep the report under 400 words, findings only, starting with the most serious.
+You only read and report: change no files, run only a focused test when one specific doubt needs it, call no skills, start no subagents. Keep the report under 400 words, findings only, starting with the most serious, then any `Unproven:` items your lens asks for.
 
 ## Lens: Spec
 
@@ -52,17 +52,22 @@ Otherwise read three things first:
 
 - the design file the config's `Design file` names. A missing line or `none` means no design file: judge values against the token source the code has, if any;
 - the spec's Design section: the brief's `## Design`, or the plan's Spec section for a change with no brief;
-- the config's `Accessibility target`. A missing line or `none` means WCAG 2.2 AA.
+- the accessibility target, found the way the accessibility skill's [step 2, "The target"](../../accessibility/SKILL.md), finds it, starting from the config's `Accessibility target`. Ask no one: where that step asks the owner, use the target it recommends.
 
 Report:
 
-- **Tokens:** a colour, size, spacing, radius, shadow, font or motion value written out where a token holds it or should. Name the token, or say no token holds it.
-- **Components:** new markup or a new component where a component the design file names does the job.
+- **Tokens:** a colour, size, spacing, radius, shadow, font or motion value written out where a token in the code's token source holds it. A value no token holds is a finding only when the design file says to use tokens only.
+- **Components:** new markup or a new component where a component the design file names, or one the code already has, does the job.
 - **States:** a state the Design section lists that the diff doesn't build.
 - **Keyboard and focus:** a control a keyboard can't reach or use, a focus style removed or hidden with no replacement, a trap.
 - **Names:** a control, field or image with no accessible name or label.
-- **Contrast:** a colour pair you suspect is below the target. A ratio no tool measured is never stated as a fact: the pair goes under the report's `Not checked:` as Unproven.
+- **Contrast:** a colour pair you suspect is below the target, with no tool's measure in this review. It is no finding: after your findings, list it under `Unproven:`, with its two values and where each is set. Design's [critique.md](../../design/references/critique.md), "The Unproven rule", says what a measure is; a ratio you work out by hand from two values in the source is not one.
 
-Each finding names the rule it breaks: the design file's rule, quoted, or `WCAG <n.n.n> <name> (Level <A|AA|AAA>)`, as the accessibility skill's [criteria.md](../../accessibility/references/criteria.md) writes it. A criterion above the target is no finding unless the design file names it.
+Each finding names the rule it breaks, in one of these forms:
+
+- the design file's rule, quoted;
+- for a value a token holds, the token it should use: its name and the token source's path;
+- for a state not built, the Design section's line for that state, quoted;
+- `WCAG <n.n.n> <name> (Level <A|AA|AAA>)`, as the accessibility skill's [criteria.md](../../accessibility/references/criteria.md) writes it. A criterion above the target is no finding unless the design file names it.
 
 This lens only flags. A full audit (a browser scan, a keyboard pass, a screen reader check) is the accessibility skill's job.
