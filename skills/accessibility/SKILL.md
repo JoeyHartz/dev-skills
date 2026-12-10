@@ -1,13 +1,13 @@
 ---
 name: accessibility
-description: "Use when asked for an accessibility audit or review of a screen, a page, prototype variants or a change; when asked which accessibility target or WCAG level a project holds, or to set one; and when design's Critique, review or verify calls it."
+description: "Use when asked for an accessibility audit or review of a screen, a page, prototype variants or a change; when asked which accessibility target or WCAG level a project holds, or to set one; when asked to build, add or fix an automated accessibility check or its baseline; and when design's Critique, review or verify calls it."
 ---
 
 # Accessibility
 
-A project's accessibility target is the standard and level its screens must meet. This skill finds the target and recommends one where the project has none (**Target**), and audits prototype variants, a built screen or a change against it (**Audit**): five layers, from an automated scan in a browser to a screen reader pass, each finding ranked P0 to P3 with the WCAG 2.2 criterion it breaks and what showed it, and everything no tool or run showed listed as Unproven. Users, platforms, design systems, targets and commands belong to each project's design file and config, never to this skill.
+A project's accessibility target is the standard and level its screens must meet. This skill finds the target and recommends one where the project has none (**Target**), audits prototype variants, a built screen or a change against it (**Audit**): five layers, from an automated scan in a browser to a screen reader pass, each finding ranked P0 to P3 with the WCAG 2.2 criterion it breaks and what showed it, and everything no tool or run showed listed as Unproven; and builds a project check that scans every page people see, with a baseline of today's problems that may only shrink (**Check**). Users, platforms, design systems, targets and commands belong to each project's design file and config, never to this skill.
 
-Read `.claude/project.md` first, its Domain and docs section: `Accessibility target` names the standard and level the UI must meet, `Accessibility check` names the command that checks built UI against it, `Design file` names the design file (its users, viewports, themes and any accessibility rules), and `Voice and tone` names the voice file (its audience names). A missing config, or a missing field, is no stop: treat the field as unknown, find the answer, and propose the line under `For the owner:` in step 4.
+Read `.claude/project.md` first, its Domain and docs section: `Accessibility target` names the standard and level the UI must meet, `Accessibility check` names the command that checks built UI against it, `Design file` names the design file (its users, viewports, themes and any accessibility rules), and `Voice and tone` names the voice file (its audience names). A missing config, or a missing field, is no stop: treat the field as unknown, find the answer, and propose the line under `For the owner:` in step 5.
 
 **Hard limits**, each with what to do instead:
 
@@ -17,21 +17,23 @@ Read `.claude/project.md` first, its Domain and docs section: `Accessibility tar
 - Never count a screen reader pass that didn't run in this session. The `Unproven:` list holds the screen reader line that audit.md's layer 5 gives, whatever the owner says or the deadline.
 - Never save a screenshot inside the repository or commit one: save it in the scratch folder and cite its path.
 - Name every criterion by its WCAG 2.2 number, name and level, as [references/criteria.md](references/criteria.md) writes it. 4.1.1 Parsing is never a finding.
+- The check's baseline is written once, from today's problems, as [references/check.md](references/check.md) says, and only shrinks. Never add a line to it after that, and never give the check a mode, flag or script that writes or updates it: a new problem is fixed in the page, a false positive in the check, and a fixed problem's line comes out.
 - Never switch branches. Read another branch with `git show '<branch>:<path>'`, and serve it from a detached worktree in the scratch folder.
 - No project fact in the skill. It goes in the project's design file or config.
 
 ## 1. Pick the job
 
-At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Note the current branch too: step 3 ends on it.
+At the start of the run, run `git status --short --untracked-files=all` and sort every file it shows into two lists. **The session's own:** files this session itself edited, as its own tool calls show. **Noted:** every other file; it holds someone else's uncommitted work, such as the owner's edits between turns. Note the current branch too: steps 3 and 4 end on it, and step 5 commits only on it.
 
 Pick the job from the request:
 
-- **Target:** a request only about the target: which standard or WCAG level the project holds, or to set or change it. Go to step 2, then step 4.
-- **Audit:** a request for an accessibility audit or review of prototype variants, a built screen or page, or a change, or a call from design's Critique, review or verify. Go to step 2, then step 3.
+- **Target:** a request only about the target: which standard or WCAG level the project holds, or to set or change it. Go to step 2, then step 5.
+- **Audit:** a request for an accessibility audit or review of prototype variants, a built screen or page, or a change, or a call from design's Critique, review or verify. Go to step 2, then step 3, then step 5.
+- **Check:** a request to build, add or fix an automated accessibility check or its baseline, or a yes to the Audit's offer. Go to step 2, then step 4, then step 5. It runs no audit and prints no audit block.
 
 Note who started you. **Alone** means the owner asked for this skill directly. When design, review, verify or another skill called you, that skill is the caller.
 
-Done when the files `git status` shows are sorted into the two lists, the branch is noted, and the job is Target or Audit.
+Done when the files `git status` shows are sorted into the two lists, the branch is noted, and the job is Target, Audit or Check.
 
 ## 2. The target
 
@@ -77,21 +79,34 @@ Read [references/audit.md](references/audit.md) and follow it. It says what the 
 
 Done when the audit block is printed just above the report, every screenshot and tool is in the scratch folder, the branch is the one step 1 noted, `git status` shows no file this step wrote, `git worktree list` shows no worktree this step added, and no server this step started is still running.
 
-## 4. Report and commit
+## 4. Build the check
+
+Read [references/check.md](references/check.md) and [references/stacks.md](references/stacks.md), and follow them. check.md says how to reuse a check the project has, what the check holds, the messages, the baseline file and how to write it once, and the config lines; stacks.md gives the tool, the pages and the place for the config's `Languages and frameworks`, and the static fallback.
+
+1. Reuse a check the project has, as check.md's "Reuse first" says; else build one as its "Building it" says.
+2. Write the baseline once, as check.md says, and run the check until it prints the pass line.
+3. Put the config lines from check.md's "The config lines" under `For the owner:`.
+
+Done when the check, run from the repository root, prints the pass line, its baseline is `accessibility-check-baseline.txt` beside its script in check.md's shape, and the config lines are ready for `For the owner:`.
+
+## 5. Report and commit
 
 Print the report last, in this order, with every line present. Anything else you tell the owner, such as what you skipped or an offer to fix, goes above it. Alone, nothing follows the report's last line. With a caller, the report doesn't end the reply: the caller goes on after it, as its request's last line says. Write `none` when a line is empty. Copy the labels exactly, so a calling skill can find each line.
 
 ```
 Accessibility:
-- Job: <Target | Audit>
+- Job: <Target | Audit | Check>
 - Target: <the target> (<the owner's | the config's | recommended>)
 - Subject: <the audit's subject, or none>
+- Check built: <command> (<script path>, <baseline path>; <browser | static>), or none
 - Not committed: <files this run edited that step 1 noted, or none>
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
 ```
 
 Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. Each question there carries its recommended answer.
 
-Target and Audit commit nothing.
+Target and Audit commit nothing. The Check job commits when it was started alone, the current branch is the one step 1 noted, and it isn't the default branch (the config's `Default branch`, else the branch `origin/HEAD` names). Commit the check's script, its baseline and each manifest, lockfile or ignore file the check needed, and nothing else: stage each with `git add -- <path>`, write the message to a file outside the repository, and run `git commit -F <message file> -- <those paths>`. The message, copied exactly: `test: accessibility check`
 
-Done when the report is printed last (alone, the reply's last lines; with a caller, followed only by the caller's own steps), with each config line the config lacks or has wrong, each question and any offer under `For the owner:`, and `git status` shows no file this run wrote.
+The check goes in a commit only with the pages it was baselined against. When a page it scans has uncommitted changes (step 1 sorted it into either list), or with a caller, or on the default branch, commit nothing: name the check's files in the reply above the report, for the owner or the caller to commit.
+
+Done when the report is printed last (alone, the reply's last lines; with a caller, followed only by the caller's own steps), with each config line the config lacks or has wrong, each question and any offer under `For the owner:`; and for Check, the check's files are committed (`git log -1 --format=%s` reads `test: accessibility check`) or named above the report; for Target and Audit, `git status` shows no file this run wrote.

@@ -28,18 +28,13 @@ Follow critique.md's ["How to look"](../../design/references/critique.md#how-to-
 
 A browser the session can drive is what critique.md's "With a browser" names, and also a browser driver library the session can run from a script. Launch it once before you decide there is none.
 
-With no browser the session can drive, or when the look fails, `Seen:` reads the line critique.md gives for that case, and layers 1 to 4 read the markup and style sheets instead: each finding states a code fact, as the Unproven rule below says, and each layer that couldn't run is an item under `Unproven:`.
+With no browser the session can drive, or when the look fails, `Seen:` reads the line critique.md gives for that case, and layers 1 to 4 read the markup and style sheets instead: each finding states a code fact, as the Unproven rule below says, and each layer that couldn't run is an item under `Unproven:`. [stacks.md](stacks.md)'s "The static fallback" names a tool that reads them, and what it can't see.
 
 ## The five layers
 
 Run all five, in order, for every variant or screen in the subject. Every layer the browser runs (1 to 4) runs at each viewport and in each theme. A layer not run at a viewport or in a theme is an item under `Unproven:` naming both, for example `- Keyboard pass at phone 390 in dark: not run`. A deadline, "a quick look" or an owner who already checked changes none of them. Keep each tool's output in the scratch folder: a finding's `Shown by:` line cites it.
 
-1. **Automated scan.** axe-core in the browser, at each viewport and in each theme, run only with the rules tagged for the target's level:
-   - Level A: `wcag2a`, `wcag21a`.
-   - Level AA: those, plus `wcag2aa`, `wcag21aa`, `wcag22aa`.
-   - Level AAA: those, plus `wcag2aaa`.
-
-   When the tool can't be installed (no package registry, say) or won't run, layer 1 is an item under `Unproven:` naming why, and layers 2 to 4 still run in the browser. Note axe's version for `Seen:`. Each violation becomes a finding, with axe's rule id and target. Each `incomplete` result (axe couldn't decide) is measured in layer 4, or goes under `Unproven:`.
+1. **Automated scan.** axe-core in the browser, at each viewport and in each theme, run only with the rules tagged for the target's level, as [stacks.md](stacks.md)'s "axe's tags for a target" lists them. When the tool can't be installed (no package registry, say) or won't run, layer 1 is an item under `Unproven:` naming why, and layers 2 to 4 still run in the browser. Note axe's version for `Seen:`. Each violation becomes a finding, with axe's rule id and target. Each `incomplete` result (axe couldn't decide) is measured in layer 4, or goes under `Unproven:`.
 2. **Keyboard pass.** From the top of the page, press Tab through every control, then Shift+Tab back to the top; press Enter and Space on each control where they act, and Escape in each dialog, menu or popup. At each stop record the element, a screenshot of it, whether a focus shows, and whether the page's own content hides it. Then compare: every control the scan or the tree lists is reached, in an order that follows the task. **A trap:** after a stop, press Tab three more times; when focus stays on that one element, it is a trap.
 3. **Names and structure.** Read the accessibility tree from the browser (with no browser, the markup): landmarks, headings and their levels, each control's role and name, labels tied to their fields, the page title, the page language, and status messages.
 4. **Visual.** Each measure from a tool's output:
