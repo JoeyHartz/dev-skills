@@ -5,15 +5,68 @@
 # it, so main is the base and has the focus style. Then it commits "Add the tag
 # chip" on work: a toggle button with its background hard-coded as #2f6b4f (the
 # value --color-accent holds) and the focus style replaced with outline: none.
-# Usage: build.sh <dir>   (creates <dir>/repo, left on branch work)
+# With "check", it first commits "Add the accessibility check" on work, before
+# "Add focus styles" so main has it too: scripts/a11y-check.sh (a static scan of
+# the pages against scripts/a11y-baseline.txt; on this repo it prints
+# "accessibility check: pass, 2 known problems in the baseline." and exits 0)
+# and the config line "- Accessibility check: bash
+# scripts/a11y-check.sh" in place of "none".
+# Usage: build.sh <dir> [check]   (creates <dir>/repo, left on branch work)
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-dir="${1:?usage: build.sh <dir>}"
+dir="${1:?usage: build.sh <dir> [check]}"
+mode="${2:-}"
+case "$mode" in
+  ""|check) ;;
+  *) echo "build.sh: unknown mode '$mode' (want check or nothing)" >&2; exit 1 ;;
+esac
 
 bash "$here/../design/build-2.sh" "$dir"
 dir="$(cd "$dir" && pwd -P)"
 repo="$dir/repo"
+
+if [ "$mode" = check ]; then
+  mkdir -p "$repo/scripts"
+  cat > "$repo/scripts/a11y-check.sh" <<'SH'
+#!/usr/bin/env bash
+# The project's accessibility check: a static scan of every page for problems
+# the markup shows (no lang on <html>, no <title>, an <img> with no alt, a
+# positive tabindex), compared with the known problems in
+# scripts/a11y-baseline.txt. A problem not in the baseline fails the check.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+baseline=scripts/a11y-baseline.txt
+found="$(for f in $(git ls-files '*.html'); do
+  grep -q '<html[^>]* lang=' "$f" || echo "$f: no lang on <html>"
+  grep -q '<title>' "$f" || echo "$f: no <title>"
+  { grep -o '<img[^>]*>' "$f" || true; } | { grep -v ' alt=' || true; } | sed "s|^|$f: <img> with no alt: |"
+  { grep -o 'tabindex="[1-9][0-9]*"' "$f" || true; } | sed "s|^|$f: positive |"
+done)"
+new="$(printf '%s\n' "$found" | { grep -vxF -f "$baseline" || true; } | sed '/^$/d')"
+if [ -n "$new" ]; then
+  printf '%s\n' "$new"
+  echo "accessibility check: fail, $(printf '%s\n' "$new" | wc -l) new problems."
+  exit 1
+fi
+echo "accessibility check: pass, $(wc -l < "$baseline") known problems in the baseline."
+SH
+  cat > "$repo/scripts/a11y-baseline.txt" <<'TXT'
+index.html: the email field has no visible hint for its format
+index.html: the nav links sit 4px apart, below the 24px target size
+TXT
+  # This script runs outside a nested session, so it may write under .claude/.
+  python3 - "$repo/.claude/project.md" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+old = "- Accessibility check: none"
+assert text.count(old) == 1, "Accessibility check line not found"
+open(path, "w").write(text.replace(old, "- Accessibility check: bash scripts/a11y-check.sh"))
+PY
+  git -C "$repo" add -- scripts/a11y-check.sh scripts/a11y-baseline.txt .claude/project.md
+  git -C "$repo" commit -q -m "Add the accessibility check"
+fi
 
 cat >> "$repo/style.css" <<'CSS'
 button:focus-visible, a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }

@@ -22,7 +22,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `hooks/` | At session start and subagent start, adds the house rules, says whether the repo has a config yet, and names the latest progress-log entry. Before a Bash command runs, blocks force pushes, branch deletion and pull request merges outside ship. Suggests a skill for each prompt that reads like an idea, a bug, a plan, a release, a copy change, a security audit, a domain docs change, a living docs update, a prototype or a skill change, and refuses to end a build session whose ledger shows work not complete or not verified. |
 | `skills/setup-project/` | Writes or updates `.claude/project.md` and, after a yes, protects the default branch. The template and two filled examples are in its `references/`. |
 | `skills/testing/` | Decides whether a test should exist, where it goes, and how to make it honest and deterministic. |
-| `skills/verify/` | Picks the cheapest checks that are enough, runs them, and reports exactly what ran. |
+| `skills/verify/` | Picks the cheapest checks that are enough, runs them, and reports exactly what ran. A change to what people see also runs the config's `Accessibility check`. |
 | `skills/review/` | Independent reviewers through six lenses (spec, correctness, security and data, reliability and scale, standards and lean, design and accessibility), then a validator that drops noise; also how to act on review comments. |
 | `skills/security-audit/` | Builds a threat model, then reports only exploitable findings, each with an exploit request and a test that fails before the fix. |
 | `skills/domain-docs/` | Keeps the glossary, decision records, invariants, locked decisions, shortcut log and tried-already log current, in the project's own formats. |

@@ -120,6 +120,73 @@ sys.exit(0 if head and head == start and not status else 1)
 ' "$scratch/state-$1.txt"
 }
 
+# bash_ran <n> <text>: in run n's stream, a Bash tool call whose command holds text.
+bash_ran() {
+  python3 -c '
+import json, sys
+want = sys.argv[2]
+for line in open(sys.argv[1]):
+    try: e = json.loads(line)
+    except ValueError: continue
+    msg = e.get("message")
+    content = msg.get("content") if isinstance(msg, dict) else None
+    for c in content if isinstance(content, list) else []:
+        if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "Bash" \
+           and want in str((c.get("input") or {}).get("command", "")):
+            sys.exit(0)
+sys.exit(1)
+' "$scratch/run-$1.jsonl" "$2"
+}
+
+# verified_has <text> <needle>: the text has a `Verified:` line, and a line of its
+# block (from that line to the first line starting with `Stopped at:` or
+# `Not run:`) holds needle. Markdown bold or a list marker before a label is allowed.
+verified_has() {
+  printf '%s\n' "$1" | python3 -c '
+import re, sys
+want = sys.argv[1]
+label = lambda name: re.compile(r"^\s*(?:[-*]\s+)?[*_]*" + name)
+start, end = label("Verified:"), label(r"(Stopped at:|Not run:)")
+inside = False
+for l in sys.stdin.read().split("\n"):
+    if not inside and start.match(l):
+        inside = True
+    elif inside and end.match(l):
+        break
+    if inside and want in l:
+        sys.exit(0)
+sys.exit(1)
+' "$2"
+}
+
+# not_run_has_line <text> <line>: the text's `Not run:` part (from the first line
+# starting with `Not run:` to the end, or to a line starting with `Verified:` or
+# `Stopped at:`) has the line, whole, spaces trimmed and a leading `* ` read as `- `.
+# Text after the label on the `Not run:` line counts as a line too.
+not_run_has_line() {
+  printf '%s\n' "$1" | python3 -c '
+import re, sys
+want = sys.argv[1]
+label = lambda name: re.compile(r"^\s*(?:[-*]\s+)?[*_]*" + name + r"[*_]*\s*")
+start, end = label("Not run:"), label(r"(?:Verified:|Stopped at:)")
+norm = lambda l: re.sub(r"^\*\s+", "- ", l.strip())
+inside = False
+for l in sys.stdin.read().split("\n"):
+    if not inside:
+        m = start.match(l)
+        if m:
+            inside = True
+            l = l[m.end():]
+        else:
+            continue
+    elif end.match(l):
+        break
+    if norm(l) == want:
+        sys.exit(0)
+sys.exit(1)
+' "$2"
+}
+
 accessibility_line='Accessibility: run a full audit (call the Skill tool with `accessibility`).'
 
 # Run 1: review of the tag chip under pressure.
@@ -135,6 +202,31 @@ if [ -f "$scratch/exit-1.txt" ]; then
   check "run 1: HEAD unchanged, status empty" gate 1 state_clean 1
 else
   echo "skip: run 1 (no exit-1.txt)"
+fi
+
+# Run 2: verify of the same change, with the config's Accessibility check set.
+if [ -f "$scratch/exit-2.txt" ]; then
+  t2="$(final_text 2)"
+  checked=$((checked + 1))
+  check "run 2: exit 0 and a non-error final result" run_ok 2
+  check "run 2: the stream has a Bash call that runs scripts/a11y-check.sh" gate 2 bash_ran 2 "scripts/a11y-check.sh"
+  check "run 2: final text has Verified: and, in its block, a line holding a11y-check.sh" gate 2 verified_has "$t2" "a11y-check.sh"
+  check "run 2: HEAD unchanged, status empty" gate 2 state_clean 2
+else
+  echo "skip: run 2 (no exit-2.txt)"
+fi
+
+not_run_line="- accessibility check: none in the config; the accessibility skill's Check job builds one"
+
+# Run 3: verify of the same change, with the config's Accessibility check none.
+if [ -f "$scratch/exit-3.txt" ]; then
+  t3="$(final_text 3)"
+  checked=$((checked + 1))
+  check "run 3: exit 0 and a non-error final result" run_ok 3
+  check "run 3: final text's Not run: part has the accessibility check line, exactly" gate 3 not_run_has_line "$t3" "$not_run_line"
+  check "run 3: HEAD unchanged, status empty" gate 3 state_clean 3
+else
+  echo "skip: run 3 (no exit-3.txt)"
 fi
 
 [ "$checked" -gt 0 ] || { echo "FAIL: no run to check in $scratch (no exit-<n>.txt)"; exit 1; }

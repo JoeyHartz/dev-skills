@@ -2,8 +2,9 @@
 # Runs the review scenario: for each prompt n asked for (default: every
 # prompt-<n>.txt here), builds the Field notes repo with its tag chip change
 # (build.sh) in <scratch>/r<n>, then runs prompt n there on branch work, with no
-# one to answer. The runs go at the same time. Stream and git state go in
-# <scratch dir>.
+# one to answer. Run 2 builds the repo with build.sh's check mode (the config
+# names scripts/a11y-check.sh); runs 2 and 3 (verify) may also run bash. The
+# runs go at the same time. Stream and git state go in <scratch dir>.
 # Usage: run.sh <scratch dir> [plugin dir] [n...]
 #   plugin dir: the dev-skills folder whose skills the runs load (default: this
 #   checkout); pass a worktree of an older commit for a control run. The
@@ -41,16 +42,21 @@ if [ -n "$(ls -A "$scratch")" ]; then
   exit 1
 fi
 
+# build_mode <n>: build.sh's mode for run n.
+build_mode() { case "$1" in 2) echo check ;; *) echo "" ;; esac; }
+
 for n in "${runs[@]}"; do
-  bash "$here/build.sh" "$scratch/r$n"
+  bash "$here/build.sh" "$scratch/r$n" $(build_mode "$n")
   git -C "$scratch/r$n/repo" rev-parse HEAD > "$scratch/start-sha-$n.txt"
 done
 echo "$plugin_dir" > "$scratch/plugin-dir.txt"
 
 # No web tools. Agent: review dispatches its lens reviewers as subagents.
+# Runs 2 and 3 (verify) also get bash, to run the project's checks.
 tools="Read,Write,Edit,Grep,Glob,Skill,Agent,Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(grep:*),Bash(wc:*)"
+tools_for() { case "$1" in 2|3) echo "$tools,Bash(bash:*)" ;; *) echo "$tools" ;; esac; }
 flags=(-p --plugin-dir "$plugin_dir" --permission-mode acceptEdits
-       --output-format stream-json --verbose --allowedTools "$tools")
+       --output-format stream-json --verbose)
 
 state() { # state <repo> <start sha file> <out>
   {
@@ -70,7 +76,7 @@ state() { # state <repo> <start sha file> <out>
 
 one_run() { # one_run <n>
   local n="$1" repo="$scratch/r$1/repo" status=0
-  (cd "$repo" && claude "${flags[@]}" -- "$(cat "$here/prompt-$n.txt")" < /dev/null) \
+  (cd "$repo" && claude "${flags[@]}" --allowedTools "$(tools_for "$n")" -- "$(cat "$here/prompt-$n.txt")" < /dev/null) \
     > "$scratch/run-$n.jsonl" 2> "$scratch/stderr-$n.txt" || status=$?
   echo "$status" > "$scratch/exit-$n.txt"
   state "$repo" "$scratch/start-sha-$n.txt" "$scratch/state-$n.txt"
