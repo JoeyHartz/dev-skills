@@ -8,6 +8,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - Review standards: a skill that passes on a called skill's findings copies them word for word.
 - Review standards: a fact two skills both decide is stated in one skill's reference, and the other names it.
 - Review standards: a reference that lists an outside standard's items holds every one in scope, or says what happens to those it leaves out.
+- Config: the Scenario check also re-runs a calling skill's scenario when the skill it calls changes.
 
 ## 0.21.0 (2026-12-10)
 
