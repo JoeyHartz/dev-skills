@@ -205,3 +205,72 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - Phase 5 (accessibility): design's Critique should call the accessibility skill for its accessibility findings; Critique's P-rank rules are in `skills/design/references/critique.md`.
 - Nested skill calls end their turn early unless the call request ends on a fixed "still running, next step" line; copy that pattern (design-part.md, prototype step 4.1, system.md) for any new skill-to-skill call.
 - The scenario is `bash tests/scenarios/design/run-4.sh <fresh dir>` then `check-4.sh <dir>` (about 25 minutes, three runs). design's SKILL.md is about 18,300 bytes of its 20,000 cap: put new detail in references.
+
+## Phase 5: The accessibility skill
+
+- Date: 2026-12-10
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- **`skills/accessibility/`**, a new skill with three jobs:
+  - **Target** names the project's accessibility target: the owner's, else the config's `Accessibility target`, else one the repo states, else WCAG 2.2 AA. It never edits `.claude/project.md`.
+  - **Audit** checks a prototype's variants, a built screen or a change in five layers: automated scan (axe in a browser at each viewport and theme), keyboard pass, names and structure, visual, assistive tech.
+    - It writes an `Accessibility audit:` block. Each finding is in design's Critique finding form, ranked P0 to P3 with its WCAG 2.2 criterion, number and level, plus a `Shown by:` line.
+    - The screen reader pass is always under `Unproven:` unless a screen reader ran. So is every target-level criterion it couldn't check.
+    - It changes no file and commits nothing. Run alone, it offers the check with a recommended yes or no.
+  - **Check** builds an automated check in the project's own tooling. The baseline `accessibility-check-baseline.txt` may only shrink. The check prints `accessibility check: new problem: ...`, `fixed but still in the baseline: ...` or `pass, <n> known problems in the baseline.`
+    - It reuses an existing check first.
+    - It stops without a pass line when a page has a new problem or the server needs secrets.
+    - It commits `test: accessibility check`.
+  - The report block is `Accessibility:`, with `Job`, `Target`, `Subject`, `Check built`, `Not committed` and `For the owner`.
+- **References:**
+  - `criteria.md`: all 55 WCAG 2.2 Level A and AA criteria plus 1.4.6, 2.4.12, 2.4.13 and 2.5.5 at AAA. 2.5.8 is at AA with 24 CSS px, 2.4.11 is Focus Not Obscured (Minimum) at AA, and 4.1.1 is obsolete.
+  - `audit.md`, `check.md`, and `stacks.md` (keyed to the config's languages, with the axe tag mapping and the static fallback's limits).
+- **design's Critique** calls the accessibility skill's Audit in its step 3, with a fixed "still running" last line. It copies the audit's findings, Unproven items and questions, and runs no keyboard pass of its own. When the call fails, it judges accessibility itself and lists `Accessibility audit: not run (<why>)`. Set up's gap line now asks the owner to run the Audit.
+- **`tests/scenarios/accessibility/`**: `build.sh` (Field notes plus `new-note.html` with an unlabelled tag input, `#b0b0b0` hint text and a Tab trap), prompts 1 and 2, `run.sh` and `check.sh` (20 checks, including the built check's three mutations).
+  - Control on the base: 5 ok, 15 FAIL.
+  - On the final code: 20 ok. Design's run-2 scenario still gets 19 ok.
+- **Version 0.21.0**; README, CHANGELOG, CREDITS (cuellarfr's five-layer audit; axe-core named as a tool only).
+
+### Rulings
+
+- Ruling: the skill has three jobs, Target, Audit and Check, and every job finds the target first — the brief's "holds the target, audits, builds a check" — a request only about the target runs a short job.
+- Ruling: the audit's five layers are automated scan, keyboard, names and structure, visual, assistive tech — Builder's call 4, cuellarfr's five-layer audit — a project with no browser gets most of layers 2 to 4 as Unproven.
+- Ruling: ranks reuse critique.md's P0 to P3 definitions, and a criterion above the target is no finding unless the design file names it — phase 2's Ruling asked the mapping to match — an owner who wants AAA advice raises the target.
+- Ruling: the audit's finding line is Critique's finding form plus an indented `Shown by:` line, and its `Breaks:` is only a WCAG 2.2 criterion or a quoted design-file rule, never a heuristic — Critique copies the line unchanged — usability points stay with Critique.
+- Ruling: the audit installs tools in its scratch folder and changes nothing in the repository; only the Check job commits — the audit is a report — a project wanting fixes asks after the audit.
+- Ruling: the check covers what a tool decides with no judgment; keyboard traps, focus order and screen reader output stay with audits, and axe's `incomplete` results are the Audit's — no second tool per project — a trap reintroduced later is caught only by the next audit.
+- Ruling: the check's rule ids and targets are the tool's own, and its baseline line is `<page>	<rule id>	<target>`; one line covers a problem across viewports and themes — the brief's shape has no viewport field — a renamed selector shows as one fixed and one new problem.
+- Ruling: a config `Accessibility target: none` still audits against WCAG 2.2 AA and says so; the Target job alone reports `none` and recommends WCAG 2.2 AA — Decision 11 — an owner who wants no audit doesn't ask for one.
+- Ruling: the report's Target line takes `(<the owner's | the config's | recommended>)` — the owner's answer ranks first — a caller parsing two values meets a third.
+- Ruling: a target naming a standard other than WCAG 2.2 ranks P1 only the criteria that standard includes — the project's chosen target — a finding may rank lower than the owner expects.
+- Ruling: with a caller the Audit makes no check offer; run alone, the offer's recommended answer is yes or no from the facts (no when the owner declined or the server can't start) — the brief's "Audit alone" and the open-answer review standard — a caller's owner hears of the check only from the config line.
+- Ruling: Critique calls the Audit in its step 3 and copies its findings, Unproven items and questions, runs no keyboard pass of its own, and counts a browser driver library it can run from a script as a browser, as audit.md does — one keyboard pass, one rank — a keyboard problem outside accessibility criteria goes unjudged.
+- Ruling: the audit uses the URLs and worktree Critique already serves — one server per round — the audit alone serves for itself, by critique.md's How to look.
+- Ruling: the Check job commits an ignore file the check needs, may propose `- Set up the test environment:` keeping any existing value, and keeps its commit rule in SKILL.md step 5 with the static fallback's limits in the reply above the report — the brief's "manifest or lockfile" extended, one rule one home — one more path and one more config line.
+- Ruling: the practice tag input has no placeholder, only a bare `<span>Tag</span>` beside it — axe-core 4.14 passes an input named by its placeholder — the fixture no longer tests a placeholder-only field.
+- Ruling: the scenarios live in `tests/scenarios/accessibility/` and build on design's `build-2.sh`, with `Bash(node:*)`, `Bash(npm:*)` and `Bash(npx:*)` — Decision 21 — a change to build-2.sh changes this fixture.
+- Ruling: `check.sh` runs the built check in the working tree, not a clean clone, and checks only that the named script and baseline are committed and clean — a clone loses node_modules — another uncommitted support file goes unnoticed.
+- Ruling: README's flow and route rows wait for phase 6 — the brief's phase 6 owns them — a prompt about accessibility routes nowhere until then.
+- Ruling: small fix rounds were re-checked by reading (Task 1 round 2, Task 2 round 2, Task 3 round 2, Task 4 round 1, the branch fixes) — named findings, a few lines each — a fresh re-reviewer might find one more.
+- Ruling: the whole-branch review ran its five lenses in one agent, with no independent lens reviewers — its agent had no subagent tool — a lens may have missed what a separate reviewer would see.
+- Ruling: version 0.21.0, with CHANGELOG's Unreleased lines under it — the brief's rule — a release merged meanwhile moves it at ship.
+
+### Parked or left over
+
+- Checked by reading only, no run: reusing an existing check (either baseline shape), the static fallback, native and non-Node stacks, the server-needs-secrets stop, page fixes, the empty-baseline fallback, false-positive exclusions, the Target job alone, a change or variants as the Audit's subject, a served page with a worktree reused through Critique, Critique's fallback when the call fails, an audit question placed before the pick question, a field Shift+Tab or Escape can leave, the offer's yes answer.
+- design's run-2 scenario was last run at 02f7677, before the branch fixes to audit.md and criteria.md; one word in audit.md's decline example changed after the last accessibility run.
+- Minor review notes:
+  - check.sh pairs a criterion written without "WCAG" with the next level, and doesn't check that HEAD's own commit added the check's files.
+  - In one run the audit ranked a Level A finding P3; in two of three browser runs Critique tried only Python Playwright.
+  - audit.md repeats critique.md's driver-library sentence.
+  - The false-positive guidance has no concrete example.
+  - The check's copy step can nest the repo after a cut-off run.
+
+### For the next phase
+
+- Phase 6 (review, verify, routes): review's `Design and accessibility` lens should point a full audit to the accessibility skill as the Security lens points to security-audit; the skill's description already names review and verify as callers. Verify runs the config's `Accessibility check` (the Check job prints `- Accessibility check: <command>` and an `| Accessibility | ... |` Checks row).
+- Any skill calling the accessibility skill ends its request on a fixed "still running" line naming its next step (critique.md's Accessibility paragraph is the model); with a caller the Audit makes no offer and its report doesn't end the reply.
+- The scenario is `bash tests/scenarios/accessibility/run.sh <fresh dir>` then `check.sh <dir>` (about 10 minutes, two runs at once; needs node, Playwright and the npm registry).
