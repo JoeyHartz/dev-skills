@@ -4,6 +4,8 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## Unreleased
 
+- Tests: the accessibility scenario's `check.sh` fails a run whose audit ranks a Level A or AA finding P2 or P3.
+
 ## 0.21.0 (2026-12-10)
 
 - Accessibility: new skill `skills/accessibility/` with three jobs. Target finds the project's accessibility target: the config's `Accessibility target`, else the one a design file or the repo states (recommended), else `WCAG 2.2 AA`; a config of `none` still audits against WCAG 2.2 AA and says so. It never edits `.claude/project.md` and prints each config line under `For the owner:`. Audit checks prototype variants, a built screen or a change in five layers (axe-core in a browser at each viewport and theme the design file lists, a keyboard pass, names and structure, contrast, reflow and target size, then a screen reader pass), each finding ranked P0 to P3 with the WCAG 2.2 criterion it breaks by number, name and level and the axe rule, keyboard run or code line that showed it. Anything no tool or run showed, and the screen reader pass unless one ran, goes under `Unproven:`. Tools and screenshots stay in a scratch folder outside the repository, and 4.1.1 Parsing is never a finding. A fixed `Accessibility:` report ends every run started alone, and an Audit started alone with no check offers to build one, recommending no when the owner already declined or the pages need a server that can't start. criteria.md lists every WCAG 2.2 Level A and AA criterion, and each one the audit couldn't check goes under `Unproven:`; a keyboard trap is one that Tab, Shift+Tab, Escape then Tab and any exit the page states all fail to leave.
