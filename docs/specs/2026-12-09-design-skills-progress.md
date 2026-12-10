@@ -157,7 +157,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 4: The required prototype
 
 - Date: 2026-12-10
-- Pull request: pending
+- Pull request: #41
 - Status: DONE
 
 ### Shipped
