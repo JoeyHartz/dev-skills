@@ -21,7 +21,9 @@ When the code and the brief disagree, the code is the truth: plan against the co
 
 When the program has no brief (a one-session change), the request and the owner's answers are the spec. Call the Skill tool with `shape` first when the change needs owner decisions nobody has made yet.
 
-Done when you can name every file this phase creates or changes and the existing function or pattern each one builds on.
+Once you've read the brief (or the request), run the gate in [design-gate.md](references/design-gate.md) before you cut tasks: a phase that changes what people see needs a prototype answer. When the gate stops, it writes no plan, commits a progress log entry and ends on its status line.
+
+Done when you can name every file this phase creates or changes and the existing function or pattern each one builds on, and the gate has passed, or it stopped with its status line on the last line.
 
 ## 2. Fix the names, words and shapes
 
