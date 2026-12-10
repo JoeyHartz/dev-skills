@@ -278,7 +278,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 6: Review, verify, routes and the whole flow
 
 - Date: 2026-12-10
-- Pull request: pending
+- Pull request: #45
 - Status: DONE
 
 ### Shipped
