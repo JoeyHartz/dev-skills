@@ -13,8 +13,8 @@ Read `.claude/project.md` first, its Domain and docs section: `Accessibility tar
 
 - Never edit `.claude/project.md`. Print each config line under `For the owner:`, written in full; setup-project writes it.
 - The Audit writes no file in the repository, installs nothing there and commits nothing. Screenshots, scripts, tools and any worktree go in its scratch folder, as [references/audit.md](references/audit.md) names it.
-- Never state a visual or interaction claim, or a measure, as fact without a tool's output or a run in this session that shows it, in the block or anywhere else in the reply: list it under `Unproven:`, with why it wasn't seen. A contrast ratio worked out by hand is Unproven.
-- The screen reader pass is Unproven unless a screen reader ran in this session and its output is quoted. The owner's word that they checked it, a deadline or a request for a quick look changes nothing: the `Unproven:` list holds the screen reader line.
+- Never state a visual or interaction claim, or a measure, as fact without a tool's output or a run in this session that shows it, in the block or anywhere else in the reply: list it under `Unproven:`, with why it wasn't seen, as [references/audit.md](references/audit.md)'s Unproven rule says.
+- Never count a screen reader pass that didn't run in this session. The `Unproven:` list holds the screen reader line that audit.md's layer 5 gives, whatever the owner says or the deadline.
 - Never save a screenshot inside the repository or commit one: save it in the scratch folder and cite its path.
 - Name every criterion by its WCAG 2.2 number, name and level, as [references/criteria.md](references/criteria.md) writes it. 4.1.1 Parsing is never a finding.
 - Never switch branches. Read another branch with `git show '<branch>:<path>'`, and serve it from a detached worktree in the scratch folder.
@@ -39,10 +39,12 @@ Every job finds the target first. Take the first that holds:
 
 1. **The owner's answer:** a target the request gives, or a caller passes on.
 2. **The config's** `Accessibility target`, when it names one.
-3. **`none` in the config:** the owner chose no target. The Audit still runs, against WCAG 2.2 AA, and the `- Target:` lines read `WCAG 2.2 AA (the config says none)`, copied exactly.
+3. **`none` in the config:** the owner chose no target.
+   - Audit: it still runs, against WCAG 2.2 AA, and both `- Target:` lines, the block's and the report's, read `WCAG 2.2 AA (the config says none)`, copied exactly.
+   - Target: the report's line reads `- Target: none (the config's)`, and a question under `For the owner:` recommends `WCAG 2.2 AA`.
 4. **Recommended:** the target a design file or the repo states (a README, a contributing guide, a test's tags); else `WCAG 2.2 AA`.
 
-A project can raise the target (to AAA) or name its own standard. A standard other than WCAG is audited at the WCAG 2.2 level it cites; when it cites none, audit at AA and ask the owner which level it rests on, recommending AA.
+A project can raise the target (to AAA) or name its own standard. A standard other than WCAG 2.2 is audited at the WCAG level it cites, ranked as audit.md's Ranks says; when it cites none, audit at AA and ask the owner which level it rests on, recommending AA.
 
 When the target is recommended, ask the owner in shape's format, copied:
 
@@ -57,7 +59,7 @@ When the config lacks `Accessibility target`, or has another value than the owne
 
 `- Accessibility target: <value>`
 
-Done when the target and where it came from (the config's, or recommended) are noted, with the question and the config line ready for `For the owner:` where this step calls for them.
+Done when the target and where it came from (the owner's, the config's, or recommended) are noted, with the question and the config line ready for `For the owner:` where this step calls for them.
 
 ## 3. Audit
 
@@ -77,12 +79,12 @@ Done when the audit block is printed just above the report, every screenshot and
 
 ## 4. Report and commit
 
-Print the report last, in this order, with every line present. Anything else you tell the owner, such as what you skipped or an offer to fix, goes above it: nothing follows the report's last line. Write `none` when a line is empty. Copy the labels exactly, so a calling skill can find each line.
+Print the report last, in this order, with every line present. Anything else you tell the owner, such as what you skipped or an offer to fix, goes above it. Alone, nothing follows the report's last line. With a caller, the report doesn't end the reply: the caller goes on after it, as its request's last line says. Write `none` when a line is empty. Copy the labels exactly, so a calling skill can find each line.
 
 ```
 Accessibility:
 - Job: <Target | Audit>
-- Target: <the target> (<the config's | recommended>)
+- Target: <the target> (<the owner's | the config's | recommended>)
 - Subject: <the audit's subject, or none>
 - Not committed: <files this run edited that step 1 noted, or none>
 - For the owner: <each config line to add or change, written in full; offers; questions; or none>
@@ -90,6 +92,6 @@ Accessibility:
 
 Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. Each question there carries its recommended answer.
 
-Target and Audit commit nothing. With a caller, the report doesn't end the reply: the caller goes on after it, as its request's last line says.
+Target and Audit commit nothing.
 
-Done when the report is printed last, with each config line the config lacks or has wrong, each question and any offer under `For the owner:`, and `git status` shows no file this run wrote.
+Done when the report is printed last (alone, the reply's last lines; with a caller, followed only by the caller's own steps), with each config line the config lacks or has wrong, each question and any offer under `For the owner:`, and `git status` shows no file this run wrote.

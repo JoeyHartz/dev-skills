@@ -34,7 +34,7 @@ Name each criterion in a finding exactly as its row writes it: `WCAG <number> <n
 | 2.5.3 Label in Name | A | 3 names | a control whose accessible name doesn't contain the text it shows |
 | 2.5.5 Target Size (Enhanced) | AAA | 4 visual | a pointer target smaller than 44 by 44 CSS pixels, measured from its box |
 | 2.5.7 Dragging Movements | AA | 2 keyboard | an action that only dragging does, with no single-pointer way |
-| 2.5.8 Target Size (Minimum) | AA | 4 visual | a pointer target smaller than 24 by 24 CSS pixels, measured from its box, unless a 24 CSS pixel circle on it overlaps no other target, it is inline in text, or an equal control meets the size |
+| 2.5.8 Target Size (Minimum) | AA | 4 visual | a pointer target smaller than 24 by 24 CSS pixels, measured from its box, unless: a 24 CSS pixel circle centred on it intersects no other target and no other undersized target's circle (spacing); an equal control on the page meets the size (equivalent); it is inline in text; its size is the user agent's and the author didn't change it (user agent control); or that size is essential |
 | 3.1.1 Language of Page | A | 1 scan, 3 names | a page with no `lang`, or a wrong one |
 | 3.2.1 On Focus | A | 2 keyboard | focus alone changes the context: opens a window, submits, moves focus |
 | 3.3.1 Error Identification | A | 2 keyboard | an input error that isn't named in text: submit the form empty or wrong and read what it says |
