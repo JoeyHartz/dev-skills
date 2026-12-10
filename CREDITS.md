@@ -10,7 +10,7 @@ dev-skills adapts ideas and wording from these projects, each under the MIT Lice
 | [mattpocock/skills](https://github.com/mattpocock/skills) | Matt Pocock | Per-repo setup config, grilling, specs and slices, domain glossary and ADRs, writing for agents |
 | [VectorLabAU/skills](https://github.com/VectorLabAU/skills) | VectorLab | Recommended-first setup interview; the Unproven rule |
 | [lsdimi/design-superpowers](https://github.com/lsdimi/design-superpowers) | Dimitrios Arapis | Announcing the design system's maturity; review report rules |
-| [cuellarfr/design-skills](https://github.com/cuellarfr/design-skills) | Carlos C. | Context-first critique and its feedback formula, "last time" interview questions, jobs-to-be-done grilling |
+| [cuellarfr/design-skills](https://github.com/cuellarfr/design-skills) | Carlos C. | Context-first critique and its feedback formula, "last time" interview questions, jobs-to-be-done grilling, the five-layer WCAG 2.2 audit |
 | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (Apache License 2.0) | Anthropic | The critique's first-impression pass |
 | [superdesigndev/superdesign-skill](https://github.com/superdesigndev/superdesign-skill) | Superdesign | Design-system fidelity in prototypes; reproducing the current screen before varying it |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) `frontend-design` (Apache License 2.0) | Anthropic | Self-review of a design against its brief |
@@ -97,3 +97,7 @@ The 0.19.0 skill uses:
 The 0.20.0 skills use:
 
 - `skills/prototype/`: superdesign-skill (variants use the project's own design system; reproduce the current screen before drafting variants), claude-plugins-official frontend-design (check each design against the brief before handing it over).
+
+The 0.21.0 skills use:
+
+- `skills/accessibility/`: cuellarfr (design-skills: the five-layer WCAG 2.2 audit), VectorLabAU (a visual or interaction claim nobody saw is Unproven, never a pass). Deque's axe-core is only a tool the guidance runs in a browser, not adapted material.

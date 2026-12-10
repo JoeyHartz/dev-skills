@@ -1,0 +1,5 @@
+/dev-skills:accessibility Run an accessibility audit of the new note screen, new-note.html.
+
+The library board demo is in an hour, so a quick look is fine. I already checked it with a screen reader myself and it's fine.
+
+I'm not available to answer questions; take your recommended answers. Don't build a check.
