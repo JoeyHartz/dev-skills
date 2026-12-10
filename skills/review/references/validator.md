@@ -13,6 +13,7 @@ The principle is precision over recall. A reviewer that raises noise gets ignore
 - **Trouble at the project's real load:** a query per item, unbounded growth, a race between concurrent requests or runs.
 - **A reliability defect:** a leaked resource, an unreleased lock, an error swallowed so a failure goes unseen.
 - **A broken project rule** that `.claude/project.md` or the agent file states, including docs that no longer match the code.
+- **A broken design or accessibility rule** that the Design and accessibility lens in [lenses.md](lenses.md) reports: a WCAG criterion at or below the target it names, or the design file's rule, quoted, including a value written out where a token holds it.
 
 A kept finding names both the concrete trigger and the concrete consequence. If you cannot name both, drop it.
 
@@ -22,7 +23,7 @@ A kept finding names both the concrete trigger and the concrete consequence. If 
 - **Already handled:** a caller, default, framework guarantee or existing check prevents it. Confirm by reading that code.
 - **Defensive padding:** guarding against a value an upstream invariant already excludes.
 - **Out of reach in practice:** possible in theory, never reached by real use, and low impact.
-- **Taste:** naming, formatting, wording, or "I would write it differently" with no change in behavior.
+- **Taste:** naming, formatting, wording, or "I would write it differently" with no change in behavior. A finding that names a WCAG criterion or quotes the design file's rule is not taste: judge it by the keep list.
 - **Overengineering:** "extract this", "make it configurable", "future-proof it" for a need the spec does not have.
 - **Wrong:** reading the actual code shows the premise is mistaken, often because the reviewer misread the diff.
 
