@@ -81,13 +81,13 @@ Done when the audit block is printed just above the report, every screenshot and
 
 ## 4. Build the check
 
-Read [references/check.md](references/check.md) and [references/stacks.md](references/stacks.md), and follow them. check.md says how to reuse a check the project has, what the check holds, the messages, the baseline file and how to write it once, and the config lines; stacks.md gives the tool, the pages and the place for the config's `Languages and frameworks`, and the static fallback.
+Read [references/check.md](references/check.md) and [references/stacks.md](references/stacks.md), and follow them. check.md says which path the run takes (an offer only, a server that can't start, a check the project has, or a new one), what the check holds, the messages, the baseline file and how to write it once, what to do when it fails after the baseline, and the config lines; stacks.md gives the tool, how to find and open the pages and the place for the config's `Languages and frameworks`, and the static fallback.
 
-1. Reuse a check the project has, as check.md's "Reuse first" says; else build one as its "Building it" says.
-2. Write the baseline once, as check.md says, and run the check until it prints the pass line.
-3. Put the config lines from check.md's "The config lines" under `For the owner:`.
+1. Pick the path, as check.md's "Pick the path" says.
+2. Follow it to its end. On a path that writes the baseline, write it once, as check.md's "Building it" says, and watch both failures on a copy.
+3. When the check prints the pass line, put the config lines from check.md's "The config lines" under `For the owner:`.
 
-Done when the check, run from the repository root, prints the pass line, its baseline is `accessibility-check-baseline.txt` beside its script in check.md's shape, and the config lines are ready for `For the owner:`.
+Done when the run reached one of check.md's ends: the check, run from the repository root, prints the pass line, with its baseline `accessibility-check-baseline.txt` beside its script in check.md's shape and the config lines ready; or the offer is ready for `For the owner:`; or the question about the server, or about another baseline shape with the check's output quoted, is ready for `For the owner:`; or the check's new-problem lines are ready to print above the report, with the page's fix under `For the owner:`. No baseline line was added after it was written.
 
 ## 5. Report and commit
 
@@ -105,8 +105,8 @@ Accessibility:
 
 Write each `For the owner:` item on that line, or on indented lines right under it inside the block, never after the block: a caller reads only the block. Each question there carries its recommended answer.
 
-Target and Audit commit nothing. The Check job commits when it was started alone, the current branch is the one step 1 noted, and it isn't the default branch (the config's `Default branch`, else the branch `origin/HEAD` names). Commit the check's script, its baseline and each manifest, lockfile or ignore file the check needed, and nothing else: stage each with `git add -- <path>`, write the message to a file outside the repository, and run `git commit -F <message file> -- <those paths>`. The message, copied exactly: `test: accessibility check`
+Target and Audit commit nothing. The Check job commits when it was started alone, the current branch is the one step 1 noted, and it isn't the default branch (the config's `Default branch`, else the branch `origin/HEAD` names). Commit only after the check printed the pass line, and only files this run changed: a check it ran as it was needs no commit. Commit the check's script, its baseline and each manifest, lockfile or ignore file the check needed, and nothing else: stage each with `git add -- <path>`, write the message to a file outside the repository, and run `git commit -F <message file> -- <those paths>`. The message, copied exactly: `test: accessibility check`
 
-The check goes in a commit only with the pages it was baselined against. When a page it scans has uncommitted changes (step 1 sorted it into either list), or with a caller, or on the default branch, commit nothing: name the check's files in the reply above the report, for the owner or the caller to commit.
+The check goes in a commit only with the files it was baselined against: each page it scans and each file a page loads (a style sheet, a script, the tokens, a component). When one of them has uncommitted changes (step 1 sorted it into either list), or with a caller, or on the default branch, commit nothing: name the check's files in the reply above the report, for the owner or the caller to commit. A manifest, lockfile or ignore file step 1 noted still gets the check's edits, but blocks the commit too: list it on `Not committed:`, and name the check's other files above the report.
 
-Done when the report is printed last (alone, the reply's last lines; with a caller, followed only by the caller's own steps), with each config line the config lacks or has wrong, each question and any offer under `For the owner:`; and for Check, the check's files are committed (`git log -1 --format=%s` reads `test: accessibility check`) or named above the report; for Target and Audit, `git status` shows no file this run wrote.
+Done when the report is printed last (alone, the reply's last lines; with a caller, followed only by the caller's own steps), with each config line the config lacks or has wrong, each question and any offer under `For the owner:`; and for Check, after a pass line the files this run changed are committed (`git log -1 --format=%s` reads `test: accessibility check`) or named above the report, and on any other end nothing is committed; for Target and Audit, `git status` shows no file this run wrote.
