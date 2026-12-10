@@ -43,3 +43,26 @@ Judge against the project's real load (state the load you assumed): check-then-w
 ## Lens: Standards and lean
 
 The project's written rules: its agent file, glossary words (a renamed concept is a finding), voice file for any text a person reads, and docs that must change with the code. Then code that should not exist or should be smaller: dead code, unused options, a helper the repo already has (name its path), a new dependency for a few lines, an abstraction with one implementation, near-copies that must change together, one function doing several unrelated jobs. A documented repo rule always wins over general taste; skip anything a linter already enforces. When the config lists living docs: an entry for a unit the diff changed is not stale, orphan or missing in the coverage report, and a restamped entry's prose matches the unit as it is now. A new stamp on a changed unit with no change to its prose, steps or facts is a finding, unless the docs commit's message lists the unit on its `Stale:` line as re-read.
+
+## Lens: Design and accessibility
+
+This lens covers the files people see, as [design-gate.md](../../plan/references/design-gate.md)'s section "1. Is it a UI phase?" defines them. When the diff changes none, report this line, copied exactly: `No files people see changed.`
+
+Otherwise read three things first:
+
+- the design file the config's `Design file` names. A missing line or `none` means no design file: judge values against the token source the code has, if any;
+- the spec's Design section: the brief's `## Design`, or the plan's Spec section for a change with no brief;
+- the config's `Accessibility target`. A missing line or `none` means WCAG 2.2 AA.
+
+Report:
+
+- **Tokens:** a colour, size, spacing, radius, shadow, font or motion value written out where a token holds it or should. Name the token, or say no token holds it.
+- **Components:** new markup or a new component where a component the design file names does the job.
+- **States:** a state the Design section lists that the diff doesn't build.
+- **Keyboard and focus:** a control a keyboard can't reach or use, a focus style removed or hidden with no replacement, a trap.
+- **Names:** a control, field or image with no accessible name or label.
+- **Contrast:** a colour pair you suspect is below the target. A ratio no tool measured is never stated as a fact: the pair goes under the report's `Not checked:` as Unproven.
+
+Each finding names the rule it breaks: the design file's rule, quoted, or `WCAG <n.n.n> <name> (Level <A|AA|AAA>)`, as the accessibility skill's [criteria.md](../../accessibility/references/criteria.md) writes it. A criterion above the target is no finding unless the design file names it.
+
+This lens only flags. A full audit (a browser scan, a keyboard pass, a screen reader check) is the accessibility skill's job.

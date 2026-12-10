@@ -16,15 +16,15 @@ Two modes:
 
 Name the base and head: a branch against the default branch, a pull request, or the commits since a point the user names. Get the diff (`git diff --merge-base <base>`) and the commit list, and confirm the diff is not empty.
 
-Read `.claude/project.md`, then the repo's rules: `AGENTS.md` or `CLAUDE.md`, the review standards file the config names (a missing field means none), and the glossary and voice files the config names. These are the standards the change is held to.
+Read `.claude/project.md`, then the repo's rules: `AGENTS.md` or `CLAUDE.md`, the review standards file the config names (a missing field means none), and the glossary and voice files the config names. When the diff changes files people see ([design-gate.md](../plan/references/design-gate.md)'s section "1. Is it a UI phase?"), add the design file and the accessibility target that lenses.md's Design and accessibility lens names. These are the standards the change is held to.
 
 Done when the base and head resolve, the diff is not empty, and you have the list of standards files.
 
 ## 2. Find what was asked for
 
-Look for the spec in this order: the pull request description, issues the commits reference, the plan or brief in the config's plans and specs folders, a path the user gave. With no spec, the spec lens is skipped and the report says so.
+Look for the spec in this order: the pull request description, issues the commits reference, the plan or brief in the config's plans and specs folders, a path the user gave. With no spec, the spec lens is skipped and the report says so. When the diff changes files people see, find the spec's Design section too, where lenses.md's Design and accessibility lens says it is.
 
-Done when you have the spec, or a note that none exists.
+Done when you have the spec and its Design section if it has one, or a note that none exists.
 
 ## 3. Send the lens reviewers
 
@@ -59,7 +59,7 @@ Then the kept findings in up to three groups, skipping empty groups, numbered ac
 - **Should fix:** risky code with no test that fails when it breaks, real slowness, a broken repo rule, docs that no longer match the code.
 - **Nice to have:** small improvements.
 
-Each finding has four short parts:
+Each finding has four short parts. A finding from the Design and accessibility lens names the rule it breaks in `Problem:`, as that lens writes it.
 
 ```
 2. **Late sign-ups overbook the event** (`src/events/signups.<ext>:L88-104`)
@@ -73,12 +73,13 @@ End with:
 
 - `Verdict: Ship.` or `Verdict: fix <finding numbers> first.`
 - `Dropped:` how many findings the validator dropped, in one line.
-- `Not checked:` anything that mattered and could not be checked.
+- `Not checked:` anything that mattered and could not be checked, including each contrast ratio no tool measured, marked Unproven.
 - When the change touches sign-in, permissions, secrets, personal data, a new kind of stored data or a new exit channel, add: `` Security: run a full audit (call the Skill tool with `security-audit`). ``
+- When the change touches files people see (design-gate.md's section 1), add: `` Accessibility: run a full audit (call the Skill tool with `accessibility`). ``
 
-With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked. Add the `Security:` line when its condition holds.
+With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked. Add the `Security:` and `Accessibility:` lines when their conditions hold.
 
-Done when the report is written: it starts with `What this change does:` and ends with the `Verdict:`, `Dropped:` and `Not checked:` lines, or, with no kept findings, with `Looks good. Ship.` and the line on what was checked; either way, with the `Security:` line when its condition holds.
+Done when the report is written: it starts with `What this change does:` and ends with the `Verdict:`, `Dropped:` and `Not checked:` lines, or, with no kept findings, with `Looks good. Ship.` and the line on what was checked; either way, with the `Security:` and `Accessibility:` lines when their conditions hold.
 
 This skill reports and changes no code. When the owner or the build skill asks for fixes, call the Skill tool with `testing` for each fix, then with `verify`.
 

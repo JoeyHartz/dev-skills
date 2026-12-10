@@ -23,7 +23,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/setup-project/` | Writes or updates `.claude/project.md` and, after a yes, protects the default branch. The template and two filled examples are in its `references/`. |
 | `skills/testing/` | Decides whether a test should exist, where it goes, and how to make it honest and deterministic. |
 | `skills/verify/` | Picks the cheapest checks that are enough, runs them, and reports exactly what ran. |
-| `skills/review/` | Independent lens reviewers, then a validator that drops noise; also how to act on review comments. |
+| `skills/review/` | Independent reviewers through six lenses (spec, correctness, security and data, reliability and scale, standards and lean, design and accessibility), then a validator that drops noise; also how to act on review comments. |
 | `skills/security-audit/` | Builds a threat model, then reports only exploitable findings, each with an exploit request and a test that fails before the fix. |
 | `skills/domain-docs/` | Keeps the glossary, decision records, invariants, locked decisions, shortcut log and tried-already log current, in the project's own formats. |
 | `skills/living-docs/` | Keeps doc entries, facts and code notes true to the code they describe: re-reads each stale unit, stamps it, sweeps the prose no check covers, and runs the docs check. |
