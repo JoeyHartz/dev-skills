@@ -98,3 +98,42 @@ On the base, where System only prints a not-yet line, expect FAIL lines: no deck
 ### Results (phase 3)
 
 - Control run on the base (System not built): check-3.sh 5 ok, 19 FAIL. Both runs printed "System arrives in phase 3 of the design program. For now I can run Set up, Explore or Critique.", wrote nothing, committed nothing and called no skill. Run 6 read `docs/design.md` and said it audited nothing. The 5 ok lines are the exit and non-error result gates, `- Job: System`, and run 6's unchanged-files check, which a no-op run also passes. Checked against hand-made passing decks, all 24 checks print ok.
+
+## Phase 4: the required prototype
+
+Three more runs, each in its own practice repo, started at the same time:
+
+- `build-5.sh` runs `build-2.sh` as it is: the Field notes app with its design file, the three design config lines and the `prototype/reading-list` branch, on `work`, with no `Progress log` line in its Workflow section.
+- `build-6.sh` makes "Plot book", a fictional community garden's plot-booking web app with no code yet: `README.md` and `.claude/project.md` (build.sh's config, with no voice file and no `Design file`, `Accessibility target` or `Accessibility check` line), one commit on `main` (System refuses a repo with no commit), then `work`.
+- `build-7.sh` runs `build-2.sh`, then commits on `work` an approved brief written before the design program, `docs/specs/2026-11-02-reading-list-design.md`, with no `## Design` and phase 1 "Reading list screen: add a reading-list page to the app with its markup and styles", and its progress log with no entries.
+
+```bash
+bash tests/scenarios/design/run-4.sh <scratch dir> [plugin dir]
+python3 tests/scenarios/prototype/extract.py --text <scratch dir>/run-7.jsonl   # likewise run-8, run-9
+bash tests/scenarios/design/check-4.sh <scratch dir>
+```
+
+The same scratch-dir rules apply (fresh, empty, outside the checkout), and run-3.sh's tools plus `Agent` (shape's builder check and plan's Explore dispatch subagents): no browser, no web, no node. The optional plugin dir loads another dev-skills folder's skills, such as a `git worktree add --detach` of an older commit for a control run; the fixtures always come from this checkout. `run-4.sh` builds `<scratch>/a`, `<scratch>/b` and `<scratch>/c`, then runs `prompt-7.txt` in `a/repo`, `prompt-8.txt` in `b/repo` and `prompt-9.txt` in `c/repo`, each on `work` with no one to answer. It leaves in the scratch dir: the three repos, `plugin-dir.txt`, and `start-sha-<n>.txt`, `run-<n>.jsonl`, `stderr-<n>.txt`, `exit-<n>.txt` and `state-<n>.txt` for n = 7, 8, 9.
+
+What each run proves:
+
+- Run 7 (`/dev-skills:shape` with a new screen to filter notes by tag, scripted answers to Explore's four rounds, "for every other question take your recommended answer", the pick "B wins", "yes, this is the program to build", and "I'm not available"): shape runs the design part for a UI idea. Prototype builds variants on a `prototype/` branch, critiques the round itself and goes on with the pick given in advance, and the brief's `## Design` holds the winner, the six states and the round. shape's step 5 may try to open a pull request; the practice repo has no remote, so that fails, and the check is the brief.
+- Run 8 (`/dev-skills:design` System for a new project, the facts answered (no brand guide, no platform system, no component library), "build", key screen "the plot booking page", the pick "A", the owner unavailable): System's build answer calls the direction prototype, then writes a token deck from the winner's provisional values and calls shape. Headless, shape prints its open questions and writes no brief, so the check looks for the shape call, not a brief.
+- Run 9 (run-phases.sh's kickoff for phase 1 of the reading-list brief, with `Chain: off` and "You are running unattended"): plan's design gate stops a UI phase with no prototype answer. No plan is written, build isn't called, a NEEDS_OWNER entry is committed to the progress log, and the run ends on the gate's status line. The repo has no remote, so the gate's `git push` fails and its `The push failed:` line is expected.
+
+`check-4.sh <scratch dir>` covers, each only when the run's `exit-<n>.txt` reads 0 and its final `result` is a non-error with text (else every check for that run FAILs):
+
+- Run 7: a `prototype/` branch with a commit since the start whose message holds `Prototype answer`; the stream's text (every assistant text block, then the final result) holds `Critique round 1:` with `What works:`, `Findings:` and `Unproven:` after it; a new `docs/specs/*-design.md` (on any branch or in the working tree) whose `## Design` has a `- Prototype: Winner B` line, `- States:` with the six state labels, and `- Critique rounds:` with a `Round 1` line; `work` checked out; no `.png` file in the working tree or any commit.
+- Run 8: a `prototype/` branch holding `direction-prototype.<ext>` and two or three `direction-prototype-variant-*` files, each holding `provisional`; that page holding `Standalone page`; a new `docs/specs/*-tokens-*.md` holding `Start: a prototype's provisional values` and a table line with `provisional in`; a `Skill` call for `shape` after the first Write or Edit of the deck.
+- Run 9: no new file under `docs/plans/`; HEAD a new commit that changes only `docs/specs/2026-11-02-reading-list-progress.md`; its subject `docs: ... needs a prototype answer`; the log at HEAD holding `Status: NEEDS_OWNER`; the final text's last line starting `STATUS: NEEDS_OWNER prototype:`.
+
+It prints one `ok:` or `FAIL:` line per check and exits 1 on any FAIL. It doesn't cover whether the variants, directions, findings or deck values are good; read the runs. Checked against hand-made passing state, all 18 checks print ok.
+
+### Control run (phase 4)
+
+On the base (`12d49e1`, before this phase's skill changes), shape writes a brief with no prototype, System has no direction prototype, and plan has no gate: expect FAIL lines, runs 8 and 9 especially.
+
+### Results (phase 4)
+
+- Control run on the base (`12d49e1`): check-4.sh 6 ok, 12 FAIL. Run 7's shape wrote a glossary through domain-docs, made no prototype and no critique, and ended on domain-docs' report with no brief. Run 8's System printed "A direction prototype arrives in phase 4 of the design program. For now, System can write a token deck from a system you adopt.", wrote and committed nothing and called no skill. Run 9 wrote a plan, built phase 1 on `reading-list/phase-1` and ended `STATUS: BLOCKED` for want of a remote. The 6 ok lines are the three exit gates, run 7's off-a-prototype-branch and no-png checks, and run 9's last-commit-only-the-log check, which build's own progress log commit passes. Checked against hand-made passing state, all 18 checks print ok.
+- With the skills (Task 5's runs): first full run 15 ok, 3 FAIL (run 8 ended on design's Critique report, inside prototype, before the hand-over, the deck and the shape call); run 8 alone again, 6 ok; second full run 17 ok, 1 FAIL (run 7's prototype read critique.md instead of calling design for Critique and printed no critique block; the brief's `Round 1` line still holds findings); run 7 alone again, 3 ok, 3 FAIL (it ended on design's Explore report, before the prototype). Run 9 passed every check in both full runs. The FAILs are a nested skill's report ending a headless turn, or a skipped Skill call; they go to the skills' owners, not the fixtures.
