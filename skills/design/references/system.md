@@ -17,7 +17,11 @@ No code yet is not a `Start:` value. Its adopt answer writes a deck whose start 
 
 Read the design file: the config's `Design file`, else `docs/design.md`. With none, go on. Take from it the token source and its naming, the themes and the viewports.
 
-Never switch branches yourself. A prototype you call switches to its own branch; with a pick it switches back, and with no pick the checkout stays on `prototype/<slug>`. Read a prototype winner with `git show '<branch>:<path>'`, the branch in single quotes, writing each `'` in it as `'\''`.
+Never switch branches yourself. A prototype you call switches to its own branch; with a pick it switches back, and with no pick the checkout stays on `prototype/<slug>`. When `git branch --show-current` names a `prototype/*` branch, write no deck and call no shape: put this line under `For the owner:`, copied exactly with its slot filled in, and go to the report:
+
+`This checkout is on <branch>. Switch back to your working branch, then ask System again.`
+
+Read a prototype winner with `git show '<branch>:<path>'`, the branch in single quotes, writing each `'` in it as `'\''`.
 
 ## The steps
 
@@ -50,11 +54,13 @@ Then ask, in shape's format, with a recommended answer that names `adopt <the sy
 
   `This repository has no commit yet. Make a first commit, then ask System again.`
 
-- **Build:** call the Skill tool with `prototype` for a direction prototype, saying design is the caller, with the key screen the request names, the Design section the caller passed (when there is one), any colours, fonts or look the owner gave, the owner's pick when the request or caller names one, and whether the owner is there. prototype builds the directions, critiques them and returns its answer block. Whatever comes back, put under `For the owner:` each item prototype returns from design's reports and each question under `The critique also asks:`, with its recommended answer, and prototype's uncommitted line when it returns one. Then:
-  - **A winner:** run the prototype start (`Start: a prototype's provisional values`) on the winner's files, as Pick the start's first start, from The steps' inventory on. The winner's files on the answer block's `prototype/<slug>` are the page, `direction-prototype.<ext>`, and `direction-prototype-variant-<key lowercased>.<ext>`; when the `- Winner:` line keeps parts of other directions, those parts' lines come from their files, and a kept part's token replaces the winner's token of the same name, as inventory.md says. Write the deck from that token set and call shape, as The steps say. When the header line reads `Values: this session's proposals.`, each value keeps its `provisional in` Source and is a To confirm item, with a recommended answer.
-  - **No pick** (prototype returns saying no variant was picked): write no deck and call no shape. Put this line under `For the owner:`, copied exactly with its slot filled in, then the branch line prototype printed (`This checkout is now on prototype/<slug>. ...`), then the hand-over prototype returned, and go to the report:
+- **Build:** call the Skill tool with `prototype` for a direction prototype, saying design is the caller, with the key screen the request names, the Design section the caller passed (when there is one), any colours, fonts or look the owner gave, the owner's pick when the request or caller names one, and whether the owner is there. prototype builds the directions, critiques them and returns its answer block. When it returns no answer block, write no deck and call no shape: put what came back under `For the owner:` and go to the report. Whatever comes back, put under `For the owner:` each item prototype returns from design's reports and each question under `The critique also asks:`, with its recommended answer, and prototype's uncommitted line when it returns one. Then:
+  - **A winner:** run the prototype start (`Start: a prototype's provisional values`) on the winner's files, as Pick the start's first start, from The steps' inventory on. The winner's files on the answer block's `prototype/<slug>` are the page, `direction-prototype.<ext>`, and `direction-prototype-variant-<key lowercased>.<ext>`; when the `- Winner:` line keeps parts of other directions, those parts' lines come from their files, and a kept part's token replaces the winner's token of the same name, as inventory.md says. Write the deck from that token set and call shape, as The steps say. Each value in a group the header line's `Values:` sentence names as not `the owner's` keeps its `provisional in` Source and is a To confirm item, with a recommended answer, as token-deck.md's To confirm says.
+  - **No pick** (prototype returns saying no variant was picked): write no deck and call no shape. Put these two lines under `For the owner:`, copied exactly with their slots filled in, then the hand-over prototype returned, and go to the report:
 
     `No token deck yet: pick a direction on prototype/<slug>, then ask System for a token deck from prototype/<slug> and your pick.`
+
+    `This checkout is still on prototype/<slug>. Switch back to your working branch before you ask System for the deck.`
 
   - **`Winner: none`:** write no deck and call no shape. Put the answer block under `For the owner:`, then go to the report.
   - **The dirty-tree question** (prototype built nothing): write no deck and call no shape. Put the question under `For the owner:`, then go to the report.
@@ -75,4 +81,4 @@ A deck path already taken gets token-deck.md's earlier-deck line.
 
 ## Done when
 
-The deck is written at its path with shape called on it; or the nothing-to-change line, the no-commit line, the no-pick line with prototype's branch line and hand-over, a `Winner: none` answer block or prototype's dirty-tree question, with every item prototype returned for the owner, the adopt-or-build question and its unanswered line, or a question inventory.md's prototype steps ask is ready for the report; and `git status` shows no file this step wrote other than the deck (shape's files are shape's, and a direction prototype's stay on its `prototype/<slug>` branch, which stays checked out when no direction was picked).
+The deck is written at its path with shape called on it; or the nothing-to-change line, the prototype-branch line, the no-commit line, the no-pick lines and prototype's hand-over, a `Winner: none` answer block, or what prototype returned with no answer block (its dirty-tree question, its uncommitted line), with every item prototype returned for the owner, the adopt-or-build question and its unanswered line, or a question inventory.md's prototype steps ask is ready for the report; and `git status` shows no file this step wrote other than the deck (shape's files are shape's, and a direction prototype's stay on its `prototype/<slug>` branch, which stays checked out when no direction was picked).

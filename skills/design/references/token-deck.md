@@ -82,11 +82,12 @@ Each table proposes tokens. Token is the proposed name, Value is what it holds, 
   4. each value that matches a token in some themes only, as inventory.md's Drift says;
   5. the token source's path: a proposed one, or the existing one the deck extends;
   6. each name or role you're unsure of, and each role that uses several raw tokens, as The tiers says;
-  7. with an adopted system, each mapping.
+  7. with an adopted system, each mapping;
+  8. from a direction prototype, each value in a group its header line's `Values:` sentence doesn't name as `the owner's`, with the recommended answer to keep it or a change and why.
 
   With nothing to confirm, the section holds the line `None.`
 - **Token:** the recommended name, in backticks, in the naming scheme the To confirm item recommends: the token source's existing naming, else the naming the code already uses for any shared value, else kind then step (for example `color-1`, `space-2`). A name is a proposal, never settled.
-- **Value:** on a Raw values row, the canonical value. On a Roles row, the raw token it points to, in backticks; with themes, `<theme>: <value>; <theme>: <value>`. Every value is one the project holds or the owner gave: never one of your own.
+- **Value:** on a Raw values row, the canonical value. On a Roles row, the raw token it points to, in backticks; with themes, `<theme>: <value>; <theme>: <value>`. Every value is one the project holds, the owner gave or a direction prototype proposed (kept with its `provisional in` Source and asked under To confirm): never one of your own.
 - **Source:** `found: <value> (<n>)` for each value grouped on the row, comma-separated, the canonical value first, each near-duplicate followed by ` near-duplicate`; or `owner`; or `provisional in '<branch>':<path>`; or the adopted system's name. A Roles row counts only its own places.
 - **Replaces:** each place in inventory.md's form (`` `<path>:<line>` ``, or `` `'<branch>':<path>:<line>` `` for a prototype), comma-separated. Every place the inventory found appears exactly once in the whole deck, on the row of the token the code will use there: a Roles row when a role covers it, else a Raw values row, else a Drift row. A Raw values row whose places all moved to roles reads `none (used by roles)`.
 - **Empty parts:** an empty table section holds the line `None.` in place of its table. `## Drift` with no token source holds only `None: no token source yet.`
