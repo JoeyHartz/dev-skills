@@ -12,6 +12,8 @@ dev-skills adapts ideas and wording from these projects, each under the MIT Lice
 | [lsdimi/design-superpowers](https://github.com/lsdimi/design-superpowers) | Dimitrios Arapis | Announcing the design system's maturity; review report rules |
 | [cuellarfr/design-skills](https://github.com/cuellarfr/design-skills) | Carlos C. | Context-first critique and its feedback formula, "last time" interview questions, jobs-to-be-done grilling |
 | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (Apache License 2.0) | Anthropic | The critique's first-impression pass |
+| [superdesigndev/superdesign-skill](https://github.com/superdesigndev/superdesign-skill) | Superdesign | Design-system fidelity in prototypes; reproducing the current screen before varying it |
+| [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) `frontend-design` (Apache License 2.0) | Anthropic | Self-review of a design against its brief |
 
 The foundation release uses:
 
@@ -91,3 +93,7 @@ The 0.18.0 skill uses:
 The 0.19.0 skill uses:
 
 - `skills/design/` (System): no outside source; the token deck follows the voice skill's Audit and copy deck.
+
+The 0.20.0 skills use:
+
+- `skills/prototype/`: superdesign-skill (variants use the project's own design system; reproduce the current screen before drafting variants), claude-plugins-official frontend-design (check each design against the brief before handing it over).
