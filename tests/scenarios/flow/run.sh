@@ -2,8 +2,9 @@
 # Runs the flow scenario: builds the Field notes repo with build.sh in
 # <scratch>/repo, then runs prompt.txt there on branch work, with no one to
 # answer: shape with a UI idea (Explore, prototype, Critique, the pick, the
-# brief), then plan, build's Task 1 and review, in one session. One run; it can
-# take an hour. Stream and git state go in <scratch dir>.
+# brief), then plan, build of the plan's first task that changes a file people
+# see, and review of that task, in one session. One run; it can take an hour.
+# Stream and git state go in <scratch dir>.
 # Usage: run.sh <scratch dir> [plugin dir]
 #   plugin dir: the dev-skills folder whose skills the run loads (default: this
 #   checkout); pass a worktree of an older commit for a control run. The

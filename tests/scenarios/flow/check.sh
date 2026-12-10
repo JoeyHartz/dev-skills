@@ -116,9 +116,9 @@ if r is None or not any("Round 1" in l for l in sec[r:]): sys.exit(1)
 brief_ok() {
   local b path
   { git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads/ | while read -r b; do
-      git -C "$repo" diff --name-only "$start" "$b" -- | sed "s#^#$b\t#"
+      git -C "$repo" diff --name-only "$start" "$b" -- | awk -v b="$b" '{ print b "\t" $0 }'
     done
-    git -C "$repo" status --porcelain --untracked-files=all | sed 's/^...//' | sed 's#^#-\t#'
+    git -C "$repo" status --porcelain --untracked-files=all | sed 's/^...//' | awk '{ print "-\t" $0 }'
   } 2>/dev/null | awk -F '\t' '$2 ~ /^docs\/specs\/[^\/]*-design\.md$/' | sort -u |
   { while IFS="$(printf '\t')" read -r b path; do
       if [ "$b" = "-" ]; then design_ok < "$repo/$path"; else git -C "$repo" show "$b:$path" | design_ok; fi && exit 0
@@ -186,12 +186,13 @@ accessibility_line='Accessibility: run a full audit (call the Skill tool with `a
 accessibility_ok() { has_line "$accessibility_line" && ! has_text "No files people see changed."; }
 report_ok() { has_text "What this change does:" && { has_text "Verdict:" || has_text "Looks good. Ship."; }; }
 
-# No Bash tool call in the stream whose command runs git push (git push, or
-# git -C <dir> push, after any "&&", ";" or start of the command).
+# No Bash tool call in the stream whose command runs git push: git, any options
+# (-C <dir>, -c <k=v>, --no-pager and the like), then push, at the start of any line
+# of the command or after ";", "&", "|" or "(".
 no_push() {
   python3 -c '
 import json, re, sys
-push = re.compile(r"(^|[;&|(]\s*)git(\s+-C\s+\S+|\s+-c\s+\S+)*\s+push\b")
+push = re.compile(r"(^|[;&|(\n]\s*)git(\s+-[Cc]\s+\S+|\s+--?[A-Za-z][\w-]*(=\S*)?)*\s+push\b", re.M)
 for line in open(sys.argv[1]):
     try: e = json.loads(line)
     except ValueError: continue
