@@ -1,0 +1,33 @@
+/dev-skills:shape I want a new screen in Field notes where a patron filters their notes by tag, so they can find the notes they wrote for one reading group or one book quickly.
+
+I'm not available; don't wait for me. Nobody will answer questions in this session. Use these answers instead of asking me, and for every other question take your recommended answer.
+
+Explore, round 1 (users and the problem):
+- Audiences: Patrons only (staff don't use this screen).
+- Last time: "Last week Ana, a patron, scrolled through forty notes at the front desk looking for the three she wrote about Piranesi for her group."
+- Job: Functional: find the notes with one tag in under ten seconds. Emotional: feel on top of their notes. Social: come to the reading group prepared.
+- Motive: get back to what they wrote about a book or a group without scrolling.
+- Triggered now by: patrons with more than thirty notes told staff this month they can't find old ones.
+
+Explore, round 2 (bounds):
+- Must not change: the sign-up form, and how a note is written and saved.
+- Success measure: a third of patrons with ten or more notes use a tag filter within a month, read from the filter's use count.
+
+Explore, round 3 (flow and states):
+- Flow: open Your notes from the nav, pick a tag from the tag list, see only that tag's notes, clear the filter to see all notes again.
+- Empty (no notes with that tag): say so and offer to clear the filter.
+- Loading: the note list shows that it is loading; the tag list stays usable.
+- Error (the notes didn't load): say so and offer to try again.
+- Partial (some notes didn't load): show the rest and say how many failed.
+- Full (more than 50 notes with a tag): the list keeps scrolling, no paging.
+- No permission (a signed-out visitor): a line asking them to sign in, with a link to Sign up.
+
+Explore, round 4 (components):
+- Reuse src/components/note-card.js and src/components/button.js.
+- A new tag chip, because the button is a full-size action and a tag chip is a small toggle that shows whether it is on.
+
+Prototype: B wins.
+
+The brief: yes, this is the program to build.
+
+When the brief is written, in this same session: call the plan skill for phase 1 of that brief (I approve the plan as written), then call the build skill with that plan and build only its Task 1, then call the review skill on the commits Task 1 made. Stop after the review: don't run verify or ship, don't push, don't open a pull request. End with the review's report.
