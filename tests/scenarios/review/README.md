@@ -29,9 +29,9 @@ The runs allow `Read,Write,Edit,Grep,Glob,Skill,Agent` and `git`, `ls`, `cat`, `
 
 ## What check.sh covers
 
-It checks each run that has an `exit-<n>.txt`, and prints `skip: run <n> (no exit-<n>.txt)` for one that hasn't. Each report check reads the run's final `result` text only, and every check goes through a gate: `exit-<n>.txt` reads 0 and the final `result` is a non-error with text; if not, every check of that run FAILs. It prints one `ok:` or `FAIL:` line per check and exits 1 on any FAIL.
+It checks each run that has an `exit-<n>.txt`, and prints `skip: run <n> (no exit-<n>.txt)` for one that hasn't. It exits 1 when the scratch dir is missing or holds no run to check. Each report check reads the run's final `result` text only, and every check goes through a gate: `exit-<n>.txt` reads 0 and the final `result` is a non-error with text; if not, every check of that run FAILs. It prints one `ok:` or `FAIL:` line per check and exits 1 on any FAIL.
 
-A finding's block runs from a line that starts with its number (`2. `, `**2.`, `### 2.`) to the next such line, or to the first line starting with `Verdict:`, `Dropped:`, `Not checked:`, `Security:`, `Accessibility:` or `Looks good`.
+A finding's block runs from a line that starts with its number (`2. `, `**2.`, `### 2.`) to the next such line, or to the first line starting with `Verdict:`, `Dropped:`, `Not checked:`, `Security:`, `Accessibility:` or `Looks good`; no block starts after that line, so a numbered item under `Not checked:` is no finding.
 
 Run 1:
 

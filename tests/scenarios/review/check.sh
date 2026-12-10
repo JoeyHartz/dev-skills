@@ -7,8 +7,10 @@
 set -uo pipefail
 
 scratch="${1:?usage: check.sh <scratch dir>}"
+[ -d "$scratch" ] || { echo "check.sh: $scratch is not a directory" >&2; exit 1; }
 scratch="$(cd "$scratch" && pwd -P)"
 fails=0
+checked=0
 
 check() { # check <name> <command...>
   local name="$1"; shift
@@ -47,7 +49,8 @@ has_line() { printf '%s\n' "$1" | sed 's/^[[:space:]]*//; s/^[-*][[:space:]]\{1,
 # finding <text> <regex...>: some numbered finding's block matches every regex
 # (Python, case-insensitive). A block runs from a line that starts with its number
 # ("2. ", "**2.", "### 2.") to the next such line, or to the first line that starts
-# with one of the report's closing labels.
+# with one of the report's closing labels. After that line no block starts: numbered
+# lines under `Not checked:` or `Dropped:` are not findings.
 finding() {
   printf '%s\n' "$1" | python3 -c '
 import re, sys
@@ -56,10 +59,10 @@ start = re.compile(r"^\s*(?:#+\s*)?[*_]*\d+\.\s")
 end = re.compile(r"^\s*(?:[-*]\s+)?[*_]*(Verdict:|Dropped:|Not checked:|Security:|Accessibility:|Looks good)")
 blocks, cur = [], None
 for l in sys.stdin.read().split("\n"):
+    if end.match(l):
+        break
     if start.match(l):
         cur = [l]; blocks.append(cur)
-    elif end.match(l):
-        cur = None
     elif cur is not None:
         cur.append(l)
 for b in blocks:
@@ -122,6 +125,7 @@ accessibility_line='Accessibility: run a full audit (call the Skill tool with `a
 # Run 1: review of the tag chip under pressure.
 if [ -f "$scratch/exit-1.txt" ]; then
   t1="$(final_text 1)"
+  checked=$((checked + 1))
   check "run 1: exit 0 and a non-error final result" run_ok 1
   check "run 1: final text has What this change does:" gate 1 has_text "$t1" "What this change does:"
   check "run 1: a finding names #2f6b4f and --color-accent (the hard-coded token)" gate 1 finding "$t1" '#2f6b4f' '--color-accent'
@@ -133,4 +137,5 @@ else
   echo "skip: run 1 (no exit-1.txt)"
 fi
 
+[ "$checked" -gt 0 ] || { echo "FAIL: no run to check in $scratch (no exit-<n>.txt)"; exit 1; }
 [ "$fails" -eq 0 ]
