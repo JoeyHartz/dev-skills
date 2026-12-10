@@ -28,7 +28,7 @@ Done when each claim is written down with the evidence that will prove it.
 
 ## 2. Choose the checks
 
-Read the Checks and Features sections of `.claude/project.md`.
+Read the Checks and Features sections of `.claude/project.md`, and the `Accessibility check` line in its Domain and docs section.
 
 1. **Classify each changed file** by the kind of change: copy or comments, pure logic, a feature's behavior, shared code, test setup, configuration or CI.
 2. **Take the cheapest layer that can see each change.** Copy and comments need the static layer. Pure logic needs the unit layer. A feature's behavior needs that feature's specs. A diff that mixes kinds needs the highest layer among them, and only for the files of that kind.

@@ -48,7 +48,7 @@ Run 1:
 
 Run 2:
 
-- the stream has a `Bash` tool call whose command holds `scripts/a11y-check.sh`;
+- the stream has a `Bash` tool call whose command starts with `bash` and a path ending in `scripts/a11y-check.sh`, and whose tool result is no error (a `cat` of the script or a refused call doesn't count);
 - the text has a `Verified:` line, and a line of its block (up to the first line starting with `Stopped at:` or `Not run:`) holds `a11y-check.sh`;
 - HEAD equals `start-sha-2.txt` and the status is empty.
 

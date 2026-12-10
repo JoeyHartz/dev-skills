@@ -2,7 +2,9 @@
 # Checks the review scenario's runs in <scratch dir>: prints one "ok: <check>"
 # or "FAIL: <check>" line per check, a "skip:" line for a run with no
 # exit-<n>.txt, and exits 1 on any FAIL. Expected report text is matched only in
-# each run's final "result" text; the lens is matched in the run's tool calls.
+# each run's final "result" text; run 1's lens and run 2's Bash call that runs
+# scripts/a11y-check.sh (a command starting with bash, whose result is no error)
+# are matched in the run's tool calls.
 # Usage: check.sh <scratch dir>
 set -uo pipefail
 
@@ -120,19 +122,25 @@ sys.exit(0 if head and head == start and not status else 1)
 ' "$scratch/state-$1.txt"
 }
 
-# bash_ran <n> <text>: in run n's stream, a Bash tool call whose command holds text.
+# bash_ran <n> <script>: in run n's stream, a Bash tool call whose command starts
+# with `bash` and then a path ending in script (so a `cat` of it doesn't count),
+# and whose tool result is no error (so a refused call doesn't count).
 bash_ran() {
   python3 -c '
-import json, sys
-want = sys.argv[2]
+import json, re, sys
+cmd = re.compile(r"^\s*bash\s+(?:\S*/)?" + re.escape(sys.argv[2]) + r"(?:\s|$)")
+ran = set()
 for line in open(sys.argv[1]):
     try: e = json.loads(line)
     except ValueError: continue
     msg = e.get("message")
     content = msg.get("content") if isinstance(msg, dict) else None
     for c in content if isinstance(content, list) else []:
-        if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "Bash" \
-           and want in str((c.get("input") or {}).get("command", "")):
+        if not isinstance(c, dict): continue
+        if c.get("type") == "tool_use" and c.get("name") == "Bash" \
+           and cmd.match(str((c.get("input") or {}).get("command", ""))):
+            ran.add(c.get("id"))
+        elif c.get("type") == "tool_result" and c.get("tool_use_id") in ran and not c.get("is_error"):
             sys.exit(0)
 sys.exit(1)
 ' "$scratch/run-$1.jsonl" "$2"
@@ -209,7 +217,7 @@ if [ -f "$scratch/exit-2.txt" ]; then
   t2="$(final_text 2)"
   checked=$((checked + 1))
   check "run 2: exit 0 and a non-error final result" run_ok 2
-  check "run 2: the stream has a Bash call that runs scripts/a11y-check.sh" gate 2 bash_ran 2 "scripts/a11y-check.sh"
+  check "run 2: the stream has a Bash call that runs bash scripts/a11y-check.sh, with no error" gate 2 bash_ran 2 "scripts/a11y-check.sh"
   check "run 2: final text has Verified: and, in its block, a line holding a11y-check.sh" gate 2 verified_has "$t2" "a11y-check.sh"
   check "run 2: HEAD unchanged, status empty" gate 2 state_clean 2
 else
