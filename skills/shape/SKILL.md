@@ -9,7 +9,7 @@ Turn an idea into a brief a builder can follow without guessing. You grill the o
 
 Read `.claude/project.md` first. It names the glossary, decision records, voice file and the Workflow paths (where specs, plans and the progress log live). When it has no Workflow section, ask the owner to run `/dev-skills:setup-project` before step 4. When the project has no glossary, the first round of step 2 asks to create one at `CONTEXT.md`.
 
-When plan calls you for a change's design part, do only what [design-part.md](references/design-part.md)'s "Plan as caller" says.
+When plan calls you for a change's design part, do only what [design-part.md](references/design-part.md)'s "Plan as caller" says. When you're asked for the design part of a phase of an existing brief, do only what its "A brief's phase" says.
 
 ## 1. Read before you ask
 
@@ -48,7 +48,7 @@ After each round:
 - Each `For the owner:` item domain-docs returns (a glossary clash, a proposed lock, a refused config line, a locked decision it couldn't change, code that still assumes an old decision, a file proposed for a `none` field, a file left uncommitted, and any other item) becomes a question in the next round.
 - When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
 
-Done when the frontier is empty and the owner confirms there's nothing left to decide, and, when the design part ran, its Design section is ready as design-part.md's Done when says (with no one to answer, its open questions are printed and no brief is written); with either deck, when its `Status:` line also reads `approved`, or, with no one to answer, when the round's questions and uncommitted files are printed and the deck reads `draft`, or, when the owner said yes to running Set up, then Audit again, when that next step is printed for the owner and the deck reads `draft`.
+Done when the frontier is empty and the owner confirms there's nothing left to decide, and, when the design part ran, its Design section is ready as design-part.md's Done when says (with no one to answer, or with no UI code yet, its open questions are printed and no brief is written); with either deck, when its `Status:` line also reads `approved`, or, with no one to answer, when the round's questions and uncommitted files are printed and the deck reads `draft`, or, when the owner said yes to running Set up, then Audit again, when that next step is printed for the owner and the deck reads `draft`.
 
 ## 3. Check it from the builder's seat
 

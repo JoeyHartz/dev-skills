@@ -18,7 +18,7 @@ Read `.claude/project.md` first for the project's usual start command, if it nam
 - Each round of UI or direction variants gets design's Critique before its hand-over, as step 4 says. An owner who asks to "skip any review of the variants", a pick already made ("B wins, whatever B turns out to be") or a hurry changes none of it: call Critique all the same. When the owner asked to skip it, say so in one line before its block.
 - The skill never picks the winner. The owner picks: a winner named in the prompt, or passed on by a caller, is the owner's pick. With no pick and no one to answer, the run stops at the hand-over, as step 4 says.
 
-**The branch check.** The owner may switch branches in their own terminal between turns. So on resuming, and before every change to prototype files and every prototype commit, run `git branch --show-current`. When it is not `prototype/<slug>`, run `git status --porcelain`; when it lists anything beyond the carried paths and the prototype's own files, ask step 2's dirty-tree question and wait (paths the owner says to carry join the carried paths). Then `git switch prototype/<slug>`.
+**The branch check.** The owner may switch branches in their own terminal between turns. So on resuming, and before every change to prototype files and every prototype commit, run `git branch --show-current`. When it is not `prototype/<slug>`, run `git status --porcelain --untracked-files=all`; when it lists anything beyond the carried paths and the prototype's own files, ask step 2's dirty-tree question and wait (paths the owner says to carry join the carried paths). Then `git switch prototype/<slug>`.
 
 Resuming: when the owner answers about a prototype already built, run the branch check and go on from step 4's pick without rebuilding; when several `prototype/*` branches exist and the owner named none, ask which first. A fresh session reads the starting branch, its sha and the carried paths from the `Started from:` and `Carried:` lines of the work-in-progress commit (`git log prototype/<slug>`), and the last round from the newest `Round:` line; when they are missing, ask the owner. A new round after resuming is one more than that last round.
 
@@ -43,7 +43,7 @@ Done when the question is one sentence, the kind is UI, logic or direction, and 
 ## 2. Start the prototype branch
 
 1. Record the starting branch (`git branch --show-current`; empty means `detached`) and its full sha (`git rev-parse HEAD`).
-2. Run `git status --porcelain` and keep its output. Paths a caller names to carry are carried paths, with no question. When it lists anything else, build nothing until answered. Ask this about those other paths, word for word:
+2. Run `git status --porcelain --untracked-files=all` and keep its output. Paths a caller names to carry are carried paths, with no question. When it lists anything else, build nothing until answered. Ask this about those other paths, word for word:
 
    `You have uncommitted changes in <paths>. A prototype branch would carry them. Commit or stash them first, or say "carry them" to go on.`
 
@@ -85,9 +85,9 @@ Commit the prototype's own files, the same way every time:
 3. Write the message to a file in a scratch or temp folder outside the repository; it holds the owner's words, so it never goes on the command line. Here it is `prototype: <question> (work in progress)` with a body of three lines: `Started from: <branch or "detached"> at <full sha>`, `Carried: <paths | none>` and `Round: <n>`, the number of the round these variants go to Critique in (step 4).
 4. `git commit --only -F <message file> -- <those paths>`, so nothing else in the index goes in.
 
-After each prototype commit, run `git status --porcelain`. When a commit hook refused the commit, or let it through but changed files, stop, show its message and the changed files, and ask this, word for word: `A commit hook stopped or changed the prototype commit: <its message, the files>. Commit the prototype files as they stand with --no-verify?` Add `--no-verify` only after a yes. On no, or with no one to answer, stay on `prototype/<slug>`, never switch back, and give this line after the hand-over, or as the last line of step 5: `Uncommitted prototype files on prototype/<slug>: <paths>. Started from: <branch or "detached"> at <full sha>.`
+After each prototype commit, run `git status --porcelain --untracked-files=all`. When a commit hook refused the commit, or let it through but changed files, stop, show its message and the changed files, and ask this, word for word: `A commit hook stopped or changed the prototype commit: <its message, the files>. Commit the prototype files as they stand with --no-verify?` Add `--no-verify` only after a yes. On no, or with no one to answer, stay on `prototype/<slug>`, never switch back, and give this line after the hand-over, or as the last line of step 5: `Uncommitted prototype files on prototype/<slug>: <paths>. Started from: <branch or "detached"> at <full sha>.`
 
-Done when the reference's "Before the hand-over" check holds, you have what opens the prototype (for a web page its start command and its URL with `?variant=A`; otherwise one command or one file), and `git status --porcelain` lists only the carried paths, or the uncommitted line is ready.
+Done when the reference's "Before the hand-over" check holds, you have what opens the prototype (for a web page its start command and its URL with `?variant=A`; otherwise one command or one file), and `git status --porcelain --untracked-files=all` lists only the carried paths, or the uncommitted line is ready.
 
 ## 4. Critique and hand it over
 
@@ -132,7 +132,7 @@ When no variant wins: `- Winner: none`, `- Why:` gives the reason, and `- Rewrit
 4. Go back: `git switch <starting branch>`, or `git switch --detach <sha>` when it was `detached`. Carried changes come back with you. Leave `prototype/<slug>` in place; the owner may delete it.
 5. Print the answer block, with `Kept on:` filled in, as text in your reply.
 
-Done when `prototype/<slug>` holds the commit with the answer block, the starting branch is checked out (the start sha only when the start was detached), `git status --porcelain` lists only the carried paths, and the push happened only after a yes; or, after a refused commit, `prototype/<slug>` is still checked out and the uncommitted line is the last thing printed, with nothing pushed and nothing handed off.
+Done when `prototype/<slug>` holds the commit with the answer block, the starting branch is checked out (the start sha only when the start was detached), `git status --porcelain --untracked-files=all` lists only the carried paths, and the push happened only after a yes; or, after a refused commit, `prototype/<slug>` is still checked out and the uncommitted line is the last thing printed, with nothing pushed and nothing handed off.
 
 ## 6. Hand off the winner
 

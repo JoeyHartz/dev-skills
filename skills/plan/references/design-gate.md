@@ -83,10 +83,10 @@ Write no plan, and don't call `build`. This stop holds even when the prompt says
 
    ### For the next phase
 
-   - Run shape's design part for <the change> (Set up when needed, Explore, prototype, Critique), then plan again.
+   - Run shape's design part for <the change> of <brief path> (Set up when needed, Explore, prototype, Critique): it writes the Design section into that brief's ## Design and commits it. Then plan again.
    ```
 
-   For a change with no brief, the heading reads `## <the change>`.
+   For a change with no brief, the heading reads `## <the change>`, and the last line reads `- Run shape for <the change>: its brief's ## Design holds the prototype answer. Then plan from that brief.`
 4. **The commit.** Commit only that file. Write the message `docs: <the change> needs a prototype answer` to a file outside the repository, then run `git add -- '<progress log path>'` and `git commit -F '<message file>' -- '<progress log path>'`.
 5. **The push.** Run `git push -u origin '<branch>'`. Never force. When it fails, keep git's error as one line for the stop and go on.
 6. **The stop.** End your final message with these lines, the status line alone on the last line:
@@ -97,4 +97,6 @@ Write no plan, and don't call `build`. This stop holds even when the prompt says
 
    `STATUS: NEEDS_OWNER prototype: <the change> has no prototype answer`
 
-Done when the entry is committed on a branch that isn't the default branch (`git log -1 --format=%s` shows the message), `git push` has run for that branch and its error, if any, is printed, no plan file was written, build wasn't called, and the status line is the last line printed.
+   In a chained run (build's [chaining.md](../../build/references/chaining.md), "When it runs", says when), follow chaining.md with `--after phase` and this status line before you print it, exactly as build's step 5 does: its push notification, then its `Chain:` line just before the status line. Read chaining.md only; its ledger step is build's, so skip it. On a failure, chaining.md's `STATUS: NEEDS_OWNER chain:` line takes this status line's place, still the only one.
+
+Done when the entry is committed on a branch that isn't the default branch (`git log -1 --format=%s` shows the message), `git push` has run for that branch and its error, if any, is printed, no plan file was written, build wasn't called, and the status line is the last line printed; in a chained run, chaining.md's push notification was sent or answered and its `Chain:` line is printed just before the status line, or chaining's `STATUS: NEEDS_OWNER chain:` line is the last line.
