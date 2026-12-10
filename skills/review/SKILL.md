@@ -77,9 +77,9 @@ End with:
 - When the change touches sign-in, permissions, secrets, personal data, a new kind of stored data or a new exit channel, add: `` Security: run a full audit (call the Skill tool with `security-audit`). ``
 - When the change touches files people see (design-gate.md's section 1), add: `` Accessibility: run a full audit (call the Skill tool with `accessibility`). ``
 
-With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked. Add the `Security:` and `Accessibility:` lines when their conditions hold.
+With no kept findings: `What this change does:`, then `Looks good. Ship.` and one line on what was checked. When step 4 passed on any Unproven item, add the `Not checked:` line with each one, as above. Add the `Security:` and `Accessibility:` lines when their conditions hold.
 
-Done when the report is written: it starts with `What this change does:` and ends with the `Verdict:`, `Dropped:` and `Not checked:` lines, or, with no kept findings, with `Looks good. Ship.` and the line on what was checked; either way, with the `Security:` and `Accessibility:` lines when their conditions hold.
+Done when the report is written: it starts with `What this change does:` and ends with the `Verdict:`, `Dropped:` and `Not checked:` lines, or, with no kept findings, with `Looks good. Ship.` and the line on what was checked, then the `Not checked:` line with each Unproven item when there are any; either way, with the `Security:` and `Accessibility:` lines when their conditions hold.
 
 This skill reports and changes no code. When the owner or the build skill asks for fixes, call the Skill tool with `testing` for each fix, then with `verify`.
 
