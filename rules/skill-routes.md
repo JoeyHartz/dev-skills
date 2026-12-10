@@ -13,4 +13,6 @@ The prompt hook reads this table. When a prompt contains one of a row's words, t
 | a domain docs change | `domain-docs` | glossary, decision record, decision records, adr, adrs, invariant, invariants, locked decision, locked decisions, tried already, tried-already |
 | a living docs update | `living-docs` | living docs, stale entry, stale entries, orphan entry, orphan entries, docs coverage, restamp, code note, code notes, agent reference |
 | a prototype | `prototype` | prototype it, prototype this, prototype the, prototype a, prototype some, prototyping the, mock up a, mock up some, a mock-up of, a mockup of, try a few layouts, show me a few layouts, a few layout options, layout variants |
+| an accessibility audit | `accessibility` | accessibility audit, accessibility review, accessibility check, accessibility target, accessibility baseline, a11y audit, a11y check, wcag |
+| a design job | `design` | set up the design file, set up a design file, update the design file, write the design file, design tokens, token deck, design critique, critique the variants, critique these variants, critique the prototype, critique this screen, critique the screen, grill me on the users, hard-coded colours, hard-coded colors |
 | a new idea | `shape` | idea, new feature, what if, i want to add, let's add, could we add, spec, brief, grill me |

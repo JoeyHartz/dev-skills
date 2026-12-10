@@ -21,22 +21,26 @@ Write down each claim you are about to make: "the tests pass", "the bug is fixed
 | Config change took effect | The specific value that should differ, observed in output (the setting's value, the model name in a response) | A 200 status; no errors |
 | A subagent finished | Its diff shows the change, and its tests ran | Its report says so |
 | Requirements met | Each requirement in the plan or spec, checked one by one | Tests passing |
+| No new accessibility problems the check can see | The config's `Accessibility check` command exits 0, its output read in full | A page that looks right; a lint rule passing |
 | Docs current | The config's `Docs check` passes, or its coverage report shows no stale, orphan or missing entry for the units the change touched (when the config lists living docs) | The prose was edited |
 
 Done when each claim is written down with the evidence that will prove it.
 
 ## 2. Choose the checks
 
-Read the Checks and Features sections of `.claude/project.md`.
+Read the Checks and Features sections of `.claude/project.md`, and the `Accessibility check` line in its Domain and docs section.
 
 1. **Classify each changed file** by the kind of change: copy or comments, pure logic, a feature's behavior, shared code, test setup, configuration or CI.
 2. **Take the cheapest layer that can see each change.** Copy and comments need the static layer. Pure logic needs the unit layer. A feature's behavior needs that feature's specs. A diff that mixes kinds needs the highest layer among them, and only for the files of that kind.
 3. **Pick end-to-end specs from the feature map:** the specs of every feature whose source paths the diff touches, plus the smoke specs. When the diff touches a shared path or test setup, run the full suite.
 4. **Releases run the full suite,** whatever the diff.
+5. **A diff that changes files people see runs the config's `Accessibility check`.** [design-gate.md](../plan/references/design-gate.md)'s section "1. Is it a UI phase?" says which files those are. It is a feature-behavior check: run it after the static and unit layers. A pass proves only the claims table's row for it, no new accessibility problems the check can see; never report it as meeting the accessibility target. The target as a whole takes the accessibility skill's Audit. When that line is `none` or missing, it can't run: list it under `Not run:` with this line, copied exactly:
+
+   `- accessibility check: none in the config; the accessibility skill's Check job builds one`
 
 When the project has no feature map yet, run the full suite and say that a feature map would make it faster.
 
-Done when you have a list of commands, each tied to the files that need it.
+Done when you have a list of commands, each tied to the files that need it, and, for a diff that changes files people see, either the `Accessibility check` command on that list or, with that line `none` or missing, the `Not run:` line above.
 
 ## 3. Run and read
 

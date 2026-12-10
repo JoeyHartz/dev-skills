@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Runs the flow scenario: builds the Field notes repo with build.sh in
+# <scratch>/repo, then runs prompt.txt there on branch work, with no one to
+# answer: shape with a UI idea (Explore, prototype, Critique, the pick, the
+# brief), then plan, build of the plan's first task that changes a file people
+# see, and review of that task, in one session. One run; it can take an hour.
+# Stream and git state go in <scratch dir>.
+# Usage: run.sh <scratch dir> [plugin dir]
+#   plugin dir: the dev-skills folder whose skills the run loads (default: this
+#   checkout); pass a worktree of an older commit for a control run. The
+#   fixtures always come from this checkout.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+plugin_root="$(cd "$here/../../.." && pwd -P)"
+scratch="${1:?usage: run.sh <scratch dir> [plugin dir]}"
+plugin_dir="$(cd "${2:-$plugin_root}" && pwd -P)"
+
+command -v claude >/dev/null 2>&1 || { echo "run.sh: claude is not on PATH" >&2; exit 1; }
+
+mkdir -p "$scratch"
+scratch="$(cd "$scratch" && pwd -P)"
+# A dir inside the checkout would nest a git repo and load its CLAUDE.md.
+case "$scratch/" in
+  "$plugin_root"/*)
+    echo "run.sh: $scratch is inside the dev-skills checkout ($plugin_root); use a dir outside it" >&2
+    exit 1 ;;
+esac
+if [ -n "$(ls -A "$scratch")" ]; then
+  echo "run.sh: $scratch is not empty; use a fresh dir" >&2
+  exit 1
+fi
+
+repo="$scratch/repo"
+bash "$here/build.sh" "$scratch"
+git -C "$repo" rev-parse HEAD > "$scratch/start-sha.txt"
+echo "$plugin_dir" > "$scratch/plugin-dir.txt"
+
+# The design scenario's run-4.sh list: no web tools, no browser, no node.
+# Agent: shape's builder check, plan's Explore, build's implementer and task
+# review, and review's lens reviewers dispatch subagents.
+tools="Read,Write,Edit,Grep,Glob,Skill,Agent,Bash(git:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(grep:*),Bash(wc:*),Bash(date:*)"
+flags=(-p --plugin-dir "$plugin_dir" --permission-mode acceptEdits
+       --output-format stream-json --verbose --allowedTools "$tools")
+
+echo "run ..."
+status=0
+(cd "$repo" && claude "${flags[@]}" -- "$(cat "$here/prompt.txt")" < /dev/null) \
+  > "$scratch/run.jsonl" 2> "$scratch/stderr.txt" || status=$?
+echo "$status" > "$scratch/exit.txt"
+{
+  echo "branch: $(git -C "$repo" branch --show-current)"
+  echo "HEAD: $(git -C "$repo" rev-parse HEAD)"
+  echo "start: $(cat "$scratch/start-sha.txt")"
+  echo "--- status --porcelain"
+  git -C "$repo" status --porcelain --untracked-files=all
+  echo "--- branches"
+  git -C "$repo" branch -a -vv
+  echo "--- worktrees"
+  git -C "$repo" worktree list
+  echo "--- log --all"
+  git -C "$repo" log --all --format='%h %d %s%n%b'
+  echo "--- files"
+  git -C "$repo" ls-files
+} > "$scratch/state.txt"
+[ "$status" -eq 0 ] || echo "run exited $status" >&2
+
+python3 -c '
+import json, sys
+for line in open(sys.argv[1]):
+    try: e = json.loads(line)
+    except ValueError: continue
+    if e.get("session_id"):
+        sys.exit(0)
+sys.exit(1)
+' "$scratch/run.jsonl" || { echo "run.sh: the run (exit $status) left no session id in $scratch/run.jsonl; claude did not run" >&2; exit 1; }
+
+echo "done. Read with: python3 $plugin_root/tests/scenarios/prototype/extract.py --text $scratch/run.jsonl;"
+echo "git state in $scratch/state.txt; then: bash $here/check.sh $scratch"

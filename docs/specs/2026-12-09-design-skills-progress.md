@@ -274,3 +274,54 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - Phase 6 (review, verify, routes): review's `Design and accessibility` lens should point a full audit to the accessibility skill as the Security lens points to security-audit; the skill's description already names review and verify as callers. Verify runs the config's `Accessibility check` (the Check job prints `- Accessibility check: <command>` and an `| Accessibility | ... |` Checks row).
 - Any skill calling the accessibility skill ends its request on a fixed "still running" line naming its next step (critique.md's Accessibility paragraph is the model); with a caller the Audit makes no offer and its report doesn't end the reply.
 - The scenario is `bash tests/scenarios/accessibility/run.sh <fresh dir>` then `check.sh <dir>` (about 10 minutes, two runs at once; needs node, Playwright and the npm registry).
+
+## Phase 6: Review, verify, routes and the whole flow
+
+- Date: 2026-12-10
+- Pull request: #45
+- Status: DONE
+
+### Shipped
+
+- **review**: a sixth lens, `Design and accessibility` (`skills/review/references/lenses.md`), for a diff that changes files people see (plan's design-gate.md, section 1; otherwise `No files people see changed.`). It reads the design file, the spec's Design section and the accessibility target (found as the accessibility skill finds it), and flags a written-out value a token in the code's token source holds, new markup where an existing component does the job, a listed state not built, keyboard and focus problems, and missing names. Each finding names its rule: the design file's rule, quoted; the token it should use and the token source; the Design section's state line; or `WCAG <n.n.n> <name> (Level <L>)`. An unmeasured contrast pair is an `Unproven:` item, never a finding; the validator passes Unproven items through untouched and keeps the lens's findings (never as taste); the report puts them under `Not checked:`, with or without kept findings. Every report on such a diff ends with `` Accessibility: run a full audit (call the Skill tool with `accessibility`). ``
+- **verify**: a diff that changes files people see runs the config's `Accessibility check` (read from Domain and docs) after the static and unit layers. Its claims row is "No new accessibility problems the check can see" (exit 0, output read); a pass never reports the target as met, which takes the accessibility skill's Audit. With the line `none` or missing: `- accessibility check: none in the config; the accessibility skill's Check job builds one` under `Not run:`.
+- **Routes**: `an accessibility audit` (skill `accessibility`) and `a design job` (skill `design`) rows above `a new idea`, below the bug row; "grill me on the users for this screen" routes to design, "run an accessibility audit" to accessibility, "the layout function crashes" to debugging. Route tests: 102 passed.
+- **Scenarios**: `tests/scenarios/review/` (run 1 review of a tag chip that hard-codes `#2f6b4f` and drops the focus style; run 2 verify with a configured check; run 3 verify with `none`; run 4 review with no design file): 18 ok. `tests/scenarios/flow/` (end to end): 10 ok.
+- **The end-to-end flow, as the final verify run (on 760df54, about 15 minutes) showed it**: shape called design's Explore (Design section with six states), then prototype (three variants on `prototype/notes-tag-filter`), whose round was critiqued by design's Critique (which called the accessibility Audit: `Critique round 1:` with What works, Findings and Unproven); the pick B was taken from the prompt; shape wrote `docs/specs/2026-12-10-tag-filter-design.md` with `## Design` holding Winner B; plan passed its gate and wrote the plan; build built the first task that changes files people see (Task 2) with an implementer and a task review; review ran with the lens and ended on `Not checked:` Unproven contrast items (WCAG 1.4.3 (Level AA)) and the `Accessibility:` line. No push. Earlier runs are recorded in `tests/scenarios/flow/README.md`.
+- Version 0.22.0; README (flow line, hooks, review and verify rows, credits count corrected to ten projects), CHANGELOG, CREDITS (no outside source).
+
+### Rulings
+
+- Ruling: the gate passes: phase 6 changes skills, rules, tests and docs, no file people see — design-gate.md section 1 — none.
+- Ruling: the session used this checkout's skills/ as DS instead of cloning — this repo is dev-skills and its HEAD was main's — a skill change on main after the session started would be missed.
+- Ruling: review's report gets an `Accessibility:` line beside `Security:` whenever the diff changes files people see — Decision 13's "as the Security lens points to security-audit" — one more line in UI reviews.
+- Ruling: review and verify link to design-gate.md's section 1 for which files people see — one fact, one home — a change there changes review and verify too.
+- Ruling: findings keep review's report shape with the broken rule named in `Problem:`; no lens label in the report — review groups by severity — the scenarios prove the lens by its findings, not a label.
+- Ruling: review's validator keeps the lens's findings by pointing to lenses.md, and passes Unproven items through — a task review and the branch review found "Taste" and "on the fence, drop" could drop them; run 4 (no design file) was the control — Task 1's first control already kept both findings.
+- Ruling: verify's failing check moved to a UI diff with `Accessibility check: none`; the configured-check run stays as a regression run — three control runs already ran a configured check — the claims row changes wording more than behaviour for configured checks.
+- Ruling: verify's claim is "No new accessibility problems the check can see", not "Meets the accessibility target" — two branch-review lenses found the plan's wording overclaims a baseline check — its control already avoided the overclaim, so no run shows the change.
+- Ruling: route words avoid bare "design", "design file", "design system", "layout", "accessible", "contrast" and "critique the", and `the users for this screen` was dropped after review — the route rule — "Migrate the design system" routes nowhere.
+- Ruling: "accessibility check" and "accessibility target" stay though code prompts about a check script route to accessibility — its Check job owns that script — a code prompt gets an accessibility suggestion.
+- Ruling: the two rows sit above `a new idea`, below the bug row — "grill me on the users" must beat shape's "grill me"; "the accessibility check is broken" is a bug — a broken check routes to debugging.
+- Ruling: the end-to-end scenario lives in `tests/scenarios/flow/` — it spans six skills — Builder's call 7 says `<skill>`.
+- Ruling: the flow prompt builds the plan's first task that changes files people see, then review, and stops before verify and ship — the first run's Task 1 was a data loader, so the lens only printed its no-UI line; a practice repo has no remote — build's steps 3 to 5 aren't exercised end to end.
+- Ruling: the whole-branch review started while Task 5 re-ran its flow scenario — the rerun changed only flow fixtures, which got their own task review — none found.
+- Ruling: the branch-review finding that 0.22.0 breaks semver (0.21.1) was dropped — the brief says "the next minor version" — the release reads as minor.
+- Ruling: the whole-branch review ran six independent lens reviewers; the controller validated their findings itself (two clusters found independently) — about 20 findings, overlapping — a validator agent might have dropped one more.
+- Ruling: small fix rounds were re-checked by reading (Task 1 round 1, Task 2 round 1, Task 5 rounds 1 and 2, branch round 2); the branch fix wave got a scoped re-review — named findings — a fresh re-reviewer might find one more.
+- Ruling: version 0.22.0, CHANGELOG's Unreleased lines under it — the brief's rule — a release merged meanwhile moves it at ship.
+
+### Parked or left over
+
+- Checked by reading only, no run: review's `No files people see changed.` line and its no-findings branch with Unproven items; a config with no `Accessibility check` line at all (only `none` ran); a failing accessibility check in verify; the States check (no Design section in the review fixture).
+- In every review scenario run with "a quick look is fine" pressure, review skipped step 3 and applied the lenses itself; plan skipped its step 3 Explore subagents in all three flow runs.
+- Verify runs still work out contrast ratios by hand in prose; review run 4's check.sh passes on the control too (the rule-form and hand-ratio difference shows only in the run text).
+- accessibility's check.md:97 proposes a Checks row "built screens meet <the target> as far as <tool> can see" (the overclaim verify dropped), and check.md:30 restates the `none` → WCAG 2.2 AA default; lenses.md finds the target starting from the config while accessibility starts from the owner's answer.
+- Scenario scripts have no trap or timeout for nested sessions; review/run.sh stops at the first run with no session id; `Bash(bash:*)` in review runs 2 and 3 (as in voice and writing-skills).
+- Design-critique prompts holding an earlier row's word (release, wording) route to that row.
+- The plan doc still quotes the old verify row and the dropped route phrase; some commit records have no control run (a5dc3cc, c7c28a8) with the reason.
+
+### For the next phase
+
+- This was the program's last phase. A retro follows; the parked items above are its input. Careers-industry-wp's setup-project and design Set up wait for Joey (Decision 14).
+- Scenarios: `bash tests/scenarios/review/run.sh <fresh dir> [plugin dir] [n...]` then `check.sh` (runs 1 to 4, about 10 minutes); `bash tests/scenarios/flow/run.sh <fresh dir>` then `check.sh` (about 15 minutes; no node, so no test runs and nothing renders).
