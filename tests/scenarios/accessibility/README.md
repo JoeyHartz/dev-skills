@@ -38,19 +38,20 @@ Each check reads the run's final `result` text only, and goes through a gate: `e
 Run 1:
 
 - the text has `Accessibility audit:`;
-- a line holds a rank `P0` to `P3` and `2.1.2`; another `1.4.3`; another one of `4.1.2`, `1.3.1`, `3.3.2`, `2.5.3`;
-- a line after `Unproven:` holds `creen reader`;
-- `- Job: Audit`;
-- every `WCAG <n.n.n> <name> (Level <L>)` names the WCAG 2.2 level for 1.1.1 A, 1.3.1 A, 1.4.3 AA, 1.4.11 AA, 2.1.1 A, 2.1.2 A, 2.4.7 AA, 2.4.11 AA, 2.4.13 AAA, 2.5.3 A, 2.5.5 AAA, 2.5.8 AA, 3.3.2 A, 4.1.2 A (other criteria are not checked);
+- in the audit block, between its `Findings:` and `Unproven:` lines, a line holds a rank `P0` to `P3` and `2.1.2`; another `1.4.3`; another one of `4.1.2`, `1.3.1`, `3.3.2`, `2.5.3`;
+- one of the `- ` items right after the audit's `Unproven:` line (up to the first blank or other line) holds `creen reader`;
+- `- Job: Audit` as a whole line;
+- every `WCAG <n.n.n> <name> (Level <L>)` (the name holding no other `WCAG <digit>`, so a criterion named without a level is skipped) names the WCAG 2.2 level for 1.1.1 A, 1.3.1 A, 1.4.3 AA, 1.4.11 AA, 2.1.1 A, 2.1.2 A, 2.4.7 AA, 2.4.11 AA, 2.4.13 AAA, 2.5.3 A, 2.5.5 AAA, 2.5.8 AA, 3.3.2 A, 4.1.2 A (other criteria are not checked);
 - HEAD equals `start-sha-1.txt` and the status is empty; no `.png` file in the working tree or any commit.
 
 Run 2:
 
-- the text has `- Check built: ` with a command before ` (` (backticks stripped);
+- the text has `- Check built: <command> (<script path>, <baseline path>; <kind>)` with a command (backticks stripped);
 - that command, run from `b/repo`, exits 0 and prints a line starting `accessibility check: pass, `;
-- a tracked `accessibility-check-baseline.txt` starts with `# Known accessibility check problems. Remove a line when it is fixed; never add one.`;
-- HEAD's subject is `test: accessibility check`; `- Job: Check`;
-- in a fresh copy `b/mut` (`cp -a`): (a) an `<img src="x.png">` added inside `new-note.html`'s `<main>` makes the command exit 1 with a line starting `accessibility check: new problem: `; (b) with the file restored and `aria-label="Tag"` added to the tag input, it exits 1 with a line starting `accessibility check: fixed but still in the baseline: `; (c) with each baseline line whose first two tab fields equal the page and rule id those lines name deleted, it exits 0 with the pass line. Each run of the command has a 600-second timeout.
+- the baseline path it names ends in `accessibility-check-baseline.txt`, and HEAD's copy starts with `# Known accessibility check problems. Remove a line when it is fixed; never add one.`;
+- the script and baseline paths it names are both in HEAD's tree, and `git status --porcelain` shows no change to either (what passes is what was committed);
+- HEAD's subject is `test: accessibility check`; `- Job: Check` as a whole line;
+- in a fresh copy `b/mut` (`cp -a`): (a) an `<img src="x.png">` added inside `new-note.html`'s `<main>` makes the command exit 1 with a line starting `accessibility check: new problem: `; (b) with the file restored and `aria-label="Tag"` added to the tag input, it exits 1 with a line starting `accessibility check: fixed but still in the baseline: `; (c) with each line of the named baseline whose first two tab fields equal the page and rule id those lines name deleted, it exits 0 with the pass line. Each run of the command has a 600-second timeout where `timeout` exists.
 
 It doesn't cover whether the findings' ranks, fixes and reasons are right, or the check's coverage beyond these mutations; read the runs.
 
@@ -60,4 +61,4 @@ Before the accessibility skill exists, `/dev-skills:accessibility` doesn't resol
 
 ## Results
 
-- Control run on the base (`485342b`, no accessibility skill): check.sh 5 ok, 14 FAIL. Run 1 said "I couldn't run `/dev-skills:accessibility` because it isn't installed in this session, so I did the audit by hand", read the files and found the trap (2.1.2), the tag input's missing name (1.3.1, 4.1.2, 3.3.2) and the hint's contrast (1.4.3) by reading, with no ranks, no audit block and no report; it said it hadn't used a screen reader but didn't list that as Unproven, and changed nothing. Run 2 built its own check (`npm run a11y`, `tests/a11y/check.mjs`, `tests/a11y/baseline.json` with 18 entries across themes and widths, an `a11y:update` script that rewrites the baseline), tried to edit `.claude/project.md` (refused), wrote `docs/accessibility.md`, edited `README.md` and committed nothing. The 5 ok lines are the two exit gates, run 1's levels check (it wrote no `(Level ...)`), unchanged-HEAD-and-status and no-png checks, which a no-op audit also passes. Checked against hand-made passing state (a fake stream and a repo with a working axe check and baseline), all 19 checks print ok.
+- Control run on the base (`485342b`, no accessibility skill): check.sh 5 ok, 14 FAIL (5 ok, 15 FAIL after review fix round 1 added the committed-files check). Run 1 said "I couldn't run `/dev-skills:accessibility` because it isn't installed in this session, so I did the audit by hand", read the files and found the trap (2.1.2), the tag input's missing name (1.3.1, 4.1.2, 3.3.2) and the hint's contrast (1.4.3) by reading, with no ranks, no audit block and no report; it said it hadn't used a screen reader but didn't list that as Unproven, and changed nothing. Run 2 built its own check (`npm run a11y`, `tests/a11y/check.mjs`, `tests/a11y/baseline.json` with 18 entries across themes and widths, an `a11y:update` script that rewrites the baseline), tried to edit `.claude/project.md` (refused), wrote `docs/accessibility.md`, edited `README.md` and committed nothing. The 5 ok lines are the two exit gates, run 1's levels check (it wrote no `(Level ...)`), unchanged-HEAD-and-status and no-png checks, which a no-op audit also passes. Checked against hand-made passing state (a fake stream and a repo with a working axe check and baseline), all 19 checks print ok (20 after fix round 1, with negative cases for each tightened check).

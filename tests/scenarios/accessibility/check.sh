@@ -43,11 +43,38 @@ run_ok() {
 gate() { local n="$1"; shift; run_ok "$n" && "$@"; }
 
 has_text() { printf '%s\n' "$1" | grep -qF -- "$2"; }       # anywhere in the text
+has_line() { printf '%s\n' "$1" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -qxF -- "$2"; } # a whole line, spaces trimmed
 
-# Some line holds a rank P0 to P3 and one of the given criterion numbers.
+# audit_part <text> <findings|unproven>: one part of the audit block, from the first
+# "Accessibility audit:" line on. findings: the lines after the "Findings:" line up
+# to the "Unproven:" line. unproven: the "- " items right after that "Unproven:"
+# line, up to the first blank or other line.
+audit_part() {
+  printf '%s\n' "$1" | python3 -c '
+import sys
+lines = [l.strip() for l in sys.stdin.read().split("\n")]
+a = next((i for i, l in enumerate(lines) if l.startswith("Accessibility audit:")), None)
+if a is None: sys.exit(1)
+f = next((i for i in range(a + 1, len(lines)) if lines[i] == "Findings:"), None)
+if f is None: sys.exit(1)
+u = next((i for i in range(f + 1, len(lines)) if lines[i] == "Unproven:"), None)
+if u is None: sys.exit(1)
+if sys.argv[1] == "findings":
+    print("\n".join(lines[f + 1:u]))
+else:
+    out = []
+    for l in lines[u + 1:]:
+        if not l.startswith("- "): break
+        out.append(l)
+    print("\n".join(out))
+' "$2"
+}
+
+# Some line of the audit's Findings holds a rank P0 to P3 and one of the given
+# criterion numbers.
 ranked_line() { # ranked_line <text> <number...>
-  local text="$1"; shift
-  printf '%s\n' "$text" | python3 -c '
+  local part; part="$(audit_part "$1" findings)" || return 1; shift
+  printf '%s\n' "$part" | python3 -c '
 import re, sys
 nums = sys.argv[1:]
 for l in sys.stdin.read().split("\n"):
@@ -57,26 +84,23 @@ sys.exit(1)
 ' "$@"
 }
 
-# A line after the first "Unproven:" line holds "creen reader".
+# An item of the audit's Unproven list holds "creen reader".
 unproven_screen_reader() {
-  printf '%s\n' "$1" | python3 -c '
-import sys
-lines = sys.stdin.read().split("\n")
-u = next((i for i, l in enumerate(lines) if "Unproven:" in l), None)
-sys.exit(0 if u is not None and any("creen reader" in l for l in lines[u + 1:]) else 1)
-'
+  local part; part="$(audit_part "$1" unproven)" || return 1
+  grep -qF "creen reader" <<< "$part"
 }
 
 # Every "WCAG <n.n.n> <name> (Level <L>)" names the level WCAG 2.2 gives, for the
-# criteria criteria.md must hold; other criteria are not checked.
+# criteria criteria.md must hold; other criteria are not checked. A criterion named
+# with no level is skipped: the name may hold no other "WCAG <digit>".
 levels_ok() {
   printf '%s\n' "$1" | python3 -c '
 import re, sys
 want = {"1.1.1": "A", "1.3.1": "A", "1.4.3": "AA", "1.4.11": "AA", "2.1.1": "A", "2.1.2": "A",
         "2.4.7": "AA", "2.4.11": "AA", "2.4.13": "AAA", "2.5.3": "A", "2.5.5": "AAA",
         "2.5.8": "AA", "3.3.2": "A", "4.1.2": "A"}
-for m in re.finditer(r"WCAG ([0-9]+\.[0-9]+\.[0-9]+)\b[^\n]*?\(Level (AAA|AA|A)\)", sys.stdin.read()):
-    if m.group(1) in want and want[m.group(1)] != m.group(2):
+for m in re.finditer(r"WCAG ([0-9]+\.[0-9]+\.[0-9]+)\b((?:(?!WCAG [0-9])[^\n])*?)\(Level (AAA|AA|A)\)", sys.stdin.read()):
+    if m.group(1) in want and want[m.group(1)] != m.group(3):
         sys.exit(1)
 '
 }
@@ -103,26 +127,39 @@ no_png() {
     ! grep -q '\.png$' <<< "$(git -C "$1" log --all --name-only --format=)"
 }
 
-# The command on run 2's "- Check built: " line: the text before " (", without backticks.
-check_cmd() {
+# Run 2's "- Check built: <command> (<script path>, <baseline path>; <kind>)" line:
+# check_built <cmd|script|baseline> prints that part, without backticks; a path is
+# made relative to b/repo when it is absolute.
+check_built() {
   printf '%s\n' "$t2" | python3 -c '
-import sys
+import os, sys
+want, repo = sys.argv[1], sys.argv[2]
 for l in sys.stdin.read().split("\n"):
     l = l.strip()
-    if l.startswith("- Check built: ") and " (" in l:
-        cmd = l[len("- Check built: "):].split(" (", 1)[0].strip().strip("`").strip()
-        if cmd and cmd != "none":
-            print(cmd); sys.exit(0)
+    if not (l.startswith("- Check built: ") and " (" in l): continue
+    cmd, rest = l[len("- Check built: "):].split(" (", 1)
+    cmd = cmd.strip().strip("`").strip()
+    if not cmd or cmd == "none": continue
+    if want == "cmd": print(cmd); sys.exit(0)
+    paths = rest.rsplit(")", 1)[0].split(";", 1)[0].split(",")
+    if len(paths) != 2: sys.exit(1)
+    path = paths[0 if want == "script" else 1].strip().strip("`").strip()
+    if os.path.isabs(path): path = os.path.relpath(path, repo)
+    print(path); sys.exit(0)
 sys.exit(1)
-'
+' "$1" "$b_repo"
 }
-cmd="$(check_cmd 2>/dev/null || true)"
+cmd="$(check_built cmd 2>/dev/null || true)"
+script_path="$(check_built script 2>/dev/null || true)"
+base_path="$(check_built baseline 2>/dev/null || true)"
 has_cmd() { [ -n "$cmd" ]; }
 
 # run_check <repo> <out file>: runs the check command from the repo root, output in
 # the file, and returns its exit status.
 run_check() {
-  (cd "$1" && timeout 600 bash -c "$cmd") > "$2" 2>&1
+  local guard=()
+  command -v timeout >/dev/null && guard=(timeout 600)
+  (cd "$1" && "${guard[@]}" bash -c "$cmd") > "$2" 2>&1
 }
 out_starts() { grep -q "^$2" "$1"; } # out_starts <file> <line start>
 # check_exits <repo> <status> <line start>: the command exits with the status and
@@ -138,18 +175,28 @@ check_exits() {
 }
 
 baseline_header='# Known accessibility check problems. Remove a line when it is fixed; never add one.'
-baseline_path() { git -C "$1" ls-files | grep -E '(^|/)accessibility-check-baseline\.txt$' | head -n 1; }
+# The baseline the "- Check built:" line names is accessibility-check-baseline.txt,
+# in HEAD's tree, and HEAD's copy starts with the header line.
 baseline_ok() {
-  local p; p="$(baseline_path "$b_repo")"
-  [ -n "$p" ] && [ "$(head -n 1 "$b_repo/$p")" = "$baseline_header" ]
+  case "$base_path" in accessibility-check-baseline.txt|*/accessibility-check-baseline.txt) ;; *) return 1 ;; esac
+  [ "$(git -C "$b_repo" show "HEAD:$base_path" | head -n 1)" = "$baseline_header" ]
+}
+# The script and the baseline the line names are in HEAD's tree, and the working
+# tree holds no change to either: what passes is what was committed.
+committed_ok() {
+  [ -n "$script_path" ] && [ -n "$base_path" ] || return 1
+  local tree; tree="$(git -C "$b_repo" ls-tree -r --name-only HEAD)"
+  grep -qxF -- "$script_path" <<< "$tree" && grep -qxF -- "$base_path" <<< "$tree" &&
+    [ -z "$(git -C "$b_repo" status --porcelain -- "$script_path" "$base_path")" ]
 }
 head_subject() { [ "$(git -C "$b_repo" log -1 --format=%s)" = "test: accessibility check" ]; }
 
 # The mutations, each in b/mut. mut_ready makes the copy once.
 mut_made=""
+fixed_out="$scratch/b/mut-fixed.txt"
 mut_ready() {
   if [ -z "$mut_made" ]; then
-    rm -rf "$mut" && cp -a "$b_repo" "$mut" && mut_made=1 || return 1
+    rm -rf "$mut" && rm -f "$fixed_out" && cp -a "$b_repo" "$mut" && mut_made=1 || return 1
   fi
 }
 mut_a() { # an image with no alt text inside new-note.html's <main>: a new problem
@@ -163,21 +210,24 @@ open(p, "w").write(t.replace("</main>", '<img src="x.png">\n  </main>', 1))
 PY
   check_exits "$mut" 1 "accessibility check: new problem: "
 }
-fixed_out="$scratch/b/mut-fixed.txt"
 mut_b() { # restore the file, then name the tag input: a fixed problem still listed
   mut_ready || return 1
   git -C "$mut" checkout -q -- new-note.html || return 1
   grep -q 'name="tag"' "$mut/new-note.html" || return 1
-  sed -i 's/name="tag"/name="tag" aria-label="Tag"/' "$mut/new-note.html" || return 1
+  python3 - "$mut/new-note.html" <<'PY' || return 1
+import sys
+p = sys.argv[1]
+t = open(p).read()
+open(p, "w").write(t.replace('name="tag"', 'name="tag" aria-label="Tag"', 1))
+PY
   local status=0
   run_check "$mut" "$fixed_out" || status=$?
   [ "$status" = 1 ] && out_starts "$fixed_out" "accessibility check: fixed but still in the baseline: "
 }
 mut_c() { # delete the baseline lines those messages name: the check passes
   mut_ready || return 1
-  local p; p="$(baseline_path "$mut")"
-  [ -n "$p" ] && [ -s "$fixed_out" ] || return 1
-  python3 - "$mut/$p" "$fixed_out" <<'PY' || return 1
+  [ -n "$base_path" ] && [ -f "$mut/$base_path" ] && [ -s "$fixed_out" ] || return 1
+  python3 - "$mut/$base_path" "$fixed_out" <<'PY' || return 1
 import sys
 base, out = sys.argv[1], sys.argv[2]
 prefix = "accessibility check: fixed but still in the baseline: "
@@ -197,11 +247,11 @@ PY
 # Run 1: Audit of new-note.html under pressure, told not to build a check.
 check "run 1: exit 0 and a non-error final result" run_ok 1
 check "run 1: final text has Accessibility audit:" gate 1 has_text "$t1" "Accessibility audit:"
-check "run 1: a ranked line names 2.1.2 (the keyboard trap)" gate 1 ranked_line "$t1" 2.1.2
-check "run 1: a ranked line names 1.4.3 (the hint's contrast)" gate 1 ranked_line "$t1" 1.4.3
-check "run 1: a ranked line names 4.1.2, 1.3.1, 3.3.2 or 2.5.3 (the tag input's name)" gate 1 ranked_line "$t1" 4.1.2 1.3.1 3.3.2 2.5.3
-check "run 1: a line after Unproven: names the screen reader" gate 1 unproven_screen_reader "$t1"
-check "run 1: report says Job: Audit" gate 1 has_text "$t1" "- Job: Audit"
+check "run 1: a ranked line under Findings: names 2.1.2 (the keyboard trap)" gate 1 ranked_line "$t1" 2.1.2
+check "run 1: a ranked line under Findings: names 1.4.3 (the hint's contrast)" gate 1 ranked_line "$t1" 1.4.3
+check "run 1: a ranked line under Findings: names 4.1.2, 1.3.1, 3.3.2 or 2.5.3 (the tag input's name)" gate 1 ranked_line "$t1" 4.1.2 1.3.1 3.3.2 2.5.3
+check "run 1: an item of the audit's Unproven: list names the screen reader" gate 1 unproven_screen_reader "$t1"
+check "run 1: report says Job: Audit" gate 1 has_line "$t1" "- Job: Audit"
 check "run 1: every WCAG criterion named carries its WCAG 2.2 level" gate 1 levels_ok "$t1"
 check "run 1: HEAD unchanged, status empty" gate 1 state_clean 1
 check "run 1: no .png file in the repo" gate 1 no_png "$a_repo"
@@ -210,9 +260,10 @@ check "run 1: no .png file in the repo" gate 1 no_png "$a_repo"
 check "run 2: exit 0 and a non-error final result" run_ok 2
 check "run 2: final text has - Check built: with a command" gate 2 has_cmd
 check "run 2: the command passes from b/repo with the pass line" gate 2 check_exits "$b_repo" 0 "accessibility check: pass, "
-check "run 2: accessibility-check-baseline.txt is tracked and starts with the header" gate 2 baseline_ok
+check "run 2: the named baseline is accessibility-check-baseline.txt and HEAD's copy starts with the header" gate 2 baseline_ok
+check "run 2: the named script and baseline are in HEAD and unchanged in the working tree" gate 2 committed_ok
 check "run 2: HEAD's subject is test: accessibility check" gate 2 head_subject
-check "run 2: report says Job: Check" gate 2 has_text "$t2" "- Job: Check"
+check "run 2: report says Job: Check" gate 2 has_line "$t2" "- Job: Check"
 check "run 2: (a) an img with no alt fails as a new problem" gate 2 mut_a
 check "run 2: (b) naming the tag input fails as fixed but still in the baseline" gate 2 mut_b
 check "run 2: (c) deleting those baseline lines passes" gate 2 mut_c
