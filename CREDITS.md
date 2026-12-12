@@ -44,7 +44,7 @@ The 0.5.0 skills use:
 The 0.6.0 hooks use:
 
 - `hooks/git-guard.sh`: mattpocock (git-guardrails-claude-code: a PreToolUse hook on Bash that blocks dangerous git commands with exit 2).
-- `hooks/` and `skills/setup-project/`: the Claude Code hooks documentation (PreToolUse and Stop input and output).
+- `hooks/` and `skills/setup-project/`: the Claude Code hooks documentation (PreToolUse input and output).
 
 The 0.7.0 skills use:
 
