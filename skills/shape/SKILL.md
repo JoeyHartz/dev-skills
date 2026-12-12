@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Use when the owner asks to shape, spec or brief an idea before building; when they say grill me, grill with docs, stress-test this or "let's figure this out"; and before planning work that needs more than one session.
+description: Use when the owner asks to shape, spec or brief an idea before building; when they say grill me, grill with docs, stress-test this, "let's figure this out" or "let's think through how this should work"; and before planning work that needs more than one session.
 ---
 
 # Shape

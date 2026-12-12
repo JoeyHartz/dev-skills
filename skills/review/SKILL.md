@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use when reviewing a diff, branch or pull request against its spec, the project's review standards, or its design and accessibility rules; when asked to review a change before merge; and when acting on review comments someone left on a pull request.
+description: Use when reviewing a diff, branch or pull request against its spec, the project's review standards, or its design and accessibility rules; when asked to review a change before merge, or whether a branch is ready to merge; and when acting on review comments someone left on a pull request.
 ---
 
 # Review
