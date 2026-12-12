@@ -1,6 +1,6 @@
 # The criteria
 
-Read this at Audit, before you judge, and whenever you name a criterion. It lists every WCAG 2.2 Level A and AA success criterion, and the AAA ones the audit measures, each by number, name and level as WCAG 2.2 defines them, the layer of [audit.md](audit.md) that checks it, and what shows it. A Layer of `none` means no layer of the audit runs it: its row names what would show it, and audit.md's Unproven rule says what the audit writes when that wasn't done.
+Read this at Audit, before you judge, and whenever you name a criterion. It lists every WCAG 2.2 Level A and AA success criterion, and the AAA ones the audit measures, each by number, name and level as WCAG 2.2 defines them, the layer of [audit.md](audit.md) that checks it, and what shows it. A Layer of `none` means no layer of the audit runs it: its row names what would show it, and audit.md's Unproven section says what the audit writes when that wasn't done.
 
 Name each criterion in a finding exactly as its row writes it: `WCAG <number> <name> (Level <A | AA | AAA>)`. A criterion above the target's level is no finding unless the design file names it (audit.md's Ranks).
 

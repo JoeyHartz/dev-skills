@@ -1,6 +1,6 @@
 ---
 name: setup-project
-description: Write or update this repo's .claude/project.md, the config every dev-skills skill reads. Run once per repo, and again when commands, paths or policies change.
+description: Write or update this repo's .claude/project.md, the config every dev-skills skill reads. Run once per repo, even an empty one, and again when commands, paths or policies change.
 disable-model-invocation: true
 ---
 
@@ -8,64 +8,47 @@ disable-model-invocation: true
 
 Every dev-skills skill is language-neutral. What varies by project (commands, paths, versioning, merge policy, the feature map) lives in one file, `.claude/project.md`. This skill writes that file by looking first and asking only what the repo cannot tell you.
 
-The template, with every section explained, is [references/project-template.md](references/project-template.md). Two filled examples are in [references/examples/](references/examples/): read the one closest to this repo's stack before drafting.
+The template, with every field explained, is [references/project-template.md](references/project-template.md). Every field is optional: a missing field means the project has none, and the skills that read it fall back to their defaults. Two filled examples are in [references/examples/](references/examples/): an established project and a brand-new one.
+
+**Keep it short.** The config holds facts an agent can't discover by reading the repo: commands that need flags or setup, policies, the owner's choices, traps. Aim for a few KB. Leave out what the code, the README or CI already say plainly, and leave out dated anecdotes, incident reports and bug notes: those belong in commits, issues or the project's docs, and they go stale here.
 
 ## 1. Look before you ask
 
-Read what exists. Settle every field you can from the repo itself:
+Settle every field you can from the repo itself:
 
 - `git remote -v`, the default branch, and `gh repo view` if the remote is GitHub.
 - `CLAUDE.md`, `AGENTS.md`, `README.md` and any developer guide they point to.
-- An existing `.claude/project.md`. If one exists, this run updates it in place.
-- Build and package files (`package.json`, `composer.json`, `pyproject.toml`, `Makefile`, and similar) for test, lint and build commands.
-- CI workflows, for the commands CI actually runs and the job names a pull request must pass.
+- An existing `.claude/project.md`. If one exists, this run updates it in place, filling fields that have appeared since.
+- Build and package files and CI workflows, for the test, lint and build commands and the check names a pull request must pass.
 - Test folders and spec files, for the feature map.
-- A glossary (`CONTEXT.md`, `GLOSSARY.md`), a voice or style file, decision records (`docs/adr/`), invariants, locked decisions, a shortcut log, a tried-already log, specs, plans and progress logs.
-- Where the strings people read are defined and how each is keyed, or `scattered`, for `Copy lives in`; and a command that checks copy against the voice file, for `Voice check`.
-- Where the design system lives (tokens, components, patterns) and how tokens are named, the platforms, the viewports from the code's breakpoints, the themes, an existing design file, a stated accessibility target, and any command that checks accessibility (an axe spec, an accessibility lint rule), for Design file, Accessibility target and Accessibility check.
-- For living docs: a docs index, coverage or stamp command, and a writing guide for docs entries.
+- Domain and docs files: a glossary (`CONTEXT.md`, `GLOSSARY.md`), a voice or style file and where the strings people read live, decision records, invariants, locked decisions, a shortcut log, a tried-already log, specs, plans and progress logs.
+- For screens people see: the design system (tokens, components), breakpoints, themes, a design file, a stated accessibility target and any accessibility check.
+- For living docs: a docs index, coverage or stamp command, and a writing guide.
 - Version files and how releases are triggered.
 
-Done when every template field is either filled from evidence or listed as open.
+A repo with no code yet goes to "Starting from nothing" below.
 
 ## 2. Draft, then ask about the gaps
 
-Write the full draft first, with each filled field from step 1. Then ask about the open fields, one section at a time, in template order. Lead each question with your recommended answer, worded so that "yes" accepts it. Skip any section the repo already settled.
+Write the draft from step 1. Then ask about the gaps that matter, one section at a time, leading each question with your recommended answer so that "yes" accepts it. Leave out a field the repo doesn't need yet rather than asking about it.
 
-Two sections always need the owner's confirmation, even when you could infer them:
+Confirm two sections with the owner even when you could infer them, since they are policy:
 
-- **Workflow:** merge policy and merge method, plan review, and the changes that always wait for the owner.
-- **Versioning:** the scheme. Recommend `size` for sites and apps nobody else builds on, and `semver` for anything other code or people depend on, such as a library, a plugin others install, or a public data feed.
+- **Workflow:** merge policy and method, plan review, and the changes that always wait for the owner.
+- **Versioning:** the scheme. Recommend `size` for sites and apps nobody else builds on, and `semver` for anything other code or people depend on (a library, a plugin, a public feed). Name the scheme only; ship's versioning reference holds the default rules, so the config needs rules only where the owner's differ.
 
-When `Voice and tone` is none and the repo has strings people read, ask this, copied exactly: `This repo has text people read but no voice file. Run the voice skill's Set up now to write one?` On yes, call the Skill tool with `voice`, saying setup-project is the caller. Write each config line under its report's `For the owner:` into the draft, and ask the owner each other item there as a question. When its report says `- Voice file: none (not written yet)`, tell the owner no voice file was written yet; its round 1 questions are among those items. When the owner answers voice's questions, call the Skill tool with `voice` again with those answers, saying setup-project is the caller, and handle its report the same way.
+When the repo has text people read but no voice file, ask whether to set one up now, recommending yes. On yes, call the Skill tool with `voice`, saying setup-project is the caller. When it has screens people see but no design file, ask the same about the design file and, on yes, call the Skill tool with `design` the same way, handing it the draft's `Voice and tone`, `Design file`, `Accessibility target` and `Accessibility check` (the config may not exist yet). For either: write each config line under its report's `For the owner:` into the draft, ask the owner each other item there, and pass their answers back to the same skill. When `Accessibility target` is still open for a project with screens, recommend the target the repo states, else `WCAG 2.2 AA`.
 
-When `Design file` is none or missing and the repo has screens people see, ask this, copied exactly: `This repo has screens people see but no design file. Run the design skill's Set up now to write one?` On yes, call the Skill tool with `design`, saying setup-project is the caller, and hand it the draft's `Voice and tone`, `Design file`, `Accessibility target` and `Accessibility check` values as the caller's answers, since `.claude/project.md` may not exist yet. Write each config line under its report's `For the owner:` into the draft, and ask the owner each other item there as a question. When its report says `- Design file: none (not written yet)`, tell the owner no design file was written yet; its round 1 questions are among those items. When the owner answers design's questions, call the Skill tool with `design` again with those answers and the draft's values, saying setup-project is the caller, and handle its report the same way. With no offer made, or a no, the draft still carries `Design file`, `Accessibility target` and `Accessibility check` from step 1's facts. When the repo has no screens people see, all three read `none`, with no question. Otherwise, when `Accessibility target` is still open, ask a question recommending the target step 1 found stated, else `WCAG 2.2 AA`.
-
-For the feature map, propose features from the folder structure and spec names, and show the owner which files and specs you put under "shared". Mark the map as a draft with this line, copied exactly: `Draft map, to confirm with the owner.` The audit skill checks it later.
-
-Done when the draft holds every field from step 1 and every answer the owner gave, each field still unanswered is listed as open, Workflow and Versioning carry the owner's confirmation, and the voice offer, when its condition held, was asked, with voice's config lines in the draft or the owner's no. The design offer, when its condition held, was asked, with design's config lines in the draft or the owner's no.
+For the feature map, propose features from the folder structure and spec names, show which paths you put under "shared", and mark the map with this line, which the audit skill looks for: `Draft map, to confirm with the owner.` A project with one feature or no end-to-end specs can leave the Features section out.
 
 ## 3. Prove the commands run
 
-Run each command in the Checks section, cheapest first. A check that needs something unavailable here (Docker, a secret, a running service) stays in the file with a note saying what it needs. Done when every command has either run and passed, or carries a note saying why it could not run.
+Run each command in the Checks section, cheapest first. A check that needs something unavailable here (Docker, a secret, a running service) stays in the file with a note saying what it needs.
 
-## 4. Allow a chained run's tools
-
-A chained cloud run (the README's "Running a chained program in the cloud") calls tools that otherwise stop it at a permission prompt. A permission rule applies only to sessions in the repo whose `.claude/settings.json` holds it.
-
-1. List the entries:
-   - always: `mcp__claude-code-remote__send_later`, `mcp__claude-code-remote__list_triggers`, `mcp__claude-code-remote__create_session`, `mcp__claude-code-remote__list_sessions`, `mcp__claude-code-remote__get_session`, `PushNotification`;
-   - only when the repo has no `.dev-skills/` copy and isn't dev-skills itself: `Bash(git clone --depth 1 <url>:*)` and `Read(//tmp/dev-skills/**)`, which the chain uses first, and `mcp__claude-code-remote__add_repo`, its fallback when the clone fails, with `<url>` the `repository` in the plugin's `.claude-plugin/plugin.json`.
-2. Tell the owner that `add_repo` is only the fallback when the clone fails, that it lets any session in this repo attach any repo the owner can reach, with no prompt, and that `create_trigger`, `delete_trigger`, `update_trigger` and the environment tools are left out on purpose.
-3. Ask this, copied exactly, with the list filled in: "I recommend allowing these tools in .claude/settings.json so a chained run doesn't stop at a permission prompt: <entries>. Add them now?" On anything but yes, leave the file as it is.
-4. After a yes, merge the entries into `permissions.allow` in `.claude/settings.json`, creating the file when it's missing. Keep every existing entry and key, add each entry once, and remove nothing.
-
-Done when the owner doesn't chain, said no, or `.claude/settings.json` holds every listed entry beside the entries it had before.
-
-## 5. Write
+## 4. Write and commit
 
 1. Write `.claude/project.md`.
-2. Add this block to the repo's agent file. Edit whichever of `AGENTS.md` and `CLAUDE.md` holds the instructions; when `CLAUDE.md` only points to `AGENTS.md`, edit `AGENTS.md`. Replace an existing block rather than adding a second one.
+2. Add this block to the repo's agent file: whichever of `AGENTS.md` and `CLAUDE.md` holds the instructions (when `CLAUDE.md` only points to `AGENTS.md`, edit `AGENTS.md`; with neither, create `CLAUDE.md`). Replace an existing block rather than adding a second.
 
    ```markdown
    ## dev-skills
@@ -73,32 +56,24 @@ Done when the owner doesn't chain, said no, or `.claude/settings.json` holds eve
    This repo uses the dev-skills plugin. Its config is `.claude/project.md`: read it before running any dev-skills skill, and update it with the setup-project skill when commands, paths or policies change.
    ```
 
-3. Commit both files, `.claude/settings.json` when step 4 changed it, the voice file when voice's report says `written` or `updated` on its `Voice file:` line, the files on its `Check built:` line, and the design file when design's report says `written` or `updated` on its `Design file:` line, on a branch and open a pull request. Stage each file you commit with `git add -- <path>` first, since a new voice or design file isn't tracked yet, then run `git commit -- <those paths>`. Leave out each file on voice's or design's `Not committed:` line, and tell the owner which files those are.
+3. Commit these files, any voice or design file and voice check those skills report as written or updated, and `.claude/settings.json` if step 5 changes it, on a branch, and open a pull request. Stage new files with `git add -- <path>` before `git commit -- <paths>`. Leave out each file on a `Not committed:` line from voice or design, and name it to the owner.
 
-Done when `.claude/project.md`, the agent file with its `## dev-skills` block, any `.claude/settings.json` step 4 changed and any voice file, voice check and design file step 2 wrote are committed on a branch, and the pull request is open.
+Then summarize: which fields came from the repo, which the owner answered, which commands ran, and what is still open.
 
-## 6. Protect the default branch
+## 5. Optional: chained runs and branch protection
 
-Branch protection is the backstop for the hooks and for ship: it holds even when an agent ignores the rules. The payload, the commands, how to read GitHub's answers and the web settings are in [references/branch-protection.md](references/branch-protection.md); read it now.
+End with one question, recommending what fits the repo: "Do you want me to also (a) allow the tools a chained cloud run calls, and (b) protect the default branch?" Skip it when the owner already answered. On no, stop.
 
-1. Check the remote. When it isn't GitHub, list the settings below in words for the owner to set in the host's own settings, and go to the summary at the end of this step.
-2. Read the settings from the config: `Default branch` and `Required checks on pull requests`, with the check names as the reference's section 2 says.
-3. Propose, for the default branch:
-   - the required checks from the config must pass, and a branch doesn't have to be up to date first;
-   - auto-merge is allowed on the repo;
-   - no force pushes;
-   - no deletion of the branch;
-   - no required reviews;
-   - admins are held to the same rules.
+- **(a) Chain tools.** Merge into `permissions.allow` in `.claude/settings.json` (create it if missing; keep every existing entry and key, add each once): `mcp__claude-code-remote__send_later`, `mcp__claude-code-remote__list_triggers`, `mcp__claude-code-remote__create_session`, `mcp__claude-code-remote__list_sessions`, `mcp__claude-code-remote__get_session`, `PushNotification`. When the repo has no `.dev-skills/` copy and isn't dev-skills itself, also `Bash(git clone --depth 1 <url>:*)` and `Read(//tmp/dev-skills/**)`, with `<url>` the `repository` in the plugin's `.claude-plugin/plugin.json`, and `mcp__claude-code-remote__add_repo` as the fallback when the clone fails. Before adding them, tell the owner that `add_repo` lets any session in this repo attach any repo they can reach without a prompt, and that the trigger and environment tools are left out on purpose.
+- **(b) Branch protection.** The backstop for the hooks and for ship. Follow [references/branch-protection.md](references/branch-protection.md): read the current settings, show current against proposed (required checks from the config, no force pushes, no deletion, no required reviews, admins held to the same rules, auto-merge allowed), show the exact commands, and apply only after the owner's yes to that table. On another host, list the settings in words.
 
-   With no required checks in the config, propose the rest and tell the owner that ship won't merge by itself: it stops at every pull request until the config names a check.
-4. Read the current protection and the repo's auto-merge setting, as the reference's section 1 says. A 404 that says `Branch not protected` means there is none.
-   List the check runs and commit statuses on the branch's latest commit too, and flag each config check name that isn't there: a wrong name blocks every merge, admins included.
-5. Show the owner current against proposed, one row per setting, with each current setting the change would drop marked as dropped. Show the exact commands you will run, with `{owner}/{repo}` as written.
-6. Ask this, copied exactly: "Apply these settings to <branch>, and allow auto-merge on the repo, now?" Run the commands only after a yes. On anything else, leave the settings as they are.
-7. After a yes, apply with `gh api -X PUT … --input -` and, only once it succeeds, `gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true`, then read the protection again and compare it with the proposal.
-8. When GitHub refuses, quote its message and give the owner the web settings from the reference, with the check names filled in.
+## Starting from nothing
 
-Then summarize: which fields came from the repo, which the owner answered, which commands ran, what is still open, and this step's outcome.
+In a repo with no code yet, the config has little to describe. Build the base first, then write the config from what exists:
 
-Done when the owner said yes and the read-back matches the proposal, or the owner said no, or the owner has the web settings or, on another host, the settings in words; and the summary ends the reply.
+1. Agree the stack with the owner: ask what they are building and who uses it, and recommend a language, framework and hosting that fit, favouring the plainest choice that does the job.
+2. Scaffold the project with the stack's own tools, then add a test runner with one passing test, a linter or formatter, and a CI workflow that runs both on pull requests.
+3. Run the checks and commit the base on a branch.
+4. Write the first config from what now exists (steps 1 to 4): the commands just added, the CI check names, the Workflow and Versioning answers. Most Domain and docs fields stay out until their files exist.
+
+Re-running setup-project later fills fields as they appear: a glossary, a voice file, a feature map once there are features.

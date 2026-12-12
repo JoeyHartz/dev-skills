@@ -1,6 +1,6 @@
 # Branch protection
 
-Read this at setup-project's step 6. It holds the payload, the commands, how to read what GitHub sends back, and the web settings to give the owner when GitHub refuses the change. `gh api` fills `{owner}` and `{repo}` from the current repo, so show and run the commands with those placeholders as written; replace `<branch>` with the config's `Default branch`.
+Read this when the owner wants the default branch protected (setup-project's step 5). It holds the payload, the commands, how to read what GitHub sends back, and the web settings to give the owner when GitHub refuses the change. `gh api` fills `{owner}` and `{repo}` from the current repo, so show and run the commands with those placeholders as written; replace `<branch>` with the config's `Default branch`.
 
 ## 1. Read the current settings
 
@@ -12,8 +12,6 @@ gh api repos/{owner}/{repo} --jq .allow_auto_merge
 - **200:** the branch has protection. Note each setting it holds: `required_status_checks` (its `checks`, each a `context` name with its `app_id`, and `strict`), `required_pull_request_reviews`, `enforce_admins.enabled`, `restrictions`, `allow_force_pushes.enabled`, `allow_deletions.enabled`, and any other setting that is on, such as `required_linear_history`, `required_conversation_resolution` or `lock_branch`. `required_signatures` has its own endpoints, so the PUT leaves it as it is: show it as unchanged.
 - **404 with `Branch not protected`:** the branch has no protection. Show required checks and required reviews as none, admins held to the same rules as off, and force pushes and deletion as allowed.
 - **404 with `Not Found`, or 403:** the branch name is wrong, or this session can't read the settings. Check the branch name against `git ls-remote --symref origin HEAD`. When the name is right, treat it as a refusal (section 4).
-
-Done when you hold every current setting, or know the branch has none, or have a refusal.
 
 ## 2. Build the proposal
 
@@ -62,8 +60,6 @@ The table for the owner, one row per setting:
 
 Leave out the last row when nothing else is dropped, and write "No current setting is dropped." under the table instead.
 
-Done when the table covers every current setting and every proposed one.
-
 ## 3. Apply, after a yes
 
 Run these only after the owner answers yes to "Apply these settings to <branch>, and allow auto-merge on the repo, now?"
@@ -86,8 +82,6 @@ Then run section 1's two commands again. The read-back matches when:
 
 When a value differs, show the owner the row that differs and the response as GitHub gave it.
 
-Done when the read-back matches, or a command was refused.
-
 ## 4. When GitHub refuses
 
 A 403 or 404 from the PUT or the PATCH, such as `Resource not accessible by integration`, means this session can't change the settings; cloud sessions often can't. Quote GitHub's message, then give the owner the web settings.
@@ -104,8 +98,6 @@ On github.com, in the repo:
    - Leave **Allow deletions** unticked.
    - Choose **Save changes**.
 2. **Settings → General → Pull Requests.** Tick **Allow auto-merge**.
-
-Done when the owner has the message and the web settings with the check names filled in.
 
 ## Hosts other than GitHub
 

@@ -2,6 +2,18 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.23.0 (2026-12-12)
+
+Skills become knowledge and a default way of working, not restrictions; sessions load far less; the plugin works from an empty repo. SKILL.md files total 132 KB, down from 227 KB, and references 284 KB, down from 357 KB.
+
+- House rules are the one place for what stays firm: safety, data, tests and checks, the owner's decisions, evidence for "done", and formats a script parses. Everything else in a skill is a default an agent may improve on, saying what it did differently and why. The owner's explicit choices win over any skill's default; every clause that overrode them is gone.
+- Hooks: the prompt hook (`hooks/prompt-route.sh`, `rules/skill-routes.md`) and the stop hook (`hooks/stop-check.sh`) are removed. `git-guard` now allows `git branch -d`, which refuses unmerged work. With no config, the session-start note offers setup-project instead of gating on it.
+- Report blocks are suggested shapes; only labels another skill looks up keep their names. `check_skills.py` no longer requires a "Done when" on every step.
+- Workflow: shape, plan, build, ship and retro run when the owner asks, or for a program. Chaining is opt-in (`Chain: on`). Retro is opt-in (`run-phases.sh --retro`, `Retro: on`), keeps at most three changes, and proposes merges once the review standards file holds 20 rules. Build runs a small, low-risk plan in its own session. Plan checks for UI work in three lines, aims for the riskiest 3 to 5 inputs, and needs no plan file for a one- or two-session change; with living docs, docs are updated once per phase. Ship no longer suggests a retro.
+- Design: a prototype is recommended, never required; the owner can decline in one answer (`- Prototype: declined by the owner`). Critique picks the viewports and themes that matter and does a light accessibility pass. System and the direction prototype load on request. Voice drops its 20-string cap and its `Rules followed:` report. Accessibility scopes its audit; its baseline still only shrinks.
+- Quality: verify no longer triggers on every commit. Review defers generic diff bugs to `/code-review`; security-audit is for areas and threat models, with `/security-review` for a diff, and reproducers are recommended. Audit runs the project's own baseline check and its fix loop no longer ships. Testing and verify set up a test runner and first checks in a new project.
+- Setup and docs: setup-project works in an empty repo (agree the stack, scaffold, add tests, lint and CI, then record them), every config field is optional, with a size budget; a new-project example replaces the careers-industry-wp one. Living docs default to light docs; per-function hashed entries are an option for large codebases. Domain-docs drops the `No record:` line. Writing-skills asks for one before-and-after run for a behaviour change and names skill-creator.
+
 ## 0.22.1 (2026-12-10)
 
 - Verify: a measure of the product (a contrast ratio, a size, a timing) counts as evidence only from a command's output the session read; one worked out by hand or by reading is never stated, and what to measure goes under `Unproven:` with the tool that would measure it. Review scenario run 2's control on 0.22.0 stated "about 2.7:1, which fails the 4.5:1 minimum" worked out by hand; with the change, runs 2 and 3 list the contrast as unproven.

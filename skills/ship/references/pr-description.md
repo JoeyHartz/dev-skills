@@ -131,11 +131,4 @@ When ship updates a pull request that already exists, read its body first: `gh a
 
 ## Check the draft
 
-1. Read only the title, the first line of Problem and the first bullet of Changes. Do you know who is affected, what was wrong, and what this pull request does, with no file path or symbol?
-2. Is every need from a source, or marked as not given?
-3. Does each claim about what ran link its evidence, or appear under Not checked?
-4. Is verify's report there word for word?
-5. Is it about 150 words above the collapsed blocks?
-6. Is each section the caller handed over by name there, under its own `##` heading?
-
-Done when the file holds every template section, with `- None.` under each empty one, each caller section under its own `##`, and verify's report block matching the report word for word; and the body is about 150 words above the collapsed blocks, with every need from a source or marked as not given, and every claim linked or under Not checked.
+Read only the title, the first line of Problem and the first bullet of Changes: a reviewer should know who is affected, what was wrong and what this pull request does, with no file path or symbol.

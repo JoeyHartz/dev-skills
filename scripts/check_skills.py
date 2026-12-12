@@ -6,10 +6,6 @@ Checks:
 - descriptions stay under 1,024 characters; SKILL.md stays under 20,000 bytes
 - a model-invoked skill's description starts with "Use when", "Use before" or "Use after";
   a hand-started skill's (`disable-model-invocation: true`) is one line of at most 200 characters
-- every numbered step (`## <n>. <name>`) has a "Done when" in its text, ### subheadings included;
-  headings and lines inside fenced blocks don't count (a fence closes only on a bare line of the
-  same character, at least as long as the one that opened it); a fence that never closes is a
-  problem, since it would hide every later step
 - every relative link in a skill's Markdown files points to a file or folder that exists
 - every "Skill tool with `name`" call names a skill in skills/
 - no skill command puts a placeholder inside a double-quoted -m/--message: the session fills it with
@@ -29,9 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_SKILL_BYTES = 20_000
 MAX_DESCRIPTION = 1024
 MAX_HAND_DESCRIPTION = 200
-STEP = re.compile(r"^\d+\.")
-# Any indent: fences sit inside numbered list items in the skills.
-FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 WHEN_TO_USE = re.compile(r"^Use (when|before|after) ")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 SKILL_CALL = re.compile(r"Skill tool with `([a-z0-9-]+)`")
@@ -51,38 +44,6 @@ def frontmatter(text):
         if sep and not line.startswith(" "):
             fields[key.strip()] = value.strip().strip('"')
     return fields
-
-
-def unfenced(text):
-    """The text with every fenced block removed, fence lines included. As in CommonMark, a block
-    opens on three or more backticks or tildes and closes only on a bare line of the same
-    character at least as long, so a shorter or labelled inner fence stays inside it. Also
-    returns the line number of a fence that never closes, or None."""
-    kept, fence, opened = [], None, None
-    for number, line in enumerate(text.splitlines(), 1):
-        if fence is None:
-            opening = FENCE.match(line)
-            if opening:
-                fence, opened = opening.group(1), number
-            else:
-                kept.append(line)
-        else:
-            closing = FENCE.match(line)
-            if closing and not closing.group(2).strip():
-                marker = closing.group(1)
-                if marker[0] == fence[0] and len(marker) >= len(fence):
-                    fence = None
-    return "\n".join(kept), (opened if fence is not None else None)
-
-
-def check_steps(rel, text, problems):
-    body_text, unclosed = unfenced(text)
-    if unclosed is not None:
-        problems.append(f"{rel}:{unclosed}: a fence opened here never closes, so the step check can't see the lines after it")
-    for section in re.split(r"^## ", body_text, flags=re.MULTILINE)[1:]:
-        heading, _, body = section.partition("\n")
-        if STEP.match(heading) and "Done when" not in body:
-            problems.append(f"{rel}: step '{heading.strip()}' has no 'Done when'")
 
 
 def check_skills(problems):
@@ -112,7 +73,6 @@ def check_skills(problems):
                 )
         elif description and not WHEN_TO_USE.match(description):
             problems.append(f"{rel}: a model-invoked skill's description starts with 'Use ', saying when to use it")
-        check_steps(rel, text, problems)
         size = len(text.encode("utf-8"))
         if size > MAX_SKILL_BYTES:
             problems.append(f"{rel}: {size} bytes (max {MAX_SKILL_BYTES}); move detail into references/")

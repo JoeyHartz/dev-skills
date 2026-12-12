@@ -36,7 +36,7 @@ A kept finding names both the concrete trigger and the concrete consequence. If 
 3. When a quick script can show the problem, run it. A reproduced finding is kept; a finding whose premise the script disproves is dropped.
 4. Weigh who is affected and how badly against the lists above.
 5. On the fence after steps 1 to 4: drop.
-6. Write one line for each verdict, copying one of these shapes exactly: `KEEP <n>: <trigger> leads to <consequence>` or `DROP <n>: <reason>`. For example: `DROP 5: already handled by <file:line>`.
+6. Write one line for each verdict, in a shape like `KEEP <n>: <trigger> leads to <consequence>` or `DROP <n>: <reason>`. For example: `DROP 5: already handled by <file:line>`.
 
 Merge findings that describe the same problem, and note when two lenses found it independently.
 

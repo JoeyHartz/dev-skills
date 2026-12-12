@@ -1,19 +1,17 @@
 # Rules
 
-Read this at step 1 to place the change, at step 4 as you write, and at step 5 to check the skill against every rule here.
+Read this at step 1 to place the change, at step 3 as you write, and at step 4 to check the skill against the rules here.
 
-Each line says what must be true of a new or changed skill. A rule tagged `[check]` is one a hygiene check can enforce. The hygiene check is the command in the config's Checks section, Static row. When that check doesn't cover a `[check]` rule, or the project has none, run the by-hand command beside the rule. Read every untagged rule against the skill yourself.
+Each line says what should be true of a new or changed skill. A rule tagged `[check]` is one a hygiene check can enforce. The hygiene check is the command in the config's Checks section, Static row. When that check doesn't cover a `[check]` rule, or the project has none, run the by-hand command beside the rule. Read every untagged rule against the skill yourself.
 
 ## Placement
 
 - A new skill has a trigger no existing skill's description covers. Existing skills include those installed from other plugins, not only the repo's own. Read every description before you add one.
-- When an installed skill outside the repo already covers the target, write no skill: stop with a `No skill change:` line naming that skill. When the project needs that skill's rule held more firmly, the fix is the config value that installed skill reads (for example, a row in the config's Checks), never the procedure itself.
-- When an installed skill outside the repo covers only part of the target, write only the part it doesn't cover, and add the line `Overlap: <skill> covers <part>` to the notes file.
+- When an installed skill outside the repo already covers the target, write no skill; say which skill covers it. When the project needs that skill's rule held more firmly, the fix is the config value that installed skill reads (for example, a row in the config's Checks), not the procedure itself. When it covers only part, write only the part it doesn't cover.
 - More detail on a job one of the repo's own skills already does goes in that skill or its `references/`, not in a new skill.
 - A fact about one project (a command, a path, a value) goes in that project's config, and the skill reads it from there.
 - A procedure a session must follow is a skill, even when its paths and tools are one project's; the Neutral group says when the skill may name them.
 - `[check]` Each skill is one folder holding a `SKILL.md`, and its frontmatter `name` matches the folder: `grep -m1 '^name:' <folder>/SKILL.md`.
-- A route row, when the project keeps a route table, uses phrases wherever a single word is also a code or tool term (prototype, mock, layout), so prompts about code don't route to the skill.
 
 ## Description
 
@@ -26,16 +24,13 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 ## Body
 
 - Each step is a numbered heading, `## <n>. <name>`.
-- `[check]` Each step ends on a `Done when`: compare `grep -n '^## [0-9]' <SKILL.md>` with `grep -n 'Done when' <SKILL.md>`; each step's line range holds one, ignoring lines inside fenced blocks.
-- A `Done when` is met by something the session leaves behind: a file, a commit, a command's output or a tool call.
-- "Print X" just before a tool call in the same step is a target, not a `Done when`: headless runs go straight to the tool call.
-- A `Done when` or loop that depends on an optional config line says what done means when that line is `none`.
-- Each piece of guidance is in the form its failure calls for: a prohibition for a rule the agent knows and skips, including a pressure run that still skips a recipe's step; a recipe for a step nobody stated (the steps in order, each with its done-when) or for the wrong shape (the parts in order); a template slot for a missing part; a conditional for behavior that depends on a condition.
-- A prohibition answering a shape failure is replaced by a recipe that states the parts in order.
+- A `Done when` is optional. Add one only where it's genuinely unclear when a step is finished, keep it short, and make it something the session leaves behind (a file, a commit, a command's output). Don't add one that restates the step.
+- Each piece of guidance is in the form its failure calls for (SKILL.md step 3's table): steps for a step nobody stated, a suggested shape for the wrong shape or a missing part, a conditional for behaviour that depends on a condition.
 - No nuance clauses ("don't X unless it matters"). A real exception is its own conditional, keyed to something the session can observe.
-- Hard limits sit in one section, each paired with what to do instead.
+- Guidance is a default, not a restriction: it says why, so an agent can tell when a better way fits the case in front of it. A firm rule is only for what the house rules list as firm: safety, data, tests and checks, the owner's decisions, evidence, and formats a script parses. Name it briefly or point to the house rules rather than restating it.
+- The owner's explicit choices win. No clause overrides one ("even when the owner says…").
 - `[check]` A skill calls another by name: "Call the Skill tool with `<name>`", and the named skill exists: `` grep -rno 'Skill tool with `[a-z0-9-]*`' <folder> ``, then `ls` each named skill's `SKILL.md`.
-- Report labels and fixed strings are written out in full, and the step says to copy them exactly.
+- Only a format on the house rules' list, or a label another skill looks up by name, is written "exactly". Every other report is a suggested shape or a short description of what to report.
 - A rule stated in both SKILL.md and a reference says the same thing in both.
 - A step that commits named paths stages each file it created with `git add -- <path>` before `git commit -- <paths>`: committing an untracked path by name fails.
 - `[check]` No command puts a placeholder inside a double-quoted `-m` or `--message`; the message goes in a file outside the repo, passed with `-F`: `grep -rnE '(-m|--message)[ =]"[^"]*<[^>"]+>' <folder>`.
@@ -51,6 +46,7 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 
 ## Neutral
 
+- A shipped skill works in a brand-new, empty repo too: where it depends on checks, a config field, a file or code that may not exist yet, it says what to do then (usually set it up as part of the first change, or skip the step).
 - In a skill that ships to other projects (a plugin's), no language, framework, tool or repo is named as a fact. Project facts come from the config; stack-specific guidance goes in a reference the config's languages name. A skill in a project's own skills folder may name that project's paths and commands.
 
 ## Scripts

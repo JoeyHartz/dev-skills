@@ -6,7 +6,7 @@ hook="$DEV_SKILLS_ROOT/hooks/git-guard.sh"
 . "$DEV_SKILLS_ROOT/hooks/lib.sh" || exit 1
 
 force_msg="dev-skills blocked a force push. Push without --force; if the push is refused, fetch and merge the remote branch, or stop and tell the owner."
-delete_msg="dev-skills blocked deleting a branch. Leave the branch in place; the owner or the host removes it after the merge."
+delete_msg="dev-skills blocked deleting a branch: it may hold work that exists nowhere else. Leave it for the owner or the host; a local branch whose work is merged can go with git branch -d, which refuses unmerged work."
 merge_msg='dev-skills blocked a pull request merge outside ship. Call the Skill tool with `ship`: it merges with skills/ship/scripts/merge-pr.sh once the required checks pass.'
 
 # Feeds the raw text $1 to the hook; prints "<exit code>|<stderr>|<stdout>".
@@ -57,12 +57,18 @@ blocks "$delete_msg" \
   'git push -d origin b' \
   'git push origin :b' \
   'git push --prune origin' \
-  'git branch -d b' \
   'git branch -D b' \
-  'git branch --delete b' \
-  'git branch -dr origin/b' \
+  'git branch -df b' \
+  'git branch --delete --force b' \
+  'git branch -d -f b' \
   'gh api -X DELETE repos/o/r/git/refs/heads/b' \
   'gh api --method delete repos/{owner}/{repo}/git/refs/heads/b'
+
+# git branch -d refuses to delete unmerged work, so it is allowed.
+allows \
+  'git branch -d b' \
+  'git branch --delete b' \
+  'git branch -dr origin/b'
 
 blocks "$merge_msg" \
   'gh pr merge 3' \

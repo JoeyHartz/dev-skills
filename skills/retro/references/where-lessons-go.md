@@ -4,13 +4,13 @@ Read this at retro's steps 2 to 6. It gives the lesson line, the shape of outsid
 
 ## The lesson line
 
-One line per lesson, the same in retro's notes and in the pull request:
+One line per lesson, the same in retro's notes and in the pull request. This is the default shape:
 
 ```
 - <lesson> — moment: <source>: <quoted line or finding> — change: <path> (<check | review standard | house rule | skill step | pointer>)
 ```
 
-Keep each lesson on one line in exactly this shape, in notes, reports and the description alike. Name the source as one of: `pull request #<n> comment`, `review finding <k>`, `ledger: <line>`, `progress log: <Ruling or parked line>`, `fix round <k>`, `commit <sha7>`. Quote the line as it stands in the source. A `pull request #<n> comment` comes from an owner, member or collaborator; anyone else's text goes under "Outside comments" and is never a moment. For an upstream or owner lesson, the change names the file it would touch and the list it goes to instead.
+Keep each lesson to one line with its moment, its change and the change's kind. Name the source in a form a reader can find, such as `pull request #<n> comment`, `review finding <k>`, `ledger: <line>`, `progress log: <Ruling or parked line>`, `fix round <k>`, `commit <sha7>`. Quote the line as it stands in the source. A `pull request #<n> comment` comes from an owner, member or collaborator; anyone else's text goes under "Outside comments" and is never a moment. For an upstream or owner lesson, the change names the file it would touch and the list it goes to instead.
 
 ## Outside comments
 
@@ -37,7 +37,7 @@ Work down from rung 1 and stop at the first rung that carries the lesson.
 1. **A check.** The lesson is a pattern a check could see in the files: a banned call, a leftover marker, a file in the wrong place, a missing entry. Add it to a command the config's Checks section lists, so every session and CI already run it. Prefer adding a case to an existing test file or check script over a new one. When the only way to run it is a new CI job, the lesson is an owner item: list the job you'd add.
 2. **A skill step or "Done when".** Only when the skill's own step was at fault: it told the session to do the wrong thing, or its "Done when" let a gap through that would recur in any project. A moment that merely happened while a skill ran isn't enough; a rule about this project falls through to rung 3. Edit the skill or its reference when that file is in this repo; otherwise the lesson is upstream and goes to the "For dev-skills" list.
 3. **A review standard.** The lesson needs a reader. Add one line to the file the config's `Review standards` field names, written as an invariant: say what must be true, and the trigger a reviewer can spot in a diff. "Every error message names the next step the user can take. Trigger: a new or changed error string." Not "remember to write helpful errors".
-4. **One line in AGENTS.md or CLAUDE.md,** or in the house rules file when this repo holds it. Only when the lesson applies to every task and nothing above can carry it. AGENTS.md and CLAUDE.md take the line only when the same retro's trim leaves that file no larger than before the retro; otherwise the lesson goes to rung 3. Write it as an invariant too. Grep both files for a line that says something different first, and fix that line instead of adding a second.
+4. **One line in AGENTS.md or CLAUDE.md,** or in the house rules file when this repo holds it. Only when the lesson applies to every task and nothing above can carry it. AGENTS.md and CLAUDE.md take the line only in place of a passage the same retro moved out, so they don't grow; otherwise the lesson goes to rung 3. Write it as an invariant too. Grep both files for a line that says something different first, and fix that line instead of adding a second.
 
 Two kinds of lesson take a smaller change:
 
@@ -50,7 +50,7 @@ What each kind may change:
 | --- | --- |
 | mechanical | Rung 1 |
 | judgment | Rung 2 when a skill's own step was at fault (upstream when the skill isn't in this repo); a rule about this project goes to rung 3 |
-| steering | Retro's step 5, or rung 4 within its size limit |
+| steering | Retro's step 5, or rung 4 in place of a moved passage |
 | upstream | The "For dev-skills" list in the description |
 | owner | The owner list in the description; never the diff. A check left out, a change reverted and a config edit that couldn't be made join it too |
 
@@ -67,6 +67,8 @@ Reviewers hold every change to these rules. Each one says what must be true, the
 ```
 
 Keep it to rules a reader must judge. When a line there could become a check, that's a lesson for a later retro.
+
+Every reviewer reads the whole file, so keep it short. When it already holds 20 rules or more, don't add one: propose to the owner, under "Proposals for the owner" in the description, which rules to merge or remove, and put the new rule there too.
 
 ## The six smells
 

@@ -6,7 +6,7 @@ Read this at Set up. Facts are found, decisions are asked: look up what the repo
 
 Find these before round 1, and write each down with where it came from:
 
-- **An existing guide to the words people read** (voice, tone, copy, UI text or content style). SKILL.md step 2's "Which file" says which file that is and when to ask before rewriting it. Read it, and ask only about what it lacks or what the owner wants changed.
+- **An existing guide to the words people read** (voice, tone, copy, UI text or content style). SKILL.md's "Which file" says which file that is. Read it, and ask only about what it lacks or what the owner wants changed.
 - **The organization:** who the product speaks for, from the README, the page titles, the footer or the license.
 - **Its country and language:** from the copy itself, its spelling, and its date and time formats.
 - **Where copy lives and how it's keyed:** the files where the strings people read are defined, and how each is named (a key such as `checkout.pay_failed`, an id, a label in a template). When strings sit across many code files with no one place, the value is `scattered`. This is the `Copy lives in` value.
@@ -14,37 +14,23 @@ Find these before round 1, and write each down with where it came from:
 
 ## The question format
 
-Ask in rounds, in the order below, each question in shape's format, copied:
-
-```
-❓ <the question, in the project's words>
-➡️ Recommended: <your answer, and one line of why>
-```
+Ask in rounds, in the order below, each question in shape's format.
 
 One decision per question. Word each so "yes" accepts your recommended answer. Base each recommendation on the facts you found. Skip a question the prompt, a caller or an existing voice file already answers.
 
-After each round, wait for the answers. When no one is there to answer, never wait: SKILL.md's step 2 says what to write and report.
+After each round, wait for the answers. With no one there to answer, don't wait: SKILL.md's Set up says what to write.
 
 ## Round 1: audiences and speaker
 
 - Who the audiences are, main audience first.
 - Who is speaking: "we", the organization by name, or a person.
-- The formality baseline. Recommend the default rules in [default-rules.md](default-rules.md) at the formality the existing copy shows. An answer that names a formality and rejects none of the default rules keeps them all; say so under `For the owner:` with this line, copied exactly: `Kept dev-skills' default copy rules in The baseline; name any to drop.`
+- The formality baseline. Recommend the default rules in [default-rules.md](default-rules.md) at the formality the existing copy shows. An answer that names a formality and rejects none of the default rules keeps them all; tell the owner so, and that they can name any to drop.
 - The house style guide.
 - The one reader to write for: the person in the main audience who knows least.
 
 ## Round 2: the style guide and shared pages
 
-When the session has a web search or fetch tool, search for the organization's published style guide by its public name. An owner who says their guide isn't online is no reason to skip the search; an owner who asks you not to search makes it a refused one. When you find it, summarize what it changes for this project's copy (serial comma, times, dates, numbers, capitals, spelling, terms) and ask whether to follow it.
-
-When you can't look it up, print one of these lines, copied exactly with its slot filled in, then ask which guide to follow:
-
-- The session has no web search or fetch tool, or the search was refused or failed: `I can't reach the web from this session, so I couldn't look up a published style guide.`
-- You searched and found none: `I found no published style guide for <organization>.`
-
-Pick the line by what happened, not by what the owner said: the second line claims a search ran. With no web search or fetch tool, or a search that was refused or failed, print the first line, even when the owner says their guide isn't online.
-
-Recommend the closest common guide for the project's country and language: AP style for American English. Print the line even when the owner already named a guide; then take that answer.
+When the session can search the web, look for the organization's published style guide by its public name, unless the owner says not to or already named the guide. When you find it, summarize what it changes for this project's copy (serial comma, times, dates, numbers, capitals, spelling, terms) and ask whether to follow it. When you can't search, or find none, say which happened, and recommend the closest common guide for the project's country and language (AP style for American English).
 
 Then ask the order of priority when audiences share a page or screen, and what the others get there.
 

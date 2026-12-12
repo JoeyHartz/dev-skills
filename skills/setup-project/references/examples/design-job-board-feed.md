@@ -1,6 +1,6 @@
 # Example: a Python data pipeline with a public feed
 
-A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-job-board-feed) as of 2026-12-08. It has no browser tests: its feature checks are unit test files. Its public JSON and CSV feeds are why it uses semantic versioning.
+A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-job-board-feed) as of 2026-12-08. It has no browser tests: its feature checks are unit test files. Its public JSON and CSV feeds are why it uses semantic versioning. Fields the project has nothing for are left out.
 
 ````markdown
 # Project config
@@ -22,28 +22,13 @@ A filled config for [design-job-board-feed](https://github.com/JoeyHartz/design-
 | Unit | `python3 -m unittest tests.{module} -v` | one area's logic | changes inside one feature | seconds |
 | Full | `python3 -m unittest discover -s tests -v` | every area together | shared code, schema, releases | under a minute |
 
-- Set up the test environment: none
-- Tear it down: none
 - Required checks on pull requests: none yet; open question for the owner (add a pull request workflow that runs the full unit suite)
 
 ## Domain and docs
 
 - Glossary: none yet (README.md defines the terms in use)
-- Voice and tone: none
 - Copy lives in: scattered (the site's pages and the pipeline's scripts)
-- Voice check: none
-- Design file: none
-- Accessibility target: none
-- Accessibility check: none
-- Decision records: none
-- Review standards: none
-- Invariants: none
-- Locked decisions: none
-- Shortcut log: none
-- Debt baselines: none
-- Tried already: none
 - Developer reference: README.md, ROUTINE.md, config/criteria.md
-- Living docs: none
 - Prose that no check covers, to sweep after a change: README.md, ROUTINE.md, NOTICE.md, config/criteria.md
 - Generated files, never edited by hand: postings.json, postings.csv, postings.md, postings-copy.md: `python3 scripts/build_feed.py`
 

@@ -6,15 +6,13 @@ Read this when system.md says to write the deck. A token deck lists the tokens S
 
 The deck is a markdown file at `<the config's Specs and briefs folder>/<YYYY-MM-DD>-tokens-<scope>.md`. With no `Specs and briefs` line, the folder is `docs/specs/`. `<YYYY-MM-DD>` is today's date. `<scope>` is a few words naming what the deck covers, joined by hyphens, for example `whole-app`. It holds only lowercase letters, digits and hyphens, so the path is safe in `git add -- <path>`.
 
-Never overwrite a deck file: it may hold the owner's edits or approval. When the path is taken, write the next free name, `<YYYY-MM-DD>-tokens-<scope>-2.md`, then `-3`, and so on, and put this line under `For the owner:`, copied exactly with its slots filled in, naming each deck already at those paths:
+Don't overwrite a deck file: it may hold the owner's edits or approval. When the path is taken, write `-2`, `-3` and so on, and tell the owner where the earlier deck is.
 
-`An earlier token deck for this scope is at <path>; I left it as it was. Delete the one you don't want.`
-
-The file is always written. When the session has a tool that makes a document the owner can edit and comment on (such as Claude Docs), also draft the deck there, with the same content, and put its link on the `Draft:` line. Otherwise the line reads `Draft: none`.
+When the session has a tool that makes a document the owner can edit and comment on, you may also draft the deck there and put its link on the `Draft:` line; otherwise it reads `Draft: none`.
 
 ## The template
 
-Copy this shape, with every heading and line in this order. Copy the paragraph under `## How to read this deck` exactly.
+A suggested shape. Shape reads the `- Status:`, `- Token source:` and `- Draft:` lines and the `## To confirm` list, so keep those.
 
 ```markdown
 # Token deck: <scope, in words>
@@ -71,7 +69,7 @@ Each table proposes tokens. Token is the proposed name, Value is what it holds, 
 ## Filling it in
 
 - **Status:** design writes `draft`. Only shape sets `approved`, once the owner approves the deck.
-- **Start:** the start system.md picked, copied exactly.
+- **Start:** the start system.md picked.
 - **Design file:** the design file read, or `none`.
 - **Token source:** the existing source and its format, marked `existing`; with none, the path and format system.md's Token source gives, marked `proposed`.
 - **Found:** from the inventory: `<p>` places, as inventory.md defines a place (so a line with two values counts two), the `<m>` files they sit in, and `<v>` distinct values after inventory.md's Same value.

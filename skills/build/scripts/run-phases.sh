@@ -3,7 +3,7 @@
 #
 # Each phase session plans and builds the phase, opens a pull request and prints a
 # status line. On "STATUS: DONE pr=<n>" this script waits for that pull request to
-# merge, then runs a retro session on the default branch (unless --no-retro). The
+# merge. With --retro it then runs a retro session on the default branch; the
 # retro either proposes nothing ("STATUS: DONE pr=none") or opens a pull request,
 # which this script waits for too. Then it pulls the default branch and starts the
 # next phase. Any other status, a missing status, or a closed pull request stops the run.
@@ -27,7 +27,8 @@ Options:
   --permission-mode <m>  Permission mode for each session (default: auto)
   --poll <seconds>       How often to check whether a pull request merged (default: 60)
   --max-wait <hours>     Stop if a pull request hasn't merged after this long (default: 72)
-  --no-retro             Skip the retro session after each merged phase
+  --retro                Run a retro session after each merged phase (off by default)
+  --no-retro             No retro after each merged phase (the default)
   --dry-run              Print what would run, without starting any session
   -h, --help             Show this help
 
@@ -39,7 +40,7 @@ status); 3 a pull request was closed or didn't merge in time; 64-66 usage errors
 EOF
 }
 
-brief="" from="" to="" model="" mode="auto" poll=60 max_wait=72 dry=0 retro=1
+brief="" from="" to="" model="" mode="auto" poll=60 max_wait=72 dry=0 retro=0
 extra=()
 while [ $# -gt 0 ]; do
   case $1 in
@@ -49,6 +50,7 @@ while [ $# -gt 0 ]; do
     --permission-mode) mode=$2; shift 2 ;;
     --poll) poll=$2; shift 2 ;;
     --max-wait) max_wait=$2; shift 2 ;;
+    --retro) retro=1; shift ;;
     --no-retro) retro=0; shift ;;
     --dry-run) dry=1; shift ;;
     -h|--help) usage; exit 0 ;;

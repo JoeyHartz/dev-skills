@@ -17,7 +17,7 @@ esac
 . "$hooks_dir/lib.sh" 2>/dev/null || exit 0
 
 force_msg="dev-skills blocked a force push. Push without --force; if the push is refused, fetch and merge the remote branch, or stop and tell the owner."
-delete_msg="dev-skills blocked deleting a branch. Leave the branch in place; the owner or the host removes it after the merge."
+delete_msg="dev-skills blocked deleting a branch: it may hold work that exists nowhere else. Leave it for the owner or the host; a local branch whose work is merged can go with git branch -d, which refuses unmerged work."
 merge_msg="dev-skills blocked a pull request merge outside ship. Call the Skill tool with \`ship\`: it merges with skills/ship/scripts/merge-pr.sh once the required checks pass."
 
 block_msg=""
@@ -58,13 +58,24 @@ check_git() {
       done
       ;;
     branch)
+      # git branch -d refuses to delete a branch with unmerged work, so it loses nothing and is allowed.
+      # -D, or -d with --force, deletes unmerged work and is blocked.
+      local del=0 force=0
       for word in "$@"; do
         case "$word" in
-          --delete) block_msg="$delete_msg"; return 1 ;;
+          --delete) del=1 ;;
+          --force) force=1 ;;
           --*) ;;
-          -*[dD]*) [[ $word =~ $short_re ]] && { block_msg="$delete_msg"; return 1; } ;;
+          -*)
+            if [[ $word =~ $short_re ]]; then
+              case "$word" in *D*) block_msg="$delete_msg"; return 1 ;; esac
+              case "$word" in *d*) del=1 ;; esac
+              case "$word" in *f*) force=1 ;; esac
+            fi
+            ;;
         esac
       done
+      if [ "$del" -eq 1 ] && [ "$force" -eq 1 ]; then block_msg="$delete_msg"; return 1; fi
       ;;
   esac
   return 0

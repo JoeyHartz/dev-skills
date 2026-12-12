@@ -1,6 +1,6 @@
 # Plan template
 
-Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Every section is required.
+Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Keep the `## Global Constraints` and `### Task <n>:` headings exactly as written: build's task-brief.sh finds each task and its constraints by them. Every other section is optional; leave out what this phase doesn't need, and keep it short where the code already shows the way.
 
 ````markdown
 # <Program> phase <N>: <name>
@@ -17,7 +17,7 @@ Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Every sectio
 
 ## Global Constraints
 
-Copied word for word from the brief:
+Copied word for word from the brief (none when there is no brief):
 
 <the brief's Global constraints, unchanged>
 
@@ -34,7 +34,7 @@ This phase's own constraints:
 
 ## Review Focus
 
-The five inputs most likely to break for real users that the spec doesn't spell out.
+The riskiest inputs the spec doesn't spell out, usually 3 to 5.
 
 1. **<Input>:** <what must happen>. Tests in Task <n>.
 2. ...
@@ -68,7 +68,7 @@ The five inputs most likely to break for real users that the spec doesn't spell 
 - [ ] **Step 2: Run** `<command>`. Expected: the new check fails, for the reason the feature is missing.
 - [ ] **Step 3: Implement.** <Only the decisions the implementer can't make alone: the pattern to copy, the trap to avoid.>
 - [ ] **Step 4: Run** `<commands>`. Expected: pass.
-- [ ] **Step 5: Docs.** <Exactly which entries, facts, code notes, glossary terms and pages change. With living docs, leave stamping and the coverage report to the close-out task's `living-docs` call.>
+- [ ] **Step 5: Docs.** <Exactly which glossary terms and docs pages outside the living docs change, or `none`. With living docs, leave every entry, fact, code note, stamp and the coverage report to the close-out task's `living-docs` call.>
 - [ ] **Step 6: Commit** `<type(scope): message>`.
 
 ### Task <last>: Docs close-out and the full suite

@@ -39,7 +39,7 @@ prompt_of() { printf '%s\n' "$out" | sed -n '/^PROMPT:$/,$p' | sed 1d; }
 line_of() { printf '%s\n' "$out" | grep "^$1" || true; }
 
 after_phase_with_pr() {
-  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=11"
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=11" --retro
   check_eq "after phase pr=11: exit 0" "0" "$code"
   check_eq "after phase pr=11: next is the retro" "NEXT: retro 1 pr=11" "$(line_of NEXT:)"
   check_eq "after phase pr=11: task name" "TASK: practice: retro after phase 1" "$(line_of TASK:)"
@@ -55,9 +55,24 @@ after_phase_with_pr() {
 }
 
 after_phase_hash_and_spaces() {
-  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=#11   "
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=#11   " --retro
   check_eq "after phase pr=#11 with spaces: exit 0" "0" "$code"
   check_eq "after phase pr=#11 with spaces: next is the retro" "NEXT: retro 1 pr=11" "$(line_of NEXT:)"
+}
+
+# A retro is opt-in: without --retro a merged phase leads straight to the next phase.
+after_phase_without_retro() {
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=11"
+  check_eq "no --retro: exit 0" "0" "$code"
+  check_eq "no --retro: next phase" "NEXT: phase 2" "$(line_of NEXT:)"
+  check_eq "no --retro: task name" "TASK: practice: phase 2" "$(line_of TASK:)"
+  check_eq "no --retro: prompt has no retro line" "" "$(prompt_of | grep -x 'Retro: on' || true)"
+  next_step "$brief" --after phase --phase 2 --status "STATUS: DONE pr=12"
+  check_eq "no --retro, last phase: done" "NEXT: done" "$(line_of NEXT:)"
+  next_step "$brief" --after retro --phase 1 --status "STATUS: DONE pr=none" --retro
+  check_eq "--retro: the next phase prompt keeps the retro" "Retro: on" "$(prompt_of | grep -x 'Retro: on')"
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=11" --retro
+  check_eq "--retro: the retro prompt keeps the retro" "Retro: on" "$(prompt_of | grep -x 'Retro: on')"
 }
 
 after_phase_pr_none() {
@@ -125,11 +140,11 @@ done_rule() {
   check_eq "after phase pr=12 (merged): stop" "NEXT: stop" "$(line_of NEXT:)"
   next_step "$brief" --after retro --phase 1 --status "STATUS: DONE pr=12 (merged)"
   check_eq "after retro pr=12 (merged): exit 2" "2" "$code"
-  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=#12"
+  next_step "$brief" --after phase --phase 1 --status "STATUS: DONE pr=#12" --retro
   check_eq "after phase pr=#12: retro of pr 12" "NEXT: retro 1 pr=12" "$(line_of NEXT:)"
   next_step "$brief" --after retro --phase 1 --status "STATUS: DONE pr=#12"
   check_eq "after retro pr=#12: next phase" "NEXT: phase 2" "$(line_of NEXT:)"
-  next_step "$brief" --after phase --phase 1 --status "  STATUS: DONE pr=12"
+  next_step "$brief" --after phase --phase 1 --status "  STATUS: DONE pr=12" --retro
   check_eq "after phase, leading spaces: retro of pr 12" "NEXT: retro 1 pr=12" "$(line_of NEXT:)"
 
   # shellcheck source=/dev/null
@@ -153,7 +168,7 @@ after_retro_other_done() {
 }
 
 double_dash() {
-  next_step --after phase --phase 1 --status "STATUS: DONE pr=11" -- "$brief"
+  next_step --after phase --phase 1 --status "STATUS: DONE pr=11" --retro -- "$brief"
   check_eq "--: the brief after it" "0" "$code"
   check_eq "--: the brief after it, retro 1" "NEXT: retro 1 pr=11" "$(line_of NEXT:)"
   # After --, every word is positional, so an option there is a second brief.
@@ -163,7 +178,7 @@ double_dash() {
 }
 
 phase_from_the_log() {
-  next_step "$brief" --after phase --status "STATUS: DONE pr=11"
+  next_step "$brief" --after phase --status "STATUS: DONE pr=11" --retro
   check_eq "phase from the log: exit 0" "0" "$code"
   check_eq "phase from the log: retro 1" "NEXT: retro 1 pr=11" "$(line_of NEXT:)"
 }
@@ -233,7 +248,7 @@ runner_prompts() {
 Read .claude/project.md, then the brief's How to work section, then the whole progress log at $progress.
 Call the Skill tool with \`plan\` for phase 2. Then call the Skill tool with \`build\` with that plan.
 
-run-phases.sh started this session; it runs the retro after each merge itself.
+run-phases.sh started this session; it starts the next session itself.
 Chain: off
 You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only for one of build's four stop conditions.
 
@@ -242,7 +257,7 @@ End your final message with build's status line, alone on the last line."
     "$(program_phase_prompt runner "$brief" "$progress" 2 ship)"
   expected="/dev-skills:retro 11 — the merged pull request of phase 1 (debugging, and a test runner) of the program in $brief. Progress log: $progress.
 
-run-phases.sh started this session; it runs the retro after each merge itself.
+run-phases.sh started this session; it starts the next session itself.
 Chain: off
 You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only where the retro skill says to.
 
@@ -326,6 +341,7 @@ chain_prompts() {
 
 after_phase_with_pr
 after_phase_hash_and_spaces
+after_phase_without_retro
 after_phase_pr_none
 after_phase_blocked
 after_phase_no_status

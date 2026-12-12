@@ -1,6 +1,6 @@
 # Voice file template
 
-Copy into the project's voice file: the path in the config's `Voice and tone`, or `docs/voice.md`. Every section but Measures is required, in this order, with these headings. A section the owner has nothing for holds the line `None yet.`
+A suggested shape for the project's voice file: the path in the config's `Voice and tone`, or `docs/voice.md`. Keep the sections in this order so agents find them; a section the owner has nothing for holds the line `None yet.` Measures is only for an owner who asks for it.
 
 A filled example from another project is [example-voice-file.md](example-voice-file.md). Copy its structure, never its rules.
 
