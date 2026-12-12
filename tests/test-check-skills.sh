@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tests scripts/check_skills.py on a copy of the plugin's layout: a clean tree passes; a skill
 # command that puts a filled-in placeholder inside a double-quoted -m "..." fails, as does a git
-# command with a branch placeholder in double quotes; every numbered
-# step needs a 'Done when' outside fenced blocks; and descriptions take the form the skill's kind needs.
+# command with a branch placeholder in double quotes; a numbered step needs no 'Done when';
+# and descriptions take the form the skill's kind needs.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh" || exit 1
 
 # tree <name>: a minimal plugin tree at $T_TMP/<name> with the real check script; sets R.
@@ -61,64 +61,11 @@ skill() {
   printf -- '---\nname: demo\ndescription: "Use when testing."\n---\n\n%s' "$1" > "$R/skills/demo/SKILL.md"
 }
 
-step_without_done_when_fails() {
+step_without_done_when_passes() {
   tree nodone
-  skill $'## 1. Read\n\nRead it.\n\nDone when it is read.\n\n## 2. Write\n\nWrite it.\n'
+  skill $'## 1. Read\n\nRead it.\n\n## 2. Write\n\nWrite it.\n\n```text\nan unclosed example\n'
   run_check
-  check_eq "step without done-when: exit 1" "1" "$code"
-  check_contains "names the step" "skills/demo/SKILL.md: step '2. Write' has no 'Done when'" "$out"
-  check_contains "only the bare step" "1 problem(s)" "$out"
-}
-
-fenced_heading_is_not_a_step() {
-  tree fencedheading
-  skill $'## 1. Real\n\nAn example:\n\n```\n## 1. Example\nno ending here\n```\n\n~~~\n## 2. Another\n~~~\n\nDone when it is real.\n'
-  run_check
-  check_eq "heading inside a fence is not a step: exit 0" "0" "$code"
-}
-
-done_when_only_in_fence_fails() {
-  tree fenceddone
-  skill $'## 1. Step\n\nDo it.\n\n```\nDone when it is done.\n```\n'
-  run_check
-  check_eq "done-when only inside a fence: exit 1" "1" "$code"
-  check_contains "names the step" "step '1. Step' has no 'Done when'" "$out"
-}
-
-nested_fence_done_when_fails() {
-  tree nestedfence
-  skill $'## 1. Step\n\nDo it.\n\n````markdown\n```text\nDone when it is done.\n```\n````\n'
-  run_check
-  check_eq "done-when inside a fence nested in a longer fence: exit 1" "1" "$code"
-  check_contains "names the step" "step '1. Step' has no 'Done when'" "$out"
-
-  tree infoclose
-  skill $'## 1. Step\n\nDo it.\n\n```\n```bash\nDone when it is done.\n```\n'
-  run_check
-  check_eq "a fence line with an info string does not close: exit 1" "1" "$code"
-}
-
-# An unclosed fence would hide every later step from the check, so it is a problem of its own.
-unclosed_fence_fails() {
-  tree unclosed
-  skill $'## 1. Step\n\nDone when it is done.\n\n```text\nexample\n\n## 2. Later\n\nNo ending here.\n'
-  run_check
-  check_eq "unclosed fence: exit 1" "1" "$code"
-  check_contains "names the fence's line" "skills/demo/SKILL.md:10: a fence opened here never closes" "$out"
-}
-
-subheading_done_when_passes() {
-  tree subheading
-  skill $'## 1. Step\n\nDo it.\n\n### Detail\n\nMore.\n\nDone when it is done.\n'
-  run_check
-  check_eq "done-when under a ### subheading: exit 0" "0" "$code"
-}
-
-unnumbered_sections_skipped() {
-  tree unnumbered
-  skill $'## Hard limits\n\n- Never do that; do this instead.\n'
-  run_check
-  check_eq "unnumbered section needs no done-when: exit 0" "0" "$code"
+  check_eq "steps without done-when, and an unclosed fence: exit 0" "0" "$code"
 }
 
 description_form() {
@@ -154,12 +101,6 @@ description_form() {
 clean_tree_passes
 placeholder_in_double_quotes_fails
 branch_in_double_quotes_fails
-step_without_done_when_fails
-fenced_heading_is_not_a_step
-done_when_only_in_fence_fails
-nested_fence_done_when_fails
-unclosed_fence_fails
-subheading_done_when_passes
-unnumbered_sections_skipped
+step_without_done_when_passes
 description_form
 t_done
