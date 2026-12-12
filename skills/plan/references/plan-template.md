@@ -1,6 +1,6 @@
 # Plan template
 
-Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Every section is required.
+Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Keep the `## Global Constraints` and `### Task <n>:` headings exactly as written: build's task-brief.sh finds each task and its constraints by them. Every other section is optional; leave out what this phase doesn't need, and keep it short where the code already shows the way.
 
 ````markdown
 # <Program> phase <N>: <name>
@@ -17,7 +17,7 @@ Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Every sectio
 
 ## Global Constraints
 
-Copied word for word from the brief:
+Copied word for word from the brief (none when there is no brief):
 
 <the brief's Global constraints, unchanged>
 
@@ -34,7 +34,7 @@ This phase's own constraints:
 
 ## Review Focus
 
-The five inputs most likely to break for real users that the spec doesn't spell out.
+The riskiest inputs the spec doesn't spell out, usually 3 to 5.
 
 1. **<Input>:** <what must happen>. Tests in Task <n>.
 2. ...

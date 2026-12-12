@@ -1,6 +1,6 @@
 # Brief template
 
-Copy into `<specs directory>/<date>-<program>-design.md`. Every section is required; write `none` rather than deleting one. Number points so plans and reviews can cite them ("Decision 4", "Constraint 2").
+Copy into `<specs directory>/<date>-<program>-design.md`. Keep the `Progress log:` line and the numbered `## Phases` list in this shape: the phase runner and next-step.sh read them. Write `none` under a section with nothing to say, so a reader knows it was considered. Number points so plans and reviews can cite them ("Decision 4", "Constraint 2").
 
 ````markdown
 # <Program name>

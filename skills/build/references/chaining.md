@@ -2,15 +2,13 @@
 
 ## When it runs
 
-Chaining is the default. A session is a chained run, and runs this step at its end, when all three hold:
+Chaining is opt-in. A session is a chained run, and runs this step at its end, only when all three hold:
 
-1. It runs a phase of a program, or the retro after one (a retro runs only when the prompt has the line `Retro: on`): a brief with numbered phases. The brief and phase number come from the session's prompt or, under build, from the plan's `**Spec:**` line. A build of a plan with no brief never chains: next-step.sh needs one.
-2. Its prompt has no line exactly `Chain: off`. A line `Chain: on` is still accepted and changes nothing.
+1. Its prompt has a line exactly `Chain: on`. next-step.sh puts that line in every prompt it prints, so a chain keeps going once started. A line `Chain: off` is still accepted and means no chaining.
+2. It runs a phase of a program, or the retro after one (a retro runs only when the prompt has the line `Retro: on`): a brief with numbered phases. The brief and phase number come from the session's prompt or, under build, from the plan's `**Spec:**` line. A build of a plan with no brief never chains: next-step.sh needs one.
 3. It has the scheduling tools `send_later` and `list_triggers`; a deferred tool counts, loaded with ToolSearch. A local terminal session has neither.
 
-When one doesn't hold, never read on: there is no chaining step, no `Chain:` line and no `STATUS: NEEDS_OWNER` for that reason, and the session ends on its status line.
-
-Done when you know whether this session is a chained run.
+When one doesn't hold, stop reading: there is no chaining step, no `Chain:` line and no `STATUS: NEEDS_OWNER` for that reason, and the session ends on its status line.
 
 A chained run starts each next step from the session that just ended. This session schedules a one-time task into itself, and when it fires, this same session starts the next one with `create_session`. The task fires into this session because a task that starts a fresh session gets no repo and none of these tools.
 
@@ -40,8 +38,6 @@ with the brief and phase number from "When it runs", and `--retro` added when th
 - Exit 0 with `NEXT: done`, or exit 2 (`NEXT: stop`): go to step 3.
 - Any other exit (1, 64, 65 or 66, with an error line on stderr): go to step 3, "next-step.sh failed".
 
-Done when the script has run and you know which step comes next.
-
 ## 2. Schedule the start (phase or retro)
 
 1. Call `list_triggers`. When an enabled task has exactly the TASK name and its persistent session is this session, schedule nothing; the line to print is `Chain: <TASK> is already scheduled (<id>).` When it belongs to another session, schedule nothing and go to step 5 with the reason `task <id> already has that name; delete or rename it`.
@@ -59,8 +55,6 @@ Done when the script has run and you know which step comes next.
 
 When `list_triggers` or `send_later` is refused, go to step 5.
 
-Done when one `Chain:` line from this step is printed just before the status line, or step 5 has run.
-
 ## 3. Done or stop
 
 Schedule nothing. Send the push notification and write the ledger first, then print.
@@ -68,8 +62,6 @@ Schedule nothing. Send the push notification and write the ledger first, then pr
 - **done:** send the push notification `<program>: done after phase <n>.`, then print `Chain: <program> is done; nothing more is scheduled.` and the status line.
 - **stop:** send the push notification `<program>: <the status line>`, then print `Chain: stopped; nothing is scheduled.` and the status line. Once the owner fixes what stopped it, README's "Carry on after a stop" restarts the chain.
 - **next-step.sh failed:** send the push notification `<program>: next-step.sh failed: <its error line>`, then end with `STATUS: NEEDS_OWNER chain: next-step.sh failed: <its error line> (session ended <S without "STATUS: ">)` alone on the last line.
-
-Done when the push notification was sent or answered "not sent", and the `Chain:` line is printed just before the status line, or the `STATUS: NEEDS_OWNER` line ends the message.
 
 ## 4. When the scheduled task fires
 
@@ -86,8 +78,6 @@ When `create_session` is refused (the lineage limit included):
 2. Print `Next prompt, to paste in a new session:` and under it the prompt in a fenced block.
 3. End with `STATUS: NEEDS_OWNER chain: could not start <TASK>: <reason>; paste the prompt above in a new session`
 
-Done when the `Chain: started` line is printed, or the prompt and a `STATUS: NEEDS_OWNER` line are.
-
 ## 5. When scheduling fails
 
 When `list_triggers` or `send_later` is refused, or step 2 found a same-named task of another session:
@@ -96,19 +86,13 @@ When `list_triggers` or `send_later` is refused, or step 2 found a same-named ta
 2. Print `Next prompt, to paste in a new session:` and under it PROMPT in a fenced block.
 3. End with `STATUS: NEEDS_OWNER chain: could not schedule <TASK>: <reason>; paste the prompt above in a new session (session ended <S without "STATUS: ">)` alone on the last line.
 
-Done when the push notification was sent or answered, and the prompt and the `STATUS: NEEDS_OWNER` line are printed in that order.
-
 ## 6. Push notifications
 
 Push notifications go through the `PushNotification` tool, sent before anything from this step is printed. A "not sent" answer is fine: the status line is the notice too. When the session has no `PushNotification` tool, print `Chain: no push notification tool here; nobody was notified.` just above the other `Chain:` line, or above the status line when there is none.
 
-Done when each push notification this step calls for was sent or answered, or the no-tool line is printed.
-
 ## 7. The ledger (build only)
 
 Under build, write the `Chain:` line to the ledger before printing it. Retro has no ledger and skips this.
-
-Done when, under build, the ledger holds the `Chain:` line, or a `STATUS: NEEDS_OWNER chain:` line ends the message.
 
 ## Hard limits
 

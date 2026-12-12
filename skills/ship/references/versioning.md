@@ -9,8 +9,6 @@ Read the Versioning section of the branch's `.claude/project.md`: the scheme, `R
 - **No release version.** The field is missing, empty or `none`: change nothing. The line is `Version: none (the config names no release version).`
 - **Not major.minor.patch.** Read the version in each file. When one isn't three whole numbers joined by dots, change nothing and go back to ship's step 2 with the version and the file; it stops with `STATUS: NEEDS_OWNER pull request #<n>: the version <version> in <file> isn't major.minor.patch`.
 
-Done when you have each version file and the version it holds, or the `none` line.
-
 ## 2. Check whether the branch already changed it
 
 Compare each version file with the merge base, so a newer base doesn't count as a change on this branch:
@@ -31,8 +29,6 @@ Then check whether the base released after the branch forked: compare each relea
 
 Use the base's release version. When only a feature moved, name the feature and its version.
 
-Done when you know whether the branch already changed a version file, and the base's versions match the merge base's, or you went back to ship's step 2.
-
 ## 3. Pick the level
 
 List the files that change against the merge base: `git diff --name-only "$(git merge-base origin/<base> HEAD)" HEAD`. Judge the level from what a person who uses the release gets.
@@ -43,8 +39,6 @@ List the files that change against the merge base: `git diff --name-only "$(git 
 - **`none`.** When nothing that ships changed (only tests, CI, or the repo's own developer notes), the level is `none` and nothing is bumped. The line is `Version: none (nothing that ships changed: <what changed>).`
 
 Quote the rule or trigger the change matched, in the config's words. When two match, the larger level wins; quote that one.
-
-Done when you have one level and the config's words that gave it.
 
 ## 4. Feature versions
 
@@ -57,8 +51,6 @@ Skip this when the Features section has no Version column or says `none`.
 The description gets one more line per touched feature, under the release line:
 
 `- <feature>: <level> (<old> → <new>): <rule>.`
-
-Done when every touched feature has a level and the release level is the largest of them.
 
 ## 5. Bump
 
@@ -78,4 +70,3 @@ The line for the description is:
 
 `Version: <level> (<old> → <new>): <the rule or trigger it matched, in the config's words>.`
 
-Done when `git show --stat HEAD` lists only the version files, the feature versions and the changelog, every release version file holds the new version, and you have the `Version:` line.
