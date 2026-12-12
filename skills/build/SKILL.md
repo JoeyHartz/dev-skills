@@ -1,11 +1,11 @@
 ---
 name: build
-description: Use when carrying out an implementation plan or a phase plan; when asked to build, implement, execute or run the plan; when a phase session starts with a plan already written; and when resuming a build after a break or a compacted context.
+description: Use when the owner asks to build, execute or run a written implementation plan or phase plan; when a phase session starts with a plan already written; and when resuming such a build after a break or a compacted context.
 ---
 
 # Build
 
-Carry out a plan with subagents. You are the controller: you dispatch one fresh implementer per task, review each task, rule on what the plan didn't settle, verify, and hand the branch to ship. You write no feature code yourself; that keeps your context for coordination across the whole phase.
+Carry out a plan with subagents. You are the controller: you dispatch one fresh implementer per task, review each task, rule on what the plan didn't settle, verify, and hand the branch to ship. You write no feature code yourself; that keeps your context for coordination across the whole phase. A small plan (step 1.5) is the exception: you build it in this session.
 
 Read `.claude/project.md` first: Checks for commands, Workflow for model tiers, merge policy and the changes that always wait for the owner, Domain and docs for the docs steps.
 
@@ -38,6 +38,7 @@ Anything else becomes a Ruling and the work goes on.
 2. Make sure you're on a branch for this phase, never the default branch. If the plan has parallel groups, the base branch is where group worktrees will merge.
 3. Run the config's static and unit checks once, so a failure you inherit isn't blamed on task 1.
 4. Write `BASE` to the ledger, and create a task list item per plan task.
+5. **Size the run.** When the plan has three tasks or fewer (the docs close-out not counted) and none names the strongest tier, it is a small plan: write `Ruling: small plan — run in this session — <the task count>` to the ledger. In step 2 you then do each task yourself, following its brief, with the same ledger lines; you dispatch no implementer and no task reviewer, and step 3's review is the only review.
 
 Done when the branch exists, the baseline checks have run with their output read, and the ledger has BASE.
 
@@ -53,7 +54,7 @@ For each task in plan order, finish all seven steps before starting the next tas
 6. **Fix loop.** On a spec miss or any Must or Should finding, resume the same implementer with the findings word for word, then re-review only the fix diff. Up to three rounds; a fourth goes to a fresh implementer on the strongest tier. Still open after that: rule on each finding and park it in the ledger. Nice findings go to the ledger as minors and never enter the loop.
 7. **Complete:** write the completion line and tick the task. A completion line names the review's outcome, `review clean` or `<K> parked`; until the review is in, the task is still open.
 
-You never fix code yourself in this session: a controller fix skips review. Resume the implementer instead.
+Outside a small plan, you never fix code yourself in this session: a controller fix skips review. Resume the implementer instead.
 
 **Parallel groups.** For a group the plan marks parallel, give each implementer its own worktree (`git worktree add <git common dir>/dev-skills/wt/task-<N> -b <branch>-task-<N>`), dispatch them in one message, and review each as above. Then merge them into the phase branch one at a time in plan order, running the static and unit checks after each merge. A merge conflict means the plan's file lists were wrong: write a Ruling, resolve it with the implementer whose task came second, and run the group's tasks in order next time.
 
@@ -77,7 +78,7 @@ Done when verify's report, in its `Verified: / Stopped at: / Not run:` form, sho
 
 1. **Progress log.** Append this phase's entry using the template in [progress-log-template.md](../shape/references/progress-log-template.md), creating the log from that template when it doesn't exist yet: what shipped, every Ruling from the ledger, what's parked, and what the next phase must know. Write `Pull request: pending`, and `Status: DONE` when the work is complete, or `BLOCKED` or `NEEDS_OWNER` and the stop reason when you stopped early. When this phase's entry is already committed on the branch, update it instead of appending a second one, and keep its `Pull request:` line. Commit it on the branch. Leave the Status as written: the entry reaches the default branch only through the merge.
 2. **Ship.** Call the Skill tool with `ship`, saying it is resuming when the ledger holds `Ship:` lines. Hand it the description material (what a person can now do, the Rulings, what's parked, verify's report word for word or that verify didn't run, and anything that waits for the owner), the progress log's `Pull request:` line to fill, whether you stopped early, the branch the pull request merges into when it isn't the default, and the ledger. Ship opens the pull request. When you stopped early it opens a draft and stops there; otherwise it watches the checks, fixes failures and merges.
-3. **Status line.** End your final message with exactly one status line, alone on the last line. When ship printed a status line, print that one, with ship's `Next:` line just before it when ship printed one. Otherwise, when you stopped early and ship stopped after opening the draft, print your own, one of:
+3. **Status line.** End your final message with exactly one status line, alone on the last line. When ship printed a status line, print that one. Otherwise, when you stopped early and ship stopped after opening the draft, print your own, one of:
 
 ```
 STATUS: BLOCKED <one line: what stops the work>
@@ -97,6 +98,6 @@ When the owner asks to run a brief's phases automatically, give them the command
 bash <this skill's folder>/scripts/run-phases.sh <brief path>
 ```
 
-It starts each phase with `claude -p` in a fresh session, waits for the pull request to merge, pulls the default branch, and starts the next. After each merged phase it runs a retro session and waits for the retro's pull request to merge too; `--no-retro` skips it. It stops on any status other than DONE, and carries on from the progress log when run again. Run it with `--help` for its options. It runs outside this session on purpose: each phase gets a whole context of its own.
+It starts each phase with `claude -p` in a fresh session, waits for the pull request to merge, pulls the default branch, and starts the next. With `--retro`, only when the owner asks for retros, it also runs a retro session after each merged phase and waits for the retro's pull request to merge. It stops on any status other than DONE, and carries on from the progress log when run again. Run it with `--help` for its options. It runs outside this session on purpose: each phase gets a whole context of its own.
 
 In a cloud session, a chained run needs no terminal: each session schedules the next step itself and the next session starts on its own. README.md's "Running a chained program in the cloud" has the kickoff prompt to paste into the first session.

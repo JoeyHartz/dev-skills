@@ -68,6 +68,8 @@ Reviewers hold every change to these rules. Each one says what must be true, the
 
 Keep it to rules a reader must judge. When a line there could become a check, that's a lesson for a later retro.
 
+The file holds at most 20 rules, because every reviewer reads all of it. A new rule joins only by merging into a rule it overlaps, or by replacing a rule no change in the last ten merges triggered; name the rule merged or replaced in the lesson line. At 20 with nothing to merge or replace, the lesson goes in the description under "For the owner", not the file. When the file already holds more than 20, the retro merges or removes rules until it holds 20 before it adds one.
+
 ## The six smells
 
 AGENTS.md and CLAUDE.md load in full into every session, so every line costs every task. Check each passage against these:

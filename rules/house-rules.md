@@ -2,6 +2,10 @@
 
 These rules hold in every session and every subagent, whatever skill is running.
 
+## Match the process to the change
+
+- A change that fits in one session (a fix, a wording change, a small feature) is done here: read the code, make the change, run the checks that prove it, commit. Call shape, plan, build, ship or retro only when the owner asks for them, or for a program of phases.
+
 ## Before you change anything
 
 - Read the code the change touches, then list every place it must reach: callers, tests, fixtures, config, docs.

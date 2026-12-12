@@ -210,7 +210,7 @@ retro_after_each_phase() {
   echo MERGED > "$STUB_DIR/gh.pull-11"
   echo MERGED > "$STUB_DIR/gh.pull-21"
   echo MERGED > "$STUB_DIR/gh.pull-12"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro after each phase: exit 0" "0" "$code"
   check_eq "retro after each phase: four claude calls" "4" "$(claude_calls)"
   local first second third
@@ -223,15 +223,15 @@ retro_after_each_phase() {
     $'\n'"/dev-skills:retro 11 — the merged pull request of phase 1 (debugging, and a test runner) of the program in $brief." \
     $'\n'"$second"
   check_contains "retro after each phase: retro prompt says the runner started it" \
-    "run-phases.sh started this session; it runs the retro after each merge itself." "$second"
+    "run-phases.sh started this session; it starts the next session itself." "$second"
   check_contains "retro after each phase: retro prompt asks for the status line" \
     "End your final message with the retro's status line, alone on the last line." "$second"
   check_contains "retro after each phase: phase prompt says the runner started it" \
-    "run-phases.sh started this session; it runs the retro after each merge itself." "$first"
+    "run-phases.sh started this session; it starts the next session itself." "$first"
   check_contains "retro after each phase: phase prompt turns chaining off" \
-    $'run-phases.sh started this session; it runs the retro after each merge itself.\nChain: off\n' "$first"
+    $'run-phases.sh started this session; it starts the next session itself.\nChain: off\n' "$first"
   check_contains "retro after each phase: retro prompt turns chaining off" \
-    $'run-phases.sh started this session; it runs the retro after each merge itself.\nChain: off\n' "$second"
+    $'run-phases.sh started this session; it starts the next session itself.\nChain: off\n' "$second"
   check_contains "retro after each phase: third call is phase 2" "Phase 2: ship" "$third"
   check_contains "retro after each phase: waits for the retro's pull request" "Pull request #21 merged." "$out"
   check_contains "retro after each phase: last retro proposed nothing" \
@@ -251,7 +251,7 @@ retro_waits_for_its_merge() {
   echo 'STATUS: DONE pr=21' > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
   printf 'OPEN\nMERGED\n' > "$STUB_DIR/gh.pull-21"
-  run_phases "$work" "$brief" --to 1 --poll 0
+  run_phases "$work" "$brief" --retro --to 1 --poll 0
   check_eq "retro waits for its merge: exit 0" "0" "$code"
   check_contains "retro waits for its merge: says it merged" "Pull request #21 merged." "$out"
   check_eq "retro waits for its merge: two claude calls" "2" "$(claude_calls)"
@@ -262,7 +262,7 @@ retro_blocked_stops() {
   echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
   echo 'STATUS: BLOCKED retro: something' > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro blocked: exit 2" "2" "$code"
   check_eq "retro blocked: two claude calls" "2" "$(claude_calls)"
   check_contains "retro blocked: reports the status" "Retro after phase 1: STATUS: BLOCKED retro: something" "$out"
@@ -275,7 +275,7 @@ retro_owner_proposals_stop() {
   echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
   echo 'STATUS: NEEDS_OWNER retro of pull request #11: 2 proposals wait for the owner, listed above' > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro owner proposals: exit 2" "2" "$code"
   check_eq "retro owner proposals: two claude calls" "2" "$(claude_calls)"
   check_contains "retro owner proposals: says where to read them" \
@@ -290,7 +290,7 @@ retro_pr_needs_owner() {
   echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
   echo 'STATUS: NEEDS_OWNER pull request #21 is ready; the config says a person merges (Merge: wait)' > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro pull request needs owner: exit 2" "2" "$code"
   check_eq "retro pull request needs owner: two claude calls" "2" "$(claude_calls)"
   check_contains "retro pull request needs owner: names it" \
@@ -303,7 +303,7 @@ retro_blocked_by_hand() {
   echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
   echo "STATUS: BLOCKED retro: pull request #11 isn't merged" > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro blocked on the phase's own pull request: exit 2" "2" "$code"
   check_contains "retro blocked on the phase's own pull request: finish by hand" \
     "Stopping. Finish the retro by hand (/dev-skills:retro 11), then run this script again to carry on from phase 2." "$out"
@@ -336,7 +336,7 @@ retro_done_with_extra_text_stops() {
   echo 'STATUS: DONE pr=21 (merged)' > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
   echo MERGED > "$STUB_DIR/gh.pull-21"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro pr=21 (merged): exit 2" "2" "$code"
   check_eq "retro pr=21 (merged): two claude calls" "2" "$(claude_calls)"
   check_not_contains "retro pr=21 (merged): doesn't wait for it" "Pull request #21 merged." "$out"
@@ -349,7 +349,7 @@ retro_done_hash_pr() {
   echo 'STATUS: DONE pr=#21' > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
   echo MERGED > "$STUB_DIR/gh.pull-21"
-  run_phases "$work" "$brief" --to 1 --poll 0
+  run_phases "$work" "$brief" --retro --to 1 --poll 0
   check_eq "retro pr=#21: exit 0" "0" "$code"
   check_contains "retro pr=#21: waits for pull request 21" "Pull request #21 merged." "$out"
 }
@@ -362,7 +362,7 @@ retro_none_trailing_space() {
   echo 'STATUS: DONE pr=none' > "$STUB_DIR/claude.4.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
   echo MERGED > "$STUB_DIR/gh.pull-12"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro pr=none with trailing space: exit 0" "0" "$code"
   check_eq "retro pr=none with trailing space: four claude calls" "4" "$(claude_calls)"
   check_contains "retro pr=none with trailing space: no changes" "The retro after phase 1 proposed no changes." "$out"
@@ -373,7 +373,7 @@ retro_no_status_stops() {
   echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
   echo 'nothing here' > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro without status: exit 2" "2" "$code"
   check_contains "retro without status: says so" "The retro after phase 1 stopped without a status line" "$out"
   check_eq "retro without status: two claude calls" "2" "$(claude_calls)"
@@ -385,7 +385,7 @@ retro_pr_closed() {
   echo 'STATUS: DONE pr=21' > "$STUB_DIR/claude.2.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
   echo CLOSED > "$STUB_DIR/gh.pull-21"
-  run_phases "$work" "$brief" --poll 0
+  run_phases "$work" "$brief" --retro --poll 0
   check_eq "retro pull request closed: exit 3" "3" "$code"
   check_contains "retro pull request closed: says so" "Pull request #21 was closed without merging" "$out"
   check_eq "retro pull request closed: two claude calls" "2" "$(claude_calls)"
@@ -404,6 +404,19 @@ no_retro_option() {
   check_not_contains "--no-retro: no retro session" "/dev-skills:retro" "$(cat "$STUB_DIR"/claude.*.args 2>/dev/null)"
 }
 
+# A retro is opt-in: with no retro option, no retro session runs.
+no_retro_by_default() {
+  new_case noretrodefault
+  echo 'STATUS: DONE pr=11' > "$STUB_DIR/claude.1.out"
+  echo 'STATUS: DONE pr=12' > "$STUB_DIR/claude.2.out"
+  echo MERGED > "$STUB_DIR/gh.pull-11"
+  echo MERGED > "$STUB_DIR/gh.pull-12"
+  run_phases "$work" "$brief" --poll 0
+  check_eq "no retro option: exit 0" "0" "$code"
+  check_eq "no retro option: two claude calls" "2" "$(claude_calls)"
+  check_not_contains "no retro option: no retro session" "/dev-skills:retro" "$(cat "$STUB_DIR"/claude.*.args 2>/dev/null)"
+}
+
 phase_pr_not_a_number() {
   new_case prnone
   echo 'STATUS: DONE pr=none' > "$STUB_DIR/claude.1.out"
@@ -418,7 +431,7 @@ phase_pr_not_a_number() {
 
 dry_run_names_retro() {
   new_case dryretro
-  run_phases "$work" "$brief" --dry-run
+  run_phases "$work" "$brief" --dry-run --retro
   check_eq "dry run: exit 0" "0" "$code"
   check_contains "dry run: names the retro" "Would run the retro after phase 1" "$out"
   run_phases "$work" "$brief" --dry-run --no-retro
@@ -446,13 +459,13 @@ retro_stops_after_last_phase() {
   echo 'STATUS: NEEDS_OWNER pull request #21 is ready' > "$STUB_DIR/claude.6.out"
   echo MERGED > "$STUB_DIR/gh.pull-11"
   local all=""
-  run_phases "$work" "$brief" --to 1 --poll 0; all="$all$out"
+  run_phases "$work" "$brief" --retro --to 1 --poll 0; all="$all$out"
   check_contains "retro stopped after the last phase: finish by hand, nothing after" \
     "Finish the retro by hand (/dev-skills:retro 11). Phase 1 was the last; nothing is left to run." "$out"
-  run_phases "$work" "$brief" --to 1 --poll 0; all="$all$out"
+  run_phases "$work" "$brief" --retro --to 1 --poll 0; all="$all$out"
   check_contains "retro proposals after the last phase: nothing after" \
     "act on them. Phase 1 was the last; nothing is left to run." "$out"
-  run_phases "$work" "$brief" --to 1 --poll 0; all="$all$out"
+  run_phases "$work" "$brief" --retro --to 1 --poll 0; all="$all$out"
   check_contains "retro pull request after the last phase: nothing after" \
     "Merge or close it. Phase 1 was the last; nothing is left to run." "$out"
   check_not_contains "retro stopped after the last phase: no phase past the last" "carry on from phase 2" "$all"
@@ -512,6 +525,7 @@ retro_done_with_extra_text_stops
 retro_done_hash_pr
 retro_pr_closed
 no_retro_option
+no_retro_by_default
 phase_pr_not_a_number
 dry_run_names_retro
 to_option

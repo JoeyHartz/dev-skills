@@ -68,7 +68,7 @@ The five inputs most likely to break for real users that the spec doesn't spell 
 - [ ] **Step 2: Run** `<command>`. Expected: the new check fails, for the reason the feature is missing.
 - [ ] **Step 3: Implement.** <Only the decisions the implementer can't make alone: the pattern to copy, the trap to avoid.>
 - [ ] **Step 4: Run** `<commands>`. Expected: pass.
-- [ ] **Step 5: Docs.** <Exactly which entries, facts, code notes, glossary terms and pages change. With living docs, leave stamping and the coverage report to the close-out task's `living-docs` call.>
+- [ ] **Step 5: Docs.** <Exactly which glossary terms and docs pages outside the living docs change, or `none`. With living docs, leave every entry, fact, code note, stamp and the coverage report to the close-out task's `living-docs` call.>
 - [ ] **Step 6: Commit** `<type(scope): message>`.
 
 ### Task <last>: Docs close-out and the full suite

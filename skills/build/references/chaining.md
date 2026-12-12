@@ -4,11 +4,11 @@
 
 Chaining is the default. A session is a chained run, and runs this step at its end, when all three hold:
 
-1. It runs a phase of a program, or the retro after one: a brief with numbered phases. The brief and phase number come from the session's prompt or, under build, from the plan's `**Spec:**` line. A build of a plan with no brief never chains: next-step.sh needs one.
+1. It runs a phase of a program, or the retro after one (a retro runs only when the prompt has the line `Retro: on`): a brief with numbered phases. The brief and phase number come from the session's prompt or, under build, from the plan's `**Spec:**` line. A build of a plan with no brief never chains: next-step.sh needs one.
 2. Its prompt has no line exactly `Chain: off`. A line `Chain: on` is still accepted and changes nothing.
 3. It has the scheduling tools `send_later` and `list_triggers`; a deferred tool counts, loaded with ToolSearch. A local terminal session has neither.
 
-When one doesn't hold, never read on: there is no chaining step, no `Chain:` line and no `STATUS: NEEDS_OWNER` for that reason, ship prints its `Next:` line as usual, and the session ends on its status line.
+When one doesn't hold, never read on: there is no chaining step, no `Chain:` line and no `STATUS: NEEDS_OWNER` for that reason, and the session ends on its status line.
 
 Done when you know whether this session is a chained run.
 
@@ -34,7 +34,7 @@ From the repo root run:
 bash <build skill folder>/scripts/next-step.sh <brief> --after <phase|retro> --phase <n> --status '<status line>'
 ```
 
-with the brief and phase number from "When it runs". The status line goes in single quotes; write each `'` in it as `'\''`. The build skill folder is `skills/build` in the dev-skills folder. Keep its `NEXT:`, `TASK:`, `AT:`, `REASON:` and `PROMPT:` output: `PROMPT` is every line after `PROMPT:`.
+with the brief and phase number from "When it runs", and `--retro` added when this session's prompt has a line exactly `Retro: on`. The status line goes in single quotes; write each `'` in it as `'\''`. The build skill folder is `skills/build` in the dev-skills folder. Keep its `NEXT:`, `TASK:`, `AT:`, `REASON:` and `PROMPT:` output: `PROMPT` is every line after `PROMPT:`.
 
 - Exit 0 with `NEXT: phase` or `NEXT: retro`: go to step 2.
 - Exit 0 with `NEXT: done`, or exit 2 (`NEXT: stop`): go to step 3.

@@ -75,7 +75,7 @@ Done when every lesson has a moment and a kind, and the list is ranked.
 
 ## 4. Choose where each goes
 
-Follow [references/where-lessons-go.md](references/where-lessons-go.md): it gives the ladder of destinations and what each kind may change. Keep the top five changes. Upstream and owner lessons don't count toward the five: upstream ones go to the "For dev-skills" list, owner ones to the owner list, each with its lesson line. A lesson below the cut waits for the next retro.
+Follow [references/where-lessons-go.md](references/where-lessons-go.md): it gives the ladder of destinations, what each kind may change and the review standards file's cap. Keep the top three changes, and only lessons that cost a bug reaching users or a fix round; a lesson that cost only time waits until it happens again. Upstream and owner lessons don't count toward the five: upstream ones go to the "For dev-skills" list, owner ones to the owner list, each with its lesson line. A lesson below the cut waits for the next retro.
 
 Done when each kept lesson names a file and a destination kind: check, review standard, house rule, skill step or pointer.
 

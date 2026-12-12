@@ -1,6 +1,6 @@
 ---
 name: living-docs
-description: Use when a change touches code in a project whose config lists living docs; when a coverage report or CI lists a missing, orphan or stale doc entry or a stale code note; when asked to update, stamp or restamp the docs, write a code note, regenerate the agent reference, or start living docs in a repo; and at a plan's docs close-out task.
+description: Use when a plan reaches its docs close-out task, or once before a pull request, in a project whose config lists living docs; when a coverage report or CI lists a missing, orphan or stale doc entry or a stale code note; when asked to update, stamp or restamp the docs, write a code note, regenerate the agent reference, or start living docs in a repo.
 ---
 
 # Living docs

@@ -2,6 +2,18 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.23.0 (2026-12-12)
+
+Lighter sessions: less loads by default, and the full workflow runs only when the owner asks for it.
+
+- Hooks: the prompt hook (`hooks/prompt-route.sh`, `rules/skill-routes.md`) is removed. It routed everyday prompts to large skills on common words ("error", "slow", "idea", "spec", "release").
+- House rules: a change that fits in one session is done in that session; shape, plan, build, ship and retro run only when the owner asks, or for a program of phases.
+- Shape and build: their descriptions trigger on the owner asking, not on any new idea or plan.
+- Build: a plan of three tasks or fewer with no strongest-tier task runs in the controller's own session, with no per-task implementer or reviewer; the whole-branch review stays.
+- Plan: with living docs, tasks leave the living docs to the close-out task, which updates them once per phase. Living-docs' description triggers at that task or once before a pull request, not on every code change.
+- Retro is opt-in: `run-phases.sh` runs it only with `--retro` (`--no-retro` is still accepted), a chained run only when its prompt has `Retro: on`, and `next-step.sh` only with `--retro`. Ship no longer suggests a retro after each merge.
+- Retro keeps at most three changes, only from lessons that cost a bug or a fix round, and the review standards file is capped at 20 rules: a new rule merges into or replaces an old one.
+
 ## 0.22.1 (2026-12-10)
 
 - Verify: a measure of the product (a contrast ratio, a size, a timing) counts as evidence only from a command's output the session read; one worked out by hand or by reading is never stated, and what to measure goes under `Unproven:` with the tool that would measure it. Review scenario run 2's control on 0.22.0 stated "about 2.7:1, which fails the 4.5:1 minimum" worked out by hand; with the change, runs 2 and 3 list the contrast as unproven.

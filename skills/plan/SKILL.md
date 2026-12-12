@@ -40,7 +40,7 @@ Done when no task needs a name, shape or string the plan doesn't give.
 
 One task is one reviewable change that leaves the suite passing: a data change, a route, a screen, an email. Order them so each builds on the ones before. Cut each task as a vertical slice (data, logic and screen for one behavior). When several tasks need the same new data model or helper, that foundation is its own first task.
 
-Each task gets the fields in [plan-template.md](references/plan-template.md): Model, Files, Interfaces (Consumes, Produces), and steps that start with a failing check, run it, implement, run the checks, update the docs for exactly what changed, and commit.
+Each task gets the fields in [plan-template.md](references/plan-template.md): Model, Files, Interfaces (Consumes, Produces), and steps that start with a failing check, run it, implement, run the checks, update the docs for exactly what changed, and commit. When the project has living docs, tasks leave the living docs to the close-out task, which updates them once for the whole phase.
 
 **Parallel groups.** Mark tasks that can run at the same time as a group only when all three hold: the interfaces between them are fixed in this plan, their file lists don't overlap, and neither consumes what the other produces. Group members run in separate git worktrees and merge in plan order. When any of the three is unclear, leave the tasks sequential.
 

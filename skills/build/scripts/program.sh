@@ -100,7 +100,8 @@ program_plugin_source() {
   printf '%s %s\n' "$url" "$branch"
 }
 
-# _program_chain_lines <step>: the chained-run lines both chain prompts share.
+# _program_chain_lines <step> [retro]: the chained-run lines both chain prompts share. With retro 1,
+# a "Retro: on" line follows "Chain: on", so the next session keeps the opt-in retro.
 _program_chain_lines() {
   local src url branch clone
   src=$(program_plugin_source) || return 1
@@ -113,16 +114,18 @@ _program_chain_lines() {
   [ -z "$branch" ] || clone="git clone --depth 1 $url --branch $(printf '%q' "$branch") /tmp/dev-skills || $clone"
   # A repo's own copy comes first, then the public clone; add_repo only when the clone fails,
   # since auto mode refuses add_repo in a session another session started.
+  local retro_line=""
+  [ "${2:-0}" != 1 ] || retro_line=$'\nRetro: on'
   cat <<EOF
-Chain: on
+Chain: on$retro_line
 This is a chained run: when this session ends, it schedules the next step itself ($1).
 When your skill list has no dev-skills skills, this session started without the dev-skills plugin. If this repo has a copy of dev-skills at \`.dev-skills/\`, call that folder DS. Otherwise run \`$clone\` and call /tmp/dev-skills DS; only if that clone fails, attach its repo ($url) for reading with the add_repo tool and run it again. Wherever a step says "Call the Skill tool with \`<name>\`", read DS/skills/<name>/SKILL.md and follow it; that skill's folder is DS/skills/<name>.
 EOF
 }
 
-# program_phase_prompt <runner|chain> <brief> <log> <n> <name>: the kickoff prompt for phase n.
+# program_phase_prompt <runner|chain> <brief> <log> <n> <name> [retro]: the kickoff prompt for phase n.
 program_phase_prompt() {
-  local mode=$1 brief=$2 log=$3 n=$4 name=$5 chain
+  local mode=$1 brief=$2 log=$3 n=$4 name=$5 retro=${6:-0} chain
   case $mode in
     runner)
       cat <<EOF
@@ -131,7 +134,7 @@ Run phase $n ($name) of the program in $brief.
 Read .claude/project.md, then the brief's How to work section, then the whole progress log at $log.
 Call the Skill tool with \`plan\` for phase $n. Then call the Skill tool with \`build\` with that plan.
 
-run-phases.sh started this session; it runs the retro after each merge itself.
+run-phases.sh started this session; it starts the next session itself.
 Chain: off
 You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only for one of build's four stop conditions.
 
@@ -139,7 +142,7 @@ End your final message with build's status line, alone on the last line.
 EOF
       ;;
     chain)
-      chain=$(_program_chain_lines "build's step 5") || return 1
+      chain=$(_program_chain_lines "build's step 5" "$retro") || return 1
       cat <<EOF
 Run phase $n ($name) of the program in $brief.
 
@@ -166,7 +169,7 @@ program_retro_prompt() {
       cat <<EOF
 /dev-skills:retro $pr — the merged pull request of phase $n ($name) of the program in $brief. Progress log: $log.
 
-run-phases.sh started this session; it runs the retro after each merge itself.
+run-phases.sh started this session; it starts the next session itself.
 Chain: off
 You are running unattended: nobody will answer questions in this session. Take the most reasonable reading of anything unclear, record it as a Ruling, and stop only where the retro skill says to.
 
@@ -174,7 +177,7 @@ End your final message with the retro's status line, alone on the last line.
 EOF
       ;;
     chain)
-      chain=$(_program_chain_lines "the chaining step at the top of retro") || return 1
+      chain=$(_program_chain_lines "the chaining step at the top of retro" 1) || return 1
       cat <<EOF
 Run the retro skill for pull request #$pr, the merged pull request of phase $n ($name) of the program in $brief. Progress log: $log.
 
