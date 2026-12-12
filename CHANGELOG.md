@@ -2,8 +2,9 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.23.1 (2026-12-12)
 
+- Testing and voice load on small tasks. Their descriptions now say they apply even to one regression test or a one-line rewording. Trigger evals: `loads-testing` went from 0 of 3 to 3 of 3, `loads-voice` from 1 of 3 to 3 of 3, and the full suite passes 21 of 21 with no new loads on small changes.
 - Trigger evals in `evals/`: 21 `claude plugin eval` cases check that each skill the model can call loads from a plain prompt about a small fixture app, and that questions, one-line fixes and one-session changes load no workflow skill. Baseline on 0.23.0: 19 of 21 pass 3 of 3; testing (0 of 3) and voice (1 of 3) are skipped on small, clear tasks. `tests/test-evals.sh` checks that every such skill has a case, without calling a model.
 
 ## 0.23.0 (2026-12-12)

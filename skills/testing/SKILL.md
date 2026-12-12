@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Use when deciding whether a change needs a test, writing a regression test for a bug, adding a mock, fixture or test helper, working test-first, setting up a test runner in a project without one, or when a test is flaky or slow.
+description: Use before writing or changing any test, even one regression test for a small bug; when deciding whether a change needs a test, adding a mock, fixture or test helper, working test-first, setting up a test runner in a project without one, or when a test is flaky or slow.
 ---
 
 # Testing
