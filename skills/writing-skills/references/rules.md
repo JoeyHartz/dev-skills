@@ -33,7 +33,7 @@ Each line says what must be true of a new or changed skill. A rule tagged `[chec
 - Each piece of guidance is in the form its failure calls for: a prohibition for a rule the agent knows and skips, including a pressure run that still skips a recipe's step; a recipe for a step nobody stated (the steps in order, each with its done-when) or for the wrong shape (the parts in order); a template slot for a missing part; a conditional for behavior that depends on a condition.
 - A prohibition answering a shape failure is replaced by a recipe that states the parts in order.
 - No nuance clauses ("don't X unless it matters"). A real exception is its own conditional, keyed to something the session can observe.
-- Hard limits sit in one section, each paired with what to do instead.
+- Guidance is a default, not a restriction: it says why, so an agent can tell when a better way fits the case in front of it. A hard limit is only for safety, data loss, weakening a test or check, the owner's decisions, or a format a script or another skill reads. Hard limits sit in one section, each paired with what to do instead.
 - `[check]` A skill calls another by name: "Call the Skill tool with `<name>`", and the named skill exists: `` grep -rno 'Skill tool with `[a-z0-9-]*`' <folder> ``, then `ls` each named skill's `SKILL.md`.
 - Report labels and fixed strings are written out in full, and the step says to copy them exactly.
 - A rule stated in both SKILL.md and a reference says the same thing in both.

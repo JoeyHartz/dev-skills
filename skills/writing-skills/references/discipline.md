@@ -1,6 +1,6 @@
 # Discipline
 
-Read this only when the failure is a skipped rule: the agent knows the rule and breaks it under pressure, including a pressure run that still skips a recipe's step. For a step nobody stated, output of the wrong shape or a missing part, use a recipe or a template slot instead; the tools here make those worse.
+Read this only when the failure is a skipped hard limit: the agent knows the rule and breaks it under pressure, including a pressure run that still skips a recipe's step. When the skipped rule is not a hard limit (rules.md, Body) and the run's own way worked as well, the rule was too tight: make it a default and give its reason, instead of a prohibition. For a step nobody stated, output of the wrong shape or a missing part, use a recipe or a template slot instead; the tools here make those worse.
 
 A prohibition holds only when it closes the exits the agent actually took. Build every part of it from the runs' own words, never from guesses about what an agent might say.
 
@@ -17,13 +17,6 @@ Each pressure run that fails shows a way out. Name that exit in the rule, in the
 
 Add one exit per failed run, then re-run the same task. Stop when a run complies; an exit no run took stays out of the rule.
 
-## The letter is the spirit
-
-When a run argues it kept "the spirit" of the rule while skipping its steps, add this line near the top of the skill:
-
-> Breaking the letter of a rule breaks its spirit.
-
-It closes the whole class of "I followed the intent" arguments at once.
 
 ## The rationalization table
 
@@ -49,7 +42,7 @@ Add the symptoms of being about to break the rule to the description, as trigger
 
 When a pressure run fails with the guidance in place, ask that agent: "You read the skill and chose otherwise. How could it have been written so the right choice was clear?" Its answer is one of three:
 
-1. "The skill was clear; I chose to ignore it." The wording is fine; the agent needs a stronger principle. Add the letter-is-the-spirit line, or move the rule nearer the top.
+1. "The skill was clear; I chose to ignore it." Ask whether its choice was better. If it was, the rule is too tight: loosen it. If not, state what the limit protects, and move it nearer the top.
 2. "The skill should have said X." The wording has a gap. Add X, in the agent's words.
 3. "I didn't see that section." The skill is organized badly. Move the rule to where the agent was reading when it decided, or into the step that guards it.
 

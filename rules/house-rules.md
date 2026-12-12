@@ -2,6 +2,11 @@
 
 These rules hold in every session and every subagent, whatever skill is running.
 
+## How to use the skills
+
+- Skills are knowledge, context and a tested default way of working, not a cage. Follow them when they fit. When you see a better way for the task in front of you (simpler, faster, or more right for this case), take it, and say in your reply what you did differently and why.
+- A few things stay firm, because they protect something a better idea can't make up for: a skill's hard limits on safety (force pushes, deleting branches, merging around the checks, probing a live site), data loss, weakening a test or check to make it pass, the owner's decisions (the config's "always wait" list), and the evidence behind "done". Formats a script or another skill reads (status lines, ledger lines, report labels) are copied exactly, since a reader breaks when they change.
+
 ## Match the process to the change
 
 - A change that fits in one session (a fix, a wording change, a small feature) is done here: read the code, make the change, run the checks that prove it, commit. Call shape, plan, build, ship or retro only when the owner asks for them, or for a program of phases.

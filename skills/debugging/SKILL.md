@@ -107,8 +107,11 @@ Fix: <the change, or "none" and why>
 Evidence: <the reproducing command, and its result before and after the fix>
 ```
 
+## Defaults
+
+- **Reproduce before you fix.** One command that shows the symptom, run in this session with its output read, proves the fix worked and keeps a guess from shipping. Build it first (step 2). When the cause is plain in the code and a test will prove the fix, that test is the reproduction. When no command can be built, say what was tried and what is needed: access to an environment that shows it, a captured artifact (a log, a recording, a request dump), or permission to add temporary logging where it happens. Inside a build there is no person to ask: report BLOCKED with what was tried and what is needed.
+- **After three failed fixes, question the design.** Three misses usually mean the picture of the problem is wrong. Write what each attempt showed and take it to the owner (step 6).
+
 ## Hard limits
 
-- **No fix before the reproducing command.** No change to production code until one command reproduces the symptom and has been run in this session with its output read. Build that command first (step 2). When no command can be built, stop and say what was tried and what is needed: access to an environment that shows it, a captured artifact (a log, a recording, a request dump), or permission to add temporary logging where it happens. Inside a build there is no person to ask: report BLOCKED with what was tried and what is needed, including when only a person could run the reproduction.
 - **No editing, skipping or re-running a test, snapshot or check to make it pass.** Fix the code, or report the bug with the failing test as evidence. A test or snapshot changes only when the intended behavior changed. A CI re-run is allowed only for an infrastructure failure that ci-failures.md's base rate shows is transient, and the report says so.
-- **After three failed fixes, stop and question the design.** Write what each attempt showed and take it to the owner (step 6).

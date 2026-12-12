@@ -56,7 +56,8 @@ Match the form to the failure the control run showed:
 
 | The control run | Form |
 | --- | --- |
-| skips a rule it knows, under pressure | **prohibition**, with the positive target beside it and the rationalizations from the runs |
+| skips a hard limit it knows, under pressure (rules.md, Body, says what counts) | **prohibition**, with the positive target beside it and the rationalizations from the runs |
+| skips a default, and its own way worked as well | **no change**, or loosen the default and give its reason |
 | doesn't do a step nobody stated | **recipe**: the steps in order, each with its done-when |
 | gives output of the wrong shape | **recipe** that states the parts in order |
 | leaves out a required part | **template slot** |
@@ -64,7 +65,7 @@ Match the form to the failure the control run showed:
 
 For a prohibition, read [references/discipline.md](references/discipline.md) before you write it. When a pressure run in step 6 still skips a recipe's step, the agent now knows the rule and skips it: read discipline.md, add a prohibition for that step, and change the `- Form:` line to `prohibition`. A prohibition already in the skill that answers a shape failure is replaced by a recipe. A real exception to a rule is its own conditional, never a nuance clause ("don't X unless it matters").
 
-Done when the notes file holds the `- Form:` line, naming one of the four forms and the failure it answers.
+Done when the notes file holds the `- Form:` line, naming one of the four forms, or `no change` or `loosened default`, and the failure it answers.
 
 ## 4. Write it
 

@@ -6,6 +6,10 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 Lighter sessions: less loads by default, and the full workflow runs only when the owner asks for it.
 
+- House rules: skills are knowledge and a default way of working, not restrictions. An agent that sees a better way takes it and says what it did differently and why. Safety limits, data loss, weakening tests, the owner's decisions, the evidence for "done" and formats other tools read stay firm.
+- Writing-skills: guidance says why it is the default; hard limits are kept for those firm cases only. The "letter is the spirit" rule is removed: a run that found a better way shows a rule that is too tight.
+- Debugging: reproducing first and questioning the design after three failed fixes are defaults with their reasons, not hard limits; a test that proves a plain fix counts as the reproduction.
+
 - Hooks: the prompt hook (`hooks/prompt-route.sh`, `rules/skill-routes.md`) is removed. It routed everyday prompts to large skills on common words ("error", "slow", "idea", "spec", "release").
 - House rules: a change that fits in one session is done in that session; shape, plan, build, ship and retro run only when the owner asks, or for a program of phases.
 - Shape and build: their descriptions trigger on the owner asking, not on any new idea or plan.

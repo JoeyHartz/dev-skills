@@ -1,6 +1,6 @@
 # dev-skills
 
-Language-neutral development skills for Claude Code. They carry one workflow from idea to merged change: shape (for an idea that changes what people see, with design's Explore and a critiqued prototype), plan, build with subagents, verify (with an accessibility check), review (with a design and accessibility lens), ship, and learn from each merge. Everything project-specific lives in one file per repo, `.claude/project.md`, so the skills work with any language or codebase.
+Language-neutral development skills for Claude Code. They carry one workflow from idea to merged change: shape (for an idea that changes what people see, with design's Explore and a critiqued prototype), plan, build with subagents, verify (with an accessibility check), review (with a design and accessibility lens), ship, and learn from each merge. Everything project-specific lives in one file per repo, `.claude/project.md`, so the skills work with any language or codebase. The skills are knowledge and a default way of working, not restrictions: an agent that sees a better way for the task takes it and says why. Only safety, data, tests, the owner's decisions and formats other tools read are firm (`rules/house-rules.md`).
 
 The design, and where each rule comes from, is in the [design doc](https://claude.ai/code/artifact/ca7f691b-9670-461f-a41a-668aaecb878c).
 
