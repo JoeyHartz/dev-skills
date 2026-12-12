@@ -1,6 +1,6 @@
 # Design file template
 
-Copy into the project's design file: the path in the config's `Design file`, or `docs/design.md`. Every section is required, in this order, with these headings. A section the owner has nothing for holds the line `None yet.`
+A suggested shape for the project's design file: the path in the config's `Design file`, or `docs/design.md`. Keep the sections in this order so agents find them; a section the owner has nothing for holds the line `None yet.`
 
 A filled example from another project is [example-design-file.md](example-design-file.md). Copy its structure, never its content.
 

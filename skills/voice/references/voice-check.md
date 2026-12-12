@@ -9,7 +9,7 @@ Offer it only when both hold:
 - The config's `Copy lives in` names files or one store, not `scattered`.
 - The config's `Voice check` is `none` or missing.
 
-Set up offers it after writing the voice file; Audit, after its fixes or its deck. Ask in shape's question format, copied exactly with the slot filled in:
+Set up offers it after writing the voice file; Audit, after its fixes or its deck. For example:
 
 ```
 ❓ Build a voice check that scans <where copy lives> for the voice file's mechanical rules, with a baseline of today's problems that may only shrink?
@@ -98,7 +98,7 @@ Write the baseline once, when you build the check, from the problems left after 
 
 Never add a line after that. A new problem is fixed in the string, not listed. When a string is fixed, its line comes out.
 
-The baseline holds for the strings file as this run left it, so SKILL.md step 5 commits the check only with that file.
+The baseline holds for the strings file as this run left it, so the check commits only with that file.
 
 ## The config lines
 

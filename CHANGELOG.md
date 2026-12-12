@@ -4,20 +4,15 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## 0.23.0 (2026-12-12)
 
-Lighter sessions: less loads by default, and the full workflow runs only when the owner asks for it.
+Skills become knowledge and a default way of working, not restrictions; sessions load far less; the plugin works from an empty repo. SKILL.md files total 132 KB, down from 227 KB, and references 284 KB, down from 357 KB.
 
-- House rules: skills are knowledge and a default way of working, not restrictions. An agent that sees a better way takes it and says what it did differently and why. Safety limits, data loss, weakening tests, the owner's decisions, the evidence for "done" and formats other tools read stay firm.
-- Writing-skills: guidance says why it is the default; hard limits are kept for those firm cases only. The "letter is the spirit" rule is removed: a run that found a better way shows a rule that is too tight.
-- Debugging: reproducing first and questioning the design after three failed fixes are defaults with their reasons, not hard limits; a test that proves a plain fix counts as the reproduction.
-
-- Hooks: the stop hook (`hooks/stop-check.sh`) is removed: a build session may end whenever it judges right, and its ledger still records tasks and verify. Build's `Background` ledger lines, kept only for that hook, are gone.
-- Hooks: the prompt hook (`hooks/prompt-route.sh`, `rules/skill-routes.md`) is removed. It routed everyday prompts to large skills on common words ("error", "slow", "idea", "spec", "release").
-- House rules: a change that fits in one session is done in that session; shape, plan, build, ship and retro run only when the owner asks, or for a program of phases.
-- Shape and build: their descriptions trigger on the owner asking, not on any new idea or plan.
-- Build: a plan of three tasks or fewer with no strongest-tier task runs in the controller's own session, with no per-task implementer or reviewer; the whole-branch review stays.
-- Plan: with living docs, tasks leave the living docs to the close-out task, which updates them once per phase. Living-docs' description triggers at that task or once before a pull request, not on every code change.
-- Retro is opt-in: `run-phases.sh` runs it only with `--retro` (`--no-retro` is still accepted), a chained run only when its prompt has `Retro: on`, and `next-step.sh` only with `--retro`. Ship no longer suggests a retro after each merge.
-- Retro keeps at most three changes, only from lessons that cost a bug or a fix round, and the review standards file is capped at 20 rules: a new rule merges into or replaces an old one.
+- House rules are the one place for what stays firm: safety, data, tests and checks, the owner's decisions, evidence for "done", and formats a script parses. Everything else in a skill is a default an agent may improve on, saying what it did differently and why. The owner's explicit choices win over any skill's default; every clause that overrode them is gone.
+- Hooks: the prompt hook (`hooks/prompt-route.sh`, `rules/skill-routes.md`) and the stop hook (`hooks/stop-check.sh`) are removed. `git-guard` now allows `git branch -d`, which refuses unmerged work. With no config, the session-start note offers setup-project instead of gating on it.
+- Report blocks are suggested shapes; only labels another skill looks up keep their names. `check_skills.py` no longer requires a "Done when" on every step.
+- Workflow: shape, plan, build, ship and retro run when the owner asks, or for a program. Chaining is opt-in (`Chain: on`). Retro is opt-in (`run-phases.sh --retro`, `Retro: on`), keeps at most three changes, and proposes merges once the review standards file holds 20 rules. Build runs a small, low-risk plan in its own session. Plan checks for UI work in three lines, aims for the riskiest 3 to 5 inputs, and needs no plan file for a one- or two-session change; with living docs, docs are updated once per phase. Ship no longer suggests a retro.
+- Design: a prototype is recommended, never required; the owner can decline in one answer (`- Prototype: declined by the owner`). Critique picks the viewports and themes that matter and does a light accessibility pass. System and the direction prototype load on request. Voice drops its 20-string cap and its `Rules followed:` report. Accessibility scopes its audit; its baseline still only shrinks.
+- Quality: verify no longer triggers on every commit. Review defers generic diff bugs to `/code-review`; security-audit is for areas and threat models, with `/security-review` for a diff, and reproducers are recommended. Audit runs the project's own baseline check and its fix loop no longer ships. Testing and verify set up a test runner and first checks in a new project.
+- Setup and docs: setup-project works in an empty repo (agree the stack, scaffold, add tests, lint and CI, then record them), every config field is optional, with a size budget; a new-project example replaces the careers-industry-wp one. Living docs default to light docs; per-function hashed entries are an option for large codebases. Domain-docs drops the `No record:` line. Writing-skills asks for one before-and-after run for a behaviour change and names skill-creator.
 
 ## 0.22.1 (2026-12-10)
 

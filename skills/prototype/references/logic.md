@@ -1,14 +1,12 @@
 # Logic prototype
 
-Read this in step 3 when the question is whether a state model, a set of rules or a flow holds up. You have already written the question and checked out `prototype/<slug>`. When the question is how something should look, read `ui.md` instead.
+Read this in step 3 when the question is whether a state model, a set of rules or a flow holds up.
 
 A logic prototype is one self-contained page that drives a pure state module. Anyone can open it by double-click, press buttons and watch the state change. It is written for the people who know the domain, so it speaks their words, not the code's.
 
 ## The question
 
-Open the page with a visible intro: a title, then the header line from the skill's step 3 as plain text. Under it, one or two plain sentences on what to try and what to watch for.
-
-Done when the page opens with the title and the header line, readable without opening the source.
+Open the page with a visible intro: a title, then the header line as plain text. Under it, one or two plain sentences on what to try and what to watch for.
 
 ## The pure module
 
@@ -20,8 +18,6 @@ Put the logic that answers the question in one module, in its own block of the p
 - A small object with a clear set of methods, when the logic owns state over time.
 
 The module never touches the page: no page elements, no event handlers inside it. The page calls the module; nothing flows back. Answer this one question; leave out options for later cases.
-
-Done when the module has no reference to the page, and every action goes through it.
 
 ## The page
 
@@ -37,24 +33,18 @@ From top to bottom:
    - a tricky edge case, the one hard to reason about on paper;
    - an action that should be refused.
 
-Every label uses the domain's words: "Cancel order", not `dispatch(CANCEL)`. Where state lives follows the skill's no-real-writes limit.
-
-Done when the file opens by double-click, every action re-draws the state panel with the change marked, and each walkthrough tab resets and steps through its buttons.
+Every label uses the domain's words: "Cancel order", not `dispatch(CANCEL)`. State lives in memory only.
 
 ## The look
 
 Restrained: clean type, generous spacing, one accent colour. No animation, nothing that competes with the state and the buttons.
 
-Done when the state panel and the buttons are the first things the eye lands on.
-
 ## Before the hand-over
 
-Open the file yourself, run each walkthrough to the end, and press a few free-play buttons out of order. Fix what breaks. The skill's step 4 hands the file over.
-
-Done when every walkthrough runs to its last step, the refused action shows as refused, and you have the one file that opens it.
+Open the file yourself, run each walkthrough to the end, and press a few free-play buttons out of order. Fix what breaks.
 
 ## The hand-over
 
-The skill's step 4 sends this, word for word, and its "Done when" covers this section:
+A suggested hand-over (a logic prototype gets no design critique):
 
 `The prototype is ready. Open <file> in a browser. Try the walkthrough tabs, then press the actions in any order. Does the model hold up? Say what surprised you.`

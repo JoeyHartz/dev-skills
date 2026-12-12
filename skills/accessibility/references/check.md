@@ -6,7 +6,7 @@ Read this at the Check job, and when Audit offers the check. The accessibility c
 
 Look for a check that already exists first: the config's `Accessibility check` names a command, or the code has one (an axe spec in an end-to-end suite, a test or script that runs an accessibility tool over pages). Then take the first path that fits, and end the run where it says. Only the paths that reach a pass commit and print the config lines.
 
-1. **Offer only.** The request asks whether to build a check, and doesn't ask you to build it. Print the offer from [audit.md](audit.md)'s "The offer" above the report and under `For the owner:`, and build nothing. The run ends on the offer.
+1. **Offer only.** The request asks whether to build a check, and doesn't ask you to build it. Offer it (what it would scan, against which target, with a baseline that only shrinks), with your recommendation, under `For the owner:`, and build nothing. The run ends on the offer.
 2. **A check with a baseline in this file's shape.** Run it as it is. When the request asks to fix the check or its baseline, first remove the line of each problem it reports as fixed, and fix each false positive in the check as "What fails" says; never add a line. It ends on the pass line, or as "When it fails after the baseline" says.
 3. **A check with a baseline in another shape** (a JSON file, say). Keep its format, and never regenerate it to add entries. Run it and quote what it printed above the report. When the request asks to fix the check or its baseline, first remove, in its own format, the entry of each problem it reports as fixed, and fix each false positive in the check as "What fails" says; never add an entry; then run it again and quote it. Put a question under `For the owner:`: whether to move the baseline to this file's shape, recommending yes, with the same problems and no new one. The run ends there: on the check's own pass (exit 0), or, when it reports a new problem, as "When it fails after the baseline" says.
 4. **A check with no baseline.** Add the baseline: change the check to read [the baseline file](#the-baseline-file), compare as "What fails" says and print the messages below, keeping its pages, tool and rules. Then write the baseline once, as "Building it" says.
@@ -16,7 +16,7 @@ Look for a check that already exists first: the config's `Accessibility check` n
 
 **The `Check built:` line**, at every end: the check's command, script, baseline and kind whenever the run ran a check, whether it passed or not (on path 3, the path of its own baseline); `none` when it ran none (an offer only, or a server that can't start with no check yet).
 
-**Page fixes.** A page this run fixes, when the request asks for it, is never in the check's commit. Name each changed file above the report; when the request asks for a commit, commit them in a commit of their own, in the project's commit style, before the check's. While a fixed page stays uncommitted, the check's baseline waits for it: SKILL.md step 5 commits no check then.
+**Page fixes.** A page this run fixes, when the request asks for it, is never in the check's commit. Name each changed file above the report; when the request asks for a commit, commit them in a commit of their own, in the project's commit style, before the check's. While a fixed page stays uncommitted, the check's baseline waits for it: the check isn't committed then.
 
 ## When it fails after the baseline
 
@@ -83,11 +83,11 @@ Write the baseline once, now, from today's problems:
 1. Write the baseline with its first line only.
 2. Run the check. Read each new-problem line. When it is a false positive, fix the check and run it again; never list the line. Then take the page, rule id and target from each remaining new-problem line, and write them under the first line, one per line, tab-separated, sorted.
 3. Run the check again and see the pass line. When it prints anything else, fix the check and start again from step 1.
-4. Watch both failures once, on a copy: `cp -R` the repository into the scratch folder (`<the session's scratch or temp folder, outside the repository>/accessibility-audit-<slug>/copy`, `<slug>` from the current branch's name as audit.md makes it). In the copy, add a problem to a page (an image with no text alternative) and see the new-problem line and exit 1; undo it, fix one listed problem and see the fixed line and exit 1. With an empty baseline there is none to fix: in the copy only, add one line to the copy's baseline for a problem the check doesn't find, and see the fixed line and exit 1. Then delete the copy. Nothing from the copy enters the repository.
+4. Watch both failures once, on a copy: `cp -R` the repository into the scratch folder (`<the session's scratch or temp folder, outside the repository>/accessibility-audit-<slug>/copy`, `<slug>` from the current branch's name). In the copy, add a problem to a page (an image with no text alternative) and see the new-problem line and exit 1; undo it, fix one listed problem and see the fixed line and exit 1. With an empty baseline there is none to fix: in the copy only, add one line to the copy's baseline for a problem the check doesn't find, and see the fixed line and exit 1. Then delete the copy. Nothing from the copy enters the repository.
 
 The check has no mode, flag or script that writes or updates the baseline: the steps above write it by hand from the check's own output. Never add a line after step 3: "When it fails after the baseline" says what to do instead. A new problem is fixed in the page, not listed. When a problem is fixed, its line comes out.
 
-The baseline holds for the pages, and every file they load, as this run left them, so SKILL.md step 5 commits the check only with them.
+The baseline holds for the pages, and every file they load, as this run left them, so the check commits only with them.
 
 ## The config lines
 
