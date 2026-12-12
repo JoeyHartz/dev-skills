@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- Trigger evals in `evals/`: 21 `claude plugin eval` cases check that each skill the model can call loads from a plain prompt about a small fixture app, and that questions, one-line fixes and one-session changes load no workflow skill. Baseline on 0.23.0: 19 of 21 pass 3 of 3; testing (0 of 3) and voice (1 of 3) are skipped on small, clear tasks. `tests/test-evals.sh` checks that every such skill has a case, without calling a model.
+
 ## 0.23.0 (2026-12-12)
 
 Skills become knowledge and a default way of working, not restrictions; sessions load far less; the plugin works from an empty repo. SKILL.md files total 132 KB, down from 227 KB, and references 284 KB, down from 357 KB.

@@ -1,0 +1,11 @@
+{
+  "name": "corner-shop",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "lint": "eslint src scripts",
+    "docs:coverage": "node docs/site/coverage.mjs"
+  }
+}
