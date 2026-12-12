@@ -1,6 +1,6 @@
 ---
 name: voice
-description: "Use before writing or changing any string a person reads: labels, buttons, messages, errors, empty states, emails, notifications, page copy or help text; when asked to write, reword or fix the wording, user-facing copy or microcopy; when asked to review, check, audit or revise a project's existing copy; when asked to set up or update a project's voice and tone or voice file; and when shape or setup-project calls it."
+description: "Use before writing or changing any string a person reads, even a one-line rewording: labels, buttons, messages, errors, empty states, emails, notifications, page copy or help text; when asked to write, reword or fix the wording, user-facing copy or microcopy; when asked to review, check, audit or revise a project's existing copy; when asked to set up or update a project's voice and tone or voice file; and when shape or setup-project calls it."
 ---
 
 # Voice

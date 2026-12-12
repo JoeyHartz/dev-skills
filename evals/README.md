@@ -16,12 +16,9 @@ Each case runs 3 times and passes only if all 3 load the right skill. The full s
 
 Run it after changing a skill's description, the house rules or the session-start hook, and compare with the baseline below. `bash tests/run.sh` checks only that every skill the model can call has a case; it never calls the model.
 
-## Baseline (0.23.0, 2026-12-12)
+## Baseline (0.23.1, 2026-12-12)
 
-19 of 21 cases pass 3 of 3. The two misses are small, clear tasks Claude did directly:
-
-- `loads-testing`, 0 of 3: asked for a regression test, it read the code and wrote the test without the testing skill.
-- `loads-voice`, 1 of 3: asked to reword a message, it sometimes edited the string without the voice skill.
+All 21 cases pass 3 of 3. On 0.23.0, `loads-testing` (0 of 3) and `loads-voice` (1 of 3) failed: on a small, clear task Claude did the work without the skill. Saying in each description that it applies even to one regression test or a one-line rewording fixed both; rewording the house rules' small-change line did not.
 
 ## Adding a case
 
