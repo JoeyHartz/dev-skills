@@ -2,6 +2,11 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.23.2 (2026-12-12)
+
+- Review, shape and design descriptions add the plain words people use: review for "is this branch ready to merge?", shape for "let's think through how this should work", design for how a screen should look or behave in a state (empty, error, loading, invalid input). Trigger evals: 1 of 3 to 3 of 3, 0 to 3, and 0 to 3.
+- Trigger evals check overlap: 24 `not-<skill>` graders keep near neighbours out; five new cases cover copy review, design critique and the three phrasings above; and `loads-verify` now requires the `dev-skills:` prefix, since a built-in skill is also called verify. Ambiguous prompts loaded a wrong skill in no run, so no description was narrowed to separate two skills.
+
 ## 0.23.1 (2026-12-12)
 
 - Testing and voice load on small tasks. Their descriptions now say they apply even to one regression test or a one-line rewording. Trigger evals: `loads-testing` went from 0 of 3 to 3 of 3, `loads-voice` from 1 of 3 to 3 of 3, and the full suite passes 21 of 21 with no new loads on small changes.
