@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- Repository only, not shipped in the plugin: `.claude/settings.json` turns off the owner's Claude-app plugins (design, product-management, sales, pdf-viewer, humanizer, skill-creator, skills-demand-tracker and the three tracker plugins) for sessions in this repo, so their skills don't compete with dev-skills' own, such as skill-creator with writing-skills.
+
 ## 0.23.2 (2026-12-12)
 
 - Review, shape and design descriptions add the plain words people use: review for "is this branch ready to merge?", shape for "let's think through how this should work", design for how a screen should look or behave in a state (empty, error, loading, invalid input). Trigger evals: 1 of 3 to 3 of 3, 0 to 3, and 0 to 3.
