@@ -2,8 +2,9 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.23.3 (2026-12-12)
 
+- README: how to turn dev-skills on per repository (a committed `extraKnownMarketplaces` and `enabledPlugins` entry, plus the marketplace registered once per machine or in a cloud environment's setup script), instead of installing it everywhere.
 - Repository only, not shipped in the plugin: `.claude/settings.json` turns off the owner's Claude-app plugins (design, product-management, sales, pdf-viewer, humanizer, skill-creator, skills-demand-tracker and the three tracker plugins) for sessions in this repo, so their skills don't compete with dev-skills' own, such as skill-creator with writing-skills.
 
 ## 0.23.2 (2026-12-12)
