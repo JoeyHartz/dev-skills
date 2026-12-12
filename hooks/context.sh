@@ -22,7 +22,7 @@ project_dir="${CLAUDE_PROJECT_DIR:-$PWD}"
 if [ -r "$project_dir/.claude/project.md" ]; then
   status="Project config: .claude/project.md. Read it before running any dev-skills skill."
 else
-  status="This repo has no .claude/project.md yet. Before planning or building, ask the user to run /dev-skills:setup-project."
+  status="This repo has no .claude/project.md yet. When a dev-skills skill would use it, offer to run /dev-skills:setup-project; it also works in an empty repo."
 fi
 
 # Names the latest entry of the config's progress log, so a new session knows where the program stands.
