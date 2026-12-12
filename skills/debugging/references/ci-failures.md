@@ -39,7 +39,7 @@ Done when you have the first real error, the lines around it, and the command th
 | Code regression | A test assertion fails with a diff, in a test the change could reach | Reproduce it locally with that one test |
 | Flaky test | It failed and passed on the same commit: a re-run, or another job that ran the same test on that commit. Failing on the pull request while passing on the default branch is different code, and points to a regression | Get its failure rate, then follow [flaky-and-slow.md](../../testing/references/flaky-and-slow.md) |
 | Lint or types | The linter, formatter or type checker reports errors | Run the same tool locally, on the changed files |
-| Snapshot | A stored snapshot or visual comparison differs | Read the diff and decide whether the intended behavior changed. Never accept a snapshot to make it pass |
+| Snapshot | A stored snapshot or visual comparison differs | Read the diff and decide whether the intended behavior changed. Accepting a snapshot just to make it pass hides the bug |
 | Setup or dependency | Installing packages, pulling images, or a setup step failed | Compare the dependency and environment files against the last green run |
 | Infrastructure | A refused connection, a runner killed or out of memory, a setup timeout, a job with no steps or no log, or a failure before checkout finished | Get a base rate (below). No code fix |
 
@@ -68,7 +68,7 @@ Done when a local command shows the same first real error, or the failure is cla
 
 ## 5. Report
 
-Use this shape:
+A suggested shape:
 
 ```
 Check: <check name> (<run or job link>)
@@ -95,5 +95,3 @@ Cause: The totals function now sums unrounded line amounts and rounds once at th
 Fix: Round each line amount before adding it, in the totals function; the regression test feeds the three-line invoice.
 Evidence: `./check unit invoices/totals` failed with 10.01 before the fix and passes after it; the full unit layer passes.
 ```
-
-Done when the report has all five labels filled, in this order.

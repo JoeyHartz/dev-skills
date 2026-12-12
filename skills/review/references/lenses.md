@@ -26,19 +26,9 @@ Compare the diff with what was asked for. Report:
 
 Quote the spec line for each finding. When a requirement cannot be checked from this diff, say so instead of searching the whole codebase.
 
-## Lens: Correctness
+## Lens: Correctness, security and reliability
 
-Wrong results and broken logic: edge cases real inputs hit (empty, zero, one, the last item, rounding, time zones, daylight saving), wrong branches, state changed in the wrong order, a caller the change breaks, a fix applied in one caller while the shared function stays broken.
-
-## Lens: Security and data
-
-Missing permission or ownership checks (including on update, delete, bulk and export paths, not only create and read), injection into HTML, SQL, shell, email headers, CSV or calendar files, secrets in code or logs, personal data reaching a page, feed, response or email it should not, unsafe redirects, and writes that can lose or corrupt data: no transaction, a destructive step that is not idempotent, a swallowed error.
-
-This lens is a quick pass. For a full audit of a change or an area, the security-audit skill builds a threat model and proves each finding with an exploit and a failing test.
-
-## Lens: Reliability and scale
-
-Judge against the project's real load (state the load you assumed): check-then-write races, the same work done twice by two requests or two scheduled runs, a query per item in a loop, lists or memory that only grow, external calls with no timeout or failure handling, side effects such as emails sent before the write they announce is committed, or sent twice on retry.
+These generic lenses overlap /code-review; keep them short here. Correctness: edge cases real inputs hit, wrong branches, a caller the change breaks. Security and data: missing permission or ownership checks, injection, secrets or personal data leaking, writes that can lose data (the security-audit skill does a full audit). Reliability: races and double work, a query per item, unbounded growth, external calls with no timeout, judged against the project's real load (state the load you assumed).
 
 ## Lens: Standards and lean
 
@@ -46,7 +36,7 @@ The project's written rules: its agent file, glossary words (a renamed concept i
 
 ## Lens: Design and accessibility
 
-This lens covers the files people see, as [design-gate.md](../../plan/references/design-gate.md)'s section "1. Is it a UI phase?" defines them. When the diff changes none, report this line, copied exactly: `No files people see changed.`
+This lens covers the files people see: markup, templates, style sheets, components, screens, and the images and fonts they load. When the diff changes none, say `No files people see changed.`
 
 Otherwise read three things first:
 
@@ -61,7 +51,7 @@ Report:
 - **States:** a state the Design section lists that the diff doesn't build.
 - **Keyboard and focus:** a control a keyboard can't reach or use, a focus style removed or hidden with no replacement, a trap.
 - **Names:** a control, field or image with no accessible name or label.
-- **Contrast:** a colour pair you suspect is below the target, with no tool's measure in this review. It is no finding: after your findings, list it under `Unproven:`, with its two values and where each is set. Design's [critique.md](../../design/references/critique.md), "The Unproven rule", says what a measure is; a ratio you work out by hand from two values in the source is not one.
+- **Contrast:** a colour pair you suspect is below the target, with no tool's measure in this review. It is no finding: list it under `Unproven:`, with its two values and where each is set. A ratio worked out by hand from the source is not a measure; no visual claim is a finding without a screenshot or run.
 
 Each finding names the rule it breaks, in one of these forms:
 
