@@ -15,7 +15,7 @@ When a live system is hurting users now (an outage, errors, lost or wrong data),
 
 1. Pick the smallest reversible step that stops it: roll back to the last good release, or turn off the flag or setting that turned the change on. A forward fix written under pressure is a second unknown.
 2. Save the logs, errors and state (the version running, its config, when it started) before they rotate or the rollback replaces them: the cause is found from them.
-3. A deploy, rollback or production change is the owner's to run unless a config line allows it (house rules). Hand them the exact step and how to tell it worked, and read back the result.
+3. A deploy, rollback or production change is the owner's to run unless a config line allows it (house rules). Hand them both steps, the save first (also when you can't reach production), with how to tell each worked, and read back the result. Inside a build no one can run them: report BLOCKED at once with both steps.
 4. Then find the cause with the steps below, on a local reproduction.
 
 ## 1. Read the symptom
@@ -80,7 +80,7 @@ When a probe doesn't narrow the cause, read [references/techniques.md](reference
 2. Watch it fail for the named cause.
 3. Fix the cause with one change, often the confirming probe's change made again. Leave unrelated improvements for later.
 4. Watch the test pass, then re-run the step 2 command on the original, unshrunk case.
-5. Test the sibling paths that share the cause (other callers relying on the same assumption, copies of the same logic), named in the report or not, since a report names only the path someone hit. One that fails gets its own test and fix.
+5. Test the sibling paths that share the cause (other callers relying on the same assumption, copies of the same logic), named in the bug report or not, since it names only the path someone hit. One that fails gets its own test and fix.
 
 If no honest seam exists (a test there would pass while the real bug still happens), say so. That is a finding about the design: name it in the report.
 
@@ -99,8 +99,8 @@ When a check failed on a pull request or the default branch, read [references/ci
 ## Defaults
 
 - **Reproduce before you fix.** A command that shows the symptom proves the fix worked and keeps a guess from shipping. When the cause is plain in the code and a test will prove the fix, that test is the reproduction. When no command can be built, say what was tried and what is needed: access to an environment that shows it, a captured artifact (a log, a recording, a request dump), or permission to add temporary logging where it happens. Inside a build there is no person to ask: report BLOCKED with what was tried and what is needed.
-- **Without a shell** (the Claude app), hand the owner one probe at a time and read back its output before choosing the next; the fix comes as code.
-- **After three failed fixes, question the design.** Three misses usually mean the picture of the problem is wrong. A fix attempt is any change in step 6 to make the symptom go away, kept or undone; step 5's probes don't count. Write what each attempt showed and which assumption of the design keeps breaking, and take it to the owner (inside a build, report BLOCKED with it).
+- **Without a shell** (the Claude app), hand the owner one probe at a time and read its output before choosing the next, since each result decides the next probe. The fix comes as a patch or a file with its path.
+- **After three failed fixes, question the design.** Three misses usually mean the picture of the problem is wrong. A fix attempt is any change in step 6 to make the symptom go away, kept or undone; step 5's probes don't count. Write what each attempt showed and which assumption of the design keeps breaking, and take it to the owner (inside a build, report BLOCKED with it). [references/techniques.md](references/techniques.md) says what the pattern of misses points to.
 
 ## Hard limits
 
