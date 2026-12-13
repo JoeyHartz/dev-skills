@@ -1,0 +1,1 @@
+Our README reads like a chatbot wrote it. Make it read like a person wrote it for someone who just found this repo. Nobody will answer questions in this session; for every other question take your recommended answer.

@@ -97,6 +97,7 @@ The first line of Problem is the one line a reviewer surely reads. Spend it on t
 | A visual change | Screenshots, before and after |
 | Several values compared on the same points | A table |
 | A config or setting change | A fenced `diff` block |
+| A change that is easier seen than told | Its smallest view (a call tree, file tree or diff sketch) beside the line it explains |
 | Test output, logs, long transcripts | A `<details>` block |
 | A behavior change a reviewer must not miss | A `> [!WARNING]` line |
 | Anything else | Bullets |
@@ -126,9 +127,9 @@ Not checked holds only what wasn't checked. What a fix round found and fixed goe
 
 1. One fact per bullet, with the subject that carries the fact first.
 2. Sentences under 25 words, in the active voice.
-3. The same word for the same thing every time.
+3. The same word for the same thing (the prose skill's rule).
 4. No "I", "me" or "my": the subject is the change. "The export now retries once."
-5. Plain words; a comma, colon or hyphen in place of a dash; sentence case in headings.
+5. Plain words, as the prose skill reads them; a comma, colon or hyphen in place of a dash; sentence case in headings.
 
 ## Updating an open pull request
 
