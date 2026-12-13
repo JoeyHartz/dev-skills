@@ -2,6 +2,9 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.23.4 (2026-12-13)
+
+- Reverted 0.23.3's per-repository install. README's Install section is back to the account-wide steps. This repo goes back to the dev-skills copy installed from claude.ai.
 ## Unreleased
 
 - The firm summary (the house-rules line in every skill and the session-start hook) now carries two clauses of the Safety item: a config line that allows an action counts as the owner's yes, and the project's own commits and pull requests aren't messages. The house-rules scenario's `check.sh` exits 1 on a fail, and its README records the runs.
