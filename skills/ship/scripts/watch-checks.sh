@@ -125,7 +125,8 @@ while :; do
   # shortcut: reads check runs only, not commit statuses; read /commits/<sha>/status too when a project's required check reports as a status.
   sha="" runs=""
   if gh_api sha "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha && [ -n "$sha" ] &&
-    gh_api runs "repos/{owner}/{repo}/commits/$sha/check-runs?filter=latest&per_page=100" \
+    # --paginate: a commit can carry more than one page of check runs, and a required one may be on page 2.
+    gh_api runs --paginate "repos/{owner}/{repo}/commits/$sha/check-runs?filter=latest&per_page=100" \
       --jq '.check_runs[] | [.name, .status, (.conclusion // ""), (.details_url // "")] | @tsv'; then
     failures=0
   else

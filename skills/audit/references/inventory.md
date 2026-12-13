@@ -31,7 +31,7 @@ bash <this skill's folder>/scripts/baseline.sh <file>
 
 It prints `<label><TAB><now><TAB><max><TAB><rise|same|fell>` per baseline, then one `BASELINE:` line (`PASS`, `RISE <labels>`, `FELL <labels>` or `ERROR <reason>`); `--help` says more. Report it as `Baselines: <the BASELINE line>`, and act on it:
 
-- **A rise:** one Should fix finding per label, Confirmed, quoting up to 20 matching lines added since the default branch (`git diff <default>... -- <pathspecs>`, then grep the added lines for the regex).
+- **A rise:** one Should fix finding per label, Confirmed, quoting up to 20 matching lines added since the default branch (`git diff <default>... -- <pathspecs>`, then grep the added lines for the regex). On the default branch that diff is empty: quote up to 20 lines of `git grep -n -I -E -e '<regex>' -- <pathspecs>` instead.
 - **A fall:** a `For the owner:` line, `lower <label> to <now>`. A fall to 0 first gets one `git grep -n -E` of the regex on a line it is meant to match; when nothing matches, the pattern is at fault, so the line asks to fix it instead.
 - **An error:** a `For the owner:` line to fix the file.
 
@@ -45,7 +45,7 @@ With no `Features` table in the config, print `Feature map: none in the config.`
 2. **Specs:** each spec the config's feature or full check runs is named in a feature's Specs or the Smoke specs.
 3. **Map entries:** each glob, path and spec in the map matches at least one tracked file.
 
-Print `Feature map: <n> source files and <m> specs not in the map; <k> map entries match nothing.` with the list, or `Feature map: complete.` Gaps are one Should fix finding, priority `tested`, Confirmed; propose the map rows under `For the owner:`.
+Print `Feature map: <n> source files and <m> specs not in the map; <k> map entries match nothing.` with the list, or `Feature map: complete.` Gaps are one Should fix finding, priority `tested`, Confirmed; propose the map rows under `For the owner:`. When the map still has setup-project's `Draft map, to confirm with the owner.` line, add `For the owner: confirm the feature map, then delete its Draft map line`.
 
 ## Invariants with no keeper
 

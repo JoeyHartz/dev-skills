@@ -129,7 +129,8 @@ settled=""
 while :; do
   gh_error="" runs=""
   # shortcut: one extra poll after every run completes catches a chained workflow GitHub creates within --poll seconds; one created later is missed; raise --poll when a project's chained workflows start slowly.
-  if gh_api runs "repos/{owner}/{repo}/actions/runs?head_sha=$sha&per_page=100" \
+  # --paginate: a commit can start more than one page of workflow runs.
+  if gh_api runs --paginate "repos/{owner}/{repo}/actions/runs?head_sha=$sha&per_page=100" \
     --jq '.workflow_runs[] | [.name, .status, (.conclusion // ""), .html_url] | @tsv'; then
     failures=0
   else

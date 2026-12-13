@@ -14,7 +14,7 @@
 # before the command is matched.
 # Comments and heredoc bodies are skipped: they are text, not commands.
 # Scanned inside, up to 8 levels deep: the command string of bash, sh, zsh, dash, ksh and ash -c; the words after
-# eval; env -S's string; the remote command after ssh <host>; find's -exec, -execdir, -ok and -okdir commands.
+# eval; env -S's string; su's and runuser's -c command; the remote command after ssh <host>; find's -exec, -execdir, -ok and -okdir commands.
 # Past 8 levels the inner command is allowed.
 # A $( ) inside double quotes is scanned as a command, and $'...' as a quote whose backslash escapes the next character.
 # shortcut: these stay unread: a heredoc body fed to a shell (bash <<EOF); a backtick inside double quotes; the
@@ -46,7 +46,7 @@ short_re='^-[A-Za-z]+$'
 assign_re='^[A-Za-z_][A-Za-z0-9_]*='
 merge_re='pulls/[0-9]+/merge$'
 # The fast exit: a command that names none of these words, no /dev/ path and no fork-bomb shape runs no scan.
-guard_re='(^|[^[:alnum:]_])(git|gh|rm|chmod|chown|find|mkfs|wipefs|blkdiscard|shred|dd|pkill|killall|bash|sh|zsh|dash|ksh|ash|eval|env|ssh)([^[:alnum:]_]|$)|/dev/'
+guard_re='(^|[^[:alnum:]_])(git|gh|rm|chmod|chown|find|mkfs|wipefs|blkdiscard|shred|dd|pkill|killall|bash|sh|zsh|dash|ksh|ash|su|runuser|eval|env|ssh)([^[:alnum:]_]|$)|/dev/'
 system_re='^/(bin|boot|cores|dev|etc|home|lib|lib32|lib64|libx32|opt|proc|root|run|sbin|srv|sys|usr|var|Applications|Library|Network|System|Users|Volumes|private|private/etc|private/var)$'
 user_home_re='^/(home|Users)/[^/]+$'
 home_var_re='^\$(HOME|\{HOME(:[^}]*)?\})$'
@@ -512,6 +512,34 @@ scan_shell() {
   return 0
 }
 
+# scan_su <args after su or runuser>: scans the command given with -c, --command or --session-command, which
+# runs in the user's shell as bash -c would, and the command runuser runs after --.
+scan_su() {
+  local word take=0 skip=0
+  while [ "$#" -gt 0 ]; do
+    word="$1"
+    shift
+    if [ "$take" -eq 1 ]; then scan_nested "$word"; return; fi
+    if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+    case "$word" in
+      --)
+        if [ "$#" -gt 0 ]; then scan_nested "$(printf '%q ' "$@")"; return; fi
+        return 0
+        ;;
+      --command=*|--session-command=*) scan_nested "${word#*=}"; return ;;
+      --command|--session-command) take=1 ;;
+      --shell|--group|--supp-group|--whitelist-environment) skip=1 ;;
+      --*) ;;
+      -*)
+        if [[ $word =~ $short_re ]]; then
+          case "$word" in *c*) take=1 ;; *[sgGwu]) skip=1 ;; esac
+        fi
+        ;;
+    esac
+  done
+  return 0
+}
+
 # scan_ssh <args after ssh>: skips ssh's options, before and after the host, then scans the remote command.
 scan_ssh() {
   local host=0 word
@@ -709,6 +737,7 @@ check_simple() {
     dd|mkfs|mkfs.*|wipefs|blkdiscard|shred|truncate|tee|cp|mv) check_disk "$name" "$@" ;;
     pkill|killall) ask_hit=1 ;;
     bash|sh|zsh|dash|ksh|ash) scan_shell "$@" ;;
+    su|runuser) scan_su "$@" ;;
     eval) scan_nested "$*" ;;
     ssh) scan_ssh "$@" ;;
     *) return 0 ;;

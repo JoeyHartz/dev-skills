@@ -81,5 +81,6 @@ An idea with nothing new for people to see writes one of these lines under `## D
 
 - `none: copy only; the voice skill handles it.`
 - `none: a bug fix that restores the approved design.`
+- `none: reuses an existing pattern; its design already holds.`
 - `none: no change to what people see.`
 - `none: a token deck is this brief's spec; design's System chose its values.`
