@@ -2,7 +2,7 @@
 
 Read this when writing the design document, the skill's output.
 
-A suggested shape. Save it as `<date>-<component>-design.md` where the config's specs live. Leave out a section that doesn't apply, with one line saying why, so a reader can tell it was considered.
+A suggested shape. Save it as `<date>-<component>-design.md` where the config's specs live. When a section doesn't apply, keep its heading with one line saying why, so a reader can tell it was considered.
 
 ````markdown
 # <Component> design
@@ -13,7 +13,7 @@ Status: <draft | accepted | replaced by <link>>
 
 - Does: <what it does, as actions an actor takes>
 - Numbers: <load, latency, freshness, tolerable loss, cost>
-- Out: <what it deliberately won't do>
+- Out of scope: <what it deliberately won't do>
 - Assumptions: <each recommended answer taken with nobody to answer>
 
 ## Estimates
@@ -22,7 +22,15 @@ Status: <draft | accepted | replaced by <link>>
 
 ## Options compared
 
-<two or more radically different shapes of the interface, each with its calls and what it hides; compared on depth, locality and seam placement; the one chosen and why>
+### Option A: <name>
+
+<its calls with inputs, outputs and errors, and what it hides>
+
+### Option B: <name>
+
+<the same, for a radically different shape>
+
+<compared on depth, locality and seam placement; the one chosen and why>
 
 ## Data
 
