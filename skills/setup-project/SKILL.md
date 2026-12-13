@@ -62,7 +62,7 @@ Run each command in the Checks section, cheapest first, the order CI should run 
 
 3. Commit these files, any voice or design file and voice check those skills report as written or updated, and `.claude/settings.json` if step 5 changes it, on a branch, and open a pull request. Stage new files with `git add -- <path>` before `git commit -- <paths>`. Leave out each file on a `Not committed:` line from voice or design, and name it to the owner.
 
-Then summarize: which fields came from the repo, which the owner answered, which commands ran, and what is still open. Steps only the owner can do (create a secret, change a dashboard setting, open an account) go last, as an exact checklist they can follow without you:
+Then summarize: which fields came from the repo, which the owner answered, which commands ran, and what is still open. Run the self-check from "Check the setup" once and give its last line, with each WARN line it printed. Steps only the owner can do (create a secret, change a dashboard setting, open an account) go last, as an exact checklist they can follow without you:
 
 ```
 Owner checklist:
@@ -89,6 +89,16 @@ Built: none
 ```
 
 An answer of no to building any automation still gets the list, with `Built: none`, because the list is for later; when the owner asked not to hear about automations, skip this step. Build one only on the owner's yes for it, as a follow-up commit on the same branch, then write `Built: <what>, in <files>`. With no signal, write `Automations:` then "no signal found" in words, then `Built: none`. A hook you build makes no network call and adds a few lines at most to the session start. Put the block in the closing message with step 4's summary. Without a shell or repo, list each with the files to add.
+
+## Check the setup
+
+When the owner runs `/dev-skills:setup-project check`, or asks whether dev-skills is set up or working, run only this section.
+
+1. Run `bash <this skill's folder>/scripts/self-check.sh <repo root>`. It checks the config, the agent-file block, the plugin's hooks and house rules, and any settings file that turns all hooks off. Give the owner each `WARN:` line with its fix, then the last line.
+2. Say whether this session's own start showed a `House rules:` line. When it didn't, the hooks didn't run in this session even when the script says ok, so the likely cause is the plugin being off for this session.
+3. When you say which skills a session used, count a skill only when its body loaded (a Skill tool call). A description in the skill list means it was offered, not used.
+
+With no shell, check by reading: is there a `.claude/project.md`, does `CLAUDE.md` or `AGENTS.md` have the `## dev-skills` block, and did the session start with a `House rules:` line. Then give the owner the command to run.
 
 ## Starting from nothing
 
