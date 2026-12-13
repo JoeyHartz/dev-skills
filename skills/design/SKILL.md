@@ -50,7 +50,7 @@ With no one to answer and round 1 (the users) unanswered, write no file: report 
 
 ## 2. Critique
 
-Read [references/critique.md](references/critique.md): context, how to look, the Unproven rule, ranks, the finding form and a suggested block. Where the design file is silent on a visual choice, [references/default-visual-rules.md](references/default-visual-rules.md) holds proposed defaults and the generic-look list; the design file always wins.
+Read [references/critique.md](references/critique.md): context, how to look, the Unproven rule, ranks, the finding form and a suggested block. Where the design file and the token source are silent on a visual choice, [references/default-visual-rules.md](references/default-visual-rules.md) holds proposed defaults and its [generic-look list](references/default-visual-rules.md#generic-look-list); the design file always wins.
 
 1. Set the context: the user, the job, and where in the flow the screen sits, from the caller's Design section, the request, or the design file.
 2. Look at the viewports and themes that matter for this change (the design file lists them; one narrow and one wide, and each theme the change affects, is usually enough). Leave the working branch as it is; serve a variant from a detached worktree. With no browser, judge structure from the code and mark the rest Unproven.
@@ -59,7 +59,7 @@ Read [references/critique.md](references/critique.md): context, how to look, the
 
 ## 3. Explore
 
-Read [references/explore.md](references/explore.md): the facts to find, the rounds, and where each answer goes in [references/design-section.md](references/design-section.md)'s block. Every container gets its four base states (loading, empty, ready, error, plus a warning where there is risk), each with a `<container>.<state>` key; [references/patterns.md](references/patterns.md) gives each component's default behaviour as the recommended answer. When the idea changes nothing people see, print the matching `none:` line from design-section.md instead. With no one to answer and no users or job known, print round 1's questions and no block.
+Read [references/explore.md](references/explore.md): the facts to find, the rounds, and where each answer goes in [references/design-section.md](references/design-section.md)'s block. Every container gets its four base states by key, as design-section.md's "The states" says; [references/patterns.md](references/patterns.md) gives each component's default behaviour as the recommended answer. When the idea changes nothing people see, print the matching `none:` line from design-section.md instead. With no one to answer and no users or job known, print round 1's questions and no block.
 
 ## 4. System
 

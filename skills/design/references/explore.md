@@ -21,7 +21,7 @@ Ask in rounds, each question with a recommended answer from the facts; skip what
 
 1. **Users and the problem:** which audiences; for each, the last time they hit the problem (a story only the owner has: offer a guess, marked as one, for them to replace); the job (functional, emotional, social); the motive; what triggered the idea now.
 2. **Bounds:** what must not change, and the success measure: the signal that reads it, whether that signal holds personal data, and what you'd do if it falls. A measure with no signal can't be read, and one with no plan for a fall changes nothing.
-3. **Flow and states:** the flow, drafted from the code for the owner to confirm. Mark each step known (the code, data or the owner's story shows it) or guessed; a flow not built from research is a draft for the owner to confirm. Include:
+3. **Flow and states:** the flow, drafted from the code. Mark each step known (the code, data or the owner's story shows it) or guessed; a flow not built from research is a draft for the owner to confirm. Include:
    - every way a person arrives (a link, a notification, a search, a redirect, a deep link) and where Back goes from each, as lines under `- Flow:`, because each skips context the main path assumes;
    - steps outside the product (reading docs, searching an error, asking someone) and the failure path, since that is where people give up;
    - for each page, its one job in a sentence (it goes on the page's container line), and whether its headings alone carry each key message, since a message buried in a sentence goes unread.

@@ -100,4 +100,4 @@ A dialog interrupts, so it is for a short task or a decision needed now. Pick by
 ## Device permissions
 
 - Ask for a device permission (camera, location, notifications) at the moment the person uses the feature that needs it, with the reason on screen. Asked at launch, it reads as a demand and gets refused.
-- Design the `<container>.no-permission` state for each: denied, not available on this device, and failing. Each needs another way forward.
+- Design the No permission state for each: denied, not available on this device, and failing. Each needs another way forward.

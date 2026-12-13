@@ -21,6 +21,7 @@ A suggested shape. Plan and shape look up `- Prototype:` (and its `Winner`) and 
 - Flow:
   1. <where it starts> (<known | guessed>)
   2. <each step> (<known | guessed>)
+  - Arrives from <a link | a notification | a search | a redirect | a deep link>: <where it lands>; Back goes to <where>
 - States:
   - <container> (<page | list | table | form | dialog | panel>): <for a page, its one job>
     - Empty: <container>.empty: <nothing here yet: what the person sees and can do>

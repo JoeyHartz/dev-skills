@@ -7,7 +7,7 @@ Read this at Critique. Critique judges what people will see, for the users the p
 - **Variants** on a `prototype/<slug>` branch, each by its key and name (`A (one list)`).
 - **A built screen**, at its path or route; its key is `screen`.
 
-Judge to the fidelity shown: flow, hierarchy and missing states on a sketch or wireframe; colour and polish only on a finished screen, since polish on a sketch is thrown away.
+Judge to the fidelity shown: flow, hierarchy and missing states on a sketch or wireframe; colour and polish only where the variant shows them as decided (a finished screen, a direction prototype), since polish on a sketch is thrown away.
 
 ## Context first
 
@@ -29,9 +29,11 @@ Leave the session's checkout on its branch: the owner may have work there. Read 
 
 **Walk a core task.** For a core or costly task, take it step by step as a newcomer and ask at each step: would they try this step, notice the control, link it to their goal, and see that it worked? A no is a finding at that step.
 
-**Two versions.** When judging a version against an earlier one (a later round, a redesign), list its improvements and its regressions, then a net verdict, on an `Against` line before `Findings:` (leave the line out otherwise). Where anything moves, check the motion has a purpose, respects reduced motion, and doesn't flash more than three times a second.
+**Two versions.** When judging a version against an earlier one (a later round, a redesign), list its improvements and its regressions, then a net verdict, on an `Against` line before `Findings:` (leave the line out otherwise).
 
-**Generic look.** Where the design file and the token source are silent on a choice, check the screen against [default-visual-rules.md](default-visual-rules.md)'s generic-look list. Where the design file decides it, the design file wins.
+**Motion.** In every round, where anything moves, check the motion has a purpose, respects reduced motion, and doesn't flash more than three times a second.
+
+**Generic look.** Where the design file and the token source are silent on a choice, check the screen against default-visual-rules.md's [generic-look list](default-visual-rules.md#generic-look-list). Where the design file decides it, the design file wins.
 
 ## The Unproven rule
 
@@ -60,7 +62,7 @@ Each finding says what's wrong, the rule it breaks, why it matters to that user,
 
 `<n>. P<0-3> <key | screen>: <what's wrong>. Breaks: <the rule>. Why it matters to <audience>: <why>. Fix: <the fix>.`
 
-`Breaks:` is a principle or rule quoted from the design file, a usability heuristic by Nielsen's number and name, a WCAG 2.2 criterion as `WCAG <number> <name> (Level <A | AA | AAA>)` (the accessibility skill's [criteria.md](../../accessibility/references/criteria.md) lists them), or a rule from default-visual-rules.md, named as a proposed default. The fix names the design system's token or component where one serves. Name a state by its key from the Design section (`reading-list.empty`). When several findings share a cause, say so once.
+`Breaks:` is a principle or rule quoted from the design file, a usability heuristic by Nielsen's number and name, a WCAG 2.2 criterion as `WCAG <number> <name> (Level <A | AA | AAA>)` (the accessibility skill's [criteria.md](../../accessibility/references/criteria.md) lists them), or a rule from default-visual-rules.md, named as a proposed default and ranked P3 unless it also breaks a heuristic or criterion, since it isn't the owner's rule. The fix names the design system's token or component where one serves. Name a state by its key from the Design section (`reading-list.empty`). When several findings share a cause, say so once.
 
 **Acceptance criteria.** End the finding list with numbered, testable criteria for the fixes, one or more per finding: `<n>. Given <the situation>, when <the person acts>, then <what they see>.` A fix with no test can't be shown done.
 
@@ -85,7 +87,7 @@ Context:
 - Seen: <n> screenshots in <scratch folder>, at <viewports> in <themes> | none: <why>
 What works:
 - <key | screen>: <what works> — <why it helps that user>
-Against <the earlier version>: improvements <...>; regressions <...>; net <better | worse | even>
+[Against <the earlier version>: improvements <...>; regressions <...>; net <better | worse | even>]
 Findings:
 1. P<0-3> <key | screen>: <what's wrong>. Breaks: <the rule>. Why it matters to <audience>: <why>. Fix: <the fix>.
 Acceptance criteria:

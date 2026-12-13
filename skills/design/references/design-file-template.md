@@ -15,7 +15,7 @@ Replace each slot in angle brackets with the project's own answer. The template 
 
 | Audience | Jobs | Motives | Context | Abilities and assistive tech |
 | --- | --- | --- | --- | --- |
-| <the voice file's audience name, word for word> | Functional: <what they need done>. Emotional: <how they want to feel>. Social: <how they want to be seen or what they share> | <why they come> | <device, setting, how often> | <abilities, and the assistive tech they use> |
+| <the voice file's audience name, word for word> | Functional: <what they need done>. Emotional: <how they want to feel>. Social: <how they want to be seen or what they share> | <why they come> | <device, setting, how often>; <seen in data | assumed> | <abilities, and the assistive tech they use> |
 
 ## Platforms and viewports
 
