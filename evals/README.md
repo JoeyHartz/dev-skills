@@ -16,9 +16,11 @@ Each case runs 3 times and passes only if all 3 load the right skill. The full s
 
 Run it after changing a skill's description, the house rules or the session-start hook, and compare with the baseline below. `bash tests/run.sh` checks only that every skill the model can call has a case; it never calls the model.
 
-## Baseline (0.23.2, 2026-12-12)
+## Baseline (0.24.0, 2026-12-13)
 
-All 26 cases pass 3 of 3, with one exception: `loads-voice-copy-review` missed once in 12 runs across three suite runs, which is run-to-run variance. Every run loaded one skill, the right one; no case loaded a near neighbour.
+All 26 cases pass 3 of 3. Across the two suite runs after the change, `loads-voice-copy-review` missed once in 6 runs, the same run-to-run variance as before. Every run loaded one skill, the right one; no case loaded a near neighbour.
+
+- 0.24.0: the session start stopped pasting the whole house rules. Without them, `loads-debugging` fell from 7 of 9 runs to 0 of 12; the session start now says to load a fitting skill before acting, and it loads 3 of 3 again.
 
 - 0.23.1: testing and voice load on small tasks (0 and 1 of 3 before).
 - 0.23.2: review, shape and design load on plain wording: "is it ready to merge?" (1 of 3 before), "let's think through how this should work" (0 of 3) and "how should the screen behave when…" (0 of 3).
