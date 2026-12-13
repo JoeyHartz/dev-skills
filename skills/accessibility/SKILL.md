@@ -36,9 +36,11 @@ Read [references/audit.md](references/audit.md) (the five layers, the ranks, the
 4. Rank each finding, give what showed it, and print the block just above the report.
 5. Alone, when the config has no `Accessibility check`, offer to build one, recommending yes unless the owner declined or the pages need a server that can't start safely.
 
+Without a shell or browser (app mode), audit the markup, styles or screenshots the owner pastes or attaches, in the same layers. Every measure and every layer that needs a running page is Unproven, since the house rules' evidence rule needs output this session saw.
+
 ## 4. Check
 
-Read [references/check.md](references/check.md) and [references/stacks.md](references/stacks.md): which path to take (an offer only, an existing check, or a new one), what the check holds, its messages, the baseline file and how to write it once, and the config lines. In a new project with no pages yet, offer to set the check up with the first page, so the baseline starts empty.
+Read [references/check.md](references/check.md) and [references/stacks.md](references/stacks.md): which path to take (an offer only, an existing check, or a new one), what the check holds, its messages, the baseline file and how to write it once, and the config lines. In a new project with no pages yet, offer to set the check up with the first page, so the baseline starts empty. In app mode, hand the check over as a download or code block with the path each file belongs at, and say it hasn't run.
 
 ## 5. Report and commit
 

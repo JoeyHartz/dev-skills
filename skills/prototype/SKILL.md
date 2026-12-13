@@ -30,6 +30,8 @@ The owner picks; the winner is rewritten through plan and build, and the prototy
 
 Read `.claude/project.md` for the start command if it names one; otherwise read the code.
 
+In app mode (no shell or git), skip the branch: build each variant as a standalone artifact page with a switcher, give each as a download or code block with its path, and say the rewrite is not started.
+
 ## 1. State the question and pick the kind
 
 Write the question in one sentence, in the owner's words: "Which layout makes the settings page easiest to scan?" Pick UI for how something looks, logic for whether a model holds up, direction for a new project's look (with no UI code yet, a direction prototype is the natural start; design's System can turn the winner into tokens). A question that needs proven correctness over many cases is a job for tests, not a prototype: say so and suggest plan.
@@ -81,5 +83,7 @@ Prototype answer
 3. Fill in `Kept on:`, switch back to the starting branch (carried changes come with you), and leave `prototype/<slug>` in place.
 
 ## 6. Hand off the winner
+
+A critique is not a user test. After the pick, offer a short usability test of the winner: three to five people from the real audience, a task scenario each, and the success measures (done or not, time, errors) set before anyone tries it.
 
 With a caller, return the answer block and each round's critique block. Asked directly, offer to plan the rewrite of the winner (the plan skill, quoting the block as its Spec): the rewrite follows the winner with tests, in the project's real structure, and copies no prototype file.
