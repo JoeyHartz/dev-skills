@@ -2,8 +2,6 @@
 
 Read this when the kind is direction: which visual direction a new project takes. It shows two or three looks for one key screen of a project with no UI code yet. Its variants differ in style, not structure, and it is the one prototype allowed a standalone page, since a new project has no host page. Each direction carries its own provisional token set; design's System can turn the winner's set into a token deck.
 
-The `frontend-design` skill is a lighter alternative when the owner wants one direction chosen for them rather than two or three to compare; when it's listed, it can also inform the values here.
-
 ## The key screen
 
 Every direction shows the same key screen, so the owner compares looks, not content: the main screen of the caller's Design section, the screen the request names, or, failing both, ask which screen people will use most, with your recommendation. Fill it with content that reads as real for the project's users, held in memory, with every save or send stubbed.
@@ -19,9 +17,11 @@ At the top of each file sits its token set, in the format the page's styling rea
 - **spacing:** the steps of its scale;
 - **shape:** corner radius, and any border width or shadow the look needs.
 
-Each value is on its own line with the provisional marker ([ui.md](ui.md)'s "The provisional marker"), and the rest of the file uses only the set's names. Take values from the owner first (colours, fonts or a look they gave), then the `frontend-design` skill if listed, then your own proposals; say in the header line which groups are the owner's, so the critique asks the owner to confirm the rest.
+Each value is on its own line with the provisional marker ([ui.md](ui.md)'s "The provisional marker"), and the rest of the file uses only the set's names. Take values from the owner first (colours, fonts or a look they gave), then, for what the owner didn't give, the proposed defaults in design's [default-visual-rules.md](../../design/references/default-visual-rules.md) and your own proposals; say in the header line which groups are the owner's, so the critique asks the owner to confirm the rest.
 
-The directions differ in palette, type, spacing and shape, and keep the same content, layout and order. When two come out alike, redo one and name what it must avoid ("no serif type").
+The directions differ in palette, type, spacing and shape, and keep the same content, layout and order. Draw each from a distinct style family (for example a quiet editorial look, a dense tool look, a playful look), and write for each when not to use it. Three intensities of one family is false variety: it gives the owner one choice dressed as three. When two come out alike, redo one and name what it must avoid ("no serif type").
+
+Before the hand-over, check each direction against design's [generic-look list](../../design/references/default-visual-rules.md#generic-look-list), and against purple-blue gradients in particular. Revise any part that would fit any similar brief, since a look that fits every brief answers none. Keep a default only when you can give its reason.
 
 ## The page and the switch
 

@@ -20,6 +20,8 @@ Each variant:
 
 When two drafts come out alike, redo one and name the structure it must avoid ("no card grid").
 
+Once the owner picks a variant, refine that one in place. Make new variants only when they ask for options, because each round costs a review.
+
 ## The provisional marker
 
 A value no token holds (a colour, size, spacing, radius, font, shadow or duration) is written out on its own line with the word `provisional` in a comment on that line, in the file's comment syntax:

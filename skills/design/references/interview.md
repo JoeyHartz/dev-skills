@@ -22,9 +22,9 @@ A gap you notice (say, a token the dark theme doesn't override) is a line for `F
 
 Ask in rounds, one decision per question, each with a recommended answer from the facts, worded so "yes" accepts it. Skip what the prompt, a caller or an existing file already answers.
 
-1. **Users:** confirm the audiences (the voice file's names, main audience first). For each: its jobs (functional, emotional, social), motives, context (device, setting, how often), and abilities and assistive tech.
+1. **Users:** confirm the audiences (the voice file's names, main audience first), each described by role and situation, not age or gender, and marked seen in data or assumed in its Context cell, so later choices weigh it right. For each: its jobs (functional, emotional, social), motives, context (device, setting, how often), and abilities and assistive tech.
 2. **Platforms, viewports and themes:** confirm the ones you found, and which must be supported.
-3. **Design system, principles and decisions:** the rules for using the design system (recommend what the code already follows); the principles, each with a one-line why; the standing decisions, each with its why and when.
+3. **Design system, principles and decisions:** the rules for using the design system (recommend what the code already follows); the principles, each with a one-line why and what it rules out, since a principle that excludes nothing settles no trade-off; the standing decisions, each with its why and when.
 4. **Accessibility and open questions:** the target (recommend a stated one, else WCAG 2.2 AA); the questions agents should ask the owner instead of guessing.
 
 ## Where each answer goes

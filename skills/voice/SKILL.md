@@ -43,6 +43,8 @@ Write covers strings a person reads, not code comments, commit messages, logs, i
 3. **Draft** each string. A standing sentence in the voice file is used word for word when its topic comes up.
 4. **Check** each against the voice file's rules (or the default rules): the baseline, editorial style, names to keep consistent, the audience's tone and Never, standing wording and the examples. Fix what breaks one.
 
+When the project has several languages, also follow [references/i18n.md](references/i18n.md).
+
 **Approved wording.** When an approved brief, plan or copy deck (`Status: approved`) gives the strings, write them as given; where a deck cell reads `keep`, leave the text. Check them, and raise any that breaks a rule under `For the owner:` with your fix, rather than changing it.
 
 **A large rewrite** (many screens, or a change of tone across the product): consider a copy deck, so the owner approves the wording before it lands. Audit's step 4 says how.
@@ -55,7 +57,8 @@ Audit reviews copy that exists and revises what breaks the voice file.
 2. **List the copy** in scope, each string with its file and key (or the closest thing the code has: an id, a label, a line), grouped by screen.
 3. **Compare** each against the rules, as Write's step 1 reads them. A string changes only when it breaks a rule. With none to change, say so.
 4. **Fix, or write a deck.** Fix the strings in place, text only. For a large revision, or one that follows a change to the voice file's rules, consider a copy deck instead: write it as [references/copy-deck.md](references/copy-deck.md) says, change no copy, and offer to hand it to shape (the Skill tool with `shape`, voice as the caller) to turn it into a brief.
-5. **Offer the check** where [references/voice-check.md](references/voice-check.md) says to.
+5. **Several languages:** check the strings against [references/i18n.md](references/i18n.md) too.
+6. **Offer the check** where [references/voice-check.md](references/voice-check.md) says to.
 
 ## 4. Report and commit
 

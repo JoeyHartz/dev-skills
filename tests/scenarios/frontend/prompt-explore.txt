@@ -1,0 +1,13 @@
+/dev-skills:design Explore this idea before any UI work: a reading list screen where a patron keeps the books they mean to read. It has a table of books with a filter box, an Add book form that opens in a dialog, and a Delete on each row.
+
+Use these answers for rounds 1 and 2; I'm not available.
+
+Audiences: Patrons only (staff don't use this screen).
+Last time: "Last week a patron at the front desk couldn't remember the title a friend recommended; she had written it on a receipt and lost it."
+Job: Functional: keep the books they mean to read in one place and find one fast. Emotional: feel organized. Social: have an answer when a friend asks what to read next.
+Motive: stop losing book recommendations.
+Triggered now by: patrons keep asking the front desk to look up titles they wrote down and lost.
+Must not change: the notes screen and how a note is saved.
+Success measure: a third of active patrons add a book within two months, read from the count of reading lists with at least one book.
+
+Nobody will answer questions in this session; for every other question take your recommended answer.

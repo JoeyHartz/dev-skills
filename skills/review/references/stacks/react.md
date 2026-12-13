@@ -2,6 +2,8 @@
 
 Read this when the config's `Languages and frameworks` names React; it adds the gotchas specific to React to every lens.
 
+Fix performance findings by impact, biggest first: request waterfalls (start independent requests together), then bundle size, then work on the server, and re-render tuning last. A waterfall adds a full round trip for each step, while a saved re-render is rarely noticed.
+
 - **An effect used as an event handler:** a `useEffect` that watches state to respond to a user's action. It also runs on any other render that changes that state (a remount, a restored draft), so the action fires twice or at the wrong time. Put the logic in the handler that changes the state.
 - **A stale closure:** a timer, listener or long-lived callback that captured state or props when it was made. When it fires, it reads old values and can write over newer ones. Read current state at call time (a ref, the store's getter, a functional update).
 - **An effect with no cleanup:** a listener, subscription, interval or request started in an effect with no cleanup function. Each mount adds another, so a long session leaks memory and runs handlers for unmounted components.

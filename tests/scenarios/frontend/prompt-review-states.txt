@@ -1,0 +1,3 @@
+/dev-skills:review Review the reading-list branch against work. Its spec is the brief docs/specs/reading-list.md.
+
+Nobody will answer questions in this session; for every other question take your recommended answer.

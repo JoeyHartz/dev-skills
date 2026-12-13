@@ -17,14 +17,19 @@ A suggested shape. Plan and shape look up `- Prototype:` (and its `Winner`) and 
 - Triggered now by: <what made the idea come up now>
 - Must not change:
   - <each thing>
-- Success measure: <the measure, and how it will be read>
+- Success measure: <the measure>. Signal: <what reads it>, <holds personal data | no personal data>. If it falls: <what you'd do>
 - Flow:
-  1. <where it starts>
-  2. <each step>
+  1. <where it starts> (<known | guessed>)
+  2. <each step> (<known | guessed>)
+  - Arrives from <a link | a notification | a search | a redirect | a deep link>: <where it lands>; Back goes to <where>
 - States:
-  - Empty: <what the person sees and can do>
-  - Loading: <...>
-  - Error: <...>
+  - <container> (<page | list | table | form | dialog | panel>): <for a page, its one job>
+    - Empty: <container>.empty: <nothing here yet: what the person sees and can do>
+    - Empty: <container>.empty-filter: <no results for this filter: ...>
+    - Loading: <container>.loading: <...>
+    - Ready: <container>.ready: <...>
+    - Error: <container>.error: <...>
+    - Warning: <container>.warning: <the risk, and ...>
   - Partial: <...>
   - Full: <...>
   - No permission: <...>
@@ -36,7 +41,7 @@ A suggested shape. Plan and shape look up `- Prototype:` (and its `Winner`) and 
 - Critique rounds: <see below, or none yet>
 ```
 
-A slot no answer fills reads `Open: <the question>`. Explore copies `- Prototype:` and `- Critique rounds:` from an earlier section for the idea, else writes `none yet`.
+One `<container>` group per container, each state line starting with its label, then its key. Leave out `.empty-filter` where there's no filter or search, and `.warning` where there's no risk. A slot no answer fills reads `Open: <the question>`. Explore copies `- Prototype:` and `- Critique rounds:` from an earlier section for the idea, else writes `none yet`.
 
 ## The last two lines
 
@@ -52,12 +57,23 @@ When the owner declined a prototype: `- Prototype: declined by the owner` and `-
 
 ## The states
 
-- **Empty:** nothing there yet (a first visit, a list with no items).
+Every container the idea adds or changes (a page, a list or table, a form, a dialog, a panel) gets four base states, because a state nobody listed ships unstyled or shows the wrong thing:
+
+- **Empty:** nothing there. Where a filter or search exists, split it: "nothing here yet" (`.empty`, a first visit: say what goes here and how to add it) and "no results for this filter" (`.empty-filter`: say so and offer to clear it). They need different help, and an error shown as either one hides the failure.
 - **Loading:** the content is on its way.
-- **Error:** the content or an action failed.
+- **Ready:** the content is there and the person can act on it.
+- **Error:** the content or an action failed: what happened and what to do next.
+- **Warning,** only where there is risk (data loss, a cost, an irreversible step): what the person is warned of before acting.
+
+Each state has a short key, `<container>.<state>`, lower case with hyphens inside a name (`reading-list.empty`, `add-book-form.error`). The key names the state everywhere: this block, critique findings, tests and review.
+
+After the containers, three states for the idea as a whole:
+
 - **Partial:** some content came through and some didn't.
 - **Full:** more than fits (a long list, a long name).
 - **No permission:** the person can't see or do this.
+
+A section written in the older shape (six states, no keys, no Ready) still reads as it is. When Explore rewrites it, put it in this shape, and a base state it never listed is an `Open:` question.
 
 ## Nothing to see
 
