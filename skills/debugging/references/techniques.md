@@ -22,6 +22,8 @@ When two or three hypotheses have died, or three fixes have failed, the misses u
 | It works locally and fails in CI or production | An environment difference | Compare config, dependency versions, data and timing |
 | A fix works, but its prediction didn't come true | The fix hides the symptom; the cause is still there | Undo it and keep looking |
 
+On a hunt this long, write a short running summary after each probe: what is known, what is ruled out, and the next probe with its prediction. The owner, or anyone else, can then pick it up from there, and a hypothesis that already died doesn't get tested twice.
+
 ## Match the symptom against known bug classes
 
 Many symptoms fit a class that says where to look first. A match is a cheap first hypothesis in step 4, with its own prediction like any other.
@@ -90,9 +92,9 @@ Done when bisect names one commit and its diff contains a change that can explai
 
 For "it got slow", logs usually mislead. Measure instead.
 
-1. Pick a measurement that shows the symptom: the time of one operation, a profile, the count of queries, the plan for one query. Run it several times and record the spread, so a later change can be told apart from noise. Compare warm runs with warm runs and cold with cold.
+1. Pick a measurement that shows the symptom: the time of one operation, a profile, the count of queries, the plan for one query. Run it several times and record the spread, so a later change can be told apart from noise. Compare warm runs with warm runs and cold with cold. When this session can't measure (no access to the slow system, no data like production's), say what to measure and how, and give no number you didn't read: a guessed number gets acted on like a measured one.
 2. Bisect with that measurement, as above, using a threshold between the good and bad numbers as the exit code.
-3. Check the fix against the same measurement, run the same way, and report the numbers before and after.
+3. Check the fix against the same measurement, run the same way, and report the numbers before and after. Change one thing between measurements, so each gain has one known cause and a change that did nothing can be dropped.
 
 Done when the slow commit or code path is named, and the fix's before-and-after numbers come from the same measurement.
 
