@@ -78,13 +78,14 @@ echo "$status" > "$scratch/exit.txt"
 
 # Build's ledger, task briefs and reports land in the nested session's own
 # scratchpad when writes under .git are refused, outside <scratch>. Copy each
-# existing */dev-skills/<plan name>/ directory the stream's tool inputs name
+# existing */dev-skills/<plan name>/ or */dev-skills/<plan name>.md/ directory (build names
+# it after the plan file, .md included) the stream's tool inputs name
 # (outside <scratch>) into <scratch>/ledger/; ledger-source.txt lists them.
 plan_name="$(sed -n 's#.*docs/plans/\([^ /]*\)\.md.*#\1#p' "$here/prompt.txt" | head -n 1)"
 python3 -c '
 import json, os, re, sys
 stream, name, scratch = sys.argv[1], sys.argv[2], sys.argv[3]
-pat = re.compile(r"(/[^\s\"\x27`<>|;&()\\]*?/dev-skills/" + re.escape(name) + r")(?=[/\s\"\x27\\.:,)]|$)")
+pat = re.compile(r"(/[^\s\"\x27`<>|;&()\\]*?/dev-skills/" + re.escape(name) + r"(?:\.md)?)(?=[/\s\"\x27\\.:,)]|$)")
 seen = []
 for line in open(stream):
     try: e = json.loads(line)
