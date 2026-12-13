@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List every part of the consolidation program's sources and check the source map covers each once.
+r"""List every part of the consolidation program's sources and check the source map covers each once.
 
 Usage:
   map_inventory.py list <sources dir>              print one line per part: source, kind, part, path
@@ -15,7 +15,8 @@ else every skills/**/SKILL.md), each agent (agents/*.md), each command (the plug
 hooks/hooks.json). dev-skills' own skills and hooks come from this checkout.
 
 The map's rows are Markdown table rows whose first three cells are source, part and kind,
-with part in backticks or plain.
+with part in backticks or plain. A `|` inside a cell (a hook matcher such as Write|Edit) is
+written `\|`, as Markdown tables escape it.
 """
 import json
 import re
@@ -113,7 +114,8 @@ def map_rows(map_file):
     for line in map_file.read_text(encoding="utf-8").splitlines():
         if not line.startswith("|"):
             continue
-        cells = [c.strip().strip("`").strip() for c in line.strip().strip("|").split("|")]
+        cells = [c.replace("\\|", "|").strip().strip("`").strip()
+                 for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
         if len(cells) < 3 or cells[2] not in KINDS:
             continue
         key = (cells[0], cells[2], cells[1])
