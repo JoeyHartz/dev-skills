@@ -35,7 +35,7 @@ Read [references/patterns.md](references/patterns.md): the tells, each marked st
 
 Five tests decide whether a sentence is a problem:
 
-1. **Template:** is this the stock move for the doc kind, or a choice this writer made? Bold, headings and lists are template when every item gets the same treatment. A calling skill's template is not: ship's pull request description keeps its `##` headings, their order, its `Version:` line, its `- None.` lines and its `<details>` blocks, and only the wording inside each section changes.
+1. **Template:** is this the stock move for the doc kind, or a choice this writer made? Bold, headings and lists are template when every item gets the same treatment. A calling skill's template is not: the caller names its fixed parts when it calls, they stay word for word, and only the wording around them changes.
 2. **Portability:** could it move unchanged into another project's text? Then it says nothing about this one.
 3. **Mechanism:** does it say what happens, or only how the reader should feel about it?
 4. **Load:** does it give the reader something the sentence before didn't?
@@ -48,7 +48,7 @@ For a formula (a contrast frame, a group of three), say the claim flat: if nothi
 - **Cut first.** Deleting a template sentence usually does more than rewording it: a sentence that restates its heading, a closing recap of the steps, a benefit tacked onto a fact. No cut takes an ask, a reason the writer gives, or a heading the page is built on.
 - **Say each point once, plainly, with the real actor** where the draft names or plainly implies who acts (test 5). When fixing a phrase leaves the sentence around it stiff, rewrite the sentence.
 - **Keep the writer's own turns:** a phrase, an aside, bluntness, humour, trade words, a deliberate repeat. They are how a reader knows a person wrote it.
-- **Keep the format the reader expects:** numbered steps stay numbered, a table stays a table, headings stay in their order. Merge, split or reorder sentences inside a paragraph; keep the order of steps and ranked items.
+- **Keep the format the reader expects:** numbered steps stay numbered, a table stays a table, headings stay in their order except in a Rewrite, and a caller's fixed parts never move. Merge, split or reorder sentences inside a paragraph; keep the order of steps and ranked items.
 - **Technical text keeps what patterns.md's "What technical writing keeps" lists:** its terms, hedges, absolutes and structure, with no personal voice added. For a reader outside the field, the same section says when a term gives way to what they see.
 - **Unchanged is a correct answer.** When nothing fails the tests, return the draft as it was.
 

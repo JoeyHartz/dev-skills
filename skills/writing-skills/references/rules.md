@@ -44,7 +44,7 @@ Each line says what should be true of a new or changed skill. A rule tagged `[ch
 - `[check]` Every relative link points to a file that exists: `grep -oE '\]\([^)#]+' <file>` for each Markdown file in the folder, then `ls` each target from that file's folder, skipping web links.
 - No sentence restates what an agent already does by default. Delete the whole sentence.
 - Each rule lives in one place; other places point to it.
-- A rule that must block something belongs in a check or a hook, where prose can't be skipped. Keep a line only when its absence caused a failure (SKILL.md's testing list says the same of a longer skill).
+- A rule that must block something belongs in a check or a hook, where prose can't be skipped. Whether a line earns its place is SKILL.md's testing list.
 
 ## Neutral
 

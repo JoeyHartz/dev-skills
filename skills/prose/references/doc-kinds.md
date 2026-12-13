@@ -25,7 +25,7 @@ A reference page keeps the layout every entry repeats (the same fields, in the s
 
 ## Pull request description
 
-What a description covers, and its template, are in ship's [pr-description.md](../../ship/references/pr-description.md); this skill edits how it reads. Keep its headings, its `Version:` line and any collapsed `<details>` blocks as they are. A reviewer reads it in seconds: put the reason for the change first, and keep the before and after evidence exactly as given.
+What a description covers, and its template, are in ship's [pr-description.md](../../ship/references/pr-description.md); this skill edits how it reads. Keep the caller's fixed parts, which ship names when it calls, word for word. A reviewer reads it in seconds: put the reason for the change first, and keep the before and after evidence exactly as given.
 
 ## Changelog entry
 
@@ -37,4 +37,4 @@ What a decision record holds and its format are in domain-docs' [formats.md](../
 
 ## Status note
 
-A project status note or progress-log entry: edit its wording, don't write stakeholder updates. When a decision is needed, it goes first, so the reader sees what is waiting on them. Nothing is called done unless it was verified (tests run, checks passed, a release seen). In Write, an item with no evidence is in progress. The owner's own "done" keeps its word: when the draft shows no evidence for it, a note asks them to confirm it. A blocked item names what blocks it, or a note asks for it. Keep any labelled lines a script reads exactly as they are.
+A project status note or progress-log entry: edit its wording, don't write stakeholder updates. When a decision is needed, it goes first, so the reader sees what is waiting on them. Nothing is called done unless it was verified (tests run, checks passed, a release seen): a "done" the source gives no evidence for keeps its word, and a note asks for the evidence. A blocked item names what blocks it, or a note asks for it. Keep any labelled lines a script reads exactly as they are.

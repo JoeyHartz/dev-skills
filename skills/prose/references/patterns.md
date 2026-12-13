@@ -71,7 +71,7 @@ A README, reference page or pull request description reads as written by a perso
 - **Hedges and absolutes the facts call for** stay: "usually", "may", "never", "always", "only if". A calibrated "may fail on a slow network" is not hedging.
 - **No personal voice is added:** no opinion, aside, reaction, warmth or "we're excited". Keep the writer's own where the draft has it.
 - **Structure** stays: steps, their order, tables, code blocks, the layout every entry of a reference page repeats. Lists are the register of docs, not a tell.
-- **Jargon for a reader outside the field.** When the reader doesn't read the code (a status note for someone who uses the product), replace an engineering term with what that reader sees or does, taken from the draft or the code: "the endpoint returns 403" → "the page shows a not-allowed error". When neither says what they see, keep the term and say so in the notes. For a developer reader, the term stays.
+- **Jargon for a reader outside the field.** When the reader doesn't read the code (a status note for someone who uses the product), replace an engineering term with what that reader sees or does, taken from the draft or the request: "the endpoint returns 403" → "the page shows a not-allowed error". When neither says what they see, keep the term; what the code shows goes in a note. For a developer reader, the term stays.
 
 ## Edits that read as generated themselves
 

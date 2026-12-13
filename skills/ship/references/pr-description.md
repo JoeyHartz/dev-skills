@@ -129,7 +129,7 @@ Not checked holds only what wasn't checked. What a fix round found and fixed goe
 2. Sentences under 25 words, in the active voice.
 3. The same word for the same thing (the prose skill's rule).
 4. No "I", "me" or "my": the subject is the change. "The export now retries once."
-5. Plain words, as the prose skill reads them; sentence case in headings.
+5. Plain words, as the prose skill reads them; a comma, colon or hyphen in place of a dash; sentence case in headings.
 
 ## Updating an open pull request
 
