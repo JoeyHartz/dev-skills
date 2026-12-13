@@ -26,7 +26,7 @@ Audit from the top of the ranking. The ten threats SKILL.md step 1 keeps come mo
 
 ## 3. Look for code that is on but unused
 
-A feature, route, debug page, sample handler or plugin that is on by default but the project doesn't use is attack surface with no benefit. Turning it off removes bugs in it that nobody has found yet. Report it in the Summary as a suggestion, not as a finding, unless it meets SKILL.md step 4's rules for a finding on its own.
+A feature, route, debug page, sample handler or plugin that is on by default but the project doesn't use is attack surface with no benefit. Turning it off removes bugs in it that nobody has found yet. List it under `For the review standards:` as a suggestion (`<feature> stays off unless the project uses it.`), not as a finding, unless it meets SKILL.md step 4's rules for a finding on its own.
 
 ## 4. Look for risky settings together
 
