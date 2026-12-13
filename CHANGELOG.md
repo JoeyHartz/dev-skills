@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.25.0 (2026-12-13)
 
 - setup-project: reports tool and server config by key and variable name, never a value, and tries one re-login before giving the exact error; ends its summary with an `Owner checklist:` of numbered steps only the owner can do; a new step 6 offers at most two automations from the repo's signals, listed with `Built: none` when the owner's answer to building is no, and builds none without the owner's yes; and setup-project now says that a session which discovers a fact the config lacks should propose the config line in the same session.
 - plan: the plan's header names the test seams (existing and higher first, as few as possible) and the one fact that makes the change safe, with where the caller search stopped (`**Test seams:**`, `**Safe because:**`); a wide rename or retype that no slice can land green, or whose old form lives on in stored data, is planned as `Expand:`, `Migrate:` and `Contract:` tasks, and a Contract that has to wait is named for a later phase; a claim about current code in a task ends with `(checked: ...)`; an earlier decision that what shipped since changes goes back to the owner as a question; and with no repo to read, paths are marked provisional.

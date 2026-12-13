@@ -118,7 +118,7 @@ The 0.24.0 release uses:
 - `hooks/context.sh`: megapowers (subagent report contract).
 - `hooks/bash-guard.sh`: megapowers (deny-destructive rules and case table, the once-per-command discard pause), claude-security (ideas only: ask before pkill, killall and global git config).
 
-The unreleased changes use:
+The 0.25.0 release uses:
 
 - `skills/setup-project/`: megapowers (mcp-setup: report tool config keys, never values; one re-login, then the exact error and the owner's action), mattpocock (wizard: an exact ordered checklist for steps only the owner can do, and no invented menu paths), zizi-skills (project-config: verify a fact the config lacks and record it in the same session), claude-plugins-official (claude-code-setup's claude-automation-recommender: one or two automations from repo signals, none built without a yes).
 - `skills/plan/`: mattpocock (to-spec: name the test seams first, existing and higher, as few as possible; to-tickets: a wide rename or retype goes expand, migrate in batches, contract), supermatt (to-tickets: the same three kinds of task, contract once no caller remains; triage: every claim about current code names the check that proved it, behaviour and interfaces where a path may move), megapowers (design-and-plan: the one fact that makes the change safe, and where the caller search stops), zizi-skills (planning: before acting on an earlier decision, check whether what shipped since changes its effect, and bring it back as a question).
