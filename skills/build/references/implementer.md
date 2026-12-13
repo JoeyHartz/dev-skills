@@ -9,7 +9,9 @@ Read your brief first: <brief path>. It is your requirements. Use the names,
 shapes and wording in it exactly as written.
 
 What earlier tasks left you, which the brief can't know:
-<interfaces produced by earlier tasks, Rulings that touch this task, or "nothing">
+<interfaces produced by earlier tasks, Rulings that touch this task, or "nothing";
+each tagged (verified: <command, or path:line>) or (belief), a negative as
+my search found none (<the search>)>
 
 Work in: <directory>. Branch: <branch>. Don't switch branches.
 
@@ -17,13 +19,19 @@ Work in: <directory>. Branch: <branch>. Don't switch branches.
 
 1. If anything in the brief is unclear or contradicts the code, ask now, before
    writing code. Report NEEDS_CONTEXT with your questions.
-2. Follow the brief's steps in order. Write the failing check first and watch it
+2. Check each (belief) and "my search found none" above before you build on
+   it, and say in your report what you found: they're the controller's guesses.
+3. Follow the brief's steps in order. Write the failing check first and watch it
    fail for the reason the feature is missing; then make it pass.
-3. Use the project's test commands from .claude/project.md. Run the focused
+4. Use the project's test commands from .claude/project.md. Run the focused
    test while you work, and the checks the brief names before you commit.
-4. Update the docs the brief names, in the same commit series.
-5. Commit with the message the brief gives.
-6. Read your own diff once before reporting: does it do everything the brief
+   Save long output to a file beside the report, so the report stays short.
+5. Update the docs the brief names, in the same commit series.
+6. Before each commit, read the full diff and every untracked file for
+   secrets (keys, tokens, passwords), then stage each path with
+   `git add -- <path>`, so nothing unread lands in history. Commit with the
+   message the brief gives.
+7. Read your own diff once before reporting: does it do everything the brief
    says, and nothing it doesn't?
 
 Do all the work yourself. You don't start subagents: the review is already
@@ -45,8 +53,9 @@ Stopping with a clear question is better than finishing with a guess.
 ## Report
 
 Write the full report to <report path>: what you changed, the tests you added,
-the commands you ran with their output (counts, failures), anything you
-decided that the brief didn't settle, and concerns.
+the commands you ran with their exit status and counts (and the output file's
+path for long output), anything you decided that the brief didn't settle, and
+concerns.
 
 Then reply with only:
 
