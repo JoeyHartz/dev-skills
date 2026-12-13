@@ -91,6 +91,16 @@ pull_falls_through_to_route() {
   check_eq "pull without gh.pull-9: reads gh.route-GET-pulls_9" "OPEN" "$out"
 }
 
+pull_mergeable_state() {
+  new_case mergeable
+  echo aaa > "$STUB_DIR/gh.pull-9"
+  echo blocked > "$STUB_DIR/gh.pull-9.mergeable_state"
+  run_gh api "repos/{owner}/{repo}/pulls/9" --jq .mergeable_state
+  check_eq "pull with --jq .mergeable_state: reads gh.pull-9.mergeable_state" "blocked" "$out"
+  run_gh api "repos/{owner}/{repo}/pulls/9" --jq .head.sha
+  check_eq "pull with another --jq: reads gh.pull-9" "aaa" "$out"
+}
+
 no_answer_refused() {
   new_case refuse
   run_gh api "repos/{owner}/{repo}/issues/3"
@@ -124,6 +134,7 @@ route_method_from_option
 route_post_from_fields
 route_exit_answer
 pull_falls_through_to_route
+pull_mergeable_state
 no_answer_refused
 no_stub_dir
 every_call_logged

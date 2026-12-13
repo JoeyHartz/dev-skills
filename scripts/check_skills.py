@@ -9,7 +9,7 @@ Checks:
 - a model-invoked skill's description starts with "Use when", "Use before" or "Use after";
   a hand-started skill's (`disable-model-invocation: true`) is one line of at most 200 characters
 - every relative link in a skill's Markdown files points to a file or folder that exists
-- every "Skill tool with `name`" call names a skill in skills/
+- every "Skill tool with `name`" call, and every `/dev-skills:<name>` command, names a skill in skills/
 - no skill command puts a placeholder inside a double-quoted -m/--message: the session fills it with
   someone's words, and backticks or $( ) in them run in the shell
 - no skill's git command puts a branch placeholder in double quotes: git allows $( ) and backticks
@@ -32,7 +32,7 @@ HOUSE_RULES_LINE = (
 )
 WHEN_TO_USE = re.compile(r"^Use (when|before|after) ")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
-SKILL_CALL = re.compile(r"Skill tool with `([a-z0-9-]+)`")
+SKILL_CALL = re.compile(r"(?:Skill tool with `(?:dev-skills:)?|/dev-skills:)([a-z0-9-]+)")
 QUOTED_PLACEHOLDER = re.compile(r'(?:\s-m|--message)[ =]"[^"\n]*<[^>"\n]+>[^"\n]*"')
 QUOTED_BRANCH = re.compile(r'`git [^`\n]*"[^"`\n]*<[^>"`\n]*branch[^>"`\n]*>[^"`\n]*"')
 

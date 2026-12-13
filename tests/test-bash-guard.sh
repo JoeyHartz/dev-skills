@@ -54,19 +54,40 @@ blocks "$force_msg" \
   'git -c x=y push --force' \
   'echo hi; git push -f' \
   '(git push -f)' \
-  'x=$(git push -f)'
+  'x=$(git push -f)' \
+  'git push --force-w origin main' \
+  'git push --force-with origin main' \
+  'git push --force-i origin main' \
+  'git push --mir origin' \
+  'git commit -m "$(printf "it'"'"'s done")" && git push --force origin main' \
+  'echo "$(echo "'"'"'")"; git push --force origin main' \
+  'echo "a $(echo "b" "c") d'"'"'"; git push -f' \
+  'echo "$(( 1 + 2 )) it'"'"'s"; git push -f' \
+  "echo \$'it\\'s'; git push --force origin main" \
+  'echo "$(echo "$(echo "'"'"'")")"; git push -f'
 
 blocks "$delete_msg" \
   'git push origin --delete b' \
   'git push -d origin b' \
   'git push origin :b' \
   'git push --prune origin' \
+  'git push --del origin b' \
+  'git push --pru origin' \
+  'git branch --del --forc b' \
   'git branch -D b' \
   'git branch -df b' \
   'git branch --delete --force b' \
   'git branch -d -f b' \
   'gh api -X DELETE repos/o/r/git/refs/heads/b' \
   'gh api --method delete repos/{owner}/{repo}/git/refs/heads/b'
+
+# Text inside a $( ) heredoc in double quotes, or after an ANSI-C quote, is not a command.
+allows \
+  $'git commit -m "$(cat <<\'EOF\'\nIt\'s done: never git push --force here.\nEOF\n)"' \
+  $'gh pr create --body "$(cat <<\'EOF\'\nThe guard blocks rm -rf / and git push -f.\nEOF\n)"' \
+  'x="$(git rev-parse HEAD)"; echo "$x it'"'"'s"' \
+  'echo "$(date) $((1 + 2))"' \
+  "echo \$'it\\'s git push --force'"
 
 # git branch -d refuses to delete unmerged work, so it is allowed.
 allows \
@@ -180,6 +201,10 @@ blocks "$wipe_msg" \
   'rm -Rf /' \
   'rm -r -f /' \
   'rm --recursive --force /' \
+  'rm --recur -f ~' \
+  'rm --rec --force /etc' \
+  'chmod --recur 777 /' \
+  'rm -r --no-preserve /x' \
   'rm -rf ~' \
   'rm -rf ~/' \
   'rm -rf ~/*' \
@@ -464,6 +489,12 @@ pauses_once s-discard \
   'git checkout HEAD -- .' \
   'git checkout -f main' \
   'git checkout --force main' \
+  'git reset --har' \
+  'git clean --forc' \
+  'git switch -f main' \
+  'git switch --force main' \
+  'git switch --discard-changes main' \
+  'git switch --disc main' \
   'git restore .' \
   'git restore :/' \
   'git restore -W .' \
@@ -507,6 +538,16 @@ discard_allows \
   'git stash list' \
   'git stash push -m wip' \
   'git branch -d merged' \
+  'git switch main' \
+  'git switch -c feat/x' \
+  'git switch --create feat/x' \
+  'git push --dry-run origin main' \
+  'git push --follow-tags origin main' \
+  'git push --porcelain origin main' \
+  'git push --progress origin main' \
+  'git branch --format=%(refname) --delete merged' \
+  'git restore --stag .' \
+  'git clean --force --dry' \
   "echo 'git reset --hard'" \
   "git log --grep 'reset --hard'" \
   'git commit -m "git clean -fdx later"'

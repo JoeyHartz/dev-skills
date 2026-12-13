@@ -1,6 +1,6 @@
 ---
 name: accessibility
-description: "Use when asked for an accessibility audit or review of a screen, a page, prototype variants or a change; when asked which accessibility target or WCAG level a project holds, or to set one; when asked to build, add or fix an automated accessibility check or its baseline; and when design's Critique, review or verify calls it."
+description: "Use when asked for an accessibility audit or review of a screen, a page, prototype variants or a change; when asked which accessibility target or WCAG level a project holds, or to set one; when asked to build, add or fix an automated accessibility check or its baseline; and when design's Critique calls it."
 ---
 
 # Accessibility

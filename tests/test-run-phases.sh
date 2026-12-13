@@ -130,6 +130,28 @@ not_merged_in_time() {
   check_contains "not merged in time: says so" "hasn't merged after 0 hours" "$out"
 }
 
+# Ship's "is ready" for a person to merge (Merge: wait) is a pull request to wait for, not a stop.
+owner_merges() {
+  new_case ownermerges
+  echo 'STATUS: NEEDS_OWNER pull request #11 is ready; the config says a person merges (Merge: wait)' > "$STUB_DIR/claude.1.out"
+  echo 'STATUS: DONE pr=12' > "$STUB_DIR/claude.2.out"
+  printf 'OPEN\nMERGED\n' > "$STUB_DIR/gh.pull-11"
+  echo MERGED > "$STUB_DIR/gh.pull-12"
+  run_phases "$work" "$brief" --poll 0 --no-retro
+  check_eq "owner merges: exit 0" "0" "$code"
+  check_eq "owner merges: two claude calls" "2" "$(claude_calls)"
+  check_contains "owner merges: waited for #11" "Pull request #11 merged." "$out"
+}
+
+owner_merges_retro_hint() {
+  new_case ownerlate
+  echo 'STATUS: NEEDS_OWNER pull request #11 is ready; it changes CI configuration' > "$STUB_DIR/claude.1.out"
+  echo OPEN > "$STUB_DIR/gh.pull-11"
+  run_phases "$work" "$brief" --poll 0 --max-wait 0 --retro
+  check_eq "owner merges late: exit 3" "3" "$code"
+  check_contains "owner merges late: names the retro to run by hand" "/dev-skills:retro 11" "$out"
+}
+
 dirty_tree_at_start() {
   new_case dirtystart
   touch "$work/untracked.txt"
@@ -536,6 +558,8 @@ blocked
 no_status_line
 closed_pull_request
 not_merged_in_time
+owner_merges
+owner_merges_retro_hint
 dirty_tree_at_start
 tree_dirtied_by_a_phase
 nothing_to_run

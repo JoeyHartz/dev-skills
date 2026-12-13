@@ -32,7 +32,7 @@ bash <this skill's folder>/scripts/baseline.sh <file>
 It prints `<label><TAB><now><TAB><max><TAB><rise|same|fell>` per baseline, then one `BASELINE:` line (`PASS`, `RISE <labels>`, `FELL <labels>` or `ERROR <reason>`); `--help` says more. Report it as `Baselines: <the BASELINE line>`, and act on it:
 
 - **A rise:** one Should fix finding per label, Confirmed, quoting up to 20 matching lines added since the default branch (`git diff <default>... -- <pathspecs>`, then grep the added lines for the regex).
-- **A fall:** a `For the owner:` line, `lower <label> to <now>`.
+- **A fall:** a `For the owner:` line, `lower <label> to <now>`. A fall to 0 first gets one `git grep -n -E` of the regex on a line it is meant to match; when nothing matches, the pattern is at fault, so the line asks to fix it instead.
 - **An error:** a `For the owner:` line to fix the file.
 
 The audit doesn't write the baseline file. When it finds countable debt that should only shrink, count it with `git grep -I -c -E` and propose a ready-to-paste line under `For the owner:`. With no baselines in the config, print `Baselines: none in the config.`

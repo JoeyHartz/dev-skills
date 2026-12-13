@@ -12,6 +12,7 @@ new_case() {
   STUB_DIR="$T_TMP/$1"
   mkdir -p "$STUB_DIR"
   echo "${2:-aaa}" > "$STUB_DIR/gh.pull-7"
+  echo clean > "$STUB_DIR/gh.pull-7.mergeable_state"
   echo mmm > "$STUB_DIR/gh.route-PUT-pulls_7_merge"
 }
 
@@ -163,7 +164,34 @@ options_after_names() {
   check_contains "after --: sends merge_method=rebase" "merge_method=rebase" "$(calls)"
 }
 
+# The config's list can miss a check the branch's protection requires; GitHub's mergeable_state still says blocked.
+protection_blocked() {
+  new_case blocked
+  runs aaa "skills${T}completed${T}success${T}u"
+  echo blocked > "$STUB_DIR/gh.pull-7.mergeable_state"
+  merge 7 aaa skills
+  check_eq "(k) blocked: exit 1" "1" "$code"
+  check_contains "(k) blocked: a refusal line ship maps" "NOT MERGED #7: GitHub refused the merge: the branch's protection reads blocked" "$out"
+  check_not_contains "(k) blocked: no PUT" "PUT" "$(calls)"
+  new_case unreadable
+  runs aaa "skills${T}completed${T}success${T}u"
+  rm "$STUB_DIR/gh.pull-7.mergeable_state"
+  echo "EXIT 1" > "$STUB_DIR/gh.route-GET-pulls_7"
+  printf 'aaa\n' > "$STUB_DIR/gh.pull-7"
+  merge 7 aaa skills
+  check_eq "(k) unknown state read: NOT MERGED, exit 1" "1" "$code"
+  check_not_contains "(k) unknown state read: no PUT" "PUT" "$(calls)"
+  for state in unstable unknown has_hooks; do
+    new_case "state-$state"
+    runs aaa "skills${T}completed${T}success${T}u"
+    echo "$state" > "$STUB_DIR/gh.pull-7.mergeable_state"
+    merge 7 aaa skills
+    check_eq "(k) $state: merges" "0:MERGED #7 mmm" "$code:$out"
+  done
+}
+
 passes_and_merges
+protection_blocked
 squash_method
 failing_check
 missing_check

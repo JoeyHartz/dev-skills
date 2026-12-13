@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"dev-skills:(?:voice)"'
+input_match: '"skill"\s*:\s*"(?:dev-skills:)?(?:voice)"'
 min: 0
 max: 0
 ---

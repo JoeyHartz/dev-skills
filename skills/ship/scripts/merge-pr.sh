@@ -86,6 +86,22 @@ fi
 
 err_file="$(mktemp)"
 trap 'rm -f "$err_file"' EXIT
+# The config's list can miss a check the branch's protection requires, and an admin's token can merge past it.
+# GitHub's mergeable_state reads blocked while any protection rule is unmet, whoever asks; unknown and the
+# rest go on, and GitHub's own answer to the merge decides.
+set +e
+state="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .mergeable_state 2>"$err_file")"
+status=$?
+set -e
+if [ "$status" -ne 0 ]; then
+  reason="$(grep -v '^[[:space:]]*$' "$err_file" | tail -1 || true)"
+  echo "NOT MERGED #$pr: GitHub refused the merge: couldn't read its merge state: ${reason:-gh exited $status}"
+  exit 1
+fi
+if [ "$state" = "blocked" ]; then
+  echo "NOT MERGED #$pr: GitHub refused the merge: the branch's protection reads blocked (a required check or review is missing; the config may not list every required check)"
+  exit 1
+fi
 set +e
 merged="$(gh api -X PUT "repos/{owner}/{repo}/pulls/$pr/merge" -f sha="$sha" -f merge_method="$method" --jq .sha 2>"$err_file")"
 status=$?

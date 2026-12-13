@@ -61,7 +61,7 @@ Call the Skill tool with `review` on the branch against `BASE`, with the brief a
 
 ## 4. Verify
 
-Call the Skill tool with `verify` for the whole diff, even when the tests already ran: it picks the checks the diff needs and writes the report the pull request carries. When the project has living docs and the docs close-out task didn't already run them clean, call the Skill tool with `living-docs`. Write `Verify: <one line>` to the ledger.
+When the project has living docs and the docs close-out task didn't already run them clean, call the Skill tool with `living-docs` first, so verify sees its commits. Then call the Skill tool with `verify` for the whole diff, even when the tests already ran: it picks the checks the diff needs and writes the report the pull request carries. Write `Verify: <one line>` to the ledger.
 
 ## 5. Ship and hand off
 

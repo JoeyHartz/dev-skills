@@ -37,7 +37,7 @@ Leave the session's checkout on its branch: the owner may have work there. Read 
 
 ## The Unproven rule
 
-This is the one statement of the rule; the accessibility skill and review point here. It is firm, as the house rules' evidence rule.
+This is the one statement of the rule; the accessibility skill points here. It is firm, as the house rules' evidence rule.
 
 A visual or interaction claim, or a measure (a contrast ratio, a size, a timing), that no screenshot, tool output or run in this session showed is never stated as fact anywhere in the reply. It goes under `Unproven:`, with why it wasn't seen. A ratio worked out by hand from two values in the source is not a measure.
 

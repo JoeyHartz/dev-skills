@@ -29,6 +29,18 @@ for case_dir in "$evals"/*/; do
   check_eq "$case_name names itself" "name: $case_name" "$(grep -m1 '^name:' "$case_dir/prompt.md")"
 done
 
+# A grader that says no dev-skills skill loads names every skill, so a new skill can't slip past it; a
+# "must not load" grader, like a "must load" one, also counts a call by the bare skill name.
+skills_list="$(cd "$DEV_SKILLS_ROOT/skills" && ls -d */ | tr -d / | paste -sd'|' -)"
+for grader in "$evals"/*/graders/no-dev-skills.md; do
+  [ -f "$grader" ] || continue
+  named="$(sed -n 's/.*(?:dev-skills:)?(?:\([a-z|-]*\))".*/\1/p' "$grader")"
+  check_eq "${grader#"$evals"/} names every skill" "$skills_list" "$named"
+done
+for grader in "$evals"/*/graders/not-*.md; do
+  check_contains "${grader#"$evals"/} also counts the bare name" '"(?:dev-skills:)?(?:' "$(grep '^input_match:' "$grader")"
+done
+
 # evals/README.md's run count stays in step with the cases (3 runs each), so adding a case
 # can't leave the documented suite size stale.
 cases=0

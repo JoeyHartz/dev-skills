@@ -16,9 +16,10 @@
 # Scanned inside, up to 8 levels deep: the command string of bash, sh, zsh, dash, ksh and ash -c; the words after
 # eval; env -S's string; the remote command after ssh <host>; find's -exec, -execdir, -ok and -okdir commands.
 # Past 8 levels the inner command is allowed.
-# shortcut: these stay unread: a heredoc body fed to a shell (bash <<EOF); a $( ) or backtick inside double quotes;
-# $'...' quoting (rm -rf $'/' is read as $/); brace and glob targets the shell expands (/{etc,usr}, /e*); a target
-# held in a variable other than HOME; other shells (fish, csh, python -c). Parse those when a session is seen
+# A $( ) inside double quotes is scanned as a command, and $'...' as a quote whose backslash escapes the next character.
+# shortcut: these stay unread: a heredoc body fed to a shell (bash <<EOF); a backtick inside double quotes; the
+# escapes in $'...' (rm -rf $'\x2f' is read as x2f); brace and glob targets the shell expands (/{etc,usr}, /e*); a
+# target held in a variable other than HOME; other shells (fish, csh, python -c). Parse those when a session is seen
 # getting around the guard that way.
 
 case "$0" in
@@ -75,15 +76,17 @@ check_git() {
     push)
       for word in "$@"; do
         case "$word" in
-          --force|--force-with-lease|--force-with-lease=*|--force-if-includes|--mirror|+*) block_msg="$force_msg"; return 1 ;;
-          --*) ;;
+          --force|--force=*|+*) block_msg="$force_msg"; return 1 ;;
+          # git takes any unique prefix of a long option, so --force-w is --force-with-lease and --mi is --mirror.
+          --*) if long_opt "$word" --force-with-lease 9 || long_opt "$word" --force-if-includes 9 ||
+            long_opt "$word" --mirror 4; then block_msg="$force_msg"; return 1; fi ;;
           -*f*) [[ $word =~ $short_re ]] && { block_msg="$force_msg"; return 1; } ;;
         esac
       done
       for word in "$@"; do
         case "$word" in
-          --delete|--prune|:*) block_msg="$delete_msg"; return 1 ;;
-          --*) ;;
+          :*) block_msg="$delete_msg"; return 1 ;;
+          --*) if long_opt "$word" --delete 4 || long_opt "$word" --prune 5; then block_msg="$delete_msg"; return 1; fi ;;
           -*d*) [[ $word =~ $short_re ]] && { block_msg="$delete_msg"; return 1; } ;;
         esac
       done
@@ -94,9 +97,10 @@ check_git() {
       local del=0 force=0
       for word in "$@"; do
         case "$word" in
-          --delete) del=1 ;;
-          --force) force=1 ;;
-          --*) ;;
+          --*)
+            long_opt "$word" --delete 5 && del=1
+            long_opt "$word" --force 6 && force=1
+            ;;
           -*)
             if [[ $word =~ $short_re ]]; then
               case "$word" in *D*) block_msg="$delete_msg"; return 1 ;; esac
@@ -109,17 +113,19 @@ check_git() {
       if [ "$del" -eq 1 ] && [ "$force" -eq 1 ]; then block_msg="$delete_msg"; return 1; fi
       ;;
     # A discard is marked, not blocked, so the scan goes on to find any block later in the line.
-    reset) has_word --hard "$@" && discard_hit=1 ;;
+    reset) has_long --hard 4 "$@" && discard_hit=1 ;;
     clean)
-      if { has_word --force "$@" || has_short f "$@"; } && ! has_word --dry-run "$@" && ! has_short n "$@"; then
+      if { has_long --force 4 "$@" || has_short f "$@"; } && ! has_long --dry-run 4 "$@" && ! has_short n "$@"; then
         discard_hit=1
       fi
       ;;
-    checkout) { has_word --force "$@" || has_short f "$@" || whole_tree "$@"; } && discard_hit=1 ;;
+    checkout) { has_long --force 4 "$@" || has_short f "$@" || whole_tree "$@"; } && discard_hit=1 ;;
+    # switch --force-create (-C) only resets a branch pointer, so only --force, -f and --discard-changes count.
+    switch) { has_word --force "$@" || has_long --discard-changes 4 "$@" || has_short f "$@"; } && discard_hit=1 ;;
     restore)
       # --staged alone only unstages; with --worktree (-W) it also overwrites the files.
-      if whole_tree "$@" && ! { { has_word --staged "$@" || has_short S "$@"; } &&
-        ! has_word --worktree "$@" && ! has_short W "$@"; }; then
+      if whole_tree "$@" && ! { { has_long --staged 5 "$@" || has_short S "$@"; } &&
+        ! has_long --worktree 4 "$@" && ! has_short W "$@"; }; then
         discard_hit=1
       fi
       ;;
@@ -143,6 +149,28 @@ has_word() {
   shift
   for word in "$@"; do
     [ "$word" = "$want" ] && return 0
+  done
+  return 1
+}
+
+# long_opt <word> <option> <min>: returns 0 when the word, less any =value, is the option or a prefix of it at
+# least <min> characters long. git and GNU tools take any unique prefix of a long option; <min> is where it gets unique.
+long_opt() {
+  local word="${1%%=*}"
+  [ "${#word}" -ge "$3" ] || return 1
+  case "$2" in "$word"*) return 0 ;; esac
+  return 1
+}
+
+# has_long <option> <min> <words...>: returns 0 when a word before -- matches the option, as long_opt reads it.
+has_long() {
+  local option="$1" min="$2" word
+  shift 2
+  for word in "$@"; do
+    case "$word" in
+      --) return 1 ;;
+      --*) long_opt "$word" "$option" "$min" && return 0 ;;
+    esac
   done
   return 1
 }
@@ -363,9 +391,11 @@ check_tree() {
     if [ "$opts" -eq 1 ]; then
       case "$word" in
         --) opts=0; continue ;;
-        --recursive) recursive=1; continue ;;
-        --no-preserve-root) nopreserve=1; continue ;;
-        --*) continue ;;
+        --*)
+          long_opt "$word" --recursive 5 && recursive=1
+          long_opt "$word" --no-preserve-root 6 && nopreserve=1
+          continue
+          ;;
       esac
       if [[ $word =~ $short_re ]]; then
         case "$word" in *[$letters]*) recursive=1 ;; esac
@@ -737,9 +767,12 @@ end_simple() {
 scan() {
   local text="$1" len=${#1} pos=0 chunk clen j c run quote="" have_word=0 word="" escape=0 dollar=0
   local skip="" lt=0 arith=0 prev="" p hd_wait=0 hd_dash=0 hd_i=0 hd_end line redir=0 redir_hit=0 bare="" cbare
-  local -a words hd_list
+  local ansi_escape=0 dq_dollar=0 last
+  # nest holds one count of open parentheses per $( ) opened inside double quotes; its ) returns to the quotes.
+  local -a words hd_list nest
   words=()
   hd_list=()
+  nest=()
   while [ "$pos" -lt "$len" ]; do
     chunk="${text:pos:256}"
     clen=${#chunk}
@@ -815,8 +848,27 @@ scan() {
           prev="("
           continue
         fi
+        # $'...' is ANSI-C quoting: a backslash escapes the next character, so \' doesn't end it.
+        if [ "$c" = "'" ]; then
+          quote="ansi"
+          have_word=1
+          continue
+        fi
         word="$word\$"
         have_word=1
+      fi
+      if [ "$quote" = "ansi" ]; then
+        if [ "$ansi_escape" -eq 1 ]; then
+          ansi_escape=0
+          word="$word$c"
+        elif [ "$c" = '\' ]; then
+          ansi_escape=1
+        elif [ "$c" = "'" ]; then
+          quote=""
+        else
+          word="$word$c"
+        fi
+        continue
       fi
       if [ "$quote" = "'" ]; then
         if [ "$c" = "'" ]; then
@@ -835,11 +887,25 @@ scan() {
         continue
       fi
       if [ "$quote" = '"' ]; then
+        if [ "$dq_dollar" -eq 1 ]; then
+          dq_dollar=0
+          # A $( inside double quotes runs a command, and its own quotes start afresh until the matching ).
+          if [ "$c" = "(" ]; then
+            quote=""
+            nest[${#nest[@]}]=0
+            end_simple || return 1
+            prev="("
+            continue
+          fi
+          word="$word\$"
+        fi
         if [ "$c" = '"' ]; then
           quote=""
+        elif [ "$c" = '$' ]; then
+          dq_dollar=1
         else
           run="${chunk:j-1}"
-          run="${run%%[\\\"]*}"
+          run="${run%%[\\\"\$]*}"
           word="$word$run"
           j=$((j + ${#run} - 1))
         fi
@@ -878,6 +944,10 @@ scan() {
           ;;
         '(')
           [ "$p" = "(" ] && arith=$((arith + 1))
+          if [ "${#nest[@]}" -gt 0 ]; then
+            last=$((${#nest[@]} - 1))
+            nest[last]=$((nest[last] + 1))
+          fi
           end_simple || return 1
           ;;
         ')')
@@ -886,6 +956,16 @@ scan() {
             prev=""
           fi
           end_simple || return 1
+          if [ "${#nest[@]}" -gt 0 ]; then
+            last=$((${#nest[@]} - 1))
+            if [ "${nest[last]}" -gt 0 ]; then
+              nest[last]=$((nest[last] - 1))
+            else
+              unset "nest[$last]"
+              quote='"'
+              have_word=1
+            fi
+          fi
           ;;
         '&'|'|')
           if [ "$p" = ">" ] && [ "$c" = "&" ]; then

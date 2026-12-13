@@ -154,7 +154,62 @@ case_task_ends_at_rule() {
   check_not_contains "ends at ---: lacks the trailing text" "TRAILING-MARK" "$file"
 }
 
+# A heading, rule or task heading inside a code block is text: the task and the constraints run past it.
+case_code_blocks() {
+  local fplan="$T_TMP/fence-plan.md" file
+  cat > "$fplan" <<'PLAN'
+# Plan
+
+## Global Constraints
+
+```markdown
+## Not a heading
+```
+
+- Rule: FENCE-CONSTRAINT-MARK
+
+## Tasks
+
+### Task 1: Write the fixture
+
+````markdown
+---
+name: x
+---
+
+## Phase 1
+
+```bash
+echo inner
+```
+
+### Task 2: not a task
+````
+
+STEP-TWO-MARK
+
+~~~
+---
+~~~
+
+STEP-THREE-MARK
+
+### Task 2: Next
+
+NEXT-MARK
+PLAN
+  run_brief "$fplan" 1 "$T_TMP/outf"
+  file="$(cat "$T_TMP/outf/task-1-brief.md" 2>/dev/null)"
+  check_eq "code blocks: exit code" 0 "$code"
+  check_contains "code blocks: constraints past a fenced heading" "FENCE-CONSTRAINT-MARK" "$file"
+  check_eq "code blocks: constraints end at the next heading" "1" "$(grep -c '^### Task 1:' <<<"$file")"
+  check_contains "code blocks: task past a fenced --- and ##" "STEP-TWO-MARK" "$file"
+  check_contains "code blocks: task past a ~~~ block" "STEP-THREE-MARK" "$file"
+  check_not_contains "code blocks: still ends at the next task" "NEXT-MARK" "$file"
+}
+
 case_task_one
+case_code_blocks
 case_heading_match
 case_task_ends_at_level2_heading
 case_task_ends_at_rule
