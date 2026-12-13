@@ -85,7 +85,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 3: Start: setup, shape and plan
 
 - Date: 2026-12-13
-- Pull request: pending
+- Pull request: #57
 - Status: DONE
 
 ### Shipped
