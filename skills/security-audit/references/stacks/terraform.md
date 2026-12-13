@@ -5,9 +5,10 @@ Read with catalog.md; this file adds what is specific to Terraform and the cloud
 ## Access control
 
 - A policy with `*` for actions and resources, an admin policy on a service role, or a trust policy that any account can assume. Rate by what the role can reach, not by the wildcard alone.
-- Long-lived access keys where a workload role or federated sign-in would work.
+- Long-lived access keys where a workload role or federated sign-in would work. Hardening unless a flaw or a reachable route makes it matter.
 - A storage bucket or snapshot readable or writable by the public, a database with a public address, or a network rule open to the whole internet on a login or datastore port (22, 3306, 5432, 6379, 27017, 9200).
 - A server that still accepts the old metadata service version. With any server-side request flaw in the app, that turns a request bug into cloud credentials. Name the setting that requires the newer version.
+- Two environments sharing a database, keys or a third-party account, so a flaw in staging reaches production.
 
 ## Sign-in and secrets
 
@@ -19,9 +20,8 @@ Read with catalog.md; this file adds what is specific to Terraform and the cloud
 ## Data leaks
 
 - A volume, bucket, database or backup with encryption off. Hardening unless the threat model names it.
+- A stateful resource with deletion protection and backups off. Hardening: availability, not a finding.
+
+## Audit trail
+
 - Audit logs off, kept in the same account the attacker would own, or not kept long enough to use. Say what the account can't show from the repo.
-- A stateful resource with deletion protection and backups off.
-
-## Business logic
-
-- Two environments sharing a database, keys or a third-party account, so a flaw in staging reaches production.

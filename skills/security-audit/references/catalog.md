@@ -79,7 +79,7 @@ Usually the class with the highest impact in an app with more than one account.
 Ask who holds each key, where it lives and how it is replaced, not only which algorithm is used.
 
 - A key stored next to the data it protects (same database, config or repo). It protects nothing.
-- A nonce or IV that is fixed, all zero or repeated, or a counter that resets. With a counter-style authenticated mode, one repeat can leak the key.
+- A nonce or IV that is fixed, all zero or repeated, or a counter that resets. With a counter-style authenticated mode, one repeat can leak plaintext and allow forged messages.
 - Encryption with no integrity check (a block mode with no MAC), or a hand-made construction: custom encryption, XOR, a home-made MAC.
 - Stored ciphertext with no algorithm or key version beside it, so nothing can be rotated without a full re-encrypt.
 - Keys in config files, logs, error reports or crash dumps; one key used for encryption, signing and sessions alike.
@@ -95,12 +95,12 @@ Ask who holds each key, where it lives and how it is replaced, not only which al
 - A secret in a URL query string that goes on to reach `Referer` sent to a third party, analytics, error reports or logs. OAuth `code` and `state` belong in the callback URL; the finding is when the callback page passes them on to one of those places.
 - Session tokens kept in browser storage that scripts can read, where a reachable XSS can take them.
 - OAuth tokens, integration credentials or webhook secrets stored unencrypted.
-- Weak crypto: ECB mode, a fixed IV, tokens minted from a non-cryptographic random source.
+- Weak crypto: ECB mode, tokens minted from a non-cryptographic random source.
 
 ## Audit trail
 
-- A sign-in, permission change, admin action, export or erase that leaves no record of who, what, which record, when and the outcome.
-- A log entry that holds a credential, token or full personal data. Log the actor and the record id.
+- A sign-in, permission change, admin action, export or erase that leaves no record of who, what, which record, when and the outcome. A finding only when the action has real impact and the repo shows no record anywhere; rate it Low, category `privacy`.
+- An audit entry that holds more than the actor and the record id. Credentials and personal data in logs are a Data leaks shape.
 - Reading or exporting the audit log is not itself logged, or the people it records can edit it.
 
 ## Business logic
@@ -121,7 +121,7 @@ Ask who holds each key, where it lives and how it is replaced, not only which al
 - A path-prefix denylist that misses the same route with or without a trailing slash, or with different case or encoding.
 - CORS that reflects any origin with credentials allowed, accepts the `null` origin, or matches subdomains with an unanchored pattern.
 - A state-changing route exempt from CSRF protection with nothing in its place.
-- A session cookie without `Secure`, `HttpOnly` or `SameSite`.
+- A session cookie without `Secure`, `HttpOnly` or `SameSite`, when a flaw makes it matter (see the chain line below).
 - Missing headers and cookie flags together with a real flaw: no `HttpOnly` plus an XSS, or no `Secure` plus a downgrade path, is a chain. Rate the chain.
 - Uploads served from the app's own origin: an uploaded HTML or SVG file runs with the app's access. Safe: a separate origin, or `Content-Disposition: attachment` with `nosniff`.
 - A `postMessage` handler that doesn't check the sender's origin, or checks it with a substring or suffix match.
@@ -169,7 +169,7 @@ An agent with private data, untrusted content in its context, and a way to act o
 - **Medium:** stored XSS; server-side request forgery reaching the internal network, including from a sandbox; sensitive data shown to other signed-in users; CSRF on an important change; a sign-in token in logs; an agent service credential wider than it needs.
 - **Low:** reflected XSS that needs the victim to follow a crafted link; a verbose error message; a sign-in or reset form that answers differently for a known email, so anyone can list which emails have accounts; a sandbox missing a limit that isn't load-bearing while the others hold.
 
-Severity and confidence are separate: a Low can be 5/5 and a Critical 3/5. When torn between two levels, pick the lower and say why. Rate a read-only flaw by what the live store holds, not the sample data in the repo: a read-only injection still reaches every table the app can read.
+Severity and confidence are separate: a Low can be 5/5 and a Critical 3/5. When torn between two levels, pick the lower and say why. Rate a read-only flaw by what the live store holds, not the sample data in the repo: a read-only injection still reaches every table the app can read. When the live store can't be seen, say so under `Not checked:` and use confidence 4/5.
 
 ## Confidence
 

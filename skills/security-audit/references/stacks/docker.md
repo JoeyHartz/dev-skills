@@ -4,8 +4,8 @@ Read with catalog.md; this file adds what is specific to Docker. Read it when th
 
 ## Access control
 
-- The container runs as root. With no `USER` line the default is root, and a breakout then starts with the most rights. Safe: a numbered non-root user. Look for a final stage with no `USER`.
-- The Docker socket mounted into a container. That container controls the host, so any bug in it is host root. Always a finding. Look for `docker.sock` in volumes.
+- The container runs as root. With no `USER` line the default is root, and a breakout then starts with the most rights. Safe: a numbered non-root user. Look for a final stage with no `USER`. Hardening unless a flaw or a reachable route makes it matter.
+- The Docker socket mounted into a container. That container controls the host, so any bug in it is host root. A finding unless the file is dev-only. Look for `docker.sock` in volumes.
 - `privileged: true`, added capabilities such as `SYS_ADMIN` or `NET_ADMIN`, host network or host PID mode. Each removes a wall. Safe: drop all capabilities, add back only what the service needs, and set `no-new-privileges`.
 - A host folder mounted wider than needed or writable. Safe: the one folder, read-only.
 
