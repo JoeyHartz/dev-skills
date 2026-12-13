@@ -5,6 +5,9 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 ## 0.23.4 (2026-12-13)
 
 - Reverted 0.23.3's per-repository install. README's Install section is back to the account-wide steps. This repo goes back to the dev-skills copy installed from claude.ai.
+## Unreleased
+
+- Repository only, not shipped in the plugin: the consolidation source map (`docs/specs/2026-12-12-consolidation-source-map.md`), which gives each of the 539 skills, agents, commands and hooks in 31 other plugins and in dev-skills a verdict, a target and a phase, for the owner to review; and `tests/scenarios/consolidation/`, which pins those sources and checks the map has one row per part.
 
 ## 0.23.3 (2026-12-12)
 
