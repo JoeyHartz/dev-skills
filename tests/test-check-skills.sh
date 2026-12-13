@@ -155,7 +155,56 @@ house_rules_line() {
   check_contains "frontmatter comment: 0 problems" "0 problem(s)" "$out"
 }
 
+# fails_with <case> <expected line>: runs the check on the tree and expects exit 1 with that FAIL line.
+fails_with() {
+  run_check
+  check_eq "$1: exit 1" "1" "$code"
+  check_contains "$1: names the problem" "FAIL $2" "$out"
+}
+
+# One broken tree per check, so a check that stops working fails here, not silently in CI.
+each_check_catches_its_case() {
+  tree badname
+  sed -i.bak 's/^name: demo$/name: other/' "$R/skills/demo/SKILL.md"
+  fails_with "name not the folder" "skills/demo/SKILL.md: name 'other' does not match folder 'demo'"
+
+  tree longdesc
+  skill ''
+  sed -i.bak "s/^description: .*/description: \"Use when $(printf 'x%.0s' $(seq 1030))\"/" "$R/skills/demo/SKILL.md"
+  fails_with "description over 1,024" "skills/demo/SKILL.md: description is 1039 characters (max 1024)"
+
+  tree big
+  skill "$(printf 'word %.0s' $(seq 4100))"
+  fails_with "SKILL.md over 20,000 bytes" "skills/demo/SKILL.md: "
+
+  tree missingskill
+  printf 'Then call the Skill tool with `nosuch`.\n' >> "$R/skills/demo/SKILL.md"
+  fails_with "a call to a missing skill" "skills/demo/SKILL.md: calls missing skill 'nosuch'"
+
+  tree brokenlink
+  printf 'See [the steps](references/nosuch.md).\n' >> "$R/skills/demo/SKILL.md"
+  fails_with "a broken relative link" "skills/demo/SKILL.md: broken link 'references/nosuch.md'"
+
+  tree versions
+  printf '{"version": "1.0.1"}\n' > "$R/.claude-plugin/plugin.json"
+  fails_with "manifest versions differ" "plugin versions differ"
+
+  tree badjson
+  printf '{\n' > "$R/hooks/hooks.json"
+  fails_with "a manifest that doesn't parse" "hooks/hooks.json: "
+
+  tree badhook
+  printf 'if true; then\n' > "$R/hooks/broken.sh"
+  fails_with "a hook script with a syntax error" "hooks/broken.sh: "
+
+  tree badscript
+  mkdir -p "$R/skills/demo/scripts"
+  printf 'echo "unclosed\n' > "$R/skills/demo/scripts/run.sh"
+  fails_with "a skill script with a syntax error" "skills/demo/scripts/run.sh: "
+}
+
 clean_tree_passes
+each_check_catches_its_case
 placeholder_in_double_quotes_fails
 branch_in_double_quotes_fails
 step_without_done_when_passes
