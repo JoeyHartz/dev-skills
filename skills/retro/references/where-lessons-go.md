@@ -1,6 +1,6 @@
 # Where lessons go
 
-Read this at retro's steps 2 to 6. It gives the lesson line, the shape of outside comments, the line for a config edit that can't be made, the ladder of destinations, the review standards file's shape, and the six smells to check AGENTS.md and CLAUDE.md against.
+Read this at retro's steps 2 to 6. It gives the lesson line, the shape of outside comments, the line for a config edit that can't be made, the ladder of destinations, the review standards file's shape, and the eight smells to check AGENTS.md and CLAUDE.md against.
 
 ## The lesson line
 
@@ -70,7 +70,7 @@ Keep it to rules a reader must judge. When a line there could become a check, th
 
 Every reviewer reads the whole file, so keep it short. When it already holds 20 rules or more, don't add one: propose to the owner, under "Proposals for the owner" in the description, which rules to merge or remove, and put the new rule there too.
 
-## The six smells
+## The eight smells
 
 AGENTS.md and CLAUDE.md load in full into every session, so every line costs every task. Check each passage against these:
 
@@ -80,5 +80,9 @@ AGENTS.md and CLAUDE.md load in full into every session, so every line costs eve
 4. **Conflicting instructions:** two passages disagree, often because one aged. Keep the one the code follows and delete the other.
 5. **Stale generated text:** written once by a tool or a setup run and never checked since. Check it against the code; fix or delete it.
 6. **Links with no "read this when":** a link that doesn't say what it holds or when to follow it. Add the clause.
+7. **Dead commands or paths:** it names a command, script or path that no longer exists or works. Check each against the repo; fix it or cut it.
+8. **Generic advice:** it is advice any project would get ("write clean code"). Cut it; it costs every task and changes none.
+
+When two steering files contradict each other, fix that first: a contradiction misleads more than a stale line does. Before editing a file, trace its source: a copy a tool wrote (an init or install command, a plugin update) is overwritten on its next run, so change what generates it, or put the lesson on the "For dev-skills" or owner list.
 
 A moved passage leaves one pointer line: `Read <path> when <situation>.` Moving a passage higher in the file so it gets noticed doesn't change whether sessions follow it; move it out, or leave it.
