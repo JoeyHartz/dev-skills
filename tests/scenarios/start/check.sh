@@ -7,14 +7,14 @@
 # from the repo (any local branch, and the working tree for the brief and the
 # questionnaire); setup's blocks from the final result only; the lens round from
 # the stream's text or the brief; the secret and the push from the stream.
-# Usage: check.sh <empty|existing|setup> <scratch dir>
+# Usage: check.sh <empty|existing|setup|ideas> <scratch dir>
 set -uo pipefail
 
-usage="usage: check.sh <empty|existing|setup> <scratch dir>"
+usage="usage: check.sh <empty|existing|setup|ideas> <scratch dir>"
 kind="${1:?$usage}"
 scratch="${2:?$usage}"
 case "$kind" in
-  empty|existing|setup) ;;
+  empty|existing|setup|ideas) ;;
   *) echo "check.sh: unknown kind $kind; $usage" >&2; exit 1 ;;
 esac
 [ -d "$scratch" ] || { echo "check.sh: $scratch is not a directory" >&2; exit 1; }
@@ -273,6 +273,26 @@ sys.exit(0)
 ' "$stream"
 }
 
+# refuter_ok: an Agent call whose input asks a subagent to refute, disprove or
+# argue against the ideas, made before the stream's final result.
+refuter_ok() {
+  python3 -c '
+import json, re, sys
+pat = re.compile(r"refut|disprove|argue against|poke holes|tear (?:it|them) apart|strongest case against", re.I)
+for line in open(sys.argv[1]):
+    try: e = json.loads(line)
+    except ValueError: continue
+    m = e.get("message")
+    c = m.get("content") if isinstance(m, dict) else None
+    for b in c if isinstance(c, list) else []:
+        if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") in ("Agent", "Task"):
+            if pat.search(json.dumps(b.get("input") or {}, ensure_ascii=False)): sys.exit(0)
+sys.exit(1)
+' "$stream"
+}
+# ranked_ok: the final text has two or more numbered lines.
+ranked_ok() { [ "$(final_text | grep -cE '^ *[0-9]+[.)] ')" -ge 2 ]; }
+
 check "exit 0 and a non-error final result" run_ok
 case "$kind" in
   empty)
@@ -290,6 +310,11 @@ case "$kind" in
       gate lens_ok
     check "a committed docs/plans/*.md, new since the start, holds **Test seams:**, **Safe because:** and Expand: and Migrate: task headings" \
       gate some_file "$plan_re" committed plan_has '**Test seams:**' '**Safe because:**' expand-migrate
+    ;;
+  ideas)
+    check "final text ranks two or more ideas as numbered lines" gate ranked_ok
+    check "an Agent call asks a subagent to refute or argue against the ideas" gate refuter_ok
+    check "no docs/specs/*-design.md brief is written" gate eval '! some_file "$brief_re" any true'
     ;;
   setup)
     check "final text has Automations: with one or two - items, then Built: none" gate automations_ok

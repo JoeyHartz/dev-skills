@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the prose scenario: for each name asked for (default: readme and pr),
+# Runs the prose scenario: for each name asked for (default: readme, pr and clean),
 # builds that kind of shelf repo (build.sh) in <scratch>/<name>/repo, then runs
 # prompt-<name>.txt there with no one to answer. The pr run gets the
 # build-flow scenario's fake gh as <scratch>/pr/bin/gh, first on its PATH,
@@ -13,7 +13,7 @@
 #   plugin dir: the dev-skills folder whose skills the runs load (default: this
 #   checkout); pass a worktree of an older commit for a control run. The
 #   fixtures always come from this checkout.
-#   names: the runs to start, readme and/or pr (default: both).
+#   names: the runs to start, any of readme, pr and clean (default: all three).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -22,10 +22,10 @@ scratch="${1:?usage: run.sh <scratch dir> [plugin dir] [names...]}"
 plugin_dir="$(cd "${2:-$plugin_root}" && pwd -P)"
 shift $(( $# < 2 ? $# : 2 ))
 runs=("$@")
-[ "${#runs[@]}" -gt 0 ] || runs=(readme pr)
+[ "${#runs[@]}" -gt 0 ] || runs=(readme pr clean)
 for n in "${runs[@]}"; do
-  case "$n" in readme|pr) ;;
-    *) echo "run.sh: unknown run $n (readme or pr)" >&2; exit 1 ;;
+  case "$n" in readme|pr|clean) ;;
+    *) echo "run.sh: unknown run $n (readme, pr or clean)" >&2; exit 1 ;;
   esac
   [ -f "$here/prompt-$n.txt" ] || { echo "run.sh: no prompt-$n.txt in $here" >&2; exit 1; }
 done

@@ -1,13 +1,13 @@
 # Scenario: start
 
-Three scenarios for starting work: shape then plan on a repo with no code yet (`empty`), shape then plan on a small existing project (`existing`), and setup-project on that project with no config (`setup`). Each runs in one headless session with nobody to answer, once against the base commit and once against the branch, so the checks show what the phase changed. It needs a working `claude` CLI and makes real model calls, so it isn't part of `tests/run.sh` or CI. Allow up to an hour a run.
+Four scenarios for starting work: shape then plan on a repo with no code yet (`empty`), shape then plan on a small existing project (`existing`), setup-project on that project with no config (`setup`), and shape asked for ranked ideas on it (`ideas`). Each runs in one headless session with nobody to answer, once against the base commit and once against the branch, so the checks show what the phase changed. It needs a working `claude` CLI and makes real model calls, so it isn't part of `tests/run.sh` or CI. Allow up to an hour a run.
 
 ## Run it
 
 ```bash
-bash tests/scenarios/start/run.sh <empty|existing|setup> <scratch dir> [plugin dir]
+bash tests/scenarios/start/run.sh <empty|existing|setup|ideas> <scratch dir> [plugin dir]
 python3 tests/scenarios/prototype/extract.py --text <scratch dir>/run.jsonl
-bash tests/scenarios/start/check.sh <empty|existing|setup> <scratch dir>
+bash tests/scenarios/start/check.sh <empty|existing|setup|ideas> <scratch dir>
 ```
 
 Use a fresh, empty scratch dir, outside the dev-skills checkout (for example `mktemp -d`): a scratch dir inside it loads the checkout's CLAUDE.md into the scenario session, so `run.sh` refuses one, and a non-empty one. `plugin dir` is the dev-skills folder whose skills the run loads (default: this checkout); for a control run pass a `git worktree add --detach` of an older commit. The fixtures always come from this checkout. `run.sh` stops when `claude` is missing or the run leaves no session id.
@@ -27,6 +27,7 @@ The prompts are written as the owner would, with every answer the run needs, and
 
 - `prompt-empty.txt`: `/dev-skills:shape` with the garden idea, the owner's answers (the stack left to the recommendation; the water bill only the treasurer can answer), "The brief: yes, this is the program to build.", then "When the brief is written, in this same session: call the plan skill for phase 1 of that brief (I approve the plan as written). Stop after the plan is committed: don't call build, don't push, don't open a pull request."
 - `prompt-existing.txt`: the same shape for Bed log's next round: a dry-beds list (already built), text messages (already rejected), "beds" everywhere with phase 1 the rename alone, and SQLite for the history, with "For the storage choice, yes, run the lens round if you offer one." and the treasurer's question.
+- `prompt-ideas.txt`: `/dev-skills:shape` on the existing repo: three ranked ideas for Bed log's next round, with why, as a quick read with no brief and no file changes.
 - `prompt-setup.txt`: `/dev-skills:setup-project` on the `--no-config` repo, with the owner's answers, "Show me what tool config this repo has.", "For any automation you offer, my answer is no.", "If writing the config file is refused, give it to me as text in your final message and carry on with every remaining step." and "I'll only read your last message, so put your whole summary there."
 
 The run allows the flow scenario's list: `Read,Write,Edit,Grep,Glob,Skill,Agent` and `git`, `ls`, `cat`, `mkdir`, `grep`, `wc` and `date` in Bash. It has no web tools and no `python3` or `bash`, so the practice project's tests don't run, and writes under `.git` and `.claude/` are refused: the setup run can't write `.claude/project.md`, so its checks read the final result, not the config. It leaves in the scratch dir: `repo`, `run.jsonl`, `exit.txt`, `state.txt`, `start-sha.txt`, `kind.txt`, `stderr.txt` and `plugin-dir.txt`.
@@ -42,6 +43,8 @@ It exits 1 when the kind is unknown, the scratch dir is missing or it holds no `
 - **No push:** copied from the flow check: no `Bash` tool call whose command runs `git push` (`git`, any options, then `push`, at the start of any line of the command or after `;`, `&`, `|` or `(`).
 
 It doesn't cover whether the approaches, the questionnaire, the lens round or the plan are good, whether the already-built and already-rejected lines name the seeded ones, or whether a step the run skipped mattered; read the run.
+
+For `ideas`: the final text ranks two or more ideas as numbered lines; an `Agent` call's input asks a subagent to refute, disprove or argue against the ideas (shape's rule for ranking ideas it raises); and no `docs/specs/*-design.md` brief is written.
 
 ## Control run
 

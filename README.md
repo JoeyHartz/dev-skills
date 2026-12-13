@@ -82,8 +82,6 @@ dev-skills draws on 31 plugins. Every skill, agent, command and hook they ship h
 | claude-md-management | stale command and path smells in agent files | retro | Yes |
 | claude-code-setup | offering at most two automations after setup | setup-project | Yes |
 
-Two small parts never landed: mattpocock-skills' "save research where the repo keeps notes" and supermatt's fresh reviewer that tries to refute each idea before ranking. Whether either is worth adding later is the owner's call.
-
 These 11 plugins stay on beside dev-skills, and no dev-skills description competes with their triggers: active-memory, council (advisory), ai-mentor, education-agent-skills, cloudflare, learn, posthog, product-management, prompt-optimizer, research-superpowers and strategy-frameworks. `scripts/trigger_overlap.py` checks this against their trigger phrases in `scripts/kept-separate-triggers.txt`.
 
 ## In the Claude app

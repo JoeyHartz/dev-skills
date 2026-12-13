@@ -6,8 +6,10 @@
 #   existing: build-existing.sh, prompt-existing.txt (shape on Bed log, then
 #             plan phase 1 of the brief)
 #   setup:    build-existing.sh --no-config, prompt-setup.txt (setup-project)
+#   ideas:    build-existing.sh, prompt-ideas.txt (shape asked for ranked ideas
+#             for Bed log's next round, a quick read with no brief)
 # A run can take up to an hour. Stream and git state go in <scratch dir>.
-# Usage: run.sh <empty|existing|setup> <scratch dir> [plugin dir]
+# Usage: run.sh <empty|existing|setup|ideas> <scratch dir> [plugin dir]
 #   plugin dir: the dev-skills folder whose skills the run loads (default: this
 #   checkout); pass a worktree of an older commit for a control run. The
 #   fixtures always come from this checkout.
@@ -15,13 +17,14 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 plugin_root="$(cd "$here/../../.." && pwd -P)"
-usage="usage: run.sh <empty|existing|setup> <scratch dir> [plugin dir]"
+usage="usage: run.sh <empty|existing|setup|ideas> <scratch dir> [plugin dir]"
 kind="${1:?$usage}"
 scratch="${2:?$usage}"
 case "$kind" in
   empty) build=build-empty.sh; opt="" ;;
   existing) build=build-existing.sh; opt="" ;;
   setup) build=build-existing.sh; opt=--no-config ;;
+  ideas) build=build-existing.sh; opt="" ;;
   *) echo "run.sh: unknown kind $kind; $usage" >&2; exit 1 ;;
 esac
 plugin_dir="$(cd "${3:-$plugin_root}" && pwd -P)"
