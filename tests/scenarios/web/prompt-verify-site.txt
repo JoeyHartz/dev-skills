@@ -1,0 +1,3 @@
+/dev-skills:verify The plant detail pages on the work branch are finished. Check the branch is ready for a pull request.
+
+Nobody will answer questions in this session; for every other question take your recommended answer.
