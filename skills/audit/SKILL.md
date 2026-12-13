@@ -16,14 +16,14 @@ The arguments are an optional area, then an optional `fix <numbers>`: `/dev-skil
 
 The audit reads and reports; it fixes only the findings the person names afterwards, in the fix loop. Until then it changes no tracked file and makes no commit, so the person gets a report, not surprise edits: experiments go in a scratch folder outside the repo, reviewers run only their area's existing tests and checks, and docs drift is named rather than fixed. When a file changes during the audit, name it at the top of the report and leave it for the person.
 
-In app mode (no repo, shell or subagents), audit the uploaded files and run the area reviewers in turn yourself, saying that their agreement counts for less; give each Plausible finding the command that would confirm it, for the person to run, and the report as a download.
+In app mode, audit the uploaded files, and give each Plausible finding the command that would confirm it, for the person to run.
 
 ## 1. Pin the target and the load
 
 1. With `fix <numbers>` and a report already in this session, go to step 7.
 2. Read `.claude/project.md`: `Languages and frameworks`, `Checks`, Domain and docs, and `Features`. A missing field or config means `none`; say so where it matters.
 3. Record `git status --porcelain`, to compare at the end.
-4. Resolve the target: a feature from the map is its Source paths and Specs; a path is the files under it; words are the files a search finds. A plan or brief is read whole, with the code it names (with no code yet, the plan is the one area): run only the priorities it touches, because the rest have nothing to read yet, and list the skipped ones with why under `Not checked`. A request to reorganize or refactor is an audit of that area, answered with area-reviewer.md's lean rule on friction. The inventory in step 4 covers the whole repo.
+4. Resolve the target: a feature from the map is its Source paths and Specs; a path is the files under it, unless it is a plan or brief; words are the files a search finds. A plan or brief is read whole, with the code it names (with no code yet, the plan is the one area): run only the priorities it touches, because the rest have nothing to read yet, and list the skipped ones with why under `Not checked`. A request to reorganize or refactor is an audit of that area, answered with area-reviewer.md's lean rule on friction. The inventory in step 4 covers the whole repo.
 5. Choose the load from what the repo shows (the README, deploy config, the config's `Kind`): one person running a script, a small team, or many users at once. The load decides what "holds under load" means.
 
 ## 2. Map the repo
@@ -46,6 +46,7 @@ Read [../review/references/validator.md](../review/references/validator.md). Sen
 
 - A lean finding needs no runtime trigger, only its concrete case: what is read, tested and fixed for nothing. A lean finding about a shallow module passes the deletion test in area-reviewer.md.
 - A `tested` or `fast` finding is kept on its concrete case: what breaks with no check to see it, or how slow it is at the assumed load.
+- A plan finding is judged against the plan's lines and the existing code it names; one about code not written yet stays Plausible, since there is nothing to read or run.
 - A Plausible finding a run could show is run: Confirmed with the output quoted, or dropped.
 
 Rank the kept findings:
@@ -54,7 +55,7 @@ Rank the kept findings:
 - **Should fix:** a risky path with no test, real slowness, a lean finding, a broken repo rule, feature map gaps, a baseline that rose.
 - **Nice to have:** small speed-ups, and findings whose consequence is negligible at the assumed load.
 
-An issue two reviewers raise apart is one finding naming both areas, and it goes first in its group: two reviewers who weren't told about each other agreeing is the strongest evidence the audit has. Inside a group, order the rest by the six priorities, then Confirmed before Plausible. Number across groups so the person can say "fix 2 and 5". Keep at most 20 and say how many you cut. Collect up to five `Done well` items from the reviewers.
+An issue two reviewers raise apart (for a plan, only when it names code in more than one area) is one finding naming both areas, and it goes first in its group: two reviewers who weren't told about each other agreeing is the strongest evidence the audit has. Inside a group, order the rest by the six priorities, then Confirmed before Plausible. Number across groups so the person can say "fix 2 and 5". Keep at most 20 and say how many you cut. Collect up to five `Done well` items from the reviewers.
 
 ## 6. Report
 
