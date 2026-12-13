@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # PreToolUse guard for Bash calls. Blocks force pushes, branch deletion, pull request merges outside ship, and wipes
-# (a recursive rm, chmod or chown of the root, a home or a system folder; mkfs, wipefs, blkdiscard, shred, dd or a
-# > redirect onto a raw disk; a fork bomb). Pauses a git discard once per exact command and session. Asks before
-# pkill, killall and a git config write with --global or --system.
+# (a recursive rm, chmod or chown, or a find -delete or -exec rm, of the root, a home or a system folder or a parent
+# such as ../..; mkfs, wipefs, blkdiscard, shred, truncate, tee, cp, mv, dd or a > redirect onto a raw disk; a fork
+# bomb). Pauses a git discard once per exact command and session. Asks before pkill, killall and a git config
+# write with --global or --system.
 # Allow = exit 0 with no output. Block and pause = exit 2 with one message line on stderr.
 # Ask = exit 0 with one line of PreToolUse JSON on stdout whose permissionDecision is "ask".
 # A block anywhere in the command wins over a pause or an ask, and a pause wins over an ask.
@@ -12,10 +13,13 @@
 # time, nohup, nice, ionice, setsid, stdbuf, xargs and timeout, with their options, and function <name>, are dropped
 # before the command is matched.
 # Comments and heredoc bodies are skipped: they are text, not commands.
-# Scanned inside, up to 8 levels deep: the string after -c for bash, sh, zsh and dash; the words after eval; the
-# remote command after ssh <host>. Past 8 levels the inner command is allowed.
-# shortcut: a heredoc body fed to a shell (bash <<EOF) and a $( ) or backtick inside double quotes stay unread;
-# parse those when a session is seen getting around the guard that way.
+# Scanned inside, up to 8 levels deep: the command string of bash, sh, zsh, dash, ksh and ash -c; the words after
+# eval; env -S's string; the remote command after ssh <host>; find's -exec, -execdir, -ok and -okdir commands.
+# Past 8 levels the inner command is allowed.
+# shortcut: these stay unread: a heredoc body fed to a shell (bash <<EOF); a $( ) or backtick inside double quotes;
+# $'...' quoting (rm -rf $'/' is read as $/); brace and glob targets the shell expands (/{etc,usr}, /e*); a target
+# held in a variable other than HOME; other shells (fish, csh, python -c). Parse those when a session is seen
+# getting around the guard that way.
 
 case "$0" in
   */*) hooks_dir="${0%/*}" ;;
@@ -40,15 +44,17 @@ max_depth=8
 short_re='^-[A-Za-z]+$'
 assign_re='^[A-Za-z_][A-Za-z0-9_]*='
 merge_re='pulls/[0-9]+/merge$'
-# The fast exit: a command that names none of these words, no /dev/ path and no function definition runs no scan.
-guard_re='(^|[^[:alnum:]_])(git|gh|rm|chmod|chown|mkfs|wipefs|blkdiscard|shred|dd|pkill|killall|bash|sh|zsh|dash|eval|ssh)([^[:alnum:]_]|$)|/dev/|\)[[:space:]]*\{'
+# The fast exit: a command that names none of these words, no /dev/ path and no fork-bomb shape runs no scan.
+guard_re='(^|[^[:alnum:]_])(git|gh|rm|chmod|chown|find|mkfs|wipefs|blkdiscard|shred|dd|pkill|killall|bash|sh|zsh|dash|ksh|ash|eval|env|ssh)([^[:alnum:]_]|$)|/dev/'
 system_re='^/(bin|boot|cores|dev|etc|home|lib|lib32|lib64|libx32|opt|proc|root|run|sbin|srv|sys|usr|var|Applications|Library|Network|System|Users|Volumes|private|private/etc|private/var)$'
 user_home_re='^/(home|Users)/[^/]+$'
 home_var_re='^\$(HOME|\{HOME(:[^}]*)?\})$'
 digits_re='^[0-9]+$'
 dup_re='^[0-9]*-?$'
-fn_open_re='\(\)[[:space:]]*\{'
-fn_re='([A-Za-z_:][A-Za-z0-9_:]*)[[:space:]]*\(\)[[:space:]]*\{([^{}]*)\}'
+parent_re='^\.\.(/\.\.)*$'
+# A function definition (name() { or function name {) whose body has a lone & that backgrounds a command, so
+# ordinary definitions, even with && or 2>&1, never match and cost one regex test.
+fn_re='(function[[:space:]]+([A-Za-z_:][A-Za-z0-9_:]*)([[:space:]]*\(\))?|([A-Za-z_:][A-Za-z0-9_:]*)[[:space:]]*\(\))[[:space:]]*\{([^{}]*[^{}&<>]&([^{}&>][^{}]*)?)\}'
 session_re='^[A-Za-z0-9_-][A-Za-z0-9._-]*$'
 
 # check_git <args after git...>: sets block_msg when the git command force-pushes or deletes a branch, sets
@@ -164,17 +170,27 @@ whole_tree() {
   return 1
 }
 
+# is_prefix <word> <option>: returns 0 when the word is the option or a prefix of it at least 4 characters long.
+is_prefix() {
+  [ "${#1}" -ge 4 ] || return 1
+  case "$2" in "$1"*) return 0 ;; esac
+  return 1
+}
+
 # check_git_config <args after config>: sets ask_hit when the command writes --global or --system settings.
 # Reads (--get*, --list, -l, the get and list verbs, or a single key with no value) stay allowed.
 check_git_config() {
   local word wide=0 write=0 read=0 skip=0 verb="" positional=0
   for word in "$@"; do
     if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+    # git takes any unique prefix of a long option, so --glob is --global and --uns is --unset.
     case "$word" in
-      --global|--system) wide=1 ;;
-      --get|--get-all|--get-regexp|--get-urlmatch|--get-color|--get-colorbool|--list|-l) read=1 ;;
-      --unset|--unset-all|--add|--replace-all|--edit|-e|--rename-section|--remove-section) write=1 ;;
-      --type|--default|--comment|--value|--blob|--file|-f) skip=1 ;;
+      --gl*) is_prefix "$word" --global && wide=1 ;;
+      --sy*) is_prefix "$word" --system && wide=1 ;;
+      --ge*|-l) read=1 ;;
+      --li*) is_prefix "$word" --list && read=1 ;;
+      --un*|--ad*|--re*|--ed*|-e) write=1 ;;
+      --ty*|--def*|--com*|--val*|--bl*|--fi*|-f) [[ $word == *=* ]] || skip=1 ;;
       -*) ;;
       *)
         if [ "$positional" -eq 0 ] && [ -z "$verb" ]; then
@@ -260,21 +276,52 @@ check_gh() {
   return 0
 }
 
-# is_wipe_target <path>: returns 0 when the path is the root, a home or a system folder, or everything in one.
-# // and /./ collapse and a trailing / or /. drops, so /etc//, /etc/. and /home//alice are caught.
-is_wipe_target() {
-  local t="$1" base home sl=/ dsl=// dot=/./
-  [ -n "$t" ] || return 1
-  while [[ $t == *//* ]]; do t="${t//"$dsl"/$sl}"; done
-  while [[ $t == */./* ]]; do t="${t//"$dot"/$sl}"; done
-  while :; do
-    case "$t" in
-      /.) t=/ ;;
-      ?*/.) t="${t%/.}" ;;
-      ?*/) t="${t%/}" ;;
-      *) break ;;
+# normalize_path <path>: sets norm to the path with empty and . segments dropped and each .. applied to the segment
+# before it, as the kernel would. A .. after another .., a ~ segment or one with a $ or * stays, since its real
+# folder isn't known here.
+normalize_path() {
+  local rest="$1" part acc="" abs=0
+  case "$rest" in /*) abs=1 ;; esac
+  while [ -n "$rest" ]; do
+    part="${rest%%/*}"
+    if [[ $rest == */* ]]; then rest="${rest#*/}"; else rest=""; fi
+    case "$part" in
+      ''|.) ;;
+      ..)
+        if [ -z "$acc" ]; then
+          [ "$abs" -eq 1 ] || acc=".."
+        else
+          case "${acc##*/}" in
+            ..|'~'*|*'$'*|*'*'*) acc="$acc/.." ;;
+            *) if [[ $acc == */* ]]; then acc="${acc%/*}"; else acc=""; fi ;;
+          esac
+        fi
+        ;;
+      *) acc="${acc:+$acc/}$part" ;;
     esac
   done
+  if [ "$abs" -eq 1 ]; then norm="/$acc"; else norm="${acc:-.}"; fi
+}
+
+# is_home <path>: returns 0 when the normalized path is a home folder: ~, ~user, $HOME, ${HOME...}, /home/<user>,
+# /Users/<user> or the hook's own HOME.
+is_home() {
+  local home="${HOME%/}"
+  [[ $1 =~ $home_var_re ]] && return 0
+  [[ $1 =~ $user_home_re ]] && return 0
+  [[ $1 == "~"* && $1 != */* ]] && return 0
+  [ -n "$home" ] && [ "$1" = "$home" ] && return 0
+  return 1
+}
+
+# is_wipe_target <path>: returns 0 when the path is the root, a home or a system folder, a parent such as ../.. or
+# ~/.., or everything in one of those. Sets wipe_kind to home for a home folder, else to hard.
+is_wipe_target() {
+  local t base norm head
+  wipe_kind=""
+  [ -n "$1" ] || return 1
+  normalize_path "$1"
+  t="$norm"
   base="$t"
   # A glob for everything in a folder (*, .*, .[!.]*, .??*) wipes the folder too.
   if [[ $t == */* ]]; then
@@ -282,13 +329,17 @@ is_wipe_target() {
       '*'|'.*'|'.[!.]*'|'.[^.]*'|'.??*') base="${t%/*}"; [ -n "$base" ] || base=/ ;;
     esac
   fi
+  if is_home "$base"; then wipe_kind="home"; return 0; fi
+  wipe_kind="hard"
   [ "$base" = / ] && return 0
   [[ $base =~ $system_re ]] && return 0
-  [[ $base =~ $user_home_re ]] && return 0
-  [[ $base =~ $home_var_re ]] && return 0
-  [[ $base == "~"* && $base != */* ]] && return 0
-  home="${HOME%/}"
-  [ -n "$home" ] && [ "$base" = "$home" ] && return 0
+  [[ $base =~ $parent_re ]] && return 0
+  # A parent of a home folder: ~/.., $HOME/../.., ${HOME:?}/..
+  if [[ $base == */* ]]; then
+    head="${base%%/*}"
+    if is_home "$head" && [[ ${base#*/} =~ $parent_re ]]; then return 0; fi
+  fi
+  wipe_kind=""
   return 1
 }
 
@@ -331,16 +382,17 @@ check_tree() {
   return 0
 }
 
-# check_disk <name> <args...>: blocks mkfs, shred, blkdiscard, an erasing wipefs, or dd of= aimed at a raw disk.
-# wipefs without -a or -o only lists, and wipefs -n or blkdiscard --dry-run changes nothing, so those are allowed.
+# check_disk <name> <args...>: blocks mkfs, shred, truncate, tee, blkdiscard, an erasing wipefs, dd of=, or a cp or
+# mv whose destination is a raw disk. wipefs without -a or -o only lists, and wipefs -n or blkdiscard --dry-run
+# changes nothing, so those are allowed.
 check_disk() {
-  local name="$1" word device=0 erase=0 dry=0
+  local name="$1" word device=0 erase=0 dry=0 dest=""
   shift
   for word in "$@"; do
-    if [ "$name" = "dd" ]; then
-      case "$word" in of=*) is_raw_device "${word#of=}" && device=1 ;; esac
-      continue
-    fi
+    case "$name" in
+      dd) case "$word" in of=*) is_raw_device "${word#of=}" && device=1 ;; esac; continue ;;
+      cp|mv) case "$word" in -*) ;; *) dest="$word" ;; esac; continue ;;
+    esac
     is_raw_device "$word" && device=1
     case "$word" in
       --dry-run|--no-act) dry=1 ;;
@@ -354,6 +406,7 @@ check_disk() {
         ;;
     esac
   done
+  case "$name" in cp|mv) is_raw_device "$dest" && device=1 ;; esac
   [ "$device" -eq 1 ] || return 0
   case "$name" in
     wipefs) [ "$erase" -eq 1 ] && [ "$dry" -eq 0 ] || return 0 ;;
@@ -366,16 +419,14 @@ check_disk() {
 # fork_bomb <text>: returns 0 when the text defines a function that runs itself in the background.
 # A function that only backgrounds a pipeline, such as f(){ tail -f log | grep x & }, is ordinary shell.
 fork_bomb() {
-  local rest="$1" name body bg op ch sp=" "
+  local rest="$1" name body ch sp=" "
   while [[ $rest =~ $fn_re ]]; do
-    name="${BASH_REMATCH[1]}"
-    body="${BASH_REMATCH[2]}"
-    rest="${rest#*"${BASH_REMATCH[0]}"}"
-    bg="$body"
-    for op in '&&' '>&' '<&' '&>'; do bg="${bg//"$op"/}"; done
-    case "$bg" in *'&'*) ;; *) continue ;; esac
+    name="${BASH_REMATCH[2]}${BASH_REMATCH[4]}"
+    body="${BASH_REMATCH[5]}"
     for ch in '|' '&' ';' '(' ')' '{' '}' '<' '>' $'\t' $'\n'; do body="${body//"$ch"/$sp}"; done
     case " $body " in *" $name "*) return 0 ;; esac
+    # Cutting the text costs time in proportion to where the match is, so it happens only to look further.
+    rest="${rest#*"${BASH_REMATCH[0]}"}"
   done
   return 1
 }
@@ -392,51 +443,171 @@ scan_nested() {
   return "$rc"
 }
 
-# scan_shell <args after bash, sh, zsh or dash>: scans the string after -c (or a bundle such as -lc).
+# takes_value <letters> <word>: for a short-option bundle, returns 0 when its first letter that takes a value is
+# last, so the value is the next word; a letter with text after it has its value attached.
+takes_value() {
+  local letters="$1" opt="${2#[-+]}" ch
+  while [ -n "$opt" ]; do
+    ch="${opt:0:1}"
+    opt="${opt#?}"
+    case "$letters" in *"$ch"*) [ -z "$opt" ]; return ;; esac
+  done
+  return 1
+}
+
+# scan_shell <args after bash, sh, zsh, dash, ksh or ash>: with -c (or a bundle such as -lc), scans the first
+# argument that isn't an option, which is what the shell runs.
 scan_shell() {
-  local word take=0
+  local word take=0 skip=0 opts=1
   for word in "$@"; do
+    if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+    if [ "$opts" -eq 1 ]; then
+      case "$word" in
+        --|-) opts=0; continue ;;
+        --rcfile|--init-file) skip=1; continue ;;
+        --*) continue ;;
+        [-+]?*)
+          case "$word" in -*c*) take=1 ;; esac
+          takes_value oO "$word" && skip=1
+          continue
+          ;;
+      esac
+    fi
     if [ "$take" -eq 1 ]; then
       scan_nested "$word"
       return
     fi
-    case "$word" in
-      --*) ;;
-      -*c*) [[ $word =~ $short_re ]] && take=1 ;;
-    esac
+    return 0
   done
   return 0
 }
 
-# scan_ssh <args after ssh>: skips ssh's options and the host, then scans the remote command.
+# scan_ssh <args after ssh>: skips ssh's options, before and after the host, then scans the remote command.
 scan_ssh() {
-  local opt ch
+  local host=0 word
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      --) shift; break ;;
-      -?*)
-        opt="${1#-}"
+      --)
         shift
-        # An option letter that takes a value takes the rest of the word, or the next word when none is left.
-        while [ -n "$opt" ]; do
-          ch="${opt:0:1}"
-          opt="${opt#?}"
-          case "$ch" in
-            [BbcDEeFIiJLlmOoPpQRSWw]) [ -z "$opt" ] && [ "$#" -gt 0 ] && shift; break ;;
-          esac
-        done
+        if [ "$host" -eq 0 ]; then
+          [ "$#" -gt 0 ] || return 0
+          shift
+          host=1
+        fi
+        break
         ;;
-      *) break ;;
+      -?*)
+        word="$1"
+        shift
+        takes_value BbcDEeFIiJLlmOoPpQRSWw "$word" && [ "$#" -gt 0 ] && shift
+        ;;
+      *)
+        [ "$host" -eq 1 ] && break
+        host=1
+        shift
+        ;;
     esac
   done
-  [ "$#" -gt 1 ] || return 0
-  shift
+  [ "$host" -eq 1 ] && [ "$#" -gt 0 ] || return 0
   scan_nested "$*"
+}
+
+# long_value <wrapper> <option>: returns 0 when the wrapper's long option takes the next word as its value.
+# getopt_long takes a unique prefix, so --us is --user.
+long_value() {
+  local list option
+  case "$1" in
+    sudo) list="--chdir --chroot --close-from --command-timeout --group --host --other-user --prompt --role --type --user" ;;
+    env) list="--unset --chdir" ;;
+    timeout) list="--signal --kill-after" ;;
+    nice) list="--adjustment" ;;
+    ionice) list="--class --classdata --pid" ;;
+    stdbuf) list="--input --output --error" ;;
+    xargs) list="--arg-file --delimiter --max-args --max-procs --max-chars --process-slot-var" ;;
+    *) return 1 ;;
+  esac
+  for option in $list; do
+    is_prefix "$2" "$option" && return 0
+  done
+  return 1
+}
+
+# find_wipes: returns 0 when check_find's start paths make a delete a wipe. Uses check_find's locals.
+find_wipes() {
+  [ "$hard" -eq 1 ] && return 0
+  [ "$home" -eq 1 ] && [ "$filtered" -eq 0 ] && return 0
+  return 1
+}
+
+# check_find <args after find>: blocks -delete, or -exec, -execdir, -ok or -okdir running rm, unlink or shred, from
+# the root, a system folder or a parent such as .., or from a home folder with no -name, -path or similar filter.
+# Each -exec command is checked as a simple command of its own.
+check_find() {
+  local word starts=1 hard=0 home=0 filtered=0 branches=0 negate=0 inexec=0 first=0 pattern match_all='[*?.]'
+  local -a ex
+  ex=()
+  while [ "$#" -gt 0 ]; do
+    word="$1"
+    shift
+    if [ "$inexec" -eq 1 ]; then
+      case "$word" in
+        ';'|'+'|'\;'|'\+')
+          inexec=0
+          check_simple "${ex[@]}" || return 1
+          ex=()
+          continue
+          ;;
+      esac
+      if [ "$first" -eq 1 ]; then
+        first=0
+        case "${word##*/}" in
+          rm|unlink|shred) if find_wipes; then block_msg="$wipe_msg"; return 1; fi ;;
+        esac
+      fi
+      ex[${#ex[@]}]="$word"
+      continue
+    fi
+    if [ "$starts" -eq 1 ]; then
+      case "$word" in
+        -H|-L|-P|-D|-O*) continue ;;
+        -*|'('|'!') starts=0 ;;
+        *)
+          if is_wipe_target "$word"; then
+            if [ "$wipe_kind" = "home" ]; then home=1; else hard=1; fi
+          fi
+          continue
+          ;;
+      esac
+    fi
+    case "$word" in
+      -o|-or|,) branches=1 ;;
+      '!'|-not) negate=1; continue ;;
+    esac
+    case "$word" in
+      -samefile|-inum|-newer*) [ "$negate" -eq 0 ] && filtered=1 ;;
+      -name|-iname|-path|-ipath|-wholename|-iwholename|-regex|-iregex|-lname|-ilname)
+        # A pattern of only *, ? and . matches everything, so it filters nothing.
+        pattern="${1-}"
+        pattern="${pattern//$match_all/}"
+        [ "$negate" -eq 0 ] && [ -n "$pattern" ] && filtered=1
+        ;;
+    esac
+    negate=0
+    [ "$branches" -eq 1 ] && filtered=0
+    case "$word" in
+      -delete) if find_wipes; then block_msg="$wipe_msg"; return 1; fi ;;
+      -exec|-execdir|-ok|-okdir) inexec=1; first=1 ;;
+    esac
+  done
+  if [ "${#ex[@]}" -gt 0 ]; then
+    check_simple "${ex[@]}" || return 1
+  fi
+  return 0
 }
 
 # check_simple <words...>: picks the rule by the first word after leading assignments, keywords and wrappers.
 check_simple() {
-  local name opt
+  local name opt letters
   while [ "$#" -gt 0 ]; do
     name="${1##*/}"
     case "$name" in
@@ -451,9 +622,38 @@ check_simple() {
             -*)
               opt="$1"
               shift
-              case "$name:$opt" in
-                sudo:-[CDghprtUu]|doas:-u|env:-[CSu]|env:--unset|env:--chdir|exec:-a|nice:-n|ionice:-[cnp]) [ "$#" -gt 0 ] && shift ;;
-                stdbuf:-[eio]|timeout:-[ks]|timeout:--signal|timeout:--kill-after|xargs:-[EILPadns]) [ "$#" -gt 0 ] && shift ;;
+              # env -S splits its string into the command and its first arguments.
+              if [ "$name" = "env" ]; then
+                case "$opt" in
+                  --split-string=*) scan_nested "${opt#*=}${*:+ $*}"; return ;;
+                  --sp*) is_prefix "$opt" --split-string && { scan_nested "$*"; return; } ;;
+                  --*) ;;
+                  -*S*)
+                    if [[ $opt =~ $short_re ]]; then
+                      if takes_value CSu "$opt"; then scan_nested "$*"; else scan_nested "${opt#*S}${*:+ $*}"; fi
+                      return
+                    fi
+                    ;;
+                esac
+              fi
+              case "$opt" in
+                --*=*) ;;
+                --*) long_value "$name" "$opt" && [ "$#" -gt 0 ] && shift ;;
+                *)
+                  case "$name" in
+                    sudo) letters=CDghpRrTtUu ;;
+                    doas) letters=Cu ;;
+                    env) letters=Cu ;;
+                    exec) letters=a ;;
+                    nice) letters=n ;;
+                    ionice) letters=cnp ;;
+                    stdbuf) letters=eio ;;
+                    timeout) letters=ks ;;
+                    xargs) letters=EILPadns ;;
+                    *) letters="" ;;
+                  esac
+                  takes_value "$letters" "$opt" && [ "$#" -gt 0 ] && shift
+                  ;;
               esac
               ;;
             *)
@@ -475,9 +675,10 @@ check_simple() {
     gh) check_gh "$@" ;;
     rm) check_tree rR "$@" ;;
     chmod|chown) check_tree R "$@" ;;
-    dd|mkfs|mkfs.*|wipefs|blkdiscard|shred) check_disk "$name" "$@" ;;
+    find) check_find "$@" ;;
+    dd|mkfs|mkfs.*|wipefs|blkdiscard|shred|truncate|tee|cp|mv) check_disk "$name" "$@" ;;
     pkill|killall) ask_hit=1 ;;
-    bash|sh|zsh|dash) scan_shell "$@" ;;
+    bash|sh|zsh|dash|ksh|ash) scan_shell "$@" ;;
     eval) scan_nested "$*" ;;
     ssh) scan_ssh "$@" ;;
     *) return 0 ;;
@@ -535,7 +736,7 @@ end_simple() {
 # When want_bare is 1, bare collects the unquoted text outside comments and heredocs for the fork-bomb check.
 scan() {
   local text="$1" len=${#1} pos=0 chunk clen j c run quote="" have_word=0 word="" escape=0 dollar=0
-  local skip="" lt=0 arith=0 prev="" p hd_wait=0 hd_dash=0 hd_i=0 hd_end line redir=0 redir_hit=0 bare=""
+  local skip="" lt=0 arith=0 prev="" p hd_wait=0 hd_dash=0 hd_i=0 hd_end line redir=0 redir_hit=0 bare="" cbare
   local -a words hd_list
   words=()
   hd_list=()
@@ -544,6 +745,8 @@ scan() {
     clen=${#chunk}
     pos=$((pos + clen))
     j=0
+    # Appending to a short per-chunk string keeps collecting bare text linear.
+    cbare=""
     while [ "$j" -lt "$clen" ]; do
       c="${chunk:j:1}"
       j=$((j + 1))
@@ -645,7 +848,7 @@ scan() {
       # prev is the last unquoted character, so (( and )) can open and close an arithmetic expression.
       p="$prev"
       prev="$c"
-      [ "$want_bare" -eq 0 ] || bare="$bare$c"
+      [ "$want_bare" -eq 0 ] || cbare="$cbare$c"
       case "$c" in
         "'"|'"') quote="$c"; have_word=1 ;;
         '$') dollar=1 ;;
@@ -696,6 +899,7 @@ scan() {
         *) word="$word$c"; have_word=1 ;;
       esac
     done
+    bare="$bare$cbare"
   done
   if [ "$dollar" -eq 1 ]; then word="$word\$"; have_word=1; fi
   end_simple || return 1
@@ -721,24 +925,29 @@ discard_first_sight() {
   [ "$#" -ge 2 ] || return 1
   (umask 077 && mkdir -p "$dir") 2>/dev/null || return 1
   (set -C && : > "$dir/$1-$2") 2>/dev/null || return 1
-  find "$root" -type f -mmin +10080 -exec rm -f {} + 2>/dev/null
-  find "$root" -mindepth 1 -type d -empty -mmin +10080 -exec rmdir {} + 2>/dev/null
+  # -delete (GNU and BSD find) removes what find itself walked, so a swapped symlink can't redirect it.
+  find "$root" -type f -mmin +10080 -delete 2>/dev/null
+  find "$root" -mindepth 1 -type d -empty -mmin +10080 -delete 2>/dev/null
   return 0
 }
 
 hook_input
 command="$(json_string command)" || exit 0
-# Fast exit: most commands name no guarded word. Quotes and backslashes are dropped first, as the shell drops
-# them, so r"m" and \rm still name rm.
+# Fast exit: most commands name no guarded word. Backslash-newlines, quotes and backslashes are dropped first, as
+# the shell drops them, so r"m", \rm and r\<newline>m still name rm.
 q='"'
 a="'"
 bs='\'
-plain="${command//"$q"/}"
+bsnl=$'\\\n'
+plain="${command//"$bsnl"/}"
+plain="${plain//"$q"/}"
 plain="${plain//"$a"/}"
 plain="${plain//"$bs"/}"
-[[ $plain =~ $guard_re ]] || exit 0
+# Only a command whose plain text has a fork-bomb shape collects unquoted text for the check after the scan, so
+# a long command of ordinary function definitions costs one regex test.
 want_bare=0
-[[ $command =~ $fn_open_re ]] && want_bare=1
+fork_bomb "$plain" && want_bare=1
+[[ $plain =~ $guard_re ]] || [ "$want_bare" -eq 1 ] || exit 0
 if ! scan "$command"; then
   printf '%s\n' "$block_msg" >&2
   exit 2

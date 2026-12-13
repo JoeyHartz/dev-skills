@@ -614,6 +614,161 @@ long_line="$(printf 'echo "git ok rm chunk of ordinary work"; %.0s' $(seq 1 400)
 check_eq "a long ordinary command is allowed" "0||" "$(guard "$long_line")"
 check_eq "a wipe at the end of a long command blocks" "2|$wipe_msg|" "$(guard "$long_line rm -rf /")"
 
+# Fix round 1: .. targets, find, truncate, tee, cp and mv onto a disk (megapowers), and the review's bypasses.
+blocks "$wipe_msg" \
+  'rm -rf /tmp/..' \
+  'rm -rf ~/..' \
+  'rm -rf $HOME/..' \
+  'rm -rf ${HOME}/..' \
+  'rm -rf ${HOME:?}/..' \
+  'rm -rf ~alice/..' \
+  'rm -rf $HOME/../*' \
+  'rm -rf /usr/local/..' \
+  'rm -rf ..' \
+  'rm -rf ../..' \
+  'rm -rf ../../..' \
+  'rm -rf ../*' \
+  'rm -rf ./..' \
+  'rm -rf ..//' \
+  'rm -rf ..//..' \
+  'rm -rf .././..' \
+  'rm -rf ../..//' \
+  'rm -rf ../sibling/..' \
+  'rm -rf /home/alice/..' \
+  'rm -rf /home/alice/Code/../..' \
+  'rm -rf /var/tmp/../..' \
+  'rm -rf "${HOME:-/}"//' \
+  'chmod -R 777 ..//' \
+  'chmod -R 777 ..//..' \
+  'chmod -R 777 .././..' \
+  'chmod -R 777 ../..//' \
+  'sudo -Hu root rm -rf /' \
+  'sudo -iu root rm -rf /' \
+  'sudo --user root rm -rf /' \
+  'sudo --user=root rm -rf /' \
+  'sudo --us root rm -rf /' \
+  'sudo -E -u root -- rm -rf /' \
+  'env -S "rm -rf /"' \
+  "env -iS 'rm -rf /'" \
+  'env --split-string="rm -rf /"' \
+  "ssh host -p 22 'rm -rf /'" \
+  "ssh host -t 'rm -rf /'" \
+  'ssh host -- rm -rf /' \
+  'ssh -- host rm -rf /' \
+  "bash -c -e 'rm -rf /'" \
+  "bash -c -- 'rm -rf /'" \
+  "bash -ec 'rm -rf /'" \
+  "bash -o pipefail -c 'rm -rf /'" \
+  "bash -c +o pipefail 'rm -rf /'" \
+  "ksh -c 'rm -rf /'" \
+  "ash -c 'rm -rf /'" \
+  $'r\\\nm -rf /' \
+  'function f { f | f & }; f' \
+  'function f() { f|f& }; f' \
+  'find / -delete' \
+  'find /home -exec rm {} \;' \
+  'find /home/alice -type f -exec rm -rf {} +' \
+  'find /home/alice/ -delete' \
+  'find /home/alice// -delete' \
+  'find ~ -delete' \
+  'find ~ -type f -delete' \
+  'find ~ -delete -name x' \
+  'find ~alice -delete' \
+  'find / -name "*.tmp" -delete' \
+  'find /etc -name "*.bak" -delete' \
+  'find /private/etc -delete' \
+  'find .. -delete' \
+  'find ../../.. -delete' \
+  'find .././.. -delete' \
+  'find .. -name "*.tmp" -delete' \
+  "find ~ -name '*' -delete" \
+  "find ~ -name '*.tmp' -o -delete" \
+  'find / -ok rm {} \;' \
+  'find /home/alice -okdir rm {} +' \
+  'find / -exec unlink {} \;' \
+  'find /home/alice -exec shred {} \;' \
+  'find /home/alice -exec /bin/rm -rf {} +' \
+  'find /home/alice -exec sh -c "rm -rf /" \;' \
+  'find . -exec rm -rf / \;' \
+  'find . -exec sh -c "rm -rf /" \;' \
+  'find ./src -execdir rm -rf /etc +' \
+  'find . -ok rm -rf ~ \;' \
+  'find . -okdir chmod -R 777 / \;' \
+  'find . -exec dd if=/dev/zero of=/dev/sda \;' \
+  'find . -exec mkfs.ext4 /dev/sda1 \;' \
+  'find . -exec find / -delete \;' \
+  'find . -exec sudo rm -rf / \;' \
+  'find /home/alice -exec echo {} ";" -delete' \
+  'find /home/alice -exec echo {} + -delete' \
+  'truncate -s 0 /dev/sda' \
+  'truncate -s 0 /dev/nvme0n1' \
+  'tee /dev/sda < img' \
+  'tee -a /dev/nvme0n1' \
+  'cat img | sudo tee /dev/sdb' \
+  'cp /dev/zero /dev/sda' \
+  'cp /dev/zero /dev/vdb' \
+  'mv img /dev/sda'
+
+asks \
+  'git config --glob user.name x' \
+  'git config --syst core.x y' \
+  'git config --global --uns user.name' \
+  'git config --global --repl core.editor vim'
+
+allows \
+  'git config --glob --get user.name' \
+  'git config --glob user.name' \
+  'git config --glob --li' \
+  'rm -rf ../sibling/dist' \
+  'rm -rf $HOME/../shared' \
+  'rm -rf ../sibling/./dist' \
+  'rm -rf ../sibling/nested/../dist' \
+  'rm -rf /home/alice/Code/../build' \
+  'rm -rf "${HOME:-/}/projects"' \
+  'chmod -R 777 ./src/..' \
+  'sudo -u root rm -rf ./dist' \
+  'sudo -Hu root ls /' \
+  'sudo --user root rm -rf ./dist' \
+  'env -S "rm -rf ./dist"' \
+  'ssh host -p 22 uptime' \
+  "ssh -p 2222 root@prod 'rm -rf /tmp/build'" \
+  "bash -c 'echo hi' -- 'rm -rf /'" \
+  "bash script.sh -c 'rm -rf /'" \
+  'function f { tail -f log | grep x & }' \
+  'find ../sibling -name "*.tmp" -delete' \
+  'find /home/alice/Code/tmp -delete' \
+  'find /home/alice/Code/./tmp -delete' \
+  'find ~ -name .DS_Store -delete' \
+  'find $HOME -name "*.pyc" -delete' \
+  'find /home/alice -iname "*.tmp" -delete' \
+  'find ~ -path "*/node_modules/*" -delete' \
+  'find ~ -name "*.log" -exec rm {} +' \
+  'find /Users/alice -regex ".*\.orig" -delete' \
+  'find . -name "*.tmp" -delete' \
+  'find / -exec bash -c "true" \;' \
+  'find / -exec env rm {} \;' \
+  'find /Users/alice -exec sudo rm {} \;' \
+  'find / -fprint /tmp/list' \
+  'find / -exec grep -l pattern {} +' \
+  'find . -ok rm {} \;' \
+  'find . -exec rm -rf {} \;' \
+  'find . -type f -exec chmod 644 {} \;' \
+  'find /home/alice -exec echo {} ";" -fls /tmp/x' \
+  'find ./src -exec echo {} + -delete' \
+  'find . -exec mkfs.ext4 disk.img \;' \
+  'find . -exec dd if={} of=./copy.img \;' \
+  'truncate -s 0 disk.img' \
+  'cp /dev/sda ./disk-backup.img' \
+  'cp app ./disk.img' \
+  'tee /dev/null' \
+  'tee /dev/stderr' \
+  'mv img ./disk.img'
+
+# A long command of function definitions is scanned only for its guarded words, so it stays quick.
+fn_line="$(printf 'f%s(){ echo a && b; }; ' $(seq 1 2000))"
+check_eq "a long command of function definitions is allowed" "0||" "$(guard "$fn_line")"
+check_eq "a fork bomb after many function definitions blocks" "2|$wipe_msg|" "$(guard "$fn_line :(){ :|:& };:")"
+
 guard_without_lib_allows() {
   local copy="$T_TMP/no-lib/hooks" out code
   mkdir -p "$copy"
