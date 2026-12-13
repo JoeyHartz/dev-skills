@@ -41,6 +41,7 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/ship/` | Bumps the version by the config's rules, writes the pull request description (with a rollback line when the project deploys), watches the required checks, fixes failures, and merges through the REST API when the config allows. After the merge it watches the workflow runs the merge started, reports a failed one as blocked, and sweeps merged branches. A merge conflict is resolved by intent. Its scripts are `watch-checks.sh`, `merge-pr.sh` and `watch-runs.sh`. |
 | `skills/retro/` | Run by hand after a merge, or with `--retro` in a program: turns the merged pull request's lessons into checks, review standards and rules, proposed as a new pull request. |
 | `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, step done-whens, description form, links, manifests, script syntax. |
+| `scripts/trigger_overlap.py` | Lists any trigger phrase two skill descriptions share, or that a description shares with a plugin kept beside dev-skills (`scripts/kept-separate-triggers.txt`); `tests/run.sh` runs it. |
 | `tests/` | `bash tests/run.sh` runs every test for the hooks and scripts, with stub `claude` and `gh`; CI runs it too. |
 
 ## Status

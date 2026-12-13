@@ -1,0 +1,16 @@
+# Trigger phrases of the 11 plugins the owner keeps installed beside dev-skills.
+# No dev-skills description may contain one (whole words, any case); scripts/trigger_overlap.py checks.
+# Source: the "Trigger check against the kept-separate plugins" table in
+# docs/specs/2026-12-12-consolidation-source-map.md, written from each plugin's descriptions on 2026-12-12.
+# Format: <plugin>: <phrase>; <phrase>; ...
+active-memory: handoff; hand off; hand-off; recap; checkpoint; new chat; where are we; hooks don't run; memory
+council: council; advisory; board; persona; personas; vote; tally; help me decide
+ai-mentor: claude code features; approach a task with ai; mentor
+education-agent-skills: teach; teaching; lesson; learner; learners; curriculum; feedback design
+cloudflare: cloudflare; web performance; core web vitals; lighthouse; hosting product; product selection; workers
+learn: explain; explain this; walk me through; map the codebase; teaching-first
+posthog: posthog; simplified technical english; ste; controlled language; instrument; analytics; experiments; web vitals
+product-management: prd; product spec; product requirements; brainstorm; brainstorming; ideate; stakeholder update; stakeholder updates; sprint; sprint planning; competitive brief; metrics review; roadmap
+prompt-optimizer: prompt; prompts; prompt engineering
+research-superpowers: research; literature; literature review; manuscript; peer review
+strategy-frameworks: first principles; first-principles; systems thinking; jobs to be done; jtbd; design thinking; wardley; lean startup; build vs buy; build-vs-buy; mvp
