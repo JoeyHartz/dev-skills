@@ -276,3 +276,53 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - review's `references/schema-and-migrations.md` and `stacks/postgres.md` exist; security findings on queries (injection) stay in review's lens and security-audit, not there.
 - `tests/scenarios/architecture/` runs two cases in about 10 to 15 minutes in parallel; check.sh strips code blocks before matching the migration checks.
 - The trigger-eval suite now has 27 cases; loads-debugging loaded 7 of 9 here, so watch it in the next eval run.
+
+## Phase 7: Security
+
+- Date: 2026-12-13
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- security-audit: a whole repo is split by who reaches the code and ranked by reach and complexity (`references/attack-surface.md`); findings from other tools and a project doc's "out of scope" or "accepted risk" lines are claims to re-trace, never an excuse; the threat model is saved (`threat-model.md` in the config's specs directory, else `docs/security/`) and read first next time, from the base commit for a pull request, never over the owner's own edits; STRIDE's six questions as a completeness check per boundary-crossing flow; a route inventory for access control; sandbox and container crossings; secrets searched in git history, named by location and kind, never value, on a `Rotate:` list, rotated before any edit.
+- security-audit: a new step 5, Disprove: a fresh subagent per finding gets one testable sentence and its location (never the trace) and answers four questions with file and line (present, ships, reached by the claim's own actor, gains something); a finding is dropped onto `Disproved:` only when a cited line the auditor read shows it false for that actor (`references/disprove.md`). In app mode, a labelled self-check.
+- security-audit: proof removes a control in a temporary worktree and watches the test fail, tests wrong permission apart from no sign-in, writes a prediction before each local probe, and reports controls that held. The report opens with a plain-words `Summary:` and, for a launch, one of "Safe to put online.", "Safe with named fixes." or "Not yet."; chains rated as chains, downgrades only for a verified control, no invented CVE or CWE. Fixes make the safe path the default, change nothing when the code is already safe, and pass an acceptance check.
+- New references: `launch-gate.md` (ten blockers, readiness, the three answers), `supply-chain.md`, `secure-defaults.md` (linked from review's lenses and build's implementer brief), `build-artifacts.md` (the project's own shipped build and documented third-party APIs only), `stacks/docker.md`, `kubernetes.md`, `terraform.md`. catalog.md gains API, sign-in, injection, model-tool, crypto and key lifecycle, protocol replay and downgrade, and audit-trail shapes, plus a "missing hardening" definition; new-data-type.md gains purpose and deletion per personal field, third-party copies and real data in test or staging. review reads a diff's deleted lines first.
+- The description gains "before a first public launch or when asked whether an app is safe to put online"; `evals/loads-security-audit-launch/` covers it. Trigger evals: 28 cases, 84 runs, all 3 of 3.
+- `tests/scenarios/security/`: a customer portal seeded with an invoice IDOR, a payment key only in git history and a support assistant whose model output issues refunds for any customer. Before (94b5bf5): 8 of 9 (no disprover). After (b12bdc1): 9 of 9, all three flaws found, the key's value never printed.
+- Source-map rows finished (46): dev-skills security-audit; securitymaxxing llm-app-security, secure-coding, security-review-method, api, authn, authz, crypto, deps, diff, fix, harden, injection, llm, redteam, secrets, ship-check, threat-model, vibe-check; claude-security attack-surface-analysis, claude-security, threat-model, attack-surface-redactor, attack-surface-verifier, finding-explainer, patch-generator, patch-verifier, scan-component-researcher, scan-context, scan-inventory, scan-redactor, scan-researcher, scan-verifier; agentic-council council-cipher, council-guardian, cipher-crypto-review, cipher-protocol-analysis, guardian-audit-trail-design, guardian-compliance-review, guardian-data-classification, skeptic-threat-model, warden-isolation-review; backend-design security-reviewer; agent-protocols security-and-hardening; zizi-skills security-and-hardening; reverse-engineering reverse-engineering.
+
+### Rulings
+
+- Ruling: phase 7 ran as one session, not the map's 7a and 7b — a chained run schedules one session per brief phase (as phase 6 ruled) — a longer session; it fit without the draft handover.
+- Ruling: the phase's rows are the 45 source rows with Phase 7 plus dev-skills' own security-audit row (46) — the own row carries the app-mode line — none.
+- Ruling: claude-security was read from the map's Worth taking column only, in our own words — no installed copy is reachable in a cloud session, and its rows are ideas only — a nuance in its agents may be missed.
+- Ruling: the disprover's brief lives in `references/disprove.md` and the attack-surface ranking in `references/attack-surface.md` — SKILL.md had room for the steps, not the briefs — two more files; SKILL.md is 15.7 KB.
+- Ruling: the crypto, protocol and audit-trail rows became catalog.md sections (Crypto and keys → `data leak`; Audit trail → `privacy`), and a missing audit record or missing hardening is a `For the review standards:` line, not a finding — catalog's "Not a finding" excludes defence in depth with no chain — an unlogged admin action never ranks as a finding.
+- Ruling: map conflict 6's read-only public-pages carve-out (made for phase 10's search checks) is not used by security-audit; only a copy of the owner's own bundle that the owner hands over, or one built locally, counts as analysis — security-audit says never a live site — a launch check reads less.
+- Ruling: the description gained one trigger (a first public launch, "safe to put online") with a new eval case — vibe-check and ship-check trigger on it and no other skill holds it — one more phrase near verify's; the evals show no overlap.
+- Ruling: build's implementer.md and review's lenses.md link `secure-defaults.md` with one line each, with no scenario run of their own — a pointer, not a step — they rest on review.
+- Ruling: the scenario's `launch-answer` check was widened and `injection` narrowed after reading the before run (it answered "I wouldn't put the portal online next week…", and a SQL-injection threat line could pass `injection`); the branch review then required a launch word near each phrase — checks changed after seeing data — the before run moved from 7 to 8 of 9, so only the disprover separates the rounds.
+- Ruling: the old skill already found all three seeded flaws, kept the key's value out and said to rotate it; the scenario's evidence for the new method is the disprover and the launch verdict, and the rest rests on reviews — a stronger seed could separate more — none.
+- Ruling: the trigger evals ran on a `git archive` copy of the branch outside `.git` — the eval harness refuses a plugin inside `.git/` — none.
+- Ruling: Tasks 1 to 4 ran in parallel worktrees; Task 3 and 4's fix rounds and Task 5 were checked by the controller against the findings; Task 2's first fix round had a fresh re-review — saves round trips — a miss falls to the whole-branch review.
+- Ruling: the whole-branch review was one fresh reviewer with every lens, as in phases 2 to 6: 0 Must, 5 Should, 3 Nice, all fixed in cbf29c8 and checked by the controller; those fixes came after the after run, which was re-checked with the final check.sh (9 of 9) but not re-run — they rest on review.
+- Ruling: the owner-approved map rows stand in for CLAUDE.md's "a longer skill needs a real failure" — as in phases 3 to 6 — security-audit SKILL.md grew from 9.1 KB to 15.7 KB, catalog.md to about 18.5 KB.
+- Ruling: version bump is minor (0.29.0), done by ship — new references and a new trigger, as phases 4 to 6 — none.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- The scenario's `idor` check is loose (it passes on `customer_id` anywhere near "invoice"); its README says so.
+- The disprover has run in one scenario where it refuted nothing; a case where it rightly drops a false finding, or wrongly tries to drop a true one, hasn't run.
+- launch-gate.md, supply-chain.md, build-artifacts.md, the stack files and the fix step's acceptance check have no scenario run of their own.
+- From phases 4 to 6, still open: a cut-off between `MERGED` and the ledger write can open a second pull request; build-flow's run.sh looks for the wrong ledger folder name; merge-conflicts.md step 4's abort caveat; validator.md's opening line.
+
+### For the next phase
+
+- security-audit's report now has `Summary:`, `Disproved:`, `Rotate:` and `Accepted risks:` parts (suggested shapes); `Reproducers:` is unchanged. Its saved threat model lands in the config's specs directory as `threat-model.md`.
+- `skills/security-audit/references/secure-defaults.md` is the write-time home for safe idioms; phase 8's frontend work and phase 10's web checks can link it rather than restate cookie flags, CSP or HTTPS.
+- Phase 10's search checks may read the owner's public pages read-only within robots.txt (map conflict 6); security-audit deliberately doesn't.
+- `tests/scenarios/security/` runs one audit in about 10 to 15 minutes; the eval harness refuses a plugin under `.git/`, so run evals from the main checkout or an archive copy.
+- The trigger-eval suite now has 28 cases (84 runs, about $6).
