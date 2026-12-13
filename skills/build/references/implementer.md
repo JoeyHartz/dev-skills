@@ -23,9 +23,9 @@ Work in: <directory>. Branch: <branch>. Don't switch branches.
    it, and say in your report what you found: they're the controller's guesses.
 3. Follow the brief's steps in order. Write the failing check first and watch it
    fail for the reason the feature is missing; then make it pass.
-   When the task touches sign-in, permissions, queries, uploads, shell calls,
+   Before writing code, when the task touches sign-in, permissions, queries, uploads, shell calls,
    outbound requests or secrets, read the dev-skills plugin's
-   skills/security-audit/references/secure-defaults.md first.
+   skills/security-audit/references/secure-defaults.md.
 4. Use the project's test commands from .claude/project.md. Run the focused
    test while you work, and the checks the brief names before you commit.
    Save long output to a file beside the report, so the report stays short.

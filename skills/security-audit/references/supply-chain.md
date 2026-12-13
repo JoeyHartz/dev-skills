@@ -4,11 +4,10 @@ Read this when asked to check dependencies, when a change adds or upgrades one, 
 
 ## Alerts
 
-- **Run the ecosystem's own auditor if there is one, and say which you ran.** It has current advisory data that memory lacks. With no shell, give the owner the command and treat the result as unverified until they paste it (house rules).
+- **Run the ecosystem's own auditor if there is one, and say which you ran.** It has current advisory data that memory lacks. With no shell, give the owner the command and treat the result as unverified until they paste it (house rules). Some auditors install dependencies, which runs code: don't run one on a fork's pull request until the owner says yes; trace instead.
 - **Triage each alert by two facts: the vulnerable code is reachable from this project, and it ships at runtime.** A flaw in a test-only package is not runtime exposure, though it still runs on developer machines and in CI with credentials, so rate it apart.
 - **Fix at once what is reachable, shipped and has a fix.** With no fix, look for a workaround or a replacement.
 - **Defer only with a reason and a review date, written down.** An undated "accepted" is forgotten.
-- **Never invent an advisory or CVE number.** When you can't verify one, describe the flaw in words.
 
 ## Intake
 
