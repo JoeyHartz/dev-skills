@@ -48,7 +48,7 @@ The 0.5.0 skills use:
 
 The 0.6.0 hooks use:
 
-- `hooks/git-guard.sh`: mattpocock (git-guardrails-claude-code: a PreToolUse hook on Bash that blocks dangerous git commands with exit 2).
+- `hooks/bash-guard.sh` (then `git-guard.sh`): mattpocock (git-guardrails-claude-code: a PreToolUse hook on Bash that blocks dangerous git commands with exit 2).
 - `hooks/` and `skills/setup-project/`: the Claude Code hooks documentation (PreToolUse input and output).
 
 The 0.7.0 skills use:
@@ -115,3 +115,4 @@ The 0.24.0 release uses:
 
 - `rules/house-rules.md`: megapowers (safe-effects: a deploy, a message, a payment or a remote delete needs the owner's yes for that exact target; read back the real result), agent-protocols and zizi-skills (source-driven-development: read the installed version and that version's own docs, say what you could not verify), agent-protocols (karpathy-guidelines: every changed line traces to the request; mention unrelated problems instead of fixing them), supermatt (dependency-vetting: take the install name from the upstream project, not a registry search).
 - `hooks/context.sh`: megapowers (subagent report contract).
+- `hooks/bash-guard.sh`: megapowers (deny-destructive rules and case table, the once-per-command discard pause), claude-security (ideas only: ask before pkill, killall and global git config).
