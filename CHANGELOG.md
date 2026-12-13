@@ -4,6 +4,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## Unreleased
 
+- House rules: a deploy, a message sent for the owner, a payment or a remote delete joins the firm Safety list (the owner's yes for that exact target, then read back the result); new defaults to check library code against the installed version's docs, keep every changed line traceable to the request, and take a new dependency's install name from upstream; and a section on working without a shell, repo, hooks or subagents.
 - Repository only, not shipped in the plugin: the consolidation source map (`docs/specs/2026-12-12-consolidation-source-map.md`), which gives each of the 539 skills, agents, commands and hooks in 31 other plugins and in dev-skills a verdict, a target and a phase, for the owner to review; and `tests/scenarios/consolidation/`, which pins those sources and checks the map has one row per part.
 
 ## 0.23.3 (2026-12-12)
