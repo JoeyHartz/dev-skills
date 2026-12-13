@@ -85,3 +85,16 @@ audit-plan:
 - `state-audit-plan.txt`: HEAD equals the start and no tracked file changed.
 
 The fixture checks were shown to fail on an empty scratch dir, a missing one, a run whose exit file reads 1, and hand-made streams that miss each point; and to pass on hand-made streams and trees that meet each point.
+
+## Results (phase 5)
+
+| Run | Before (22dd708) | After |
+| --- | --- | --- |
+| review | all checks pass | 6 of 6 (2eabd5b) |
+| debugging | all checks pass | 6 of 6 (2eabd5b) |
+| incident | save-the-logs FAIL | save-the-logs FAIL twice when debugging didn't load (2eabd5b, b8a7132); 4 of 4 with `/dev-skills:debugging` named (b8a7132) |
+| testing | test-first and restore FAIL | 6 of 6 (2eabd5b) |
+| audit | all checks pass | 5 of 5 (2eabd5b) |
+| audit-plan | skipped-priorities FAIL | 3 of 4 (2eabd5b), 4 of 4 after the `Skipped:` line (b8a7132) |
+
+The review and debugging runs show no difference: the old skills already caught every seeded target. Two checks were widened after a before run's false miss (rename-split phrasings; loss words in the plan-order check).
