@@ -27,3 +27,49 @@ Rewrite the sentence, or use a period, comma or colon.
 
 - Wrong: "Something went wrong."
 - Right: "Couldn't load your reports. Refresh the page, and if it keeps happening, contact support."
+
+An error describes the situation, never the person, and leads with the fix, because the reader wants to get unstuck, not to be told who erred. Offer "Copy error details" for support instead of showing a raw code: the code stays available and the message stays readable.
+
+- Wrong: "You entered an invalid date. Error 4012."
+- Right: "Use a date like 2026-03-14. Copy error details"
+
+## A button is a verb plus its object
+
+Name the outcome, so people know what will happen before they press. Avoid "OK", "Submit" and "Proceed".
+
+- Wrong: "OK" Right: "Save changes"
+- Wrong: "Submit" Right: "Send invitation"
+
+## An action keeps its name
+
+Use the same words on the button, in the confirmation and in the success message. A new word makes people wonder whether it is the same action.
+
+- Wrong: button "Remove", confirmation "Delete project?", message "Project archived."
+- Right: button "Delete project", confirmation "Delete project?", message "Project deleted."
+
+## A confirmation names the action, the object, the count and whether it can be undone
+
+Nobody should click blind.
+
+- Wrong: "Are you sure?" with "Yes" and "No".
+- Right: "Delete 3 projects? You can't undo this." with "Delete 3 projects" and "Cancel".
+
+## A placeholder is never the label
+
+It vanishes when the person types. Give each input a visible label, and use the placeholder only for a format example such as "name@company.com".
+
+## Ask for a permission by saying what the person gains first
+
+- Wrong: "Allow access to your location."
+- Right: "See shops near you. Allow access to your location."
+
+## Don't repeat the heading's term in nearby labels
+
+The heading carries the term; the elements below say only what they do.
+
+- Wrong: heading "Notifications", then "Notification email", "Notification frequency".
+- Right: heading "Notifications", then "Email", "Frequency".
+
+## Read the copy as an upset reader
+
+A string that works for a happy reader can read as blame or a brush-off to someone who has just lost work or hit an error. Reread errors, warnings and refusals as that person, and reword what stings.
