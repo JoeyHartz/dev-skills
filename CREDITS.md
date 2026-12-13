@@ -14,6 +14,11 @@ dev-skills adapts ideas and wording from these projects, each under the MIT Lice
 | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (Apache License 2.0) | Anthropic | The critique's first-impression pass |
 | [superdesigndev/superdesign-skill](https://github.com/superdesigndev/superdesign-skill) | Superdesign | Design-system fidelity in prototypes; reproducing the current screen before varying it |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) `frontend-design` (Apache License 2.0) | Anthropic | Self-review of a design against its brief |
+| [megapowers](https://github.com/lawzava/megapowers) | lawzava | Safe effects: the owner's yes for that exact target, and reading back the real result; the subagent report contract; the Bash guard's rules (deny-destructive rules and case table, the once-per-command discard pause) |
+| [agent-protocols](https://github.com/arneesh/agent-protocols) | Arneesh Aima | Source-driven development: the installed version, then its own docs; karpathy-guidelines: every changed line traces to the request |
+| [zizi-skills](https://github.com/ziazon/zizi-skills) | Zia Saidi | Source-driven development (which zizi-skills adapts from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), Addy Osmani) |
+| [supermatt](https://github.com/svyatov/supermatt) | Matt Pocock and Leonid Svyatov | Dependency vetting: the install name from upstream, not a registry search |
+| claude-security (Anthropic's terms; ideas only, no wording) | Anthropic | The guard's ask rules: stopping processes and changing git settings outside the project |
 
 The foundation release uses:
 
@@ -43,7 +48,7 @@ The 0.5.0 skills use:
 
 The 0.6.0 hooks use:
 
-- `hooks/git-guard.sh`: mattpocock (git-guardrails-claude-code: a PreToolUse hook on Bash that blocks dangerous git commands with exit 2).
+- `hooks/bash-guard.sh` (then `git-guard.sh`): mattpocock (git-guardrails-claude-code: a PreToolUse hook on Bash that blocks dangerous git commands with exit 2).
 - `hooks/` and `skills/setup-project/`: the Claude Code hooks documentation (PreToolUse input and output).
 
 The 0.7.0 skills use:
@@ -105,3 +110,9 @@ The 0.21.0 skills use:
 The 0.22.0 change uses:
 
 - `skills/review/` and `skills/verify/`: no outside source. The lens and the check apply the design and accessibility skills' own rules.
+
+The 0.24.0 release uses:
+
+- `rules/house-rules.md`: megapowers (safe-effects: a deploy, a message, a payment or a remote delete needs the owner's yes for that exact target; read back the real result), agent-protocols and zizi-skills (source-driven-development: read the installed version and that version's own docs, say what you could not verify), agent-protocols (karpathy-guidelines: every changed line traces to the request; mention unrelated problems instead of fixing them), supermatt (dependency-vetting: take the install name from the upstream project, not a registry search).
+- `hooks/context.sh`: megapowers (subagent report contract).
+- `hooks/bash-guard.sh`: megapowers (deny-destructive rules and case table, the once-per-command discard pause), claude-security (ideas only: ask before pkill, killall and global git config).

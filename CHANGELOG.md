@@ -2,12 +2,18 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.24.0 (2026-12-13)
+
+- The firm summary (the house-rules line in every skill and the session-start hook) now carries two clauses of the Safety item: a config line that allows an action counts as the owner's yes, and the project's own commits and pull requests aren't messages. The house-rules scenario's `check.sh` exits 1 on a fail, and its README records the runs.
+- The Bash guard is now `hooks/bash-guard.sh` (was `git-guard.sh`). Besides force pushes, branch deletion and merges outside ship, it blocks wipes: a recursive rm, chmod or chown, or a `find -delete` or `-exec rm`, of the root, a home or a system folder or a parent such as `../..`; mkfs, wipefs, blkdiscard, shred, truncate, tee, cp, mv, dd or a `>` redirect onto a raw disk; and a fork bomb, including inside `bash -c`, `eval`, `env -S`, `ssh` and `find -exec`. It pauses a git discard (`reset --hard`, a forced `clean`, a whole-tree `checkout` or `restore`, `stash drop` or `clear`) once per exact command in a session, so the session checks `git status` and `git stash list` first, and it asks the owner before `pkill`, `killall` and a `git config` write with `--global` or `--system`.
+- The session-start hook adds five lines at most instead of the whole house-rules file: the rules' absolute path, a reminder to load a fitting skill before acting, the firm list (the same words as the house-rules line in every skill), the config status and the latest progress-log entry. Subagents also get a report contract: lead with the result, then cite each claim with its file and line or the command and its output.
+- Every skill carries the house-rules line (the firm list in one paragraph, naming `rules/house-rules.md`) right under its title, so the firm rules reach a session even when no hook runs; `scripts/check_skills.py` fails a skill whose line is missing, changed, repeated or not directly under the title.
+- House rules: a deploy, a message sent for the owner, a payment or a remote delete joins the firm Safety list (the owner's yes for that exact target, then read back the result); new defaults to check library code against the installed version's docs, keep every changed line traceable to the request, and take a new dependency's install name from upstream; and a section on working without a shell, repo, hooks or subagents.
+- Repository only, not shipped in the plugin: the consolidation source map (`docs/specs/2026-12-12-consolidation-source-map.md`), which gives each of the 539 skills, agents, commands and hooks in 31 other plugins and in dev-skills a verdict, a target and a phase, for the owner to review; and `tests/scenarios/consolidation/`, which pins those sources and checks the map has one row per part.
+
 ## 0.23.4 (2026-12-13)
 
 - Reverted 0.23.3's per-repository install. README's Install section is back to the account-wide steps. This repo goes back to the dev-skills copy installed from claude.ai.
-## Unreleased
-
-- Repository only, not shipped in the plugin: the consolidation source map (`docs/specs/2026-12-12-consolidation-source-map.md`), which gives each of the 539 skills, agents, commands and hooks in 31 other plugins and in dev-skills a verdict, a target and a phase, for the owner to review; and `tests/scenarios/consolidation/`, which pins those sources and checks the map has one row per part.
 
 ## 0.23.3 (2026-12-12)
 

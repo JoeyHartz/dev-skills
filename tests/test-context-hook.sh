@@ -160,6 +160,46 @@ progress_line_skips_a_log_with_no_phase() {
   check_not_contains "no progress line when the log has no ## Phase heading" "Progress log:" "$context"
 }
 
+# Checks the short context: at most 5 lines, line 2 points at the plugin's house rules by absolute path and
+# carries the firm summary from HOUSE_RULES_LINE word for word, and SubagentStart adds the report contract.
+short_context_points_at_the_house_rules() {
+  local dir="$T_TMP/short" session subagent
+  mkdir -p "$dir/.claude" && touch "$dir/.claude/project.md"
+  session="$(CLAUDE_PROJECT_DIR="$dir" bash "$hook" SessionStart)"
+  subagent="$(CLAUDE_PROJECT_DIR="$dir" bash "$hook" SubagentStart)"
+  if SESSION="$session" SUBAGENT="$subagent" python3 - "$DEV_SKILLS_ROOT/scripts/check_skills.py" 2>"$T_TMP/py.err" <<'PY'
+import ast, json, os, sys
+tree = ast.parse(open(sys.argv[1]).read())
+line = next(ast.literal_eval(n.value) for n in tree.body
+            if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "HOUSE_RULES_LINE")
+start = line.index("**safety**")
+end = line.index("stay exact.") + len("stay exact.")
+summary = line[start:end]
+s = json.loads(os.environ["SESSION"])["hookSpecificOutput"]["additionalContext"].split("\n")
+a = json.loads(os.environ["SUBAGENT"])["hookSpecificOutput"]["additionalContext"].split("\n")
+assert len(s) <= 5, "SessionStart has %d lines" % len(s)
+assert s[0] == "<dev-skills>" and s[-1] == "</dev-skills>", s
+assert s[1].startswith("House rules: "), s[1]
+path = s[1][len("House rules: "):].split(". Read it before", 1)[0]
+assert path.startswith("/") and path.endswith("/rules/house-rules.md") and os.path.isfile(path), path
+assert "/../" not in path and "/./" not in path, path
+expected = ("House rules: " + path + ". Read it before your first change in this session; it holds in every"
+            " skill and subagent. When a dev-skills skill's description fits the task, load it before you act:"
+            " its steps are in the body. These stay firm: " + summary)
+assert s[1] == expected, "line 2 is:\n%s\nexpected:\n%s" % (s[1], expected)
+assert "## Match the process to the change" not in "\n".join(s), "the full rules are still pasted"
+report = ["Report: lead with the result (done, blocked, or the answer), then the evidence.",
+          "Cite each claim with its file and line, or the command you ran and its output."]
+assert a == s[:-1] + report + ["</dev-skills>"], "SubagentStart is:\n%s" % "\n".join(a)
+PY
+  then
+    ok "SessionStart is five lines or fewer with the house-rules path and firm summary; SubagentStart adds the report contract"
+  else
+    not_ok "SessionStart is five lines or fewer with the house-rules path and firm summary; SubagentStart adds the report contract" \
+      "$(cat "$T_TMP/py.err") session: $session subagent: $subagent"
+  fi
+}
+
 context_without_lib_prints_nothing() {
   local copy="$T_TMP/no-lib/hooks" out code
   mkdir -p "$copy"
@@ -171,6 +211,7 @@ context_without_lib_prints_nothing() {
 
 session_start_without_config
 subagent_start_with_config
+short_context_points_at_the_house_rules
 progress_line_names_the_latest_entry
 progress_line_skips_a_value_that_is_not_a_path
 progress_line_skips_a_log_with_no_phase

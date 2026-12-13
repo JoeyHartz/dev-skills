@@ -5,6 +5,8 @@ description: "Use when writing a new skill or changing an existing one: its step
 
 # Writing skills
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 A skill is guidance a fresh agent follows. It earns its place only by changing what agents do, so the best evidence for a change is a run that shows the failure and a run that shows the fix.
 
 The built-in skill-creator is a fine tool for drafting a skill and running evals on it. This skill adds what a shared plugin needs on top: where the guidance belongs, staying neutral to any one project, and the size and hygiene rules in [references/rules.md](references/rules.md).

@@ -5,6 +5,8 @@ description: Use when reviewing a diff, branch or pull request against its spec,
 
 # Review
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 A review finds the problems that would hurt real users or the codebase, and nothing else. Independent reviewers look at the change through separate lenses, then a validator keeps only findings with a concrete trigger and a concrete consequence.
 
 For generic bugs in a diff, the built-in /code-review is enough and cheaper. This skill adds what it doesn't: the Spec lens (was the right thing built?), the project's own review standards, glossary and voice, and the Design and accessibility lens. Use it when those matter, or when the owner or build asks for it.

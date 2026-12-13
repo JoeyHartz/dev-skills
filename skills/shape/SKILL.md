@@ -5,6 +5,8 @@ description: Use when the owner asks to shape, spec or brief an idea before buil
 
 # Shape
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 Turn an idea into a brief a builder can follow without guessing. You grill the owner with the project's docs open: facts are your job, decisions are theirs. The output is a phased brief, saved in the repo, with every decision the owner made and every term settled in the glossary.
 
 Read `.claude/project.md` first. It names the glossary, decision records, voice file and the Workflow paths (where specs, plans and the progress log live). With no Workflow section, ask the owner to run `/dev-skills:setup-project` before step 4. With no glossary, offer to start one at `CONTEXT.md` in the first round.

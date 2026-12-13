@@ -5,6 +5,8 @@ description: "Use before writing or changing any string a person reads, even a o
 
 # Voice
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 Copy is any string a person reads in the product: labels, buttons, messages, errors, empty states, emails, notifications, page copy and help text. The project's voice file holds its rules for copy. This skill writes that file through an interview (**Set up**), writes copy that follows it (**Write**), and reviews existing copy against it (**Audit**). Audiences, names, style guides and wording belong to each project's voice file, never to this skill.
 
 Read `.claude/project.md` first, its Domain and docs section: `Voice and tone` names the voice file, `Copy lives in` says where the strings are defined and how each is keyed, and `Voice check` names the command that checks copy. A missing config or field is no stop: find the answer and propose the config line under `For the owner:`.

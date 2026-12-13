@@ -5,6 +5,8 @@ description: "Use when asked for an accessibility audit or review of a screen, a
 
 # Accessibility
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 A project's accessibility target is the standard and level its screens must meet. This skill finds the target (**Target**), audits prototype variants, a built screen or a change against it (**Audit**), and builds a project check that scans every page people see, with a baseline of today's problems that may only shrink (**Check**). Users, platforms, targets and commands belong to each project's design file and config, never to this skill.
 
 Read `.claude/project.md` first, its Domain and docs section: `Accessibility target`, `Accessibility check`, `Design file` (users, viewports, themes) and `Voice and tone` (audience names). A missing config or field is no stop: find the answer and propose the config line under `For the owner:`.

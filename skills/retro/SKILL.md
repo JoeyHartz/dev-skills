@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Retro
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 A retro improves the environment future sessions work in, not the code that merged. It reads what happened on one merged pull request (fix rounds, review findings, Rulings, stops), turns each lesson into the cheapest thing that stops it happening again (a check, a review standard, a skill step or a pointer), and proposes them as a new pull request through ship.
 
 The argument is an optional pull request number, then optional free text naming moments to look at; read the text as one more source.

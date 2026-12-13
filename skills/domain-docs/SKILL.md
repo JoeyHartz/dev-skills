@@ -5,6 +5,8 @@ description: Use when a term is settled, renamed or changes meaning; when a deci
 
 # Domain docs
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 Keep the project's domain docs true to what was settled, so the next reader finds it before they build. Six kinds, each fact in one place:
 
 - **Glossary:** the project's own words, one meaning each.
