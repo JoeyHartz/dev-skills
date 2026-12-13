@@ -58,7 +58,13 @@ blocks "$force_msg" \
   'git push --force-w origin main' \
   'git push --force-with origin main' \
   'git push --force-i origin main' \
-  'git push --mir origin'
+  'git push --mir origin' \
+  'git commit -m "$(printf "it'"'"'s done")" && git push --force origin main' \
+  'echo "$(echo "'"'"'")"; git push --force origin main' \
+  'echo "a $(echo "b" "c") d'"'"'"; git push -f' \
+  'echo "$(( 1 + 2 )) it'"'"'s"; git push -f' \
+  "echo \$'it\\'s'; git push --force origin main" \
+  'echo "$(echo "$(echo "'"'"'")")"; git push -f'
 
 blocks "$delete_msg" \
   'git push origin --delete b' \
@@ -74,6 +80,14 @@ blocks "$delete_msg" \
   'git branch -d -f b' \
   'gh api -X DELETE repos/o/r/git/refs/heads/b' \
   'gh api --method delete repos/{owner}/{repo}/git/refs/heads/b'
+
+# Text inside a $( ) heredoc in double quotes, or after an ANSI-C quote, is not a command.
+allows \
+  $'git commit -m "$(cat <<\'EOF\'\nIt\'s done: never git push --force here.\nEOF\n)"' \
+  $'gh pr create --body "$(cat <<\'EOF\'\nThe guard blocks rm -rf / and git push -f.\nEOF\n)"' \
+  'x="$(git rev-parse HEAD)"; echo "$x it'"'"'s"' \
+  'echo "$(date) $((1 + 2))"' \
+  "echo \$'it\\'s git push --force'"
 
 # git branch -d refuses to delete unmerged work, so it is allowed.
 allows \

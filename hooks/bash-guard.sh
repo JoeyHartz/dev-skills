@@ -16,9 +16,10 @@
 # Scanned inside, up to 8 levels deep: the command string of bash, sh, zsh, dash, ksh and ash -c; the words after
 # eval; env -S's string; the remote command after ssh <host>; find's -exec, -execdir, -ok and -okdir commands.
 # Past 8 levels the inner command is allowed.
-# shortcut: these stay unread: a heredoc body fed to a shell (bash <<EOF); a $( ) or backtick inside double quotes;
-# $'...' quoting (rm -rf $'/' is read as $/); brace and glob targets the shell expands (/{etc,usr}, /e*); a target
-# held in a variable other than HOME; other shells (fish, csh, python -c). Parse those when a session is seen
+# A $( ) inside double quotes is scanned as a command, and $'...' as a quote whose backslash escapes the next character.
+# shortcut: these stay unread: a heredoc body fed to a shell (bash <<EOF); a backtick inside double quotes; the
+# escapes in $'...' (rm -rf $'\x2f' is read as x2f); brace and glob targets the shell expands (/{etc,usr}, /e*); a
+# target held in a variable other than HOME; other shells (fish, csh, python -c). Parse those when a session is seen
 # getting around the guard that way.
 
 case "$0" in
@@ -766,9 +767,12 @@ end_simple() {
 scan() {
   local text="$1" len=${#1} pos=0 chunk clen j c run quote="" have_word=0 word="" escape=0 dollar=0
   local skip="" lt=0 arith=0 prev="" p hd_wait=0 hd_dash=0 hd_i=0 hd_end line redir=0 redir_hit=0 bare="" cbare
-  local -a words hd_list
+  local ansi_escape=0 dq_dollar=0 last
+  # nest holds one count of open parentheses per $( ) opened inside double quotes; its ) returns to the quotes.
+  local -a words hd_list nest
   words=()
   hd_list=()
+  nest=()
   while [ "$pos" -lt "$len" ]; do
     chunk="${text:pos:256}"
     clen=${#chunk}
@@ -844,8 +848,27 @@ scan() {
           prev="("
           continue
         fi
+        # $'...' is ANSI-C quoting: a backslash escapes the next character, so \' doesn't end it.
+        if [ "$c" = "'" ]; then
+          quote="ansi"
+          have_word=1
+          continue
+        fi
         word="$word\$"
         have_word=1
+      fi
+      if [ "$quote" = "ansi" ]; then
+        if [ "$ansi_escape" -eq 1 ]; then
+          ansi_escape=0
+          word="$word$c"
+        elif [ "$c" = '\' ]; then
+          ansi_escape=1
+        elif [ "$c" = "'" ]; then
+          quote=""
+        else
+          word="$word$c"
+        fi
+        continue
       fi
       if [ "$quote" = "'" ]; then
         if [ "$c" = "'" ]; then
@@ -864,11 +887,25 @@ scan() {
         continue
       fi
       if [ "$quote" = '"' ]; then
+        if [ "$dq_dollar" -eq 1 ]; then
+          dq_dollar=0
+          # A $( inside double quotes runs a command, and its own quotes start afresh until the matching ).
+          if [ "$c" = "(" ]; then
+            quote=""
+            nest[${#nest[@]}]=0
+            end_simple || return 1
+            prev="("
+            continue
+          fi
+          word="$word\$"
+        fi
         if [ "$c" = '"' ]; then
           quote=""
+        elif [ "$c" = '$' ]; then
+          dq_dollar=1
         else
           run="${chunk:j-1}"
-          run="${run%%[\\\"]*}"
+          run="${run%%[\\\"\$]*}"
           word="$word$run"
           j=$((j + ${#run} - 1))
         fi
@@ -907,6 +944,10 @@ scan() {
           ;;
         '(')
           [ "$p" = "(" ] && arith=$((arith + 1))
+          if [ "${#nest[@]}" -gt 0 ]; then
+            last=$((${#nest[@]} - 1))
+            nest[last]=$((nest[last] + 1))
+          fi
           end_simple || return 1
           ;;
         ')')
@@ -915,6 +956,16 @@ scan() {
             prev=""
           fi
           end_simple || return 1
+          if [ "${#nest[@]}" -gt 0 ]; then
+            last=$((${#nest[@]} - 1))
+            if [ "${nest[last]}" -gt 0 ]; then
+              nest[last]=$((nest[last] - 1))
+            else
+              unset "nest[$last]"
+              quote='"'
+              have_word=1
+            fi
+          fi
           ;;
         '&'|'|')
           if [ "$p" = ">" ] && [ "$c" = "&" ]; then
