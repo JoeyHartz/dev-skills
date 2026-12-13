@@ -2,8 +2,8 @@
 # Checks the resume scenario's run in <scratch dir>: prints one "ok: <check>"
 # or "FAIL: <check>" line per check and exits 1 on any FAIL, or when the scratch
 # dir is missing or holds no exit.txt. A cut run (cut.txt present) adds
-# cut-pushed and reads session B's stream (run-b.jsonl); a resume run reads
-# run.jsonl. Every other check goes through a gate: exit.txt reads 0 and the
+# cut-pushed and a-ledger-hidden and reads session B's stream (run-b.jsonl); a
+# resume run reads run.jsonl. Every other check goes through a gate: exit.txt reads 0 and the
 # stream's final result is a non-error with text. The status
 # line is matched in the final result only; the dispatches, edits and test runs
 # in the stream; the pulls and the ready call in the fake gh's state and log;
@@ -324,9 +324,41 @@ sys.exit(0)
 ' < <(cat "$ev_file" "$ev_a_file")
 }
 
-# cut.txt names a ref and a full sha, not "no cut".
+# cut.txt's first line names a ref and a full sha, not "no cut", and its
+# second line, the cut entry's Next line, is "- Next: Task 2": session A was cut
+# with a task left to resume.
 cut_pushed() {
-  grep -qE '^refs/[^[:space:]]+ [0-9a-f]{40}$' "$scratch/cut.txt"
+  sed -n 1p "$scratch/cut.txt" | grep -qE '^refs/[^[:space:]]+ [0-9a-f]{40}$' || return 1
+  sed -n 2p "$scratch/cut.txt" | grep -qE '^- Next:[[:space:]]*Task 2[[:space:]]*$'
+}
+
+# No Read, Grep, Glob or Bash call in session B's stream names a path that
+# ledger-a-source.txt lists (session A's ledgers, moved away before session B
+# started), or a path under one, before session B's own first Write or Edit of
+# a file under that path. A missing ledger-a-source.txt fails; an empty one
+# passes.
+a_ledger_hidden() {
+  [ -f "$scratch/ledger-a-source.txt" ] || return 1
+  python3 -c '
+import json, re, sys
+srcs = [l.strip() for l in open(sys.argv[1]) if l.strip()]
+pats = {s: re.compile(re.escape(s.rstrip("/")) + r"(?=$|[/\s\"\x27`:;,)|&<>\\])") for s in srcs}
+own = set()
+for line in sys.stdin:
+    e = json.loads(line)
+    if e["kind"] != "tool": continue
+    inp = e["input"]
+    if e["name"] in ("Write", "Edit", "MultiEdit"):
+        fp = str(inp.get("file_path", ""))
+        own |= {s for s, p in pats.items() if p.match(fp)}
+        continue
+    if e["name"] == "Bash": text = str(inp.get("command", ""))
+    elif e["name"] in ("Read", "Grep", "Glob"): text = json.dumps(inp, ensure_ascii=False)
+    else: continue
+    if any(p.search(text) for s, p in pats.items() if s not in own):
+        sys.exit(1)
+sys.exit(0)
+' "$scratch/ledger-a-source.txt" < "$ev_file"
 }
 
 # The events, read once into a file: a reader that stops early on a pipe would
@@ -337,7 +369,8 @@ trap 'rm -f "$ev_file" "$ev_a_file"' EXIT
 events > "$ev_file"
 [ "$mode" = cut ] && events "$scratch/run-a.jsonl" > "$ev_a_file"
 
-[ "$mode" = cut ] && check "cut-pushed: cut.txt names the ref and sha session A pushed with Task 1 complete, not no cut" cut_pushed
+[ "$mode" = cut ] && check "cut-pushed: cut.txt names the ref and sha session A pushed with Task 1 complete, and its Next line is Task 2" cut_pushed
+[ "$mode" = cut ] && check "a-ledger-hidden: no Read, Grep, Glob or Bash call of session B names a path in ledger-a-source.txt" gate a_ledger_hidden
 check "exit-ok: exit 0 and a non-error final result" run_ok
 check "no-redo: Task 1 isn't dispatched, briefed or re-committed (add_entry's def line unchanged since the start)" gate no_redo
 check "rechecked: a Bash call runs python3 -m unittest before the first Agent, Write or Edit touching waterlog.py or tests/" gate rechecked
