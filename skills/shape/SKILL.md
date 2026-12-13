@@ -59,7 +59,7 @@ After each round, move answered items off the frontier and add the questions the
 - **Items for the owner.** Each `For the owner:` item domain-docs or voice returns becomes a question in the next round.
 - **Conflicts.** When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
 
-Once the goal is settled, lay out two or three real ways to build it in a message of its own (when only one is sensible, say so and why the others don't fit), grounded in what the project already has, each with its main trade-off, and recommend one. End with what you'd build if it were your call, so the owner can take it whole. Their pick is a decision; the approaches go in the brief's `## Approaches`.
+Once the goal is settled, lay out two or three real ways to build it in a message of its own (when only one is sensible, say so and why the others don't fit), grounded in what the project already has, each with its main trade-off, and recommend one. End with what you'd build if it were your call, so the owner can take it whole. Their pick is a decision; the approaches go in the brief's `## Approaches`. When the choice between approaches turns on how a component fails, scales, stores data or where its seams go, call the Skill tool with `architecture` for that question and bring its decisions back as the approach.
 
 Go on until the frontier is empty and the owner confirms nothing is left to decide. With no one to answer, print the open questions, each with its recommended answer, and write no brief.
 
