@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.23.4 (2026-12-13)
+
+- Reverted 0.23.3's per-repository install. README's Install section is back to the account-wide steps. This repo goes back to the dev-skills copy installed from claude.ai.
+
 ## 0.23.3 (2026-12-12)
 
 - README: how to turn dev-skills on per repository (a committed `extraKnownMarketplaces` and `enabledPlugins` entry, plus the marketplace registered once per machine or in a cloud environment's setup script), instead of installing it everywhere.

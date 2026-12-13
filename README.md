@@ -6,26 +6,10 @@ The design, and where each rule comes from, is in the [design doc](https://claud
 
 ## Install
 
-To turn it on only in the repos that use it, add this to each repo's committed `.claude/settings.json`:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "joeyhartz": { "source": { "source": "github", "repo": "JoeyHartz/dev-skills" } }
-  },
-  "enabledPlugins": { "dev-skills@joeyhartz": true }
-}
-```
-
-Each machine needs the marketplace registered once; the repo's setting then downloads and loads the plugin. On your computer, run:
-
 ```bash
 claude plugin marketplace add JoeyHartz/dev-skills
+claude plugin install dev-skills@joeyhartz
 ```
-
-Cloud sessions on claude.ai don't add a marketplace a repo declares. To make them work, put that same command in the cloud environment's setup script.
-
-To have dev-skills in every repo instead, also run `claude plugin install dev-skills@joeyhartz`.
 
 Then, in each repo, run `/dev-skills:setup-project` once.
 
