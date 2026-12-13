@@ -25,7 +25,7 @@ Write three short lists before anything else, because a design with no scope sol
 
 - **Does:** what it does, as actions an actor takes ("a partner receives each paid order").
 - **Numbers:** what it must meet: load, latency, how fresh data must be, how much loss is tolerable, cost.
-- **Out:** what it deliberately won't do. A deferral written down is a decision; one left out is a guess.
+- **Out of scope:** what it deliberately won't do. A deferral written down is a decision; one left out is a guess.
 
 Strip tool names smuggled in as requirements: "we need a queue" becomes the need behind it ("absorb bursts of 50 a second"), since naming the tool first skips the comparison.
 
@@ -58,7 +58,7 @@ Read [data-storage.md](references/data-storage.md) for the reasons and for keys,
 - **One owner writes each table.** A write that needs another owner's data in the same transaction means the seam from step 3 is in the wrong place.
 - **Keep each rule the data must hold in a database constraint** where one exists.
 - **Normalize by default,** recording each copy kept for speed with what keeps it in step.
- When two copies, two writers or two steps must agree, read [consistency.md](references/consistency.md): it lists the design's promises, stated and unstated, with the cheapest keeper for each.
+When two copies, two writers or two steps must agree, read [consistency.md](references/consistency.md): it lists the design's promises, stated and unstated, with the cheapest keeper for each.
 
 ## 5. Walk the failures
 
