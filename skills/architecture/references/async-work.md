@@ -19,7 +19,7 @@ Read this when the design has queues, streams, background jobs or schedules.
 ## Side effects
 
 - **Send no email or outside call inside a database transaction.** A rollback can't unsend it, and a slow call holds the transaction's locks.
-- **When one operation must both change the database and send an event or call out, use an outbox.** Write the event row in the same transaction as the change; a separate sender delivers it, using the row's ID as the idempotency key. Every crash point then ends in one delivery.
+- **When one operation must both change the database and send an event or call out, use an outbox.** Write the event row in the same transaction as the change; a separate sender delivers it, using the row's ID as the idempotency key. Every crash point then ends in at least one delivery, and in one effect where the receiver drops repeated keys.
 
 ## Jobs and schedules
 

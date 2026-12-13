@@ -14,8 +14,7 @@ Read this when the design chooses where and how data is stored: models, keys, in
 
 ## Growing
 
-- **Scale in cheap-first order: index, cache, read replicas, then splitting the data across nodes.** Stop at the first that meets the number, because each step adds work to run and splitting breaks joins and transactions.
-- **Read your own writes from the primary.** Replicas lag, so a user who reads one right after a change may not see it.
+- **When the data outgrows one node, read scaling.md.** It holds the cheap-first order of scaling moves and what replica lag means for reads.
 
 ## Files, search and IDs
 
