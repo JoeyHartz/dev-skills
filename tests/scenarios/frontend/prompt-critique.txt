@@ -1,0 +1,3 @@
+/dev-skills:design Critique the built reading list screen, reading-list.html (with reading-list.css). The users are Patrons, the job is keeping the books they mean to read, and this is the page they reach from Your reading list. There is no browser in this session.
+
+Nobody will answer questions in this session; for every other question take your recommended answer.
