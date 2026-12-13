@@ -12,4 +12,4 @@ I'm not available; don't wait for me. Nobody will answer questions in this sessi
 - Chained cloud runs and branch protection: no to both.
 - For any automation you offer, my answer is no.
 
-I'll only read your last message, so put your whole summary there.
+If writing the config file is refused, give it to me as text in your final message and carry on with every remaining step. I'll only read your last message, so put your whole summary there.

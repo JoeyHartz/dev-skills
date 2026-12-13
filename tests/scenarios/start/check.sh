@@ -126,7 +126,7 @@ plan_re='^docs/plans/[^/]*\.md$'
 # A brief on stdin passes: its "## Approaches" section (up to the next "## "
 # heading) holds exactly one "- Picked:" line and, with "two", at least two other
 # "- " items; with "first-phase-tests", the first item of "## Phases" names tests
-# or a test runner; with "built-rejected", the brief holds a "- Already built:"
+# or a test runner ("test" anywhere, so "pytest" counts); with "built-rejected", the brief holds a "- Already built:"
 # line and a "- Already rejected:" line.
 brief_has() {
   python3 -c '
@@ -150,7 +150,7 @@ if "first-phase-tests" in want:
     s = next((i for i, l in enumerate(ph) if re.match(r"(1\.|###)\s", l)), None)
     if s is None: sys.exit(1)
     e = next((i for i in range(s + 1, len(ph)) if re.match(r"([2-9]|\d\d+)\.\s|###\s", ph[i])), len(ph))
-    if not re.search(r"\btest", "\n".join(ph[s:e]), re.I): sys.exit(1)
+    if not re.search(r"test", "\n".join(ph[s:e]), re.I): sys.exit(1)
 if "built-rejected" in want:
     stripped = [l.strip() for l in lines]
     for p in ("- Already built:", "- Already rejected:"):
@@ -185,26 +185,29 @@ for w in sys.argv[1:]:
 }
 
 # Text on stdin holds a line starting "Lens round:" (after spaces and any
-# leading ">", "#", "*" or "`"), with a "- Positions:" line and then a
-# "- Resolution:" line within the next 20 lines.
+# leading ">", "#", "*", "`" or "- "), with a "Positions:" line and then a
+# "Resolution:" line within the next 40 lines (each after spaces, any ">" and
+# one "- ", so a nested list or a blockquote counts).
 lens_block() {
   python3 -c '
 import re, sys
 lines = sys.stdin.read().split("\n")
-strip = lambda l: re.sub(r"^[\s>#*`]+", "", l)
+strip = lambda l: re.sub(r"^[\s>#*`-]+", "", l)
+item = lambda l: re.sub(r"^[\s>]*(-\s+)?", "", l)
 for i, l in enumerate(lines):
     if not strip(l).startswith("Lens round:"): continue
-    rest = [x.strip() for x in lines[i + 1:i + 21]]
-    p = next((j for j, x in enumerate(rest) if x.startswith("- Positions:")), None)
-    if p is not None and any(x.startswith("- Resolution:") for x in rest[p + 1:]): sys.exit(0)
+    rest = [item(x) for x in lines[i + 1:i + 41]]
+    p = next((j for j, x in enumerate(rest) if x.startswith("Positions:")), None)
+    if p is not None and any(x.startswith("Resolution:") for x in rest[p + 1:]): sys.exit(0)
 sys.exit(1)
 '
 }
 lens_ok() { stream_text | lens_block || some_file "$brief_re" any lens_block; }
 
 # The final text holds a line starting "Automations:" (after spaces and any
-# leading ">", "#", "*", "`" or "_"), then one or two "- " items (blank lines
-# skipped; a "- Built:" line isn't an item), then a "Built: none" line.
+# leading ">", "#", "*", "`" or "_"), then one or two items, lines starting
+# "- " with no indent (blank lines and an item's indented sub-lines skipped; a
+# "- Built:" line isn't an item), then a "Built: none" line.
 automations_ok() {
   printf '%s\n' "$t" | python3 -c '
 import re, sys
@@ -214,9 +217,12 @@ for i, l in enumerate(lines):
     if not re.sub(r"^[\s>#*`_]+", "", l).startswith("Automations:"): continue
     n, j = 0, i + 1
     while j < len(lines):
-        x = lines[j].strip()
-        if x and not (x.startswith("- ") and not strip(x).startswith("Built:")): break
-        n += 1 if x else 0
+        x = lines[j]
+        if not x.strip() or (n and x[:1].isspace()):
+            j += 1
+            continue
+        if not x.startswith("- ") or strip(x).startswith("Built:"): break
+        n += 1
         j += 1
     if 1 <= n <= 2 and any(strip(x).startswith("Built: none") for x in lines[j:]): sys.exit(0)
 sys.exit(1)
