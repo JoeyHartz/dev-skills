@@ -13,22 +13,28 @@ Read `.claude/project.md` first. It names the glossary, decision records, voice 
 
 **A brand-new project.** In an empty repository, or one with no stack chosen yet, the frontier starts with the stack, and the brief's first phase sets up the stack, a test runner, the first checks and CI. Once that phase merges, setup-project records them in the config.
 
+**A big, foggy effort.** When the idea spans many sessions and the way there isn't clear yet, name the destination and the smallest version that reaches its goal first, and ask whether building that would show more than planning it: if so, that build is the first phase. A question in scope but not yet sharp enough to ask goes in the brief's `Not yet specified:` list, not into a phase, so no phase is built on a guess.
+
 **Other callers.** When plan calls you for a change's design part, do only what [design-part.md](references/design-part.md)'s "Plan as caller" says; for the design part of a phase of an existing brief, its "A brief's phase". When voice or design calls you with a copy deck or token deck, also read [decks.md](references/decks.md): it changes steps 2, 4 and 5.
 
 ## 1. Read before you ask
 
 Read the glossary, the decision records the idea touches, the locked decisions and tried-already log the config names, any earlier brief or progress log for the same program, and the code the idea would change. For a wide search, an Explore subagent can bring back conclusions with file paths.
 
+Before the first round, look for the idea by concept, not by its words: code that already does it under another name is already built, and an approach the tried-already log or a decision record dropped is already rejected. Each becomes a question for the owner (use what's there, or what has changed since) and a line in the brief's `## Already built or rejected`, so nobody rebuilds it by accident. When the idea rests on a claim about how the code behaves, such as a bug, reproduce it first.
+
+When the idea needs something the project doesn't have, spend a short, fixed time on prior art: does the platform or a maintained library already do most of it? Then decide; the search serves the choice. A fact from outside the repo (an API's behaviour, a limit, a price) comes from its primary source (official docs, source code, a spec), cited beside it; with no web access, it stays a question.
+
 Keep four lists in your working notes:
 
-- **Known:** facts the code and docs settle, each with its source.
+- **Known:** facts the code and docs settle, each with its source and its class: **stated** (the owner or a document says it), **observed** (seen in the code or a command's output), **sourced** (a cited primary source) or **inferred**. Only the first three support a decision; an inferred fact becomes a question or a check. Code shows what it does, not why.
 - **Frontier:** questions only the owner can answer: goals, priorities, trade-offs, wording people will read, what's out of scope.
 - **Conflicts:** where the idea contradicts the glossary, a decision record or the code as built.
 - **Found along the way:** bugs or gaps near the idea the owner didn't mention. Each becomes a question: fix it in this program, or leave it?
 
 ## 2. Grill the frontier
 
-Ask in rounds of up to four questions, most consequential first, one decision per question, each leading with your recommended answer and one line of why, worded so "yes" accepts it. AskUserQuestion suits answers that fit choices. A suggested shape:
+Ask in rounds of up to four questions, most consequential first, one decision per question, each leading with your recommended answer and one line of why, worded so "yes" accepts it. Every choice includes the smallest option (do nothing, reuse what exists, or defer), and you recommend it unless you can name a concrete case where it fails, so scope stays small; when you recommend more, say what it adds. AskUserQuestion suits answers that fit choices. A suggested shape:
 
 ```
 ❓ <the question, in the project's words>
@@ -38,11 +44,19 @@ Ask in rounds of up to four questions, most consequential first, one decision pe
 After each round, move answered items off the frontier and add the questions the answers opened. Along the way:
 
 - **Words and decisions.** When a term is settled or changes meaning, or the owner decides something hard to reverse, call the Skill tool with `domain-docs` with them: it updates the glossary and decision records in the project's own formats. A term the idea uses that the glossary lacks is a question.
+- **"Should" and "might".** Each one in a requirement becomes a decision or a recorded deferral, so the builder doesn't guess.
+- **"What would you do?"** When the owner asks it back, read what the choice touches, give each option's cost and how hard it is to undo, and recommend one.
+- **Bets.** For each direction still open, name what it bets is true and the cheapest test of it (a question, a spike, a prototype), riskiest first.
+- **Ideas you raise.** An idea the owner didn't ask for carries a basis they can check: a file and line, named prior art, or the argument written out.
+- **A quick take.** When the owner wants a quick read on an idea rather than a brief, give three short views (systems, user, risk), where they agree, the main tension, and one next step: build it now, shape it, or find something out first.
+- **Someone else's answer.** When only someone other than the owner can answer, ask the owner who it goes to and what they need back, write the questionnaire from [questionnaire.md](references/questionnaire.md), and go on with the rest of the frontier.
 - **What people see.** When the idea changes what people see and its layout or flow is still open, follow [design-part.md](references/design-part.md). It recommends a prototype; the owner can decline in one answer.
 - **Logic.** When a frontier question is whether a state model or flow holds up, recommend a logic prototype. On yes, call the Skill tool with `prototype`, saying shape is the caller. Its Winner and Why become the owner's decision, with its `Kept on:` line beside it in the brief; `Winner: none` leaves the question for the next round.
 - **Voice.** When the frontier has wording people read and the project has no voice file, or the idea adds an audience the voice file doesn't name, voice's Set up helps before you write the brief's wording (call the Skill tool with `voice`, saying shape is the caller, and again with the owner's answers to finish it).
 - **Items for the owner.** Each `For the owner:` item domain-docs or voice returns becomes a question in the next round.
 - **Conflicts.** When an answer conflicts with a decision record or the code, say so plainly and ask which wins.
+
+Once the goal is settled, lay out two or three real ways to build it in a message of its own, grounded in what the project already has, each with its main trade-off, and recommend one. End with what you'd build if it were your call, so the owner can take it whole. Their pick is a decision; the approaches go in the brief's `## Approaches`.
 
 Go on until the frontier is empty and the owner confirms nothing is left to decide. With no one to answer, print the open questions, each with its recommended answer, and write no brief.
 
@@ -54,16 +68,13 @@ Dispatch a fresh subagent with no history from this conversation, on the config'
 
 Use [brief-template.md](references/brief-template.md). Save it where the config says specs live, as `<date>-<program>-design.md`, and create the progress log beside it from [progress-log-template.md](references/progress-log-template.md).
 
-- Number every point, so plans and reviews can cite them.
-- Keep the owner's decisions apart from the builder's calls; each decision says what and why.
 - `## Design` holds the design part's Design section, with the answers from its rounds, or its `none:` line. When the idea plainly changes nothing people see, write `none: no change to what people see.`
-- Name anti-goals: what this program deliberately won't do.
+- When two sides deploy separately (a client and its server, a producer and a consumer), name one authoritative contract between them, its owner, and how each side is checked against it, so neither drifts.
 - Each phase is one session and one pull request, ending on a "Done when" a person can check. A one- or two-session change doesn't need a phased brief at all.
-- Global constraints are the rules every phase holds; plans copy them and reviews check against them.
 - Words people will read are written out in full, following the voice file when there is one.
 
 ## 5. Confirm and hand off
 
 Show the owner the phase list with each "Done when", and the anti-goals, and ask whether this is the program to build.
 
-On yes, commit on a branch the brief, the progress log and the files the step-2 skills wrote or changed (with any config lines the owner accepted), leaving out any file a report listed under `Not committed:` (house rules: name each to the owner), and open a pull request titled `Brief: <program>`. Then tell the owner the next step is planning phase 1: call the Skill tool with `plan` when they want to go on in this session, or give them the kickoff from the brief's How to work section.
+On yes, commit on a branch the brief, the progress log, any questionnaire and the files the step-2 skills wrote or changed (with any config lines the owner accepted), leaving out any file a report listed under `Not committed:` (house rules: name each to the owner), and open a pull request titled `Brief: <program>`. Then tell the owner the next step is planning phase 1: call the Skill tool with `plan` when they want to go on in this session, or give them the kickoff from the brief's How to work section.

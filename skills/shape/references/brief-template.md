@@ -1,6 +1,6 @@
 # Brief template
 
-Copy into `<specs directory>/<date>-<program>-design.md`. Keep the `Progress log:` line and the numbered `## Phases` list in this shape: the phase runner and next-step.sh read them. Write `none` under a section with nothing to say, so a reader knows it was considered. Number points so plans and reviews can cite them ("Decision 4", "Constraint 2").
+Copy into `<specs directory>/<date>-<program>-design.md`. Keep the `Progress log:` line and the numbered `## Phases` list in this shape: the phase runner and next-step.sh read them. Keep the line shapes under `## Approaches` and `## Already built or rejected` too, so a reader finds the pick and the earlier work at a glance. Write `none` under a section with nothing to say, so a reader knows it was considered. Number points so plans and reviews can cite them ("Decision 4", "Constraint 2").
 
 ````markdown
 # <Program name>
@@ -12,6 +12,21 @@ Progress log: <path to the progress log beside this file>
 
 <Two or three sentences: who this is for, what they can do afterwards that they can't now, and why it matters now.>
 
+## Approaches
+
+<The two or three real ways to build it from shape's step 2, one line each, then exactly one Picked line: the owner's pick. When only one way is sensible, list the ones you dropped with why they don't fit.>
+
+- <name>: <what it is> — <its main trade-off>
+- <name>: <what it is> — <its main trade-off>
+- Picked: <name> — <why>
+
+## Already built or rejected
+
+<Optional: leave the section out when step 1 found nothing. What the idea asks for that the code already does, or that the project tried and dropped, with what the owner decided about it.>
+
+- Already built: <what> — <where, as a path or a decision record>
+- Already rejected: <what> — <the source that rejected it, and why>
+
 ## Design
 
 <The Design section shape's design part filled, in the form of the design skill's references/design-section.md, its `## Design` heading dropped; or one of that file's `none:` lines. Write `none: no change to what people see.` only when it isn't true that the idea changes a file people see (markup, templates, style sheets, components, screens, and the images and fonts they load); when that's unclear, the design part runs and Explore decides.>
@@ -21,7 +36,8 @@ Progress log: <path to the progress log beside this file>
 Owner decisions. A plan or a builder never reopens these; a conflict with the code is a question for the owner.
 
 1. **<Decision>.** <What, and why.>
-2. ...
+2. **<A decision only someone else can make>.** Waiting on <who>: <questionnaire path>. <What waits for the answer; no phase builds on it until then.>
+3. ...
 
 ## Builder's calls
 
@@ -64,6 +80,8 @@ In order; each builds on the ones before.
 1. **<Phase name>.** <What it builds, in enough detail that the plan only adds how. Names the screens, data, routes, emails and wording.>
    - Done when: <a check a person can run or see>
 2. ...
+
+Not yet specified: <optional; for a big effort, one `- ` line per question in scope but not yet sharp enough to ask. A later round of shaping takes each up when the phases before it have settled enough. Leave it out when there are none.>
 
 ## Global constraints
 
