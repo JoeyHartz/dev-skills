@@ -14,6 +14,8 @@ The template, with every field explained, is [references/project-template.md](re
 
 **Keep it short.** The config holds facts an agent can't discover by reading the repo: commands that need flags or setup, policies, the owner's choices, traps. Aim for a few KB. Leave out what the code, the README or CI already say plainly, and leave out dated anecdotes, incident reports and bug notes: those belong in commits, issues or the project's docs, and they go stale here.
 
+`/dev-skills:setup-project check` runs only "Check the setup" below, not steps 1 to 6: it writes nothing.
+
 ## 1. Look before you ask
 
 Settle every field you can from the repo itself:

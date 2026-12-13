@@ -6,8 +6,8 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 - build: after each task the phase's progress-log entry is written through, with `Status: IN PROGRESS` and a `### Resume` section (branch, plan, base, pull request, finished tasks, checks with the commit they ran at, next step), committed and pushed. A fresh session with no ledger finds that entry on the pushed branch and resumes from it; plan then plans nothing. A result a session didn't see is tagged `(from <where>, not re-checked)`.
 - ship: an open draft pull request is marked ready (`gh pr ready <n>`) before the checks are watched, unless the caller stopped early; ship removes the Resume section when the entry becomes `DONE`.
-- setup-project: `/dev-skills:setup-project check` runs `scripts/self-check.sh`, which reads the config, the dev-skills block, the plugin's rules and hooks and the `disableAllHooks` setting, and prints one warning line per problem with its fix.
-- Repository only, not shipped in the plugin: `tests/test-self-check.sh` and `tests/scenarios/resume/` (a half-finished phase resumed from its log, and a real cut-off run).
+- setup-project: `/dev-skills:setup-project check` runs only the skill's "Check the setup" section: `scripts/self-check.sh` reads the config, the dev-skills block, the plugin's rules and hooks and the `disableAllHooks` setting, and prints one warning line per problem with its fix.
+- Repository only, not shipped in the plugin: `tests/test-self-check.sh`, `tests/scenarios/self-check/` (`setup-project check` on a repo with no config and a plugin copy missing a hook), and `tests/scenarios/resume/` (a half-finished phase resumed from its log, and a real cut-off run).
 
 ## 0.32.0 (2026-12-13)
 
