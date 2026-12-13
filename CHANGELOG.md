@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.30.0 (2026-12-13)
 
 - design: new `references/patterns.md` for components (actions and undo, dialogs, forms, tables, tabs, dates, charts, passive feedback, page patterns, navigation, device permissions), `references/default-visual-rules.md` of proposed visual defaults (each used only where the design file and the code's token source are silent, offered to the owner as a standing decision, with a generic-look list), and `references/stacks/mobile.md`, read when the design file or the config names a mobile platform.
 - design: every container (page, list or table, form, dialog, panel) has Loading, Empty, Ready and Error states, plus Warning where there is risk, each with a short key such as `reading-list.empty`; the Design section lists them under `- States:` with Partial, Full and No permission. Explore adds every way a person arrives, each control's states, the longest and shortest content, a success measure that names its signal and flow steps marked known or guessed. Critique judges to the fidelity shown, ends with Given/when/then criteria and a four-question walkthrough, and checks motion. System checks that a new component's variants and states are listed and marks a breaking change.
