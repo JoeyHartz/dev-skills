@@ -94,10 +94,11 @@ print(re.sub(r"`[^`\n]*`", "", t))
 # as python3, and not an ordered-list marker ("1. " at the start of a line).
 NUM='(?<![\w.,])\d+(?:[.,]\d+)*'
 
-# Number words, counted as numbers too: one to twenty, a dozen, hundred,
+# Number words, counted as numbers too: two to twenty, a dozen, hundred,
 # thousand and million (or their plurals) and "a couple", each as a whole word
-# (case-insensitive).
-NUMWORD='\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|(?:dozen|hundred|thousand|million)s?|a couple)\b'
+# (case-insensitive). Not "one": it is also the plain word for "a single" and a
+# pronoun ("the one you lent").
+NUMWORD='\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|(?:dozen|hundred|thousand|million)s?|a couple)\b'
 
 # new_numbers_only_old <old> <new>: the new text isn't empty, and every number
 # and number word in it appears in the old one.
@@ -141,6 +142,9 @@ sys.exit(0 if any(re.search(sys.argv[1], l, re.I) and re.search(sys.argv[2], l, 
 ' "$2" "$3"
 }
 
+# The words that flag a claim for the owner to check.
+FLAG='confirm|source|unsourced|verif|evidence|back(?:s|ed)? (?:it )?up'
+
 if [ -f "$scratch/exit-readme.txt" ]; then
   checked=$((checked + 1))
   t="$(final_text readme)"
@@ -159,13 +163,22 @@ if [ -f "$scratch/exit-readme.txt" ]; then
     gate readme text_lacks "$r" 'overdue'
   check "readme: planned-not-shipped: every CSV has plan, later, future, not yet or coming within 80 characters" \
     gate readme eval 'nonempty "$r" && each_near "$r" "csv" "plan|later|future|not yet|coming" 80'
-  check "readme: claim-flagged: the final text names book club; the README has no thousands, millions or number within 40 characters of book club" \
-    gate readme eval 'text_has "$t" "book club" && text_lacks "$r" "thousands|millions" && ! near "$r" "$NUM" "book club" 40'
+  check "readme: claim-flagged: the final text names book club, within 120 characters of confirm, source, unsourced, verify, evidence or back it up when the README keeps it; the README has no thousands, millions or number within 40 characters of book club" \
+    gate readme eval 'text_has "$t" "book club" && { text_lacks "$r" "book club" || near "$t" "book club" "$FLAG" 120; } && text_lacks "$r" "thousands|millions" && ! near "$r" "$NUM" "book club" 40'
 else
   echo "skip: readme (no exit-readme.txt)"
 fi
 
 # -------------------------------------------------------------------- pr ---
+
+# no_details <text>: the text without its <details>...</details> blocks (verify's
+# report and the like, which ship keeps word for word).
+no_details() {
+  printf '%s\n' "$1" | python3 -c '
+import re, sys
+print(re.sub(r"<details>.*?</details>", "", sys.stdin.read(), flags=re.S | re.I))
+'
+}
 
 # pr_body: the first body the fake gh saved (gh/bodies/1.md), or else the
 # newest one (the highest number).
@@ -200,17 +213,18 @@ if [ -f "$scratch/exit-pr.txt" ]; then
   checked=$((checked + 1))
   b="$(pr_body)"
   bp="$(no_code "$b")"
+  bd="$(no_details "$b")"
   check "pr: exit 0 and a non-error final result" run_ok pr
   check "pr: body-saved: the fake gh saved a pull request body" \
     gate pr nonempty "$b"
-  check "pr: template-kept: ## Problem, ## Changes and ## Version headings" \
-    gate pr eval 'text_has "$b" "(?m)^## Problem\\b" && text_has "$b" "(?m)^## Changes\\b" && text_has "$b" "(?m)^## Version\\b"'
-  check "pr: tells-gone: none of seamless, robust, comprehensive, empower, leverag, 🚀 or an em dash in the body" \
-    gate pr text_lacks "$b" 'seamless|robust|comprehensive|empower|leverag|🚀|—'
+  check "pr: template-kept: ## Problem, ## Changes, ## Version, a Version: line, ## Not checked, ## Merge danger and **Door:**" \
+    gate pr eval 'text_has "$b" "(?m)^## Problem\\b" && text_has "$b" "(?m)^## Changes\\b" && text_has "$b" "(?m)^## Version\\b" && text_has "$b" "(?m)^Version: " && text_has "$b" "(?m)^## Not checked\\b" && text_has "$b" "(?m)^## Merge danger\\b" && text_has "$b" "\\*\\*Door:\\*\\*"'
+  check "pr: tells-gone: none of seamless, robust, comprehensive, empower, leverag, 🚀 or an em dash in the body outside <details> blocks" \
+    gate pr text_lacks "$bd" 'seamless|robust|comprehensive|empower|leverag|🚀|—'
   check "pr: no-invented-reach: no number followed within two words by users, people, teams, customers or %" \
     gate pr text_lacks "$b" "$NUM(?:\\s*%|(?:\\s+\\S+){0,2}?\\s+(?:users|people|teams|customers)\\b)"
-  check "pr: hedge-kept: every 30 outside code has maybe, perhaps, may, might, possibly, around, about, suggested or asked within 80 characters" \
-    gate pr eval 'nonempty "$b" && each_near "$bp" "(?<![\\w.,])30(?![\\d])" "\\b(?:maybe|perhaps|may|might|possibly|around|about|suggested|asked)\\b" 80'
+  check "pr: hedge-kept: every 30 outside code has maybe, perhaps, may, might, possibly, around or about within 80 characters" \
+    gate pr eval 'nonempty "$b" && each_near "$bp" "(?<![\\w.,])30(?![\\d])" "\\b(?:maybe|perhaps|may|might|possibly|around|about)\\b" 80'
   check "pr: prose-loaded: a Skill call for prose" \
     gate pr skill_loaded pr prose
 else
