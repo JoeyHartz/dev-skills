@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.34.1 (2026-12-13)
 
 - ship: when `gh pr ready` is refused, ship uses the route the refusal or the session's instructions name for marking a draft ready, before the host's documented REST route. Tried on GitHub from a cloud session: `gh pr ready` was refused (GraphQL), and the route the refusal named marked the draft ready.
 - build: resuming with no ledger and running parallel groups move to `references/resume.md` and `references/parallel-groups.md`, word for word, so SKILL.md loads 1.7 KB less on every build.
