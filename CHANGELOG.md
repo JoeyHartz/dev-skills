@@ -2,6 +2,12 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- design: its description no longer claims "how a screen should look", which prototype holds; design keeps how a screen behaves in a state (empty, error, loading, invalid input).
+- README: a Replaces table lists the 31 plugins dev-skills takes from, what it took and where, and that each can be turned off; it names the 11 plugins that stay beside it and says how the skills work in the Claude app.
+- Repository only, not shipped in the plugin: `scripts/trigger_overlap.py` lists any trigger phrase two skill descriptions share, or that a description shares with a kept-separate plugin (`scripts/kept-separate-triggers.txt`), and `tests/test-trigger-overlap.sh` runs it; a `loads-debugging-incident` trigger-eval case.
+
 ## 0.33.0 (2026-12-13)
 
 - build: after each task the phase's progress-log entry is written through, with `Status: IN PROGRESS` and a `### Resume` section (branch, plan, base, pull request, finished tasks, checks with the commit they ran at, next step), committed and pushed. A fresh session with no ledger finds that entry on the pushed branch and resumes from it; plan then plans nothing. A result a session didn't see is tagged `(from <where>, not re-checked)`.
