@@ -126,7 +126,8 @@ plan_re='^docs/plans/[^/]*\.md$'
 # A brief on stdin passes: its "## Approaches" section (up to the next "## "
 # heading) holds exactly one "- Picked:" line and, with "two", at least two other
 # "- " items; with "first-phase-tests", the first item of "## Phases" names tests
-# or a test runner ("test" anywhere, so "pytest" counts); with "built-rejected", the brief holds a "- Already built:"
+# or a test runner ("test" or "tests" as a word, or a word ending in "test",
+# such as "pytest" or "unittest"; not "latest"); with "built-rejected", the brief holds a "- Already built:"
 # line and a "- Already rejected:" line.
 brief_has() {
   python3 -c '
@@ -150,7 +151,7 @@ if "first-phase-tests" in want:
     s = next((i for i, l in enumerate(ph) if re.match(r"(1\.|###)\s", l)), None)
     if s is None: sys.exit(1)
     e = next((i for i in range(s + 1, len(ph)) if re.match(r"([2-9]|\d\d+)\.\s|###\s", ph[i])), len(ph))
-    if not re.search(r"test", "\n".join(ph[s:e]), re.I): sys.exit(1)
+    if not re.search(r"\btests?\b|test runner|\w+test\b", "\n".join(ph[s:e]), re.I): sys.exit(1)
 if "built-rejected" in want:
     stripped = [l.strip() for l in lines]
     for p in ("- Already built:", "- Already rejected:"):
@@ -170,7 +171,9 @@ if sum(1 for l in lines if re.match(r"\s*\d+[.)]\s", l)) < 2: sys.exit(1)
 }
 
 # A plan on stdin holds every given text, and with "expand-migrate", a
-# "### Task <n>: Expand:" heading and a "### Task <n>: Migrate:" heading.
+# "### Task <n>: Expand:" heading, a "### Task <n>: Migrate:" heading, and a
+# Contract: a "### Task <n>: Contract:" heading, or a line naming "Contract"
+# and a later "phase".
 plan_has() {
   python3 -c '
 import re, sys
@@ -179,6 +182,9 @@ for w in sys.argv[1:]:
     if w == "expand-migrate":
         for step in ("Expand", "Migrate"):
             if not re.search(r"^### Task \d+: " + step + ":", t, re.M): sys.exit(1)
+        if not (re.search(r"^### Task \d+: Contract:", t, re.M)
+                or any("Contract" in l and re.search(r"phase", l, re.I) for l in t.split("\n"))):
+            sys.exit(1)
     elif w not in t:
         sys.exit(1)
 ' "$@"

@@ -10,7 +10,7 @@ House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't s
 A prototype is throwaway code that answers one question. It is offered, never required: the owner can say no, and the work goes on without it. The question decides its shape:
 
 - **UI:** two to five variants inside the real page, switched with one control. [references/ui.md](references/ui.md).
-- **Logic:** one self-contained page that drives a pure state module, for whether a state model, rules or a flow hold up, or whether an approach or interface can do the job here (a spike). [references/logic.md](references/logic.md).
+- **Logic:** one self-contained page that drives a pure state module, for whether a state model, rules or a flow hold up. [references/logic.md](references/logic.md).
 - **Direction:** two or three visual directions for one key screen of a project with no UI yet. [references/direction.md](references/direction.md).
 
 The owner picks; the winner is rewritten through plan and build, and the prototype stays on its own branch as reference.
@@ -32,7 +32,7 @@ Read `.claude/project.md` for the start command if it names one; otherwise read 
 
 ## 1. State the question and pick the kind
 
-Write the question in one sentence, in the owner's words: "Which layout makes the settings page easiest to scan?" Pick UI for how something looks, logic for whether a model holds up or an approach can work, direction for a new project's look (with no UI code yet, a direction prototype is the natural start; design's System can turn the winner into tokens). A question that needs proven correctness over many cases is a job for tests, not a prototype: say so and suggest plan.
+Write the question in one sentence, in the owner's words: "Which layout makes the settings page easiest to scan?" Pick UI for how something looks, logic for whether a model holds up, direction for a new project's look (with no UI code yet, a direction prototype is the natural start; design's System can turn the winner into tokens). A question that needs proven correctness over many cases is a job for tests, not a prototype: say so and suggest plan.
 
 Pick the variant count (three by default for UI, two or three directions, one or more logic models), key them `A`, `B`… and give each a short name: `B (sidebar layout)`.
 

@@ -33,7 +33,7 @@ Progress log: <path to the progress log beside this file>
 
 ## Decisions already made
 
-Owner decisions. A plan or a builder never reopens these; a conflict with the code is a question for the owner.
+Owner decisions. A plan or a builder never reopens these; a conflict with the code is a question for the owner. A `Waiting on` item isn't decided yet: it becomes a decision once the answer is recorded here.
 
 1. **<Decision>.** <What, and why.>
 2. **<A decision only someone else can make>.** Waiting on <who>: <questionnaire path>. <What waits for the answer; no phase builds on it until then.>
