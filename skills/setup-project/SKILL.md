@@ -33,7 +33,7 @@ A repo with no code yet goes to "Starting from nothing" below.
 
 ## 2. Draft, then ask about the gaps
 
-Write the draft from step 1. Then ask about the gaps that matter, one section at a time, leading each question with your recommended answer so that "yes" accepts it. Leave out a field the repo doesn't need yet rather than asking about it.
+Write the draft from step 1. Then ask about the gaps that matter, one section at a time, leading each question with your recommended answer so that "yes" accepts it. Leave out a field the repo doesn't need yet rather than asking about it. For a `Kind` of site or app, ask whether it has a public address search engines should find, and record it as `Public site:`; else leave that line out.
 
 Confirm two sections with the owner even when you could infer them, since they are policy:
 
