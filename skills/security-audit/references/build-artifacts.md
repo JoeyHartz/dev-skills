@@ -14,7 +14,7 @@ With no shell, hand the owner each command and mark its result unverified until 
   - debug flags, verbose logging and feature switches left on;
   - comments, file paths or config that name people, servers or infrastructure.
 - **A secret found here is leaked.** It goes on the `Rotate:` list by location and kind, never its value, and rotation comes before any code edit. Never use it, not even to see what it opens.
-- **Reading the owner's own shipped bundle as a downloaded file, or the owner's own public pages read-only and within robots.txt, is analysis, not a probe.** Requesting routes or sending crafted input to the live site is a probe, and it is firm: don't (house rules, Safety). Where a request would help, trace it through the code instead and say it was not run.
+- **Reading the owner's own shipped bundle as a downloaded file is analysis, not a probe.** Any request to the live site is a probe, and it is firm: don't (house rules, Safety). Where a request would help, trace it through the code instead and say it was not run.
 
 ## A third-party API the project calls
 
