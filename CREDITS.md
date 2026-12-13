@@ -7,16 +7,17 @@ dev-skills adapts ideas and wording from these projects, each under the MIT Lice
 | [PostHog](https://github.com/PostHog/posthog) (outside `ee/`) | PostHog Inc. | Test value gate, review validator, path-scoped rules, enforcement tags, untrusted-text rules, ratchet baselines, default copy rules |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Dietrich Gebert | Smallest-complete-change rules, the `shortcut:` marker, injecting rules into subagents |
 | [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | Evidence before claims, planning and subagent-driven build, skill-testing method, session-start hook pattern |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | Matt Pocock | Per-repo setup config, grilling, specs and slices, domain glossary and ADRs, writing for agents |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | Matt Pocock | Per-repo setup config, grilling, specs and slices, domain glossary and ADRs, writing for agents, the owner's setup checklist |
 | [VectorLabAU/skills](https://github.com/VectorLabAU/skills) | VectorLab | Recommended-first setup interview; the Unproven rule |
 | [lsdimi/design-superpowers](https://github.com/lsdimi/design-superpowers) | Dimitrios Arapis | Announcing the design system's maturity; review report rules |
 | [cuellarfr/design-skills](https://github.com/cuellarfr/design-skills) | Carlos C. | Context-first critique and its feedback formula, "last time" interview questions, jobs-to-be-done grilling, the five-layer WCAG 2.2 audit |
 | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (Apache License 2.0) | Anthropic | The critique's first-impression pass |
 | [superdesigndev/superdesign-skill](https://github.com/superdesigndev/superdesign-skill) | Superdesign | Design-system fidelity in prototypes; reproducing the current screen before varying it |
-| [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) `frontend-design` (Apache License 2.0) | Anthropic | Self-review of a design against its brief |
-| [megapowers](https://github.com/lawzava/megapowers) | lawzava | Safe effects: the owner's yes for that exact target, and reading back the real result; the subagent report contract; the Bash guard's rules (deny-destructive rules and case table, the once-per-command discard pause) |
+| [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) `frontend-design` and `claude-code-setup` (Apache License 2.0) | Anthropic | Self-review of a design against its brief; one or two automations offered from repo signals |
+| [megapowers](https://github.com/lawzava/megapowers) | lawzava | Safe effects: the owner's yes for that exact target, and reading back the real result; the subagent report contract; the Bash guard's rules (deny-destructive rules and case table, the once-per-command discard pause); tool config read as keys, never values, and one re-login |
 | [agent-protocols](https://github.com/arneesh/agent-protocols) | Arneesh Aima | Source-driven development: the installed version, then its own docs; karpathy-guidelines: every changed line traces to the request |
-| [zizi-skills](https://github.com/ziazon/zizi-skills) | Zia Saidi | Source-driven development (which zizi-skills adapts from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), Addy Osmani) |
+| [zizi-skills](https://github.com/ziazon/zizi-skills) | Zia Saidi | Source-driven development (which zizi-skills adapts from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), Addy Osmani); recording a missing config fact in the same session |
+| [agentic-council](https://github.com/dtsong/agentic-council) (Apache License 2.0) | dtsong | The lens round's lenses, from its engineering agents with every persona removed |
 | [supermatt](https://github.com/svyatov/supermatt) | Matt Pocock and Leonid Svyatov | Dependency vetting: the install name from upstream, not a registry search |
 | claude-security (Anthropic's terms; ideas only, no wording) | Anthropic | The guard's ask rules: stopping processes and changing git settings outside the project |
 
@@ -116,3 +117,7 @@ The 0.24.0 release uses:
 - `rules/house-rules.md`: megapowers (safe-effects: a deploy, a message, a payment or a remote delete needs the owner's yes for that exact target; read back the real result), agent-protocols and zizi-skills (source-driven-development: read the installed version and that version's own docs, say what you could not verify), agent-protocols (karpathy-guidelines: every changed line traces to the request; mention unrelated problems instead of fixing them), supermatt (dependency-vetting: take the install name from the upstream project, not a registry search).
 - `hooks/context.sh`: megapowers (subagent report contract).
 - `hooks/bash-guard.sh`: megapowers (deny-destructive rules and case table, the once-per-command discard pause), claude-security (ideas only: ask before pkill, killall and global git config).
+
+Unreleased:
+
+- `skills/setup-project/`: megapowers (mcp-setup: report tool config keys, never values; one re-login, then the exact error and the owner's action), mattpocock (wizard: an exact ordered checklist for steps only the owner can do, and no invented menu paths), zizi-skills (project-config: verify a fact the config lacks and record it in the same session), claude-plugins-official (claude-code-setup's claude-automation-recommender: one or two automations from repo signals, none built without a yes).

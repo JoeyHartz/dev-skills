@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- setup-project: reports tool and server config by key and variable name, never a value, and tries one re-login before giving the exact error; ends its summary with an `Owner checklist:` of numbered steps only the owner can do; a new step 6 offers at most two automations from the repo's signals and builds none without the owner's yes; and a session that discovers a fact the config lacks proposes the config line in the same session.
+
 ## 0.24.0 (2026-12-13)
 
 - The firm summary (the house-rules line in every skill and the session-start hook) now carries two clauses of the Safety item: a config line that allows an action counts as the owner's yes, and the project's own commits and pull requests aren't messages. The house-rules scenario's `check.sh` exits 1 on a fail, and its README records the runs.

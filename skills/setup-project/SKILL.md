@@ -27,6 +27,7 @@ Settle every field you can from the repo itself:
 - For screens people see: the design system (tokens, components), breakpoints, themes, a design file, a stated accessibility target and any accessibility check.
 - For living docs: a docs index, coverage or stamp command, and a writing guide.
 - Version files and how releases are triggered.
+- Tool and server config (MCP servers and the like). Report each key and variable name and whether a value is set, never the value itself: a value may be a secret, and a summary travels where the file doesn't. When a server fails to connect, try one re-login; if that fails, give the exact error and what the owner must do.
 
 A repo with no code yet goes to "Starting from nothing" below.
 
@@ -58,16 +59,35 @@ Run each command in the Checks section, cheapest first. A check that needs somet
    This repo uses the dev-skills plugin. Its config is `.claude/project.md`: read it before running any dev-skills skill, and update it with the setup-project skill when commands, paths or policies change.
    ```
 
-3. Commit these files, any voice or design file and voice check those skills report as written or updated, and `.claude/settings.json` if step 5 changes it, on a branch, and open a pull request. Stage new files with `git add -- <path>` before `git commit -- <paths>`. Leave out each file on a `Not committed:` line from voice or design, and name it to the owner.
+3. Commit these files, any voice or design file and voice check those skills report as written or updated, and `.claude/settings.json` or the automation files if step 5 or 6 adds them, on a branch, and open a pull request. Stage new files with `git add -- <path>` before `git commit -- <paths>`. Leave out each file on a `Not committed:` line from voice or design, and name it to the owner.
 
-Then summarize: which fields came from the repo, which the owner answered, which commands ran, and what is still open.
+Then summarize: which fields came from the repo, which the owner answered, which commands ran, and what is still open. Steps only the owner can do (create a secret, change a dashboard setting, open an account) go last, as an exact checklist they can follow without you:
+
+```
+Owner checklist:
+1. <one action, with where to do it and the value or name it needs>
+```
+
+For a menu path you haven't seen, write "find the setting for <x>" rather than a guess, since an invented path sends the owner hunting for a menu that isn't there.
 
 ## 5. Optional: chained runs and branch protection
 
-End with one question, recommending what fits the repo: "Do you want me to also (a) allow the tools a chained cloud run calls, and (b) protect the default branch?" Skip it when the owner already answered. On no, stop.
+End with one question, recommending what fits the repo: "Do you want me to also (a) allow the tools a chained cloud run calls, and (b) protect the default branch?" Skip it when the owner already answered. On no, go to step 6.
 
 - **(a) Chain tools.** Merge into `permissions.allow` in `.claude/settings.json` (create it if missing; keep every existing entry and key, add each once): `mcp__claude-code-remote__send_later`, `mcp__claude-code-remote__list_triggers`, `mcp__claude-code-remote__create_session`, `mcp__claude-code-remote__list_sessions`, `mcp__claude-code-remote__get_session`, `PushNotification`. When the repo has no `.dev-skills/` copy and isn't dev-skills itself, also `Bash(git clone --depth 1 <url>:*)` and `Read(//tmp/dev-skills/**)`, with `<url>` the `repository` in the plugin's `.claude-plugin/plugin.json`, and `mcp__claude-code-remote__add_repo` as the fallback when the clone fails. Before adding them, tell the owner that `add_repo` lets any session in this repo attach any repo they can reach without a prompt, and that the trigger and environment tools are left out on purpose.
 - **(b) Branch protection.** The backstop for the hooks and for ship. Follow [references/branch-protection.md](references/branch-protection.md): read the current settings, show current against proposed (required checks from the config, no force pushes, no deletion, no required reviews, admins held to the same rules, auto-merge allowed), show the exact commands, and apply only after the owner's yes to that table. On another host, list the settings in words.
+
+## 6. Optional: automations
+
+Look for work the repo shows a person or agent repeating: a formatter or linter config with no hook running it, a manual step the README repeats, a test command, an external service the code calls. Offer at most two, the clearest signals first, and mark one `(recommended)`. A longer list turns into a tour of features the owner doesn't use, so name each by what it does for this repo, not by the feature behind it:
+
+```
+Automations:
+- <what> — <the repo signal> — <what it costs>
+Built: none
+```
+
+Build one only on the owner's yes for it, then write `Built: <what>, in <files>`. With no signal, write `Automations: none`. A hook you build makes no network call and adds a few lines at most to the session start. Put the block in the closing message with step 4's summary. Without a shell or repo, list each with the files to add.
 
 ## Starting from nothing
 
@@ -78,4 +98,4 @@ In a repo with no code yet, the config has little to describe. Build the base fi
 3. Run the checks and commit the base on a branch.
 4. Write the first config from what now exists (steps 1 to 4): the commands just added, the CI check names, the Workflow and Versioning answers. Most Domain and docs fields stay out until their files exist.
 
-Re-running setup-project later fills fields as they appear: a glossary, a voice file, a feature map once there are features.
+Re-running setup-project later fills fields as they appear: a glossary, a voice file, a feature map once there are features. Between runs, a session that has to discover a command or fact the config lacks verifies it (runs or reads it) and proposes the config line in the same session, so the next session doesn't search again.
