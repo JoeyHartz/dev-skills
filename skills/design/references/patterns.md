@@ -7,7 +7,7 @@ States are named by key, `<container>.<state>` (`reading-list.empty`, `add-book-
 ## Actions and undo
 
 - Default to undo for an action that can be reversed (an archive, a move, a delete kept in a bin). Undo costs one click when someone slips; a confirm costs one click every time.
-- Confirm only when a mistake is serious and can't be undone. Title the confirm as a question naming the object and the count ("Delete 3 invoices?"), and label its buttons with the action ("Delete invoices", "Cancel"), never Yes and No, so people read what will happen.
+- Confirm only when a mistake is serious and can't be undone. Its words follow the voice file, or voice's [default-rules.md](../../voice/references/default-rules.md) when there is none: the action, the object, the count and that it can't be undone, never Yes and No.
 - Ask someone to type the object's name only for a rare, catastrophic action (deleting a whole account or project). Used more often, people type it without reading.
 
 ## Dialogs
