@@ -181,6 +181,19 @@ each_check_catches_its_case() {
   printf 'Then call the Skill tool with `nosuch`.\n' >> "$R/skills/demo/SKILL.md"
   fails_with "a call to a missing skill" "skills/demo/SKILL.md: calls missing skill 'nosuch'"
 
+  tree slashcommand
+  printf 'Run `/dev-skills:setup-projekt` once.\n' >> "$R/skills/demo/SKILL.md"
+  fails_with "a /dev-skills: command naming a missing skill" "skills/demo/SKILL.md: calls missing skill 'setup-projekt'"
+
+  tree prefixedcall
+  printf 'Call the Skill tool with `dev-skills:planz`.\n' >> "$R/skills/demo/SKILL.md"
+  fails_with "a prefixed call to a missing skill" "skills/demo/SKILL.md: calls missing skill 'planz'"
+
+  tree slashexisting
+  printf 'Run `/dev-skills:demo` and call the Skill tool with `dev-skills:demo`.\n' >> "$R/skills/demo/SKILL.md"
+  run_check
+  check_eq "a /dev-skills: command naming a real skill: exit 0" "0" "$code"
+
   tree brokenlink
   printf 'See [the steps](references/nosuch.md).\n' >> "$R/skills/demo/SKILL.md"
   fails_with "a broken relative link" "skills/demo/SKILL.md: broken link 'references/nosuch.md'"
