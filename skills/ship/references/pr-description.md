@@ -85,7 +85,7 @@ The first line of Problem is the one line a reviewer surely reads. Spend it on t
 ## Changes
 
 - The first bullet says what a person now sees or does differently, then the mechanism under it. When nothing a person sees changed, say so in one line.
-- Say which part is mechanical, such as renames or regenerated files, and put it last.
+- Say which part is mechanical, such as renames or regenerated files, and put it last, before Left untouched.
 - When one part is riskier than the rest, name it.
 - Evidence comes after the change: before and after. A screenshot for a visual change; otherwise the test or command that failed before and passes after. Link the run or output, or say it wasn't checked.
 - **Left untouched** is the last bullet: what was deliberately not changed, such as a similar gap nearby or an old form kept for callers, and why. It tells a reviewer the scope was chosen, not missed. Leave it out when nothing was.

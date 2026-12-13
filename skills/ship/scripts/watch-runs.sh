@@ -3,7 +3,8 @@
 #
 # Each poll lists the workflow runs whose head is the merge commit. The script waits until every
 # run has completed, or until no run has appeared within the appear limit, or until the time limit
-# runs out. It then prints one line per run and a RUNS line that says how it ended.
+# runs out. Once every run has completed it polls once more, so a workflow chained on another's
+# completion still counts. It then prints one line per run and a RUNS line that says how it ended.
 set -euo pipefail
 
 usage() {
@@ -11,7 +12,7 @@ usage() {
 Usage: watch-runs.sh [options] <sha>
 
 Run from inside the repository; gh reads the owner and name from its remote.
-<sha> is the merge commit, as merge-pr.sh's MERGED line gives it.
+<sha> is the merge commit's full 40-character sha, as merge-pr.sh's MERGED line gives it.
 
 Options:
   --poll <seconds>        How long to wait between polls (default: 30)
@@ -28,7 +29,7 @@ then one last line:
   RUNS: NONE sha=<sha>                 exit 0, no run appeared within --appear-wait
   RUNS: PENDING sha=<sha> <names>      exit 3, time ran out and some still run
   RUNS: ERROR <reason>                 exit 4, gh api failed three polls in a row
-Progress goes to stderr when the runs change. Exit codes 64 and 66 are usage errors.
+Progress goes to stderr when the runs change. Exit 64 is a usage error; exit 66, gh isn't on PATH.
 EOF
 }
 
@@ -58,11 +59,13 @@ done
 poll=$(( 10#$poll )) max_wait=$(( 10#$max_wait )) appear_wait=$(( 10#$appear_wait ))
 [ "${#args[@]}" -eq 1 ] || fail_usage "name exactly one sha, the merge commit"
 sha=${args[0]}
-# The sha goes into the query string, so only hex gets through.
+# The sha goes into the query string, so only hex gets through; GitHub's head_sha filter matches
+# only the full sha, so a short one would find no runs and end NONE.
 case $sha in
   '') fail_usage "name the merge commit's sha" ;;
   *[!0-9a-f]*) fail_usage "the sha is lowercase hex, not $sha" ;;
 esac
+[ "${#sha}" -eq 40 ] || fail_usage "the sha is the full 40 characters, not $sha"
 command -v gh >/dev/null || { echo "watch-runs: gh isn't on PATH" >&2; exit 66; }
 
 say() { printf '[watch-runs %s] %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }
@@ -112,9 +115,11 @@ names_in() {
 start=$(date +%s)
 failures=0
 last_seen=""
+# The names and urls of the runs on the last poll where every run had completed.
+settled=""
 while :; do
   gh_error="" runs=""
-  # shortcut: lists the runs once per poll; a workflow chained on another's completion that starts after every listed run has finished is missed; poll once more after PASS when a project chains workflows.
+  # shortcut: one extra poll after every run completes catches a chained workflow GitHub creates within --poll seconds; one created later is missed; raise --poll when a project's chained workflows start slowly.
   if gh_api runs "repos/{owner}/{repo}/actions/runs?head_sha=$sha&per_page=100" \
     --jq '.workflow_runs[] | [.name, .status, (.conclusion // ""), .html_url] | @tsv'; then
     failures=0
@@ -149,13 +154,25 @@ while :; do
   fi
 
   failed="$(names_in fail)" pending="$(names_in pending)"
+  timed_out=0
+  if [ "$max_wait" -eq 0 ] || [ "$elapsed" -ge $(( max_wait * 60 )) ]; then timed_out=1; fi
+  # A workflow chained on another's completion appears only after that one ends, so the first poll
+  # with every run completed is followed by one more; the result stands once no new run appears.
+  if [ -z "$pending" ] && [ "$timed_out" -eq 0 ]; then
+    seen="$(printf '%s' "$lines" | cut -f1,3)"
+    if [ "$seen" != "$settled" ]; then
+      settled="$seen"
+      sleep "$poll"
+      continue
+    fi
+  fi
   # A failure is final, but the other runs still finish, so the report names every one that failed.
   if [ -z "$pending" ]; then
     printf '%s' "$lines"
     if [ -n "$failed" ]; then echo "RUNS: FAIL sha=$sha $failed"; exit 1; fi
     echo "RUNS: PASS sha=$sha"; exit 0
   fi
-  if [ "$max_wait" -eq 0 ] || [ "$elapsed" -ge $(( max_wait * 60 )) ]; then
+  if [ "$timed_out" -eq 1 ]; then
     printf '%s' "$lines"
     if [ -n "$failed" ]; then echo "RUNS: FAIL sha=$sha $failed"; exit 1; fi
     echo "RUNS: PENDING sha=$sha $pending"; exit 3

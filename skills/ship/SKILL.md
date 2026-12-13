@@ -19,7 +19,7 @@ A caller such as build hands over: the description material (what a person can n
 
 Run alone, ship gathers the material itself: commits, diff, and any issue or request the branch names.
 
-Resuming (the caller says so, or the ledger holds `Ship:` lines for this branch): run steps 1 to 4, then step 5, counting the ledger's rounds. An earlier `Ship: STATUS:` other than DONE doesn't stop you.
+Resuming (the caller says so, or the ledger holds `Ship:` lines for this branch): run steps 1 to 4, then step 5, counting the ledger's rounds. An earlier `Ship: STATUS:` other than DONE doesn't stop you. When the ledger holds a `Ship: post-merge` line or a `merged at` status, the pull request is merged and steps 1 to 4 would open a second one: go straight to step 8, with the full merge sha.
 
 ## 1. Read the config and check the branch
 
@@ -108,7 +108,7 @@ bash <this skill's folder>/scripts/merge-pr.sh --method <method> <n> <sha> <chec
 
 ## 8. Watch the merge, clean up and report
 
-1. Watch the workflow runs the merge started, at its exact commit: a failure there reaches the default branch and whatever deploys from it. Run it in the background as step 5 does (or rerun on PENDING until 30 minutes have passed), then write the ledger line `Ship: post-merge <RUNS line>`:
+1. Watch the workflow runs the merge started, at its exact commit: a failure there reaches the default branch and whatever deploys from it. Run it in the background as step 5 does; where that isn't possible, pass a `--max-wait` under the tool's time limit and rerun on PENDING until 30 minutes have passed. Then write the ledger line `Ship: post-merge <RUNS line>`:
 
 ```
 bash <this skill's folder>/scripts/watch-runs.sh <merge sha>
@@ -123,7 +123,9 @@ bash <this skill's folder>/scripts/watch-runs.sh <merge sha>
 | `RUNS: PASS` or `RUNS: NONE` | `STATUS: DONE pr=<n>` |
 | `RUNS: FAIL sha=<sha> <names>` | `STATUS: BLOCKED pull request #<n> merged at <sha7>, but <names> failed after the merge` |
 | `RUNS: PENDING sha=<sha> <names>` | `STATUS: BLOCKED pull request #<n> merged at <sha7>; <names> still running after <m> minutes` |
-| `RUNS: ERROR <reason>`, or exit 66 | `STATUS: BLOCKED pull request #<n> merged at <sha7>; gh api failed: <reason>` |
+| `RUNS: ERROR <reason>` | `STATUS: BLOCKED pull request #<n> merged at <sha7>; gh api failed: <reason>` |
+
+Exit 64: fix the call from its usage line. Exit 66: `STATUS: BLOCKED pull request #<n> merged at <sha7>; gh api failed: gh isn't on PATH`.
 
 ## Firm limits
 
