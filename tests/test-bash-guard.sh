@@ -59,6 +59,12 @@ blocks "$force_msg" \
   'git push --force-with origin main' \
   'git push --force-i origin main' \
   'git push --mir origin' \
+  "su -c 'git push --force'" \
+  "su root -c 'git push --force'" \
+  "sudo su - deploy -c 'git push -f origin main'" \
+  "runuser -u app -- bash -c 'git push --force'" \
+  "su --command='git push --force' root" \
+  "su -s /bin/bash -c 'git push --force' root" \
   'git commit -m "$(printf "it'"'"'s done")" && git push --force origin main' \
   'echo "$(echo "'"'"'")"; git push --force origin main' \
   'echo "a $(echo "b" "c") d'"'"'"; git push -f' \
@@ -88,6 +94,14 @@ allows \
   'x="$(git rev-parse HEAD)"; echo "$x it'"'"'s"' \
   'echo "$(date) $((1 + 2))"' \
   "echo \$'it\\'s git push --force'"
+
+# su without a command, or with a harmless one, is allowed.
+allows \
+  'su - deploy' \
+  'su -- git status' \
+  'runuser -u app --' \
+  "su -c 'git status' deploy" \
+  "su -s /bin/sh -c 'ls' root"
 
 # git branch -d refuses to delete unmerged work, so it is allowed.
 allows \
