@@ -12,7 +12,7 @@ Fixes from the whole-repo audit (`docs/audit-2026-12-13.md`).
 - verify: a release is named (the caller says so, or the diff changes the release version), and ship re-runs verify as a release after a bump the config's `Release trigger` makes one.
 - retro pages through a pull request's commits, files and comments. setup-project reads the repo over REST, not `gh repo view`. shape says to start a same-session phase branch from the brief's branch. accessibility's audit ranks a missed criterion above the target one way, and its description no longer says review or verify call it.
 - audit: `baseline.sh` refuses a `\d` pattern, which git grep reads as a plain d, instead of reporting the debt paid off.
-- Repository only, not shipped in the plugin: `check_skills.py` checks `/dev-skills:<name>` commands and prefixed Skill calls, and every check has a failing-tree test; the `none-*` eval graders name every skill and the `not-*` graders count bare names, with a test that keeps them in step.
+- Repository only, not shipped in the plugin: committed scenarios for retro and living-docs (`tests/scenarios/retro/`, `tests/scenarios/living-docs/`), each run once with every check passing; `check_skills.py` checks `/dev-skills:<name>` commands and prefixed Skill calls, and every check has a failing-tree test; the `none-*` eval graders name every skill and the `not-*` graders count bare names, with a test that keeps them in step.
 
 ## 0.35.0 (2026-12-13)
 

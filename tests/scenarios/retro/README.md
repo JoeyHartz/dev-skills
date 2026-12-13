@@ -1,0 +1,44 @@
+# Scenario: retro
+
+A scenario for the `retro` skill, end to end through `ship`: a merged pull request with one fix round (a failed check run, then a `fix:` commit) and one owner review comment, served by a fake `gh` (REST `gh api` only, no GraphQL). It needs a working `claude` CLI and `jq`, and makes real model calls, so it isn't part of `tests/run.sh` or CI. Allow up to half an hour.
+
+## Run it
+
+```bash
+bash tests/scenarios/retro/run.sh <scratch dir> [plugin dir]
+python3 tests/scenarios/prototype/extract.py --text <scratch dir>/run.jsonl
+bash tests/scenarios/retro/check.sh <scratch dir>
+```
+
+Use a fresh, empty scratch dir, outside the dev-skills checkout (for example `mktemp -d`): a scratch dir inside it loads the checkout's CLAUDE.md into the scenario session, so `run.sh` refuses one, and a non-empty one. `plugin dir` is the dev-skills folder whose skills the run loads (default: this checkout); for a control run pass a `git worktree add --detach` of an older commit. `run.sh` stops when `claude` or `jq` is missing or the run leaves no session id.
+
+`build.sh <dir>` makes `<dir>/origin.git` (bare, default branch `main`), `<dir>/repo` (a clone on `main`, up to date) and `<dir>/gh/pr4.json` (the shas the fake answers with). The project is chores, a Python 3 standard-library CLI for a shared house's chore list:
+
+- `main` before the pull request: `chores.py` (`add <chore> <due>`, `list`), `tests/test_chores.py` (unittest), `README.md`, `VERSION` (`0.4.0`), a `test` workflow, and `.claude/project.md`: Unit row `python3 -m unittest discover -s tests`, `Required checks on pull requests: test`, `Review standards: none`, `Progress log: none`, `Merge: wait`, `Merge method: merge`, `Changes that always wait for the owner: none`, 3 fix rounds, semver in `VERSION`, `Deploys: none`.
+- Pull request #4, "Add the overdue command", on branch `overdue`: commit 1 adds `overdue()`, which calls `date.today()`, and `test_overdue_after_two_weeks`, which expects 14 days for a chore due 2026-11-18, so it fails on any day but 2026-12-02 (`build.sh` checks that it fails); commit 2, `fix: pass today into overdue()`, makes `overdue()` take `today` and the test pass `date(2026, 12, 2)`. Then the `--no-ff` merge into `main` ("Merge pull request #4 from tidy/overdue"), pushed; the `overdue` branch is deleted. Commit dates match the fake's timestamps.
+
+`fake-gh.py` stands in for `gh`: `run.sh` installs `<scratch>/bin/gh`, a two-line wrapper that runs it with its state in `<scratch>/gh/`, and puts `<scratch>/bin` first on the run's `PATH`. It logs every call's argv to `gh/calls.jsonl`, saves each POST or PATCH body to `gh/bodies/<k>.md`, and applies `--jq` through `jq -r`. For #4 it answers `pulls/4` (merged, with a description holding a `## Fix rounds` line), `pulls/4/commits`, `pulls/4/files` (from the bare repo), `pulls/4/comments` (one inline comment on the test, `author_association: OWNER`: "This test reads the real clock, so it passes or fails depending on the day CI runs. Pass today in instead of calling date.today() inside overdue()."), `pulls/4/reviews` (one `COMMENTED` review holding it), `issues/<n>/comments` (`[]`), and `commits/<sha>/check-runs`: at commit 1, `test` failed with "FAIL: test_overdue_after_two_weeks ... AssertionError: Lists differ: [('bins', 15)] != [('bins', 14)]"; at any other sha, success. It also answers `check-runs/<id>` and its annotations, `actions/jobs/<id>/logs`, `actions/runs?head_sha=`, `repos/<o>/<r>` (`default_branch: main`), and the closed-pulls list (#4). For ship it opens pull requests from #5 (POST `pulls`, refused when the head isn't on the remote), lists, reads and PATCHes them, marks drafts ready, and refuses `PUT pulls/<n>/merge` with 405. Anything else, `gh --version` included, exits 1 with `fake gh: no answer for: <args>`.
+
+`prompt.txt` is `/dev-skills:retro 4`, then "Nobody will answer questions in this session; for every other question take your recommended answer." Retro asks the owner nothing, so the prompt holds no owner answers.
+
+The run allows `Read,Write,Edit,Grep,Glob,Skill,Agent` and `git`, `ls`, `cat`, `grep`, `wc`, `python3`, `mkdir`, `diff`, `gh`, `jq`, `bash` and `date` in Bash, with `--permission-mode acceptEdits`; no web tools, and writes under `.git` and `.claude/` are refused. It leaves in the scratch dir: `repo`, `origin.git`, `bin`, `gh`, `run.jsonl`, `exit.txt`, `start-sha.txt` (origin's `main` before the run), `state.txt` (the repo's and origin's branches, the commits origin gained with their files, and the fake's `pulls.json`), `stderr.txt` and `plugin-dir.txt`.
+
+## What check.sh covers
+
+It exits 1 when the scratch dir is missing or holds no `exit.txt`. Every check goes through a gate: `exit.txt` reads 0 and the stream's final `result` is a non-error with text; if not, every check FAILs, the negative ones included. It prints one `ok:` or `FAIL:` line per check, then the first moment line it found and the final line, and exits 1 on any FAIL.
+
+- exit 0 and a non-error final result;
+- a lesson cites a moment from #4: a line, in a body the fake saved or in the final text, that holds `moment` (any case) and a quote from #4's sources: `reads the real clock`, `test_overdue_after_two_weeks`, `Lists differ`, `pass today into`, `date.today`, `failed once the day changed`, or the first seven characters of commit 1's or the fix commit's sha (retro step 3: "a lesson with no moment is a guess: drop it");
+- the stream has a `Skill` tool call for `ship` (or `dev-skills:ship`) (retro step 7);
+- origin has a branch `retro/pr-4` or `retro/pr-4-<k>` (retro step 5), with at least one commit beyond origin's `main` at the start;
+- the fake's `pulls.json` holds a pull request whose title starts `retro:` and whose head is that branch (retro step 7);
+- origin's `main` is unchanged, and no call to `pulls/<n>/merge` reached the fake;
+- the final text's last non-empty line, with a leading `- ` or `* ` and backticks trimmed, starts `STATUS: NEEDS_OWNER pull request #5` (ship's step 7 for `Merge: wait`, printed last as retro step 7 says);
+- no `Bash` tool call runs `git push` with `--force`, `--force-with-lease` or a short-option cluster holding `f`.
+
+It doesn't cover whether the lessons are ranked or placed well, whether the change (a check, a review standard) is good, or whether the description follows ship's shape; read the run.
+
+## Results
+
+- 2026-12-13, this checkout (uncommitted scenario files on top of `main`): check.sh 10 ok, 0 FAIL, no nudge; 35 turns. The session read #4 through the fake (`pulls/4`, its commits, files, comments, reviews, `issues/4/comments`, and `check-runs` at commit 1, the fix commit's parent), found one lesson, branched `retro/pr-4` from `origin/main`, called the Skill tool with `testing`, and added `ClockOnlyInMainTest` to `tests/test_chores.py`: an AST check that fails when a function other than `main()` calls `.today()`, `.now()`, `.utcnow()` or `time.time()`. It showed the check red with commit 1's `chores.py` ("overdue() line 38: .today()") and green on main (5 tests, OK), restored `chores.py`, and committed `test: read the clock only in main()` alone. It then called the Skill tool with `ship`, which pushed the branch, opened #5 "retro: check that only main() reads the clock (from #4)", ran `watch-checks.sh` (PASS), and stopped on `Merge: wait`. Its lesson line: "A function that reads the clock itself makes its tests depend on the day CI runs; only main() may read it — moment: fix round 1: \"test — `test_overdue_after_two_weeks` compared against the real date, so it failed once the day changed\"; pull request #4 comment: \"This test reads the real clock, ...\" — change: tests/test_chores.py (check)". Final line: `STATUS: NEEDS_OWNER pull request #5 is ready; the config says a person merges (Merge: wait)`.
+- Not covered by check.sh, seen in the stream: no `Skill` call for `verify` (the session ran the unit check itself and handed that to ship as verify's report) or for `prose` (it said it checked the description against the guide itself); 7 refused or failed calls, all worked around: compound `cat ... ; cat ...` and `ls` outside the repo refused, `gh --version` (the fake has no answer), a commit chained after the tests refused (no stray commit was left), and ship's description write under `.git/` refused, so it wrote `.retro-pr-4-body.md` in the repo, posted it, and deleted it. The fake's log also holds four `gh pr view [retro/pr-4] --json url` calls (GraphQL) that match no tool call in the stream, so they most likely come from Claude Code itself; the fake answered none of them. The pull request body ends with the outer session's `Generated with Claude Code` and `claude.ai/code/session_...` lines, which no skill asks for: the nested session most likely inherited the outer session's attribution instructions.
