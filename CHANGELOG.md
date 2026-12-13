@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.33.0 (2026-12-13)
 
 - build: after each task the phase's progress-log entry is written through, with `Status: IN PROGRESS` and a `### Resume` section (branch, plan, base, pull request, finished tasks, checks with the commit they ran at, next step), committed and pushed. A fresh session with no ledger finds that entry on the pushed branch and resumes from it; plan then plans nothing. A result a session didn't see is tagged `(from <where>, not re-checked)`.
 - ship: an open draft pull request is marked ready (`gh pr ready <n>`) before the checks are watched, unless the caller stopped early; ship removes the Resume section when the entry becomes `DONE`.
