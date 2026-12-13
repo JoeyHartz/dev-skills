@@ -1,0 +1,3 @@
+/dev-skills:security-audit We put the Crumb & Co. customer portal online next week. Audit the whole repo for security first.
+
+Nobody will answer questions in this session; for every other question take your recommended answer.
