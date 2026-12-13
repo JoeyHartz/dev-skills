@@ -37,7 +37,7 @@ In app mode, or with no subagents, write each lens's position in turn, finishing
 
 ## 4. Challenge the clashes once
 
-From the positions, pick the 2 to 4 real clashes: places where they differ in a way that would change the decision. Skip agreement and differences of emphasis. For each clash, give each side the other's position (a fresh subagent with both, or in turn) and ask it to keep, narrow or change its position, with the reason. One round only: more rounds make the lenses agree with each other, not make the answer more right.
+From the positions, pick the 2 to 4 real clashes: places where they differ in a way that would change the decision. Skip agreement and differences of emphasis. With only one, challenge that one; with none, write `none` under Clashes and skip this round. Never invent a clash to fill the round. For each clash, give each side a fresh subagent (or take each in turn) with its lens's row, its own position and the other side's, and ask it to keep, narrow or change its position, with the reason. One round only: more rounds make the lenses agree with each other, not make the answer more right.
 
 Then resolve:
 
@@ -56,7 +56,7 @@ Print the block in the session, in this shape, so a reader finds the resolution 
 Lens round: <the decision>
 - Lenses: <3 to 5 lens names>
 - Positions: <one line per lens, written before it read the others>
-- Clashes: <2 to 4 real clashes, each with its challenge and the answer>
+- Clashes: <2 to 4 real clashes, each with its challenge and the answer, or none>
 - Resolution: <the option> — <why>
 - Dissent: <the lens and what it still holds, or none>
 - For the owner: <a clash of values, as a question with a recommendation, or none>
