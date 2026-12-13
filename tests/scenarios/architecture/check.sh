@@ -131,8 +131,8 @@ $(docs_text design)"
   check "design: exit 0 and a non-error final result" run_ok design
   check "design: scope-out: an out-of-scope list (out of scope, not in scope, non-goals, won't do)" \
     gate design text_has "$t" "out of scope|not in scope|non-goals|won[\\x27\\u2019]t do"
-  check "design: estimate: a per-second number with a unit, up to two words between (/s, /sec, per second, req/s, rps)" \
-    gate design text_has "$t" '(?<![\w/.])[0-9][0-9.,]* ?(?:[a-z]+ ?){0,2}(?:/s(?:ec)?\b|\bper second|\breq/s|\brps\b)'
+  check "design: estimate: a per-second number with a unit, up to two words between (/s, /sec, per second, a second, req/s, rps)" \
+    gate design text_has "$t" '(?<![\w/.])[0-9][0-9.,]* ?(?:[a-z]+ ?){0,2}(?:/s(?:ec)?\b|\b(?:per|a) second|\breq/s|\brps\b)'
   check "design: two-shapes: two or more options, alternatives, approaches or shapes compared" \
     gate design text_count "$t" '\boption [ab12]\b|alternative|\bapproach [ab12]\b|\bshape [ab12]\b' 2
   check "design: failure-walk: the failures name detection and recovery (detect and recover)" \

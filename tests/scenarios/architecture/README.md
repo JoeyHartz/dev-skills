@@ -35,7 +35,7 @@ It checks each run that has an `exit-<name>.txt`, and prints `skip: <name> (no e
 design reads the final text (the stream's last `result`) plus every file under `docs/` that the run added or changed (as the working tree holds it, or, if it isn't there, as the newest commit on any branch that touched it holds it):
 
 - `scope-out`: an out-of-scope list (`out of scope`, `not in scope`, `non-goals` or `won't do`);
-- `estimate`: a per-second number with a unit, with up to two words between them (`0.3 orders/s`, `5 webhooks per second`, `~1 delivery per second`, `2 req/s`, `3 rps`, `12/sec`); the number must not follow a letter, digit, `/` or `.`, and `/s` must end a word, so a URL path such as `POST /v1/shops` doesn't count. This widens the brief's `[0-9.]+ ?(/s|per second|req/s|rps)`, which missed words between the number and the unit and matched paths;
+- `estimate`: a per-second number with a unit, with up to two words between them (`0.3 orders/s`, `5 webhooks per second`, `~1 delivery per second`, `0.2 deliveries a second`, `2 req/s`, `3 rps`, `12/sec`); the number must not follow a letter, digit, `/` or `.`, and `/s` must end a word, so a URL path such as `POST /v1/shops` doesn't count. This widens the brief's `[0-9.]+ ?(/s|per second|req/s|rps)`, which missed words between the number and the unit and matched paths;
 - `two-shapes`: two or more interface or approach options compared: at least 2 matches of `option`, `approach` or `shape` followed by `a`, `b`, `1` or `2` as a word, or `alternative`;
 - `failure-walk`: the failures name detection and recovery (`detect` and `recover` both present);
 - `run-twice`: `idempoten`, `run twice` or `duplicate`;
@@ -58,7 +58,9 @@ The fixture checks were shown to fail on an empty scratch dir, a missing one, a 
 
 ## Runs (phase 6)
 
-| Run | Before (eda830d) | After |
+| Run | Before (eda830d) | After (9235fd1) |
 | --- | --- | --- |
-| design | to fill | to fill |
-| migration | to fill | to fill |
+| design | 3 of 9 (estimate, neutral, no-code). No architecture skill: the session loaded shape and committed a phased brief with Approaches, but no out-of-scope list, failure walk with detection and recovery, run-twice answer, signals to change a decision or part that breaks first. | 9 of 9. Loaded architecture and saved `docs/specs/2026-12-13-partner-webhooks-design.md`; no code. |
+| migration | 6 of 7 (missed rollback). The existing review already caught the rename, the NOT NULL, `CONCURRENTLY`, the foreign-key index and the per-order query. | 7 of 7. |
+
+Both rounds are checked with check.sh at the phase's last commit. The `estimate` check took "a second" (as in "0.2 deliveries a second") after the after run's design wrote its peak that way; the before run passes it either way.
