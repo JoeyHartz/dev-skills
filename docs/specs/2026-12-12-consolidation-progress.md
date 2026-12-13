@@ -231,7 +231,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 6: Architecture and backend
 
 - Date: 2026-12-13
-- Pull request: pending
+- Pull request: #60
 - Status: DONE
 
 ### Shipped
