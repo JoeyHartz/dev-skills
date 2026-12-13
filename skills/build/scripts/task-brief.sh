@@ -15,17 +15,34 @@ case $n in ''|*[!0-9]*) echo "task-brief: task number must be a number" >&2; exi
 mkdir -p "$out"
 brief="$out/task-$n-brief.md"
 
-# Global Constraints: from its heading to the next level-2 heading.
-constraints=$(awk '
-  /^## Global Constraints[[:space:]]*$/ { on = 1; print; next }
-  on && /^## / { exit }
+# fence: awk that sets infence while a line is inside a ``` or ~~~ code block, so a heading or rule written
+# inside one (a test file, a fixture) doesn't end the section. A block closes on a run of its own mark at
+# least as long as the one that opened it. Written without regex intervals, for every awk.
+fence='
+  {
+    s = $0; sub(/^ +/, "", s); c = substr(s, 1, 1); k = 0
+    if (c == "`" || c == "~") while (substr(s, k + 1, 1) == c) k++
+    was = infence
+    if (k >= 3) {
+      rest = substr(s, k + 1)
+      if (!infence) { infence = 1; fc = c; fl = k }
+      else if (c == fc && k >= fl && rest ~ /^[[:space:]]*$/) infence = 0
+    }
+    inblock = was || infence
+  }
+'
+
+# Global Constraints: from its heading to the next level-2 heading outside a code block.
+constraints=$(awk "$fence"'
+  !inblock && /^## Global Constraints[[:space:]]*$/ { on = 1; print; next }
+  on && !inblock && /^## / { exit }
   on { print }
 ' "$plan")
 
-# The task: from "### Task N:" to the next "### Task", a level-2 heading, or a "---" rule.
-task=$(awk -v n="$n" '
-  $0 ~ "^### Task " n ":" { on = 1; print; next }
-  on && (/^### Task [0-9]+:/ || /^## / || /^---[[:space:]]*$/) { exit }
+# The task: from "### Task N:" to the next "### Task", a level-2 heading, or a "---" rule outside a code block.
+task=$(awk -v n="$n" "$fence"'
+  !inblock && $0 ~ "^### Task " n ":" { on = 1; print; next }
+  on && !inblock && (/^### Task [0-9]+:/ || /^## / || /^---[[:space:]]*$/) { exit }
   on { print }
 ' "$plan")
 
