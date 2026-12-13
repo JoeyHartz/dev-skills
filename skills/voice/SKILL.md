@@ -36,7 +36,7 @@ Set up changes no copy. When existing copy may break the new rules, suggest an A
 
 ## 2. Write
 
-Write covers strings a person reads, not code comments, commit messages, logs, identifiers or developer docs.
+Write covers strings a person reads, not code comments, commit messages, logs, identifiers or developer docs; developer docs, READMEs and pull request text go to the prose skill.
 
 1. **Read the rules** in the voice file (the config's `Voice and tone`, else `docs/voice.md`). With none, say this change follows dev-skills' default copy rules, use [references/default-rules.md](references/default-rules.md), and offer Set up under `For the owner:`.
 2. **Find where copy goes:** the config's `Copy lives in`, else where similar strings sit and how they're keyed. A new string goes beside the strings like it, keyed the same way.

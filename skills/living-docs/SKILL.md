@@ -68,7 +68,7 @@ Run `Index units` and `Coverage report` again, and repeat steps 3 and 4 until no
 
 ## 5. Sweep the prose
 
-For each changed unit, file or command, search the docs no hash covers (`Prose that no check covers`, the `Developer reference`, the README, and other units' entries) for its name and for phrases about the behaviour that changed. Read each match in context and update every sentence that describes the old code.
+For each changed unit, file or command, search the docs no hash covers (`Prose that no check covers`, the `Developer reference`, the README, and other units' entries) for its name and for phrases about the behaviour that changed. Read each match in context and update every sentence that describes the old code. For how an updated sentence reads, call the Skill tool with `prose` on it when the change rewrites more than a line or two.
 
 In a project with light docs and nothing yet to sweep, a change that adds a module or a command worth knowing adds a line to the README or a module note.
 

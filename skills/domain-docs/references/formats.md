@@ -37,7 +37,7 @@ _Avoid_: Rental, checkout
 
 Default path: `docs/adr/`, files `NNNN-<slug>.md`. Number by scanning the directory for the highest number and adding one; the first is `0001`.
 
-Entry: `# <NNNN>. <short title>`, then 1 to 3 sentences of context, decision and why. Add `## Considered options` or `## Consequences` only when they add something.
+Entry: `# <NNNN>. <short title>`, then 1 to 3 sentences of context, decision and why. Add `## Considered options` or `## Consequences` only when they add something. Note what would make the decision wrong (a scale, a cost, a change in who works on it), so a later reader knows when to reopen it.
 
 Write a record only when all three tests hold:
 

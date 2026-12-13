@@ -34,6 +34,7 @@ Each line says what should be true of a new or changed skill. A rule tagged `[ch
 - A rule stated in both SKILL.md and a reference says the same thing in both.
 - A step that commits named paths stages each file it created with `git add -- <path>` before `git commit -- <paths>`: committing an untracked path by name fails.
 - `[check]` No command puts a placeholder inside a double-quoted `-m` or `--message`; the message goes in a file outside the repo, passed with `-F`: `grep -rnE '(-m|--message)[ =]"[^"]*<[^>"]+>' <folder>`.
+- State the behaviour you want rather than the one you ban: a prohibition names the act and makes it likelier. Keep bans for the house rules' firm list.
 - It reads in plain, short sentences, in the voice of the project's existing skills.
 
 ## Size
@@ -43,6 +44,7 @@ Each line says what should be true of a new or changed skill. A rule tagged `[ch
 - `[check]` Every relative link points to a file that exists: `grep -oE '\]\([^)#]+' <file>` for each Markdown file in the folder, then `ls` each target from that file's folder, skipping web links.
 - No sentence restates what an agent already does by default. Delete the whole sentence.
 - Each rule lives in one place; other places point to it.
+- A rule that must block something belongs in a check or a hook, where prose can't be skipped. Keep a line only when its absence caused a failure (SKILL.md's testing list says the same of a longer skill).
 
 ## Neutral
 
