@@ -16,17 +16,19 @@
 #           overdue, its test, a README line and docs/notes/request.md, under
 #           a sloppy message. The config adds Merge: auto, the required check
 #           test and Versioning with a VERSION file (0.4.0).
+#   clean   the repo as readme, but with a README that already reads plainly:
+#           the same facts, hedge, plan line and commands, and no tells.
 # A .gitignore covers __pycache__/ and shelf.json, so the tree stays clean.
 # The unit check passes on both kinds; build.sh stops if it doesn't.
-# Usage: build.sh <dir> <readme|pr>
+# Usage: build.sh <dir> <readme|pr|clean>
 set -euo pipefail
 
-usage="usage: build.sh <dir> <readme|pr>"
+usage="usage: build.sh <dir> <readme|pr|clean>"
 dir="${1:?$usage}"
 kind="${2:?$usage}"
 case "$kind" in
-  readme|pr) ;;
-  *) echo "build.sh: unknown kind $kind (readme or pr)" >&2; exit 1 ;;
+  readme|pr|clean) ;;
+  *) echo "build.sh: unknown kind $kind (readme, pr or clean)" >&2; exit 1 ;;
 esac
 mkdir -p "$dir"
 dir="$(cd "$dir" && pwd -P)"
@@ -230,6 +232,28 @@ CSV export is planned for a later release.
 
 Shelf empowers you to lend with confidence. With its seamless commands and robust storage, it's the perfect companion for every book lover. Happy reading! 📖
 MD
+
+if [ "$kind" = clean ]; then
+  cat > "$repo/README.md" <<'MD'
+# Shelf
+
+Shelf keeps track of the books you lend to friends: who has which one, and since when.
+
+## Use it
+
+Shelf needs Python 3.9 or later and nothing outside the standard library. It may not work on Windows.
+
+```
+python3 shelf.py lend "Dune" Sam
+python3 shelf.py back "Dune"
+python3 shelf.py list
+```
+
+Loans are saved in `shelf.json` in the current folder, or in the file the `SHELF_FILE` environment variable names.
+
+CSV export is planned for a later release.
+MD
+fi
 
 cat > "$repo/.claude/project.md" <<'MD'
 # Project config

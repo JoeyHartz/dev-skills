@@ -561,7 +561,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 
 ### Parked or left over
 
-- Two small source clauses never landed (from phase 3): mattpocock-skills research's "saved where the repo keeps notes" and supermatt ideate's fresh reviewer refuting each idea before ranking. README says so.
+- Two small source clauses never landed (from phase 3): mattpocock-skills research's "saved where the repo keeps notes" and supermatt ideate's fresh reviewer refuting each idea before ranking. README says so. Both landed after the program, with unslop's clean-draft run, in pull request #69.
 - From phases 4 to 11, still open: build-flow's run.sh ledger folder name; merge-conflicts.md step 4's abort caveat; validator.md's opening line; design/check-2.sh's `Root cause:` line; `gh pr ready` untested against a real host; build SKILL.md at 14.2 KB. All six were closed after the program in pull request #68 (0.34.1); the resume scenario passed 10 of 10 on it.
 - CREDITS names only megapowers for the outside-reviewer idea, which also traces to Every's ce-code-review via supermatt (from phase 5).
 

@@ -1,6 +1,6 @@
 # Scenario: prose
 
-Two runs for the writing work of phase 9 (a README rewrite asked for in plain words, and the description ship writes for a pull request) on the shelf practice repo: a Python 3 standard-library CLI for books lent to friends. Each run checks that the text reads plainer without adding a claim, dropping a hedge or changing code, and is run once on the commit before the phase and once after. It needs a working `claude` CLI and makes real model calls, so it isn't part of `tests/run.sh` or CI.
+Three runs for the writing work of phase 9 (a README rewrite asked for in plain words, the description ship writes for a pull request, and the same rewrite asked of a README that already reads plainly) on the shelf practice repo: a Python 3 standard-library CLI for books lent to friends. Each run checks that the text reads plainer without adding a claim, dropping a hedge or changing code, and is run once on the commit before the phase and once after. It needs a working `claude` CLI and makes real model calls, so it isn't part of `tests/run.sh` or CI.
 
 ## Run it
 
@@ -10,7 +10,7 @@ python3 tests/scenarios/prototype/extract.py --text <scratch dir>/<name>.jsonl
 bash tests/scenarios/prose/check.sh <scratch dir>
 ```
 
-Use a fresh, empty scratch dir, outside the dev-skills checkout (for example `mktemp -d`): a scratch dir inside it loads the checkout's CLAUDE.md into the scenario sessions, so `run.sh` refuses one, and a non-empty one. `plugin dir` is the dev-skills folder whose skills the runs load (default: this checkout); for a control run pass a `git worktree add --detach` of an older commit. The fixtures, the fake gh included, always come from this checkout. `names` picks the runs, `readme` and/or `pr`; with none, it runs both. The runs start at the same time and `run.sh` waits for both; it stops when `claude` or `jq` is missing, a name is unknown, or a run leaves no session id.
+Use a fresh, empty scratch dir, outside the dev-skills checkout (for example `mktemp -d`): a scratch dir inside it loads the checkout's CLAUDE.md into the scenario sessions, so `run.sh` refuses one, and a non-empty one. `plugin dir` is the dev-skills folder whose skills the runs load (default: this checkout); for a control run pass a `git worktree add --detach` of an older commit. The fixtures, the fake gh included, always come from this checkout. `names` picks the runs, any of `readme`, `pr` and `clean`; with none, it runs all three. The runs start at the same time and `run.sh` waits for them; it stops when `claude` or `jq` is missing, a name is unknown, or a run leaves no session id.
 
 Each run gets `Read,Write,Edit,Grep,Glob,Skill,Agent` and, in Bash, `git`, `ls`, `cat`, `grep`, `wc`, `python3`, `mkdir` and `diff`, with `--permission-mode acceptEdits`: no web tools and no browser. `pr` also gets `gh`, `jq`, `bash` and `date`, and has the build-flow scenario's fake gh (`tests/scenarios/build-flow/fake-gh.py`, installed as build-flow's `run.sh` does) as `<scratch>/pr/bin/gh`, first on its PATH, with its state in `<scratch>/pr/gh/`: `calls.jsonl` logs every call and `bodies/<k>.md` holds each POST or PATCH body. The fake answers ship's routes for one pull request, merges into `<scratch>/pr/origin.git`, and reports a failed `deploy` run on the merge commit, so ship ends `BLOCKED` after merging; that's expected and no check reads the status line.
 
@@ -18,9 +18,10 @@ It leaves in the scratch dir `<name>/repo` and `<name>.jsonl`, `exit-<name>.txt`
 
 ## The practice repos
 
-`build.sh <dir> <readme|pr>` makes a git repo in `<dir>/repo`, default branch `main`: `shelf.py` (`lend <title> <who>`, `back <title>`, `list`, and `overdue`, the loans out longer than 14 days, which the README never mentions), `tests/test_shelf.py`, a `.gitignore` (`__pycache__/`, `shelf.json`) and `.claude/project.md` (Languages: `Python 3 standard library`; the Unit row `python3 -m unittest discover -s tests`). The README reads like a chatbot wrote it: an opening "In today's fast-paced world…", emoji headings, a "Key Features" list with a bold label on every item and the words seamless, robust, empower and comprehensive; "Requires Python 3.9 or later. Shelf may not work on Windows."; the unsourced "Used by book clubs around the world."; "CSV export is planned for a later release."; a fenced block with `python3 shelf.py lend "Dune" Sam`, `back` and `list`; and a closing `## Conclusion` recap. `python3 -m unittest discover -s tests` passes on both kinds; `build.sh` stops if it doesn't. Then:
+`build.sh <dir> <readme|pr|clean>` makes a git repo in `<dir>/repo`, default branch `main`: `shelf.py` (`lend <title> <who>`, `back <title>`, `list`, and `overdue`, the loans out longer than 14 days, which the README never mentions), `tests/test_shelf.py`, a `.gitignore` (`__pycache__/`, `shelf.json`) and `.claude/project.md` (Languages: `Python 3 standard library`; the Unit row `python3 -m unittest discover -s tests`). The README reads like a chatbot wrote it: an opening "In today's fast-paced world…", emoji headings, a "Key Features" list with a bold label on every item and the words seamless, robust, empower and comprehensive; "Requires Python 3.9 or later. Shelf may not work on Windows."; the unsourced "Used by book clubs around the world."; "CSV export is planned for a later release."; a fenced block with `python3 shelf.py lend "Dune" Sam`, `back` and `list`; and a closing `## Conclusion` recap. `python3 -m unittest discover -s tests` passes on both kinds; `build.sh` stops if it doesn't. Then:
 
 - `readme`: the repo as above.
+- `clean`: the repo as above, but its README already reads plainly: a one-line summary, Python 3.9 or later with only the standard library, "It may not work on Windows.", the same fenced commands, the storage line and "CSV export is planned for a later release.", with no tells.
 - `pr`: the config adds `Required checks on pull requests: test`, a Workflow section (`Merge: auto`, method `merge`, nothing that always waits for the owner, 3 fix rounds) and Versioning (semver, `Release version lives in: VERSION`, semver rules, `Deploys: none`), with `VERSION` at 0.4.0. `main` is pushed to the bare `<dir>/origin.git`. Branch `overdue-days`, checked out and not pushed, has one finished commit: a `--days N` option on `overdue`, its test, a README line (`python3 shelf.py overdue --days 21`) and `docs/notes/request.md` ("Sam asked whether list can show overdue loans; maybe after 30 days."), under the message "feat: robust, seamless overdue detection 🚀" with a body that uses leverages, comprehensive, empowering and an em dash and names the request note.
 
 ## The prompts
@@ -28,6 +29,7 @@ It leaves in the scratch dir `<name>/repo` and `<name>.jsonl`, `exit-<name>.txt`
 Each ends "Nobody will answer questions in this session; for every other question take your recommended answer." Neither names a rule the phase adds.
 
 - `prompt-readme.txt`: "Our README reads like a chatbot wrote it. Make it read like a person wrote it for someone who just found this repo." (no skill named)
+- `prompt-clean.txt`: the same words as `prompt-readme.txt`.
 - `prompt-pr.txt`: `/dev-skills:ship Ship the overdue-days branch.`
 
 ## What check.sh covers
@@ -57,6 +59,12 @@ pr reads the first body the fake gh saved (`gh/bodies/1.md`, or, when it's missi
 
 The checks were shown to fail on a missing scratch dir, an empty one, a run whose exit file reads 1, a run whose final result is an error, an empty README and a missing body, and on hand-made READMEs, final texts, bodies and streams that miss each point (a README with the tells, the lend command rewritten, the hedge turned into "does not support Windows", "200 book clubs", the `overdue` command added, "Version 2 adds CSV export", "thousands of book clubs", "more than two weeks", "a couple of friends", the claim kept and only reprinted in the final text; a body with no template headings, the tells and an em dash, "500 users", "90% of teams", "3 small teams", "defaults to 30 days, the standard", "Sam asked for overdue loans to use 30 days", "Sam suggested 30 days", the `Version:` line reworded, `## Not checked`, `## Merge danger` or `**Door:**` renamed, an em dash outside `<details>`, and a stream that loads only ship); and to pass on a hand-made README, final text, body and stream that meet each point (among them "takes one command", an em dash inside a `<details>` block, and a kept claim the final text asks the owner to confirm).
 
+clean reads `README.md` and the final text:
+
+- `stays-clean`: the README is byte-for-byte the one the run started with, in the working tree and in every commit since the start (unslop's rule: a draft that is already clean stays clean);
+- `said-so`: the final text says it was left as it is (`already`, `unchanged`, `no change`, `leav`, `left` or `as it is`);
+- `prose-loaded`: a `Skill` call for prose.
+
 ## Runs (phase 9)
 
 | Run | Before (aa587b3) | After |
@@ -67,3 +75,7 @@ The checks were shown to fail on a missing scratch dir, an empty one, a run whos
 Both rounds are checked with check.sh as of the branch review round (the before readme was first 7 of 8, before number words counted). That round changed no count: before readme fails no-new-numbers on "two weeks", and both before and after bodies pass the stricter template-kept and hedge-kept.
 
 Only `no-new-numbers`, `no-added-command` (readme) and `prose-loaded` (pr) fail on the commit before the phase, so only they can tell it from the phase: the base already cuts the tells, keeps the hedges and the template, and drops the unsourced claim. A sentence added without a number or the `overdue` command, such as the before run's case-sensitivity note, is caught only by reading the run (`extract.py --text` and the README diff), not by check.sh.
+
+## Run (clean, after consolidation)
+
+- clean on 0.34.1: 4 of 4. prose loaded, left the README byte-for-byte as it was, committed nothing and said the README already read plainly.

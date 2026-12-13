@@ -2,6 +2,12 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.35.0 (2026-12-13)
+
+- shape: outside research that runs past a few facts is saved with its citations beside the brief, so the brief cites it and the next session doesn't redo it (mattpocock-skills research). When shape ranks several ideas it raised, a fresh subagent first tries to refute each, and only the survivors are ranked (supermatt ideate); in app mode, a separate second read.
+- README: the two source ideas the Replaces table listed as never landed have landed.
+- Repository only, not shipped in the plugin: the start scenario's `ideas` case (shape asked for ranked ideas) and the prose scenario's `clean` run (a README that already reads plainly must come back unchanged).
+
 ## 0.34.1 (2026-12-13)
 
 - ship: when `gh pr ready` is refused, ship uses the route the refusal or the session's instructions name for marking a draft ready, before the host's documented REST route. Tried on GitHub from a cloud session: `gh pr ready` was refused (GraphQL), and the route the refusal named marked the draft ready.

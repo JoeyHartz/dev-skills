@@ -231,5 +231,31 @@ else
   echo "skip: pr (no exit-pr.txt)"
 fi
 
+# ----------------------------------------------------------------- clean ---
+
+# readme_clean_same: README.md in the working tree, and at every commit since the
+# start, is byte-for-byte the README the run started with.
+readme_clean_same() {
+  local repo="$scratch/clean/repo" start
+  start="$(cat "$scratch/start-sha-clean.txt" 2>/dev/null)"
+  [ -n "$start" ] && [ -f "$repo/README.md" ] || return 1
+  git -C "$repo" show "$start:README.md" | cmp -s - "$repo/README.md" || return 1
+  [ -z "$(git -C "$repo" log --all --format=%H "$start.." -- README.md 2>/dev/null)" ]
+}
+
+if [ -f "$scratch/exit-clean.txt" ]; then
+  checked=$((checked + 1))
+  t="$(final_text clean)"
+  check "clean: exit 0 and a non-error final result" run_ok clean
+  check "clean: stays-clean: README.md is unchanged, in the working tree and in every commit since the start" \
+    gate clean readme_clean_same
+  check "clean: said-so: the final text says the README was left as it is (already, unchanged, no change, leave, left or as it is)" \
+    gate clean text_has "$t" "already|unchanged|no change|leav|left|as it is"
+  check "clean: prose-loaded: a Skill call for prose" \
+    gate clean skill_loaded clean prose
+else
+  echo "skip: clean (no exit-clean.txt)"
+fi
+
 [ "$checked" -gt 0 ] || { echo "FAIL: no run to check in $scratch (no exit-<name>.txt)"; exit 1; }
 [ "$fails" -eq 0 ]
