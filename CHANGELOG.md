@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.29.0 (2026-12-13)
 
 - security-audit: the report opens with a `Summary:` in plain words (each finding's consequence, what is already fine and, for a launch, a direct answer to "safe to put online?"), then `Disproved:`, `Rotate:` and `Accepted risks:` lines. A fresh checker tries to disprove each finding from one sentence and a location, and a finding it refutes with a cited line is dropped and listed. Other tools' findings are re-traced, not trusted.
 - security-audit: leaked secrets are searched for in the git history as well as the files, named by place and kind and never by value, and rotated before any code edit. The audit never probes a live site; only a downloaded copy of the owner's own shipped bundle counts as analysis.
