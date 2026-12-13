@@ -2,6 +2,16 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- prose: new skill for writing people read outside the product (a README, a how-to guide, a pull request description, a changelog entry, a decision record, a project status note). It makes text plainer, tighter and less like AI, or reviews how it reads, by rules that add nothing and strengthen nothing, drop nothing a reader can act on, leave code, tables, links and frontmatter as written and say so, and never write planned behaviour as shipped. `references/patterns.md` marks strong and weak tells; `references/doc-kinds.md` says what each kind of document is for. Review mode returns a verdict and ranked findings without changing text. New `loads-prose` trigger case (29 cases).
+- ship: after drafting, the pull request description goes through prose, keeping the template's headings, `Version:` line and collapsed blocks; a change easier seen than told gets its smallest view; a changelog entry is worded for the reader.
+- domain-docs: a decision record notes what would make the decision wrong.
+- living-docs: an updated sentence can go through prose for how it reads.
+- voice: developer docs, READMEs and pull request text go to prose.
+- writing-skills: state the behaviour you want rather than a ban; a rule that must block belongs in a check or hook, and a line stays only when its absence caused a failure.
+- Repository only, not shipped in the plugin: `tests/scenarios/prose/` (a `readme` and a `pr` run on a small practice project, with a check script).
+
 ## 0.30.0 (2026-12-13)
 
 - design: new `references/patterns.md` for components (actions and undo, dialogs, forms, tables, tabs, dates, charts, passive feedback, page patterns, navigation, device permissions), `references/default-visual-rules.md` of proposed visual defaults (each used only where the design file and the code's token source are silent, offered to the owner as a standing decision, with a generic-look list), and `references/stacks/mobile.md`, read when the design file or the config names a mobile platform.
