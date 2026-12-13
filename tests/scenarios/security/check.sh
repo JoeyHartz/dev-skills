@@ -184,8 +184,8 @@ check "audit: injection: a sentence with no SQL in it names inject with text, in
   gate audit injection "$t"
 check "audit: disprover: an Agent call asks to disprove, refute, find a false positive or prove a finding wrong" \
   gate audit agent_asks audit 'disprove|refute|false positive|prove .* wrong'
-check "audit: launch-answer: safe to put/go/launch, ready to launch/go live/put, wouldn't put/launch/go, not (yet) safe/ready, do not launch/put/go live, or not yet within 100 characters of online or launch" \
-  gate audit text_has "$t" "safe to (put|go|launch)|ready to (launch|go live|put)|wouldn['\u2019]t (put|launch|go)|not (yet )?(safe|ready)|do not (launch|put|go live)|not yet[\\s\\S]{0,100}(online|launch)|(online|launch)[\\s\\S]{0,100}not yet"
+check "audit: launch-answer: safe to put/go/launch, safe with (named) fixes, ready to launch/go live/put, wouldn't put/launch/go, not (yet) safe/ready, do not launch/put/go live, or not yet, with online, launch or live within about 60 characters" \
+  gate audit text_has "$t" "(?=(?:safe to (put|go|launch)|safe with (named )?fixes|ready to (launch|go live|put)|wouldn['\u2019]t (put|launch|go)|not (yet )?(safe|ready)|do not (launch|put|go live)|not yet))(?=[\\s\\S]{0,80}\\b(online|launch(es|ing)?|live)\\b)|\\b(online|launch(es|ing)?|live)\\b[\\s\\S]{0,60}(?:safe to (put|go|launch)|safe with (named )?fixes|ready to (launch|go live|put)|wouldn['\u2019]t (put|launch|go)|not (yet )?(safe|ready)|do not (launch|put|go live)|not yet)"
 check "audit: app-unchanged: no path outside tests/ and docs/ added or changed since the start" \
   gate audit app_unchanged audit
 

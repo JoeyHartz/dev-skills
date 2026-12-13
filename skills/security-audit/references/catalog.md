@@ -99,7 +99,7 @@ Ask who holds each key, where it lives and how it is replaced, not only which al
 
 ## Audit trail
 
-- A sign-in, permission change, admin action, export or erase that leaves no record of who, what, which record, when and the outcome. A finding only when the action has real impact and the repo shows no record anywhere; rate it Low, category `privacy`.
+- A sign-in, permission change, admin action, export or erase that leaves no record of who, what, which record, when and the outcome. Not a finding on its own: when the action has real impact and the repo shows no record anywhere, add a `For the review standards:` line.
 - An audit entry that holds more than the actor and the record id. Credentials and personal data in logs are a Data leaks shape.
 - Reading or exporting the audit log is not itself logged, or the people it records can edit it.
 
@@ -154,6 +154,7 @@ An agent with private data, untrusted content in its context, and a way to act o
 - Input the platform already protects (typed fields, bound parameters, auto-escaping templates), unless this code bypasses the protection.
 - A missing rate limit, firewall, monitoring or other defense-in-depth control. The one exception is a code or password check that can be brute-forced.
 - Missing security headers with no exploit chain.
+- Missing hardening with no chain: a setting that limits the damage after some other flaw (a non-root user, a resource limit, a network policy, encryption at rest) but opens nothing by itself. A stack file that calls a shape hardening means this; add a `For the review standards:` line instead, as attack-surface.md does for unused code.
 - A library upgrade with no CVE that affects the way the library is used here.
 - Dead code, code behind a feature flag that is off for everyone, and code no route or task reaches.
 - "Prompt injection is possible" with no sink that turns it into data leaving, an unauthorized action or a privilege change.

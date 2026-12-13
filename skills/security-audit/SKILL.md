@@ -63,7 +63,7 @@ Then number the threats `T1..Tn`, one line each: `<actor> <does what> to <asset>
 
 Last, as a completeness check, put each flow crossing a trust boundary through STRIDE's six questions: can someone pretend to be another user or service, change data, act and leave no record, see data, stop the service or run up its bill, or gain rights they shouldn't? Each gap found becomes a threat.
 
-Save it to its path in the owner's checkout, not a temporary worktree, for the next audit, uncommitted unless step 8 commits it. When the owner's copy differs from the one you read, save yours beside it as `threat-model-<sha7>.md` instead, so their edits survive.
+Save it to its path in the owner's checkout, not a temporary worktree, for the next audit. When the owner's copy differs from the one you read, save yours beside it as `threat-model-<sha7>.md`, so their edits survive.
 
 ## 4. Assess each threat
 
@@ -85,7 +85,7 @@ Every threat ends as one Assessment line: a finding, `handled — <the control, 
 
 ## 5. Disprove
 
-The auditor who traced a finding wants it true, so a fresh subagent tries to disprove each one, as [references/disprove.md](references/disprove.md) says, from one testable sentence and its location, never the trace or the exploit. Read each line it cites. Drop a finding onto the `Disproved:` line only when that line stops the claim's own actor doing what the claim says; a line stopping someone else, no line, or an unread defence drops nothing. Without a subagent tool, run it yourself after the report draft as a self-check, and say independence was lost.
+The auditor wants each finding true, so a fresh subagent tries to disprove it ([references/disprove.md](references/disprove.md)) from one testable sentence and its location, never the trace or exploit. Read each line it cites. Drop a finding onto the `Disproved:` line only when that line shows the claim false for its own actor: not present, not shipped, not reached by that actor, or nothing gained. Anything else drops nothing. Without a subagent tool, run it yourself after the report draft as a self-check; say independence was lost.
 
 ## 6. Prove each finding
 
@@ -154,7 +154,7 @@ Order findings by severity, then confidence. With none, say `No exploitable find
 
 ## 8. Fix, when asked
 
-Only when the owner or the calling skill asks. A leaked secret comes first: the owner rotates it (issue a new one, deploy it, revoke the old) before any code edit, since the old one works until revoked. Then, for each asked finding:
+Only when the owner or the calling skill asks. A leaked secret comes first: the owner rotates it (issue a new one, deploy it, revoke the old) before any code edit, since the old one works until revoked. Commit the saved threat model with the first fix; with none, it waits for the owner, as the report says. Then, for each asked finding:
 
 - When the code is already safe at this revision, change nothing and name the line that stops it.
 - Fix the class, not the instance: make the safe path the default (a query scoped to the caller, an allowlist of writable fields), in the project's idiom from [references/secure-defaults.md](references/secure-defaults.md).
