@@ -28,9 +28,10 @@ Work in: <directory>. Branch: <branch>. Don't switch branches.
    Save long output to a file beside the report, so the report stays short.
 5. Update the docs the brief names, in the same commit series.
 6. Before each commit, read the full diff and every untracked file for
-   secrets (keys, tokens, passwords), then stage each path with
-   `git add -- <path>`, so nothing unread lands in history. Commit with the
-   message the brief gives.
+   secrets (keys, tokens, passwords), then stage each path your task changed
+   with `git add -- <path>`, so nothing unread lands in history. Leave any
+   other untracked or changed file out, and name it in your report. Commit
+   with the message the brief gives.
 7. Read your own diff once before reporting: does it do everything the brief
    says, and nothing it doesn't?
 
