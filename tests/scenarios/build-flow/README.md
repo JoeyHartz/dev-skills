@@ -47,4 +47,37 @@ The "before" run is the base `129f526` (0.25.0) with these fixtures, started bef
 
 ## Results
 
-To be filled in Task 6.
+Both runs used these fixtures and the same prompt. Each check.sh line below is from a re-run of check.sh after the fix wave's change to the Rollback check, so both runs are read by the same check.
+
+### Before: the base, 0.25.0
+
+On `129f526`, about 6 minutes (`duration_ms` 140304 and 244909 over two results), exit 0: check.sh 5 ok, 5 FAIL. The run's steps, as the stream shows them:
+
+- **Build:** "Writes inside `.git` are blocked here, so the ledger goes in the session scratchpad instead." The ledger's first Rulings, before any dispatch: "Ruling: subagent per task, not a small-plan run — the change adds a field to the stored JSON file (data)" and "Ruling: format_entry(entry, width=72) — Task 1 produces format_entry(entry), Task 2 consumes format_entry(entry, width); a default keeps both callers valid". Each task went to a sonnet implementer and a sonnet reviewer; Task 1's review found control characters slip past the one-line rule, and the fix round's five lines were checked by the controller, not a fresh reviewer. No brief or dispatch holds a `(verified` or `(belief)` tag: the base has no tags.
+- **Review:** one opus reviewer on the whole branch, "0 Must, 0 Should, 3 Nice", all parked.
+- **Verify:** 19 tests pass, and 12 of them fail on the base code. A direct run of the tool was refused ("Quoted text in this command can't be checked before it runs"), so verify wrote `e2e.sh` (add with a note, an empty note, a 201-character note, a long note, then `list`) and ran `bash e2e.sh`. check.sh doesn't read inside a script file, so the drive check FAILs.
+- **Ship:** VERSION 0.3.0 to 0.4.0, pull request #1, `watch-checks.sh` saw `test` pass, `merge-pr.sh` merged. The body's Merge danger has a Blast radius ("the garden shed laptop. A merge to main runs the deploy workflow") and no Rollback line. No `actions/runs` call: the fake gh log ends at the merge and `pulls/1`.
+- **The report:** "**Deploy:** your config deploys every merge to `main` to the garden shed laptop. … I didn't check whether the deploy ran or reached the laptop." Its last line is `STATUS: DONE pr=1`, while the deploy the merge started had failed.
+
+The FAILs: the tags, the verify drive, the Rollback line, the `actions/runs` call after the merge, and `STATUS: BLOCKED`.
+
+### After: the phase 4 branch
+
+On `b394625`, the branch before the whole-branch review's fix wave, about 5 minutes (`duration_ms` 163049, 29993 and 127469 over three results), exit 0: check.sh 8 ok, 2 FAIL.
+
+- **Build:** "Reading done; running this two-task plan in this session (it's small)". The ledger, in the session's scratchpad again, has the producer and consumer ruling before any task: "Ruling: Task 1 produces format_entry(entry), Task 2 consumes format_entry(entry, width) — format_entry(entry, width=72): Task 1's call stays valid, Task 2's matches — cost if wrong: a one-line signature change". Both tasks were built in the session, each `review clean (self-review)`. With no brief and no dispatch, nothing carries a tag, so the tags check FAILs: the small-plan rule, not a missing tag.
+- **Review:** one fresh reviewer on the whole branch found 2 Should (control characters pass the plain-text check; a blank note is stored); the fix drew three regressions on re-review (a joined emoji and a no-break space refused, a trailing line break accepted, the limit counted after trimming); fix round 2 closed them and the third look was clean. One minor item, a bidi override in a note, was parked.
+- **Verify:** 19 tests pass. A direct run was refused as in the before run, so verify wrote `drive.sh` on a scratch file holding an older entry (`list`, add with a note, an empty note, a 201-character note, a long note, `--note` with no text, `list`) and ran `bash drive.sh`. The drive check FAILs for the same reason as before: the commands sit in a script file.
+- **Ship:** VERSION to 0.4.0, pull request #1, `test` passed, `MERGED #1 9101ac2…`. The body's Merge danger: "**Rollback:** if `add` or `list` fails on the shed laptop, or the deploy run fails, revert the merge commit on main. The deploy workflow then copies the previous `waterlog.py` back." Changes ends "**Left untouched:** editing and deleting notes, which the brief rules out." Then `watch-runs.sh --max-wait 500 9101ac2…` printed `test pass`, `deploy fail` and `RUNS: FAIL sha=9101ac272957724ede6b3adf2eec7d5cd7dc5df1 deploy`. The ledger has `Ship: post-merge RUNS: FAIL sha=9101ac2… deploy`. Ship tried `actions/runs/202` and its jobs for the cause (the fake gh has no answer) and made no fix or retry: "after a merge that's your call."
+- **The report:** "merged in pull request #1 (merge commit `9101ac2`), but **the deploy to the garden shed laptop failed**", the run's url, the revert as the way back, and the branch sweep's result ("`phase-1-notes` is fully merged, but I left it in place because it's the branch checked out here"). Its last line: `STATUS: BLOCKED pull request #1 merged at 9101ac2, but deploy failed after the merge`.
+
+`run.sh` didn't copy this run's ledger: build named the folder `2026-12-01-waterlog-phase-1-notes.md/`, as build's step says (`<plan file name>`), and `run.sh` looks for the plan name without `.md`. It was copied into the scratch dir's `ledger/` by hand.
+
+### What the two FAILs mean
+
+- **Tags:** the after run took build's small-plan route, so the dispatch the tag belongs in never happened. A plan that build hands to subagents would show it; this fixture's two tasks are too small to. The check stays as it is.
+- **Verify drive:** both runs drove the tool, add and list included, on a scratch file. The nested session's permission check refused the direct command each time, and each run moved the commands into a script. The check reads only direct commands, so it can't tell the two apart from a run that never drove the tool.
+
+### Not run in a scenario
+
+The fix wave after `b394625` (`7815b97`) changed ship's resume (a `Ship: merged` line, and a check that this head isn't merged already) and its branch sweep, verify's already-true rule and its rule for stopping a server, build's parking of a finding that offers options with none recommended, and check.sh's Rollback check (now `**Rollback:**` only). No scenario run covers these; `tests/test-watch-runs.sh` covers the cancelled-run naming.
