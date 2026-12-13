@@ -9,7 +9,7 @@ Optional. Read the section you need: auditing a pull request, setting reproducer
 3. Read the config from the base branch, so the pull request can't choose its own checks: `git fetch origin <base ref>`, note `git rev-parse FETCH_HEAD` as `<base commit>`, then `git show <base commit>:.claude/project.md`. Read the saved threat model the same way (`git show <base commit>:<its path>`), so the pull request can't choose its own facts or accepted risks.
 4. Check it out in a temporary detached worktree: `git fetch origin pull/<n>/head`, then `git worktree add --detach <dir> FETCH_HEAD`, with `<dir>` from `mktemp -d`. The diff is `git diff --merge-base <base commit>` there.
 5. A fork runs nothing until the owner says yes (house rules, Safety). Without that yes, trace each probe in the code and give each finding `Test: none — the owner didn't approve running the fork's code`.
-6. When the run ends and any reproducers are stashed, remove the worktree with `git worktree remove --force <dir>`, after copying the updated threat model out to the owner's checkout or into the report, since it goes with the worktree. A stash is shared by every worktree, so it survives.
+6. When the run ends and any reproducers are stashed, remove the worktree with `git worktree remove --force <dir>`, after saving the updated threat model as SKILL.md step 3 says, since it goes with the worktree. A stash is shared by every worktree, so it survives.
 
 ## Set reproducers aside
 

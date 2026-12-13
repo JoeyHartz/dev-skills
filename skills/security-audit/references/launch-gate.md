@@ -2,7 +2,7 @@
 
 Read this when the audit is for a first public launch ("is it safe to put online?"), or when a launch is near and the owner asks for a final check. It answers with a verdict, not a list of worries. If a blocker fails, the answer says so plainly.
 
-Check each blocker in the code and config, with `file:line`, or list it under `Not checked:` with what the owner must confirm. Never probe the live site to check one (house rules, Safety). Reading the owner's own shipped bundle as a downloaded file, or the owner's own public pages read-only and within robots.txt, is analysis, not a probe. See [build-artifacts.md](build-artifacts.md). With no shell, hand the owner each command (the history search, for one) and mark the result unverified until they paste it.
+Check each blocker in the code and config, with `file:line`, or list it under `Not checked:` with what the owner must confirm. Never probe the live site to check one (house rules, Safety). Reading the owner's own shipped bundle as a downloaded file is analysis, not a probe; any request to the live site is a probe and is off-limits. See [build-artifacts.md](build-artifacts.md). With no shell, hand the owner each command (the history search, for one) and mark the result unverified until they paste it.
 
 ## Blockers
 
