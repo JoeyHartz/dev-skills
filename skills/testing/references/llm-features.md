@@ -22,7 +22,7 @@ When the output varies between runs, score each example over several runs, or pi
 
 ## 3. Fail the check when the score drops
 
-- **Run the set as its own check** on changes to the prompt, the model, or the code that feeds it, and add it to the config's Checks. Compare with the last recorded score and fail when it drops by more than the run-to-run spread you measured. A threshold taken from the current score follows the feature; a number picked up front doesn't.
+- **Run the set as its own check** on changes to the prompt, the model, or the code that feeds it, and add it to the config's Checks. Keep a baseline score in the repository and fail when a run drops below it by more than the run-to-run spread you measured. Raise the baseline when the score improves; lower it only with the owner's yes, so the score can't slide down one small drop at a time. A baseline taken from the measured score follows the feature; a number picked up front doesn't.
 - **Report which examples got worse,** not only the total, so the failure can be traced.
 - **Keep the model out of the fast suite.** The real call is an outside service: unit tests fake it at the boundary and test our own parts, the prompt we build and how we read the reply.
 - **With no model access in this session** (no key, no network): write the set and the scorer, give the owner the command, and report the score as not run.
