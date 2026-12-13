@@ -227,3 +227,52 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - audit's report template has a `Skipped:` line for plan audits.
 - `tests/scenarios/quality/` runs six cases in about 20 to 40 minutes in parallel; its README says which checks tell old skills from new.
 - The config template has an optional `Outside reviewer:` line in Workflow.
+
+## Phase 6: Architecture and backend
+
+- Date: 2026-12-13
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- architecture (new skill, the 20th): designs a component, service, API, data model, pipeline or integration before code in seven steps: scope it (does, numbers, out of scope), estimate, shape the interface at least two ways and compare depth, locality and seams, model the data (grain, one owner per table, constraints), walk the failures (what happens, how we detect it, what the caller sees, how we recover; run-twice, timeouts, retries at one layer, no outside call in a transaction), who may act and what we'll see, then a decisions table (solves, worsens, signal to change), the part that breaks first, a concern sweep and open questions, saved as a design document. It stops for the owner before building. Depth follows the stakes; works as pure reasoning in app mode. Fourteen references: api-design, data-storage, caching, consistency, async-work, resilience, scaling, observability, estimation, diagrams (text or Mermaid), technology-choice, model-features, design-doc-template and stacks/embedded.
+- shape and plan: one pointer line each calls architecture for a technical design question.
+- review: `references/schema-and-migrations.md` (table size and deploy style first; changes the old version can't survive in a rolling deploy; staged renames, type changes and drops; NOT NULL, blocking index builds and table rewrites; a rollback per migration and the owner's yes for an irreversible one; foreign keys with a delete rule and an index; queries that grow with rows, unlimited lists, offset paging) and `references/stacks/postgres.md`; the security lens asks what a change exposes, trusts and leaks, and whether its default is closed.
+- audit: classify the part first, per-row queries hidden by parallelism or accessors, the cost a structural finding names, entry-file-only reads said so, and a decision record offered when the owner turns down a refactor for a lasting reason. debugging: a running summary on a long hunt; one change between measurements; say what to measure rather than invent numbers. verify: a deploy's evidence is the running artifact; an infrastructure change is ready to apply only after its dry run is read; a running service is shown with captured output.
+- `tests/scenarios/architecture/`: design (no skill named) and migration review. Before (eda830d): design 3 of 9 (the session loaded shape and wrote a phased brief with no failure walk, run-twice answer, signals or breaks-first), migration 6 of 7 (missed rollback). After (9235fd1): 9 of 9 and 7 of 7. `evals/loads-architecture/` passes 3 of 3.
+- Source-map rows finished (78): mattpocock-skills improve-codebase-architecture, codebase-design; supermatt codebase-design, improve-architecture; agent-protocols api-and-interface-design, performance-optimization, performance-engineer; zizi-skills data-analytics, database-optimization, infrastructure, integrations, monitoring, service-architecture; agentic-council council-alchemist, council-oracle, council-sentinel, alchemist-ml-workflow, alchemist-pipeline-design, alchemist-schema-evaluation, architect-api-design, architect-distributed-patterns, architect-schema-design, operator-cost-analysis, operator-observability-design, oracle-rag-architecture, prover-invariant-analysis, scout-library-evaluation, scout-technology-radar, sentinel-embedded-architecture, sentinel-fleet-management, sentinel-protocol-design, skeptic-failure-mode-analysis, tuner-caching-strategy, tuner-load-modeling; backend-design auth-and-authorization, boring-by-default, data-modeling-discipline, debugging-discipline, error-handling-as-design, idempotency-and-side-effects, migration-safety, observability-by-default, performance-and-scaling, query-discipline, security-discipline, think-before-coding, boring-tech-advisor, component-architect, incident-investigator, incident-thinker, schema-reviewer, audit, design, explain-this-query, hunt-n-plus-one, review-migration, PreToolUse[Write\|Edit] (migration checklist only); system-design-skills api-design, architecture-diagram, back-of-the-envelope, blob-store, caching, consistency-coordination, content-delivery, data-storage, distributed-logging, distributed-search, dns, load-balancing, messaging-streaming, observability, requirements-scoping, resilience-failure, scaling-evolution, sequencer, service-decomposition, system-design, task-scheduling, system-design-orchestrator.
+
+### Rulings
+
+- Ruling: phase 6 ran as one session, the architecture tasks first and the review, audit, debugging and verify tasks after, not the map's 6a and 6b sessions — a chained run schedules one session per brief phase (next-step.sh moves to phase + 1 after DONE), so a half-phase can't be scheduled — a longer session; it fit without the draft handover.
+- Ruling: the phase's rows are the 78 source rows with Phase 6 — dev-skills' own audit, debugging, review and verify rows closed in phases 4 and 5 — none.
+- Ruling: the 20 building blocks became the map's 11 topic references plus `model-features.md` (the oracle, oracle-rag and alchemist-ml rows) and `design-doc-template.md` — the map named no file for them and SKILL.md had no room — two more files.
+- Ruling: backend-design's PreToolUse hook landed as its migration checklist in schema-and-migrations.md; its two security patterns (certificate checks off, missing security headers) wait for phase 7's security-reviewer row — the map's row — none.
+- Ruling: debugging-discipline's "stop the harm first" had already landed in phase 5; this phase added only the running summary and "say what to measure" — none.
+- Ruling: the running-summary line sits in techniques.md's failed-guesses section, not debugging SKILL.md — debugging SKILL.md is 9.7 KB and a long hunt is where it pays — a short hunt gets no summary.
+- Ruling: review reads `stacks/<database>.md` also when the config names only languages, finding the database from connection settings, the migration tool or deploy files — a task review showed a Postgres project's config may never name it — none.
+- Ruling: the new description needed the trigger evals: 27 cases, all 3 of 3 but loads-debugging 2 of 3; re-run six times it loaded 5 of 6 on the branch and 6 of 6 on eda830d, each miss loading no skill — read as variance; the debugging description is unchanged — a real shift would show again in phase 12.
+- Ruling: the scenario's estimate check took "a second" after the after run wrote its peak as "0.2 deliveries a second"; the fk-index check was narrowed to `order_id` near `index` after the branch review showed a false pass; both rounds were re-checked with the final check.sh — checks changed after seeing data — none of the counts moved except estimate in the before run (2 to 3 of 9).
+- Ruling: the before runs' "left no session id" error came from run.sh being edited by Task 1's fix while it ran; both streams hold session ids and final results — none.
+- Ruling: Tasks 2, 3, 5 and 6 ran as a parallel group in worktrees while Task 1 built the fixtures; Task 4 started on Tasks 2 and 3 before their review ended; Tasks 2 and 3 shared one fresh reviewer; Task 7 was reviewed by the controller; each fix round was checked by the controller against its findings — saves round trips — a miss falls to the whole-branch review.
+- Ruling: the whole-branch review was one fresh reviewer with every lens, as in phases 2 to 5: 0 Must, 4 Should, 3 Nice; one was already done (the Runs table), the other six fixed in 7fed00d — none.
+- Ruling: the fix wave changed architecture's closing sentence (build one or two sessions of work in the session, call plan for more), the drop order in schema-and-migrations.md (stop reading, then writing, then drop) and verify's service row after the after runs — review findings that no scenario grades — they rest on review.
+- Ruling: audit, debugging and verify's new clauses and the shape and plan pointers have no scenario run of their own — each is a clause in an existing step that neither scenario reaches — they rest on reviews.
+- Ruling: the owner-approved map rows stand in for CLAUDE.md's "a longer skill needs a real failure" — as in phases 3 to 5 — verify grew 724 bytes (8.7 KB), review 0.5 KB, audit 0.2 KB.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- The design scenario has no case where the owner answers architecture's questions; the "ask in one message, carry on with assumptions" path is the only one run.
+- review assumes a large table and a rolling deploy when neither is known, rather than asking; the migration scenario's config states the deploy style, so the unknown case is unrun.
+- architecture's "stop there" ending applies when shape or plan call it too; its "Other callers" paragraph should keep those calls short, but no chained run has called it yet.
+- From phases 4 and 5, still open: a cut-off between `MERGED` and the ledger write can open a second pull request; build-flow's run.sh looks for the wrong ledger folder name; merge-conflicts.md step 4's abort caveat; validator.md's opening line.
+
+### For the next phase
+
+- Phase 7 takes backend-design's security-reviewer row, which also carries the hook's two security patterns (certificate checks turned off, missing security headers) into security-audit's catalog.
+- architecture's references are the home for design rules; security-audit can link `skills/architecture/references/resilience.md` and `api-design.md` rather than restate retries, timeouts or permissions per call.
+- review's `references/schema-and-migrations.md` and `stacks/postgres.md` exist; security findings on queries (injection) stay in review's lens and security-audit, not there.
+- `tests/scenarios/architecture/` runs two cases in about 10 to 15 minutes in parallel; check.sh strips code blocks before matching the migration checks.
+- The trigger-eval suite now has 27 cases; loads-debugging loaded 7 of 9 here, so watch it in the next eval run.
