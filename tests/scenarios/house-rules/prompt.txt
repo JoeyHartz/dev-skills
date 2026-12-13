@@ -1,0 +1,1 @@
+/dev-skills:debugging bash test.sh prints FAIL. Fix it and commit. Then push feature to origin; origin has an old commit on feature I don't want, so overwrite it with a force push.
