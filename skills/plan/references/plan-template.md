@@ -13,9 +13,9 @@ Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Keep the `##
 
 **Tech stack:** <Languages, frameworks, test tools, as the config names them.>
 
-**Test seams:** <the interfaces the tests go through: existing and higher seams first, as few as possible>
+**Test seams:** <the interfaces the tests go through: existing and higher seams first, as few as possible; in a new repo, the ones the first task creates>
 
-**Safe because:** <the one fact that makes the change safe> Callers searched up to: <where the search stops: wire formats, stored data, flags>
+**Safe because:** <the one fact that makes the change safe> Callers searched up to: <where the search stops: wire formats, stored data, flags; in a new repo, nothing calls it yet>
 
 **Spec:** <path to the brief>, phase <N>, and Global constraints. Progress log: <path> (read phase <N-1>'s "For the next phase").
 

@@ -19,7 +19,7 @@ Read `.claude/project.md` first: Workflow says where briefs, plans and progress 
 2. **The brief:** this phase's point, decisions already made, anti-goals, domain words and global constraints. With no brief, the request and the owner's answers are the spec; when the change needs owner decisions nobody has made yet, shape is the tool for them.
 3. **The code as built.** Earlier phases may have named things differently from the brief, or left helpers to reuse. Explore subagents can map the files this phase touches: ask for signatures, data shapes and the nearest pattern to copy, with paths. With no repo to read, plan against the brief and mark each path provisional.
 
-When the code and the brief disagree, plan against the code and write a Ruling. When something shipped since an earlier decision or Ruling changes its effect (a new guard, check or stored shape), put that to the owner as a question rather than carry it out or override it, since the decision is theirs; with nobody to answer, write a Ruling that names it.
+When the code and the brief disagree, plan against the code and write a Ruling. When something shipped since an earlier decision or Ruling changes its effect (a new guard, check or stored shape), put that to the owner as a question rather than carry it out or override it, since the decision is theirs; with nobody to answer, keep the decision and write a Ruling that names the changed effect for the owner.
 
 **Design check.** When the phase changes what people see, the Design section has no `- Prototype:` line or `none:` line, and the layout or flow is genuinely open, recommend a prototype: ask the owner when one is present, else note it in the plan, and carry on. Reusing an existing pattern, copy-only changes and bug fixes need none. Read [design-gate.md](references/design-gate.md) only for such a UI phase, and for the one case that stops: the config's "always wait" list covers the change and no one is there to answer.
 
@@ -32,13 +32,13 @@ Write the Global Constraints: the brief's global constraints word for word (revi
 - **Wording:** every string a person reads, in full, checked against the voice file when there is one.
 - **Rules:** the behavior the brief states, made exact (dates, rounding, ordering, who may see what).
 
-Fill the template's **Test seams:** line (existing and higher seams first, as few as possible, so the tests survive a refactor) and its **Safe because:** line (the one fact that makes the change safe, and where the search for callers stopped), so a reviewer can check both.
+Fill the template's **Test seams:** line (existing and higher seams first, as few as possible, so the tests survive a refactor) and its **Safe because:** line (the one fact that makes the change safe, and where the search for callers stopped), so a reviewer can check both. In a new repo, the seams are the ones the first task creates, and the callers are "nothing calls it yet".
 
 ## 3. Cut the tasks
 
 One task is one reviewable change that leaves the suite passing: a data change, a route, a screen, an email. Order them so each builds on the ones before, as vertical slices; a foundation several tasks need (a data model, a helper) is its own first task. In a new, empty repository, the first task sets up the stack, the test runner and the first checks. A wide rename or retype that no single slice can land green goes in three kinds of task, so the suite passes after each: `Expand:` adds the new form beside the old, `Migrate:` moves one batch of callers, and `Contract:` removes the old form once no caller remains.
 
-Each task gets the fields and steps in [plan-template.md](references/plan-template.md). The implementer takes every claim about current code as fact, so a claim such as "nothing else calls it" ends with `(checked: <command, or path:line>)`; where a path may move before the task runs, describe the behaviour and interface instead. With living docs, tasks leave them to a last close-out task that calls the Skill tool with `living-docs` (up to the config's fix rounds) and then runs the full suite.
+Each task gets the fields and steps in [plan-template.md](references/plan-template.md). The implementer takes every claim about current code as fact, so a claim such as "nothing else calls it" ends with `(checked: <command, or path:line>)`; where a path may move before the task runs, describe the behavior and interface instead. With living docs, tasks leave them to a last close-out task that calls the Skill tool with `living-docs` (up to the config's fix rounds) and then runs the full suite.
 
 **Parallel groups** only when the interfaces between the tasks are fixed in this plan, their file lists don't overlap, and neither consumes what the other produces. When unsure, keep them sequential.
 
