@@ -21,7 +21,7 @@ Each value is on its own line with the provisional marker ([ui.md](ui.md)'s "The
 
 The directions differ in palette, type, spacing and shape, and keep the same content, layout and order. Draw each from a distinct style family (for example a quiet editorial look, a dense tool look, a playful look), and write for each when not to use it. Three intensities of one family is false variety: it gives the owner one choice dressed as three. When two come out alike, redo one and name what it must avoid ("no serif type").
 
-Before the hand-over, check each direction against the generic generated looks: one accent colour everywhere, purple-blue gradients, maximum rounding, a uniform grid of cards, equal padding on everything, default system fonts chosen for no reason. Revise any part that would fit any similar brief, since a look that fits every brief answers none. Keep a default only when you can give its reason.
+Before the hand-over, check each direction against design's [generic-look list](../../design/references/default-visual-rules.md#generic-look-list), and against purple-blue gradients in particular. Revise any part that would fit any similar brief, since a look that fits every brief answers none. Keep a default only when you can give its reason.
 
 ## The page and the switch
 
