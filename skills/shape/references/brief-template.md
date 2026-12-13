@@ -6,7 +6,7 @@ Copy into `<specs directory>/<date>-<program>-design.md`. Keep the `Progress log
 # <Program name>
 
 Status: <shaping | approved | building | done>
-Progress log: <path to the progress log beside this file>
+Progress log: <path from the repository root to the progress log beside this file>
 
 ## Goal
 

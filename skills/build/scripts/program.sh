@@ -6,12 +6,18 @@
 # Each function prints to stdout and returns non-zero on error; none calls exit or
 # changes the caller's shell options.
 
-# program_log_path <brief>: the brief's "Progress log:" line, else <brief>-progress.md beside it.
+# program_log_path <brief>: the brief's "Progress log:" line, else <brief>-progress.md beside it. A Markdown
+# link gives its target, and a path that names no file from the repository root is read from the brief's folder.
 program_log_path() {
-  local log
+  local log dir
   log=$(sed -n 's/^Progress log:[[:space:]]*//p' "$1" | head -1 | sed 's/[`[:space:]]*$//; s/^`//') || return 1
+  case "$log" in \[*\]\(*\)) log="${log#*](}"; log="${log%)}" ;; esac
   if [ -z "$log" ] || [ "${log#<}" != "$log" ]; then
     log="${1%-design.md}-progress.md"
+  fi
+  dir=$(dirname "$1")
+  if [ ! -f "$log" ] && [ "${log#/}" = "$log" ] && [ -f "$dir/$log" ]; then
+    log="$dir/$log"
   fi
   printf '%s\n' "$log"
 }

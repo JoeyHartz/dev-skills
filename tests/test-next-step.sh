@@ -262,6 +262,10 @@ program_functions() {
   check_eq "program_log_path: from the brief" "$progress" "$(cd "$work" && program_log_path "$brief")"
   check_eq "program_log_path: beside the brief" "docs/specs/2026-01-01-other-progress.md" \
     "$(printf '# Other\n' > "$work/docs/specs/2026-01-01-other-design.md" && cd "$work" && program_log_path docs/specs/2026-01-01-other-design.md)"
+  check_eq "program_log_path: a name relative to the brief" "$progress" \
+    "$(printf 'Progress log: %s\n' "$(basename "$progress")" > "$work/docs/specs/rel-design.md" && cd "$work" && program_log_path docs/specs/rel-design.md)"
+  check_eq "program_log_path: a Markdown link" "$progress" \
+    "$(printf 'Progress log: [log](%s)\n' "$progress" > "$work/docs/specs/link-design.md" && cd "$work" && program_log_path docs/specs/link-design.md)"
   check_eq "program_phases" "1	debugging, and a test runner
 2	ship" "$(program_phases "$work/$brief")"
   check_eq "program_phase_name" "ship" "$(program_phase_name "$work/$brief" 2)"
