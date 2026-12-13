@@ -25,17 +25,17 @@ Then choose how far to go, and say which in one line, because the choice sets ho
 
 - **Point edit:** a named line, word or section. Change only that, plus what the sentence around it needs to read cleanly.
 - **Keep the voice:** the draft has its writer's own turns and choices. Fix only the sentences that fail step 2.
-- **Rewrite:** the draft could sit in any project, or is a template filled in. Rewrite it from its own content, in the order its reader needs.
+- **Rewrite:** the draft could sit in any project, or is a stock template filled in. Rewrite it from its own content, in the order its reader needs. A caller's template is fixed structure, not a stock one (step 2, test 1).
 
 In Write, the material is the draft: the same rules hold, and what the material lacks becomes a note rather than a guess.
 
 ## 2. Mark what gives it away
 
-Read [references/patterns.md](references/patterns.md): the tells, each marked strong or weak. A strong tell is rarely a writer's own choice, so act on it at once. A weak one alone may be the writer's, so act only when it sits in a cluster: three in a paragraph, or any one in a text that already carries its kind's template.
+Read [references/patterns.md](references/patterns.md): the tells, each marked strong (act on sight) or weak (act only in a cluster, as its opening defines).
 
 Five tests decide whether a sentence is a problem:
 
-1. **Template:** is this the stock move for the doc kind, or a choice this writer made? Bold, headings and lists are template when every item gets the same treatment.
+1. **Template:** is this the stock move for the doc kind, or a choice this writer made? Bold, headings and lists are template when every item gets the same treatment. A calling skill's template is not: ship's pull request description keeps its `##` headings, their order, its `Version:` line, its `- None.` lines and its `<details>` blocks, and only the wording inside each section changes.
 2. **Portability:** could it move unchanged into another project's text? Then it says nothing about this one.
 3. **Mechanism:** does it say what happens, or only how the reader should feel about it?
 4. **Load:** does it give the reader something the sentence before didn't?
@@ -46,10 +46,10 @@ For a formula (a contrast frame, a group of three), say the claim flat: if nothi
 ## 3. Rewrite
 
 - **Cut first.** Deleting a template sentence usually does more than rewording it: a sentence that restates its heading, a closing recap of the steps, a benefit tacked onto a fact. No cut takes an ask, a reason the writer gives, or a heading the page is built on.
-- **Say each point once, plainly, with the real actor** ("we", "you", the command) where the draft names or plainly implies who acts; where it doesn't, keep the passive rather than invent one. When fixing a phrase leaves the sentence around it stiff, rewrite the sentence.
+- **Say each point once, plainly, with the real actor** where the draft names or plainly implies who acts (test 5). When fixing a phrase leaves the sentence around it stiff, rewrite the sentence.
 - **Keep the writer's own turns:** a phrase, an aside, bluntness, humour, trade words, a deliberate repeat. They are how a reader knows a person wrote it.
 - **Keep the format the reader expects:** numbered steps stay numbered, a table stays a table, headings stay in their order. Merge, split or reorder sentences inside a paragraph; keep the order of steps and ranked items.
-- **Technical register keeps its words, hedges and absolutes, and adds no personal voice:** a term with a real technical meaning stays, a calibrated "usually" or "never" stays, and no opinion, aside or warmth goes in that the draft didn't have. patterns.md's last section has the detail.
+- **Technical text keeps what patterns.md's "What technical writing keeps" lists:** its terms, hedges, absolutes and structure, with no personal voice added. For a reader outside the field, the same section says when a term gives way to what they see.
 - **Unchanged is a correct answer.** When nothing fails the tests, return the draft as it was.
 
 A structural problem the rewrite can't fix without new content (a missing section, steps out of order with no way to tell the right order, a page doing two jobs) goes in the notes for the owner, not into a silent fix.
@@ -58,7 +58,7 @@ A structural problem the rewrite can't fix without new content (a missing sectio
 
 Compare your version with the draft, sentence by sentence:
 
-- **Added:** a fact, step, reason, warning, opinion, offer, actor or commitment the draft and the request didn't have, or a claim made stronger. Take it out.
+- **Added:** a fact, step, reason, warning, opinion, offer, actor or commitment the draft and the request didn't have, or a claim made stronger. A proposal, question and decision stay what they were: a proposed owner doesn't become a promise, an open question doesn't become a decision. Take it out.
 - **Dropped:** a fact, figure, name, step, condition, warning, ask, qualifier or order the draft had and your version lost. Put it back. A cut tell that said nothing a reader could act on or check, or a repeat kept once, isn't a drop.
 - **Survivors:** a contrast frame, a closing line that restates, a bold label on every step, a benefit clause and a hidden actor most often survive a first pass. Look again.
 - **Colder:** a cut that took out the writer's humour, aside or a line only they would write. Put it back.
@@ -67,14 +67,14 @@ Fix what you find, once. Rewriting your own result again should change nothing.
 
 ## 5. Return
 
-A suggested shape. **Rewrite and Write:** the text in full, in the draft's format, ready to use. When it's a file in the session, edit the file and give the notes in the reply; in app mode, give the text to paste, with the path it belongs at. Then a `Notes:` list, only when there's something to say:
+A suggested shape. **Rewrite and Write:** the text in full, in the draft's format, ready to use. When the owner asked prose to fix a file, edit that file and give the notes in the reply; in app mode, give the text to paste, with the path it belongs at. Then a `Notes:` list, only when there's something to say:
 
 - details the text would be better with that the draft didn't supply;
 - specifics that may have been invented when the draft was generated (a round figure with no source, an unnamed authority), for the writer to confirm;
 - what was left untouched (code, tables, frontmatter, quoted words) and structural problems for the owner.
 
-When nothing changed: `Already reads cleanly; unchanged.` and one line saying why.
+When nothing changed: the draft in full, then `Already reads cleanly; unchanged.` and one line saying why.
 
-**When a skill calls it,** return the text alone, with its headings, labelled lines (such as a `Version:` line) and collapsed `<details>` blocks kept as they are, and put the notes in the reply to that skill, so the caller can use the text as it comes.
+**When a skill calls it,** edit no file: always return the full text alone, the draft itself when nothing changed, never only notes or the unchanged line. Its structure stays as step 2's first test says. Put the notes, and `Already reads cleanly; unchanged.` when it applies, in the reply to that skill, so the caller can use the text as it comes.
 
 **Review:** change no text. Give the verdict first, in one line. Then each finding with the phrase it sits in, quoted, and the test or pattern it fails, ranked by what it costs the reader. A clean verdict means no tells, not that the text says enough; when it says little, add one line saying so. End with what applying every finding would cost the text (a rhythm, a writer's emphasis), so the writer can choose to keep a tell.

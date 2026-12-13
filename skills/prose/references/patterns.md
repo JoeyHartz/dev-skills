@@ -6,7 +6,7 @@ Leave a watched phrase alone inside a quotation, a title, a name, or a passage t
 
 ## Staging instead of stating
 
-- **Contrast frame** (strong). A negative half nobody claimed, to make the positive half sound bigger. "It's not just a cache, it's a performance layer." → "It caches query results." Keep a contrast only when the reader really holds the first view, or both halves carry information.
+- **Contrast frame** (strong). A negative half nobody claimed, to make the positive half sound bigger. "The importer isn't just a script, it's the way data gets in." → "The importer is how data gets in." Keep a contrast only when the reader really holds the first view, or both halves carry information.
 - **Closing line that restates** (strong). A last sentence or one-line paragraph that repeats the point or names what an example showed. "That's the real win." "This shows the importance of tests." → cut; end on the last real point.
 - **Self-answered question** (strong). "The result? Builds take half the time." → "Builds take half the time."
 - **Run-up before the point** (strong). "Let's dive in.", "Here's what you need to know:", "Here's the thing:" → start with what follows.
@@ -54,7 +54,7 @@ Leave a watched phrase alone inside a quotation, a title, a name, or a passage t
 ## Writing for the wrong reader
 
 - **Re-explaining what the reader knows** (strong in a reply or a pull request comment). Background the reader wrote or agreed to, then the diagnosis, then the decision in the last line → lead with the decision; keep only the reasoning that would change whether they agree.
-- **Hidden actor** (weak). "The migration should be run before deploying." → "Run the migration before you deploy." Only where the draft names or plainly implies who acts.
+- **Hidden actor** (weak). "The migration should be run before deploying." → "Run the migration before you deploy." When passive voice passes is SKILL.md's test 5.
 - **Notice-board register** (weak). "Please be advised", "Please ensure that" → say it directly.
 
 ## Words, hyphens and dashes
@@ -71,7 +71,7 @@ A README, reference page or pull request description reads as written by a perso
 - **Hedges and absolutes the facts call for** stay: "usually", "may", "never", "always", "only if". A calibrated "may fail on a slow network" is not hedging.
 - **No personal voice is added:** no opinion, aside, reaction, warmth or "we're excited". Keep the writer's own where the draft has it.
 - **Structure** stays: steps, their order, tables, code blocks, the layout every entry of a reference page repeats. Lists are the register of docs, not a tell.
-- **Passive voice** stays where the actor is unknown or doesn't matter ("the file is created on first run").
+- **Jargon for a reader outside the field.** When the reader doesn't read the code (a status note for someone who uses the product), replace an engineering term with what that reader sees or does, taken from the draft or the code: "the endpoint returns 403" → "the page shows a not-allowed error". When neither says what they see, keep the term and say so in the notes. For a developer reader, the term stays.
 
 ## Edits that read as generated themselves
 

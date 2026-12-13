@@ -12,10 +12,10 @@ A README lets a newcomer run the project. It usually holds:
 
 - one paragraph on what the project is and who it is for;
 - a quick start: the fewest steps from a fresh checkout to something running;
-- the commands people use day to day (run, test, build), with what each does;
+- a commands table: the commands people use day to day (run, test, build), with what each does;
 - a pointer to the decision records, for the reasons behind the design.
 
-A README never documents planned behaviour as shipped: a command or feature that doesn't exist yet is either marked as planned or left out, and the notes say which. A section it lacks is a note, not a section you write from guesses.
+A README never documents planned behaviour as shipped. When the code is at hand and a command or feature the README names isn't in it, keep the line and say so in the notes, for the owner to mark it planned or remove it. A section it lacks is a note, not a section you write from guesses.
 
 ## How-to and reference
 
@@ -29,7 +29,7 @@ What a description covers, and its template, are in ship's [pr-description.md](.
 
 ## Changelog entry
 
-A changelog is for the people who use the project; commit history is for those who build it. Write each entry as what changes for the reader, not the pull request title: "Exports now include cancelled orders", not "Refactor export query". A breaking change gets the old behaviour, the new behaviour and the steps to move from one to the other. What goes in the changelog and under which heading is in ship's [versioning.md](../../ship/references/versioning.md); this skill edits the wording.
+A changelog is for the people who use the project; commit history is for those who build it. Write each entry as what changes for the reader, not the pull request title. When the draft gives only a title, such as "- Refactor export query (#41)", keep it and ask in the notes what changes for the reader, rather than guess. A breaking change gets the old behaviour, the new behaviour and the steps to move from one to the other. What goes in the changelog and under which heading is in ship's [versioning.md](../../ship/references/versioning.md); this skill edits the wording.
 
 ## Decision record
 
@@ -37,4 +37,4 @@ What a decision record holds and its format are in domain-docs' [formats.md](../
 
 ## Status note
 
-A project status note or progress-log entry: edit its wording, don't write stakeholder updates. When a decision is needed, it goes first, so the reader sees what is waiting on them. Nothing is called done unless it was verified (tests run, checks passed, a release seen): in Write, an unverified item is in progress; in a rewrite, a "done" the draft gives no evidence for keeps its words, and a note asks the writer to confirm it. A blocked item names what blocks it, or a note asks for it. Keep any labelled lines a script reads exactly as they are.
+A project status note or progress-log entry: edit its wording, don't write stakeholder updates. When a decision is needed, it goes first, so the reader sees what is waiting on them. Nothing is called done unless it was verified (tests run, checks passed, a release seen). In Write, an item with no evidence is in progress. The owner's own "done" keeps its word: when the draft shows no evidence for it, a note asks them to confirm it. A blocked item names what blocks it, or a note asks for it. Keep any labelled lines a script reads exactly as they are.
