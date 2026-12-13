@@ -27,12 +27,12 @@ Resuming (the caller says so, or the ledger holds `Ship:` lines for this branch)
 4. The required checks are the names as GitHub shows them, without notes like "(runs on every push)". `none` or empty means none.
 5. The branch isn't the base or the default branch, and `git status --porcelain --untracked-files=no` is empty. Untracked files may be the owner's: leave them out of every commit and name them in the report. An uncommitted change to a tracked file: `STATUS: BLOCKED branch <branch>: uncommitted changes to <files>`.
 6. Check this head isn't merged already, as a cut-off run may have merged it: `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=closed" --jq '.[] | select(.merged_at and .head.sha == "<head sha>") | "\(.number) \(.merge_commit_sha)"'`. A line means it is: go to step 8 with that number and sha.
-7. Verify's report comes from this session and covers the current head; otherwise call the Skill tool with `verify`.
+7. Verify's report comes from this session and covers the current head, or a head whose later commits change only the progress log; otherwise call the Skill tool with `verify`.
 8. When a check in the report fails, find the cause (the debugging skill's method helps) and fix it as the caller's workflow does; commit `fix: <what it changes>` and verify again. That isn't a fix round. When it can't be fixed: `STATUS: BLOCKED branch <branch>: <check> fails in verify`. When the caller stopped early, carry the report as it is and go on.
 
 ## 2. Version
 
-Follow [references/versioning.md](references/versioning.md): it picks the level, edits every version file, and gives the `Version:` line. When a version isn't `major.minor.patch`, or the base released after the branch forked, change nothing: open the pull request (a draft when the caller stopped early) with the reason in the Version section, fill the caller's lines and remove any section it named (as step 4 item 5 does), then stop with the line versioning.md gives. After a bump, the config's static checks pass on the new head.
+Follow [references/versioning.md](references/versioning.md): it picks the level, edits every version file, and gives the `Version:` line. When a version isn't `major.minor.patch`, or the base released after the branch forked, change nothing: open the pull request (a draft when the caller stopped early) with the reason in the Version section, fill the caller's lines and remove any section it named (as step 4 item 5 does), then stop with the line versioning.md gives. After a bump, the config's static checks pass on the new head. When the config's `Release trigger` makes this merge a release and verify's report didn't run the full suite, call the Skill tool with `verify`, saying the change is a release.
 
 ## 3. Write the description
 
