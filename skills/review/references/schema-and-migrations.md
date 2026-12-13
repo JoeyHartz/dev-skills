@@ -2,7 +2,7 @@
 
 Read this when the diff changes a schema, a migration, a stored format or a query.
 
-A migration runs once, against live data that people are reading and writing, so its mistakes show up as a locked table, failing requests or lost rows rather than as a failing test. The stack file for the project's database, when there is one, names the exact commands and locks.
+A migration runs once, against live data that people are reading and writing, so its mistakes show up as a locked table, failing requests or lost rows rather than as a failing test. The stack file for the project's database names the exact commands and locks. When the config's `Languages and frameworks` doesn't name the database, find it from the connection settings, the migration tool or the deploy files, and read `references/stacks/<database>.md` when one exists.
 
 ## The two inputs
 
@@ -10,9 +10,10 @@ Most risks below depend on two facts, so find them before grading anything: how 
 
 ## Migrations and stored formats
 
-A migration works while the previous version of the app still runs: a rolling deploy runs both for a while, and a rollback brings the old one back. A stored format (a serialized record, a file layout, a message shape) follows the same rule, since old records outlive the code that wrote them. The safe order is [plan's staged-change rule](../../plan/SKILL.md) in step 3, "Cut the tasks": add the new shape, write both, backfill, switch reads, then drop the old. Check each change against it:
+A migration works while the previous version of the app still runs: a rolling deploy runs both for a while, and a rollback brings the old one back. A stored format (a serialized record, a file layout, a message shape) follows the same rule, since old records outlive the code that wrote them. The safe order is [plan's staged-change rule](../../plan/SKILL.md) in step 3, "Cut the tasks". Check each change against it:
 
-- **A rename or type change in one step** of a column or table the previous version reads or writes. Until the last old instance stops, every query it sends that names the old column fails. Add the new one beside the old and move over in stages.
+- **A rename in one step** of a column or table the previous version reads or writes. Until the last old instance stops, every query it sends that names the old name fails. Add the new one beside the old and move over in stages.
+- **A type change in one step** to a column the previous version reads or writes. Old instances still read and write values in the old type, so their writes fail or their reads misread. Change it in stages the same way.
 - **A drop in the same deploy that stops using the column or table.** Old instances still running fail on it, and the data is gone. Stop writing, then stop reading, then drop in a later deploy.
 - **A required (not null) column added with no default, or made required in place, on a table with rows.** Depending on the database it fails on the existing rows or rewrites the table under a lock that blocks every write. Add it optional, backfill, then add the constraint.
 - **An index build that blocks writes,** on a table that takes writes. Writes wait for the whole build, which on a large table takes minutes. Use the database's non-blocking build.
