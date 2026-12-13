@@ -63,7 +63,7 @@ The arithmetic, from `X.Y.Z`:
 1. Write the new release version into every file the config names. Change only the version, not the formatting around it.
 2. Write each touched feature's new version where the config keeps it, such as the Version column of the Features table.
 3. Read the files back: every release version file holds the same new version.
-4. When the repo keeps a changelog, add a heading for the new version in the file's own format, above the last one, with the changes a person will notice. Follow the entries already there for date, wording and order.
+4. When the repo keeps a changelog, add a heading for the new version in the file's own format, above the last one, with the changes a person will notice. Follow the entries already there for date, wording and order, and word each entry by [`skills/prose/references/doc-kinds.md`](../../prose/references/doc-kinds.md)'s "Changelog entry".
 5. Commit only these files: `chore: release <version>`.
 
 The line for the description is:

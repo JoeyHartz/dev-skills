@@ -36,7 +36,7 @@ Follow [references/versioning.md](references/versioning.md): it picks the level,
 
 ## 3. Write the description
 
-Follow [references/pr-description.md](references/pr-description.md). Write it to `<git common dir>/dev-skills/ship/<branch, with / turned into ->.md`, outside the commits.
+Follow [references/pr-description.md](references/pr-description.md). Write it to `<git common dir>/dev-skills/ship/<branch, with / turned into ->.md`, outside the commits. After drafting, call the Skill tool with `prose` on it, as the caller, and write back the text it returns, keeping the template's headings, the `Version:` line and the collapsed blocks as they are; without the skill, read pr-description.md's Shape list as the check.
 
 Merge danger gets a `**Rollback:**` line when the project deploys: `Deploys:` names something other than `none`, or, with no `Deploys:` line, a workflow run on pushes to the default branch (`.github/workflows/` on GitHub) deploys.
 
