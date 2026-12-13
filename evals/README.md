@@ -18,7 +18,7 @@ Run it after changing a skill's description, the house rules or the session-star
 
 ## Baseline (0.24.0, 2026-12-13)
 
-- 0.30.0 plus the prose phase (the new `loads-prose` case, a 29th): results: pending.
+- 0.30.0 plus the prose phase (the new `loads-prose` case, a 29th): 29 cases, 87 runs, every case passed 3 of 3, `loads-prose` included; `loads-voice` and `loads-writing-skills` still load their own skill. Run once on a `git archive` copy of 9550420.
 - 0.28.0 plus the security phase (a changed security-audit description and the new `loads-security-audit-launch` case): 28 cases, 84 runs, every case passed 3 of 3, including both security-audit cases. No re-runs were needed. The harness refuses a plugin inside `.git/`, so the run used a `git archive` copy of the branch outside it.
 - 0.28.0 (the new architecture skill and its `loads-architecture` case): 27 cases; every case passed 3 of 3 but `loads-debugging`, 2 of 3. Re-run six times, it loaded debugging 5 of 6 on the branch and 6 of 6 on the base; each miss loaded no skill, so architecture took nothing from it. The debugging description didn't change; read as variance, to watch in the next run.
 
