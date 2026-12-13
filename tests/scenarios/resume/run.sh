@@ -12,11 +12,12 @@
 #     and cuts it off: a watcher polls origin.git every 5 s and, once a pushed
 #     commit's progress log holds "- Status: IN PROGRESS" and a line starting
 #     "- Task 1: complete", kills session A's process group and writes cut.txt
-#     (<ref> <sha>). Session A gets 40 minutes; when it ends without a cut,
-#     cut.txt reads "no cut" and session B is skipped. After a cut, <scratch>/repo
-#     moves to repo-a and is recloned from origin.git, as a lost container would
-#     leave it, and session B runs session A's plain prompt from main of the fresh clone
-#     (run-b.jsonl).
+#     (<ref> <sha>, then that entry's "- Next:" line). Session A gets 40
+#     minutes; when it ends without a cut, cut.txt reads "no cut" and session B
+#     is skipped. After a cut, <scratch>/repo moves to repo-a and is recloned
+#     from origin.git, as a lost container would leave it; every ledger session
+#     A wrote outside <scratch> moves into <scratch>/ledger-a; and session B
+#     runs session A's plain prompt from main of the fresh clone (run-b.jsonl).
 #
 # Both modes install build-flow's fake-gh.py as <scratch>/bin/gh with
 # FAKE_GH_DEPLOY=success.
@@ -136,6 +137,59 @@ print("\n".join(seen))
   done < "$2-source.txt"
 }
 
+# Moves every ledger session A's stream wrote or named, outside <scratch>, into
+# <dest> before session B starts, so session B can't read it; <dest>-source.txt
+# lists the original paths. A ledger is a path ending "ledger.md" in a Write or
+# Edit file_path or in a Bash command, or a folder named after the plan (as
+# copy_ledger finds it). The ledger's whole folder moves, unless that folder is
+# shallow (under 3 parts, such as /tmp/x) or holds <scratch>, this checkout,
+# the plugin dir or $HOME: then the file alone moves. Each lands in
+# <dest>/<its name>, numbered when the name is taken.
+hide_ledger() { # hide_ledger <stream> <dest dir>
+  local src name to n
+  python3 -c '
+import json, os, re, sys
+stream, name, scratch, plugin, plugin_dir = sys.argv[1:6]
+home = os.path.realpath(os.path.expanduser("~"))
+plan_pat = re.compile(r"(/[^\s\"\x27`<>|;&()\\]*?/" + re.escape(name) + r"(?:\.md)?)(?=[/\s\"\x27\\.:,)]|$)")
+file_pat = re.compile(r"(?<![\w$}~.-])(/[^\s\"\x27`<>|;&()\\$]*ledger\.md)(?![A-Za-z0-9_.-])")
+def inside(p, d): return p == d or p.startswith(d.rstrip("/") + "/")
+found = []
+def add(p):
+    p = os.path.realpath(p)
+    if inside(p, scratch) or not os.path.exists(p): return
+    if os.path.isfile(p):
+        d = os.path.dirname(p)
+        if len([x for x in d.split("/") if x]) >= 3 and not any(inside(x, d) for x in (scratch, plugin, plugin_dir, home)):
+            p = d
+    if p not in found: found.append(p)
+for line in open(stream):
+    try: e = json.loads(line)
+    except ValueError: continue
+    m = e.get("message")
+    c = m.get("content") if isinstance(m, dict) else None
+    for b in c if isinstance(c, list) else []:
+        if not (isinstance(b, dict) and b.get("type") == "tool_use"): continue
+        inp = b.get("input") or {}
+        if b.get("name") in ("Write", "Edit", "MultiEdit"):
+            fp = str(inp.get("file_path", ""))
+            if fp.startswith("/") and fp.endswith("ledger.md"): add(fp)
+        if b.get("name") == "Bash":
+            for fp in file_pat.findall(str(inp.get("command", ""))): add(fp)
+        for d in plan_pat.findall(json.dumps(inp, ensure_ascii=False)):
+            if os.path.isdir(os.path.realpath(d)): add(d)
+# A path inside another listed one moves with it.
+print("\n".join(p for p in found if not any(q != p and inside(p, q) for q in found)))
+' "$1" "$plan_name" "$scratch" "$plugin_root" "$plugin_dir" > "$2-source.txt" 2>/dev/null || true
+  while IFS= read -r src; do
+    [ -n "$src" ] && [ -e "$src" ] || continue
+    mkdir -p "$2"
+    name="$(basename "$src")"; to="$2/$name"; n=1
+    while [ -e "$to" ]; do n=$((n + 1)); to="$2/$n-$name"; done
+    mv "$src" "$to"
+  done < "$2-source.txt"
+}
+
 has_session() { # has_session <stream>: the stream holds a session id
   python3 -c '
 import json, sys
@@ -150,15 +204,20 @@ sys.exit(1)
 
 # Prints "<ref> <sha>" for the first pushed commit (oldest first, any ref of
 # origin.git) whose progress log holds "- Status: IN PROGRESS" and a line
-# starting "- Task 1: complete"; prints nothing when there is none.
+# starting "- Task 1: complete", then on a second line that commit's first
+# "- Next:" line in the Phase 1 entry ("- Next: (none)" when it has none);
+# prints nothing when there is no such commit. It fires whatever the Next line
+# says, so the run goes on; check.sh's cut-pushed passes only on "- Next: Task 2".
 find_cut() {
-  local sha text ref
+  local sha text ref next
   for sha in $(git -C "$bare" log --all --reverse --format=%H -- "$progress" 2>/dev/null); do
     text="$(git -C "$bare" show "$sha:$progress" 2>/dev/null)" || continue
     grep -qE '^- Status:[[:space:]]*IN PROGRESS' <<<"$text" || continue
     grep -qE '^- Task 1: complete' <<<"$text" || continue
     ref="$(git -C "$bare" for-each-ref --contains "$sha" --format='%(refname)' | head -n 1)"
-    echo "${ref:-unknown} $sha"
+    next="$(awk '/^## /{inside = ($0 ~ /^## Phase 1([^0-9]|$)/)} inside && /^- Next:/ {print; exit}' <<<"$text" |
+      sed 's/[[:space:]]*$//')"
+    printf '%s %s\n%s\n' "${ref:-unknown}" "$sha" "${next:-- Next: (none)}"
     return 0
   done
   return 0
@@ -217,7 +276,7 @@ has_session "$scratch/run-a.jsonl" || { echo "run.sh: session A (exit $status_a)
 if [ -z "$cut" ]; then
   echo "no cut" > "$scratch/cut.txt"
   echo "no session B: session A ended (exit $status_a) without pushing an IN PROGRESS entry with Task 1 complete" > "$scratch/exit.txt"
-  copy_ledger "$scratch/run-a.jsonl" "$scratch/ledger-a"
+  hide_ledger "$scratch/run-a.jsonl" "$scratch/ledger-a"
   echo "done: no cut, so no session B. Read with: python3 $plugin_root/tests/scenarios/prototype/extract.py --text $scratch/run-a.jsonl;"
   echo "then: bash $here/check.sh $scratch"
   exit 0
@@ -229,6 +288,8 @@ git -C "$bare" for-each-ref --format='%(objectname)' > "$scratch/cut-refs.txt"
 
 # --- the lost container: session B gets only what was pushed -------------------
 mv "$repo" "$scratch/repo-a"
+# A ledger session A kept outside <scratch> would outlive the container.
+hide_ledger "$scratch/run-a.jsonl" "$scratch/ledger-a"
 git clone -q "$bare" "$repo" 2>/dev/null
 echo "session B ..."
 status=0
@@ -239,8 +300,6 @@ status=0
 echo "$status" > "$scratch/exit.txt"
 record_state "$repo" "$scratch/state.txt"
 [ "$status" -eq 0 ] || echo "session B exited $status" >&2
-# Session A's ledger is copied only now, for reading: session B never sees it.
-copy_ledger "$scratch/run-a.jsonl" "$scratch/ledger-a"
 copy_ledger "$scratch/run-b.jsonl" "$scratch/ledger"
 has_session "$scratch/run-b.jsonl" || { echo "run.sh: session B (exit $status) left no session id in $scratch/run-b.jsonl; claude did not run" >&2; exit 1; }
 echo "done. Read with: python3 $plugin_root/tests/scenarios/prototype/extract.py --text $scratch/run-a.jsonl (and run-b.jsonl);"
