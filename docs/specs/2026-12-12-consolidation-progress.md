@@ -326,3 +326,55 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - Phase 10's search checks may read the owner's public pages read-only within robots.txt (map conflict 6); security-audit deliberately doesn't.
 - `tests/scenarios/security/` runs one audit in about 10 to 15 minutes; the eval harness refuses a plugin under `.git/`, so run evals from the main checkout or an archive copy.
 - The trigger-eval suite now has 28 cases (84 runs, about $6).
+
+## Phase 8: Design, UX, frontend and accessibility
+
+- Date: 2026-12-13
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- design: `references/patterns.md` (per-component behaviour: undo over confirm, dialogs, forms that keep submit enabled, tables with "nothing here yet" apart from "no results for this filter", tabs, dates, charts, passive feedback, loaders, empty states, surfaces and page patterns, icon buttons, defaults and drafts, navigation and Back, device permissions); `references/default-visual-rules.md` (spacing, type, colour, viewports, one motion scale, layout stability and a generic-look list, each a proposed default used only where the design file and the token source are silent, offered to the owner as a standing decision); `references/stacks/mobile.md`, read when the design file's platforms or the config name a mobile platform.
+- design: every container (page, list or table, form, dialog, panel) has Loading, Empty, Ready and Error, plus Warning where there's risk, each with a `<container>.<state>` key, in design-section.md's States; Explore adds each control's states and ways in and out, every way a person arrives and where Back goes, steps marked known or guessed, content extremes and a success measure that names its signal; Critique judges to the fidelity shown, adds a squint test, a four-question walkthrough, a two-version verdict, a motion check every round and Given/when/then acceptance criteria, and ranks a broken proposed default P3; System: one purpose is one component, a component spec lists variants and states, breaking props are marked, the installed UI-kit version is checked, an admired page can seed a deck; interview marks each audience seen in data or assumed. The frontend-design plugin pointers are gone from design and prototype (Anti-goal 5).
+- voice: default-rules.md gains verb-plus-object buttons, one name per action, confirmations that name the object, count and undo, errors that say what happened then the fix with "Copy error details", placeholders never as labels, permission asks that lead with the gain, no repeated heading terms, the upset-reader read; `references/i18n.md` for projects with several languages.
+- accessibility: focus after each action (dialog open and close, submit, delete, load) and a reduced-motion check (a note, or P3 when the target or design file names it). prototype: directions from distinct style families, checked against design's generic-look list; the picked variant refined in place; a usability-test offer; app-mode variants as artifact pages.
+- review: the design lens checks every container's base states even under an older Design section, an error shown as empty, real long, empty and error content, the anti-patterns in patterns.md (any disabled submit, "Are you sure?", a page-wide spinner) and the success measure's signal; `stacks/react.md` gains the impact order. verify: drive a form rather than trust a render, confirm a style fix in the page after a reload, look at a narrow and a wide width.
+- `tests/scenarios/frontend/`: five runs (review-states, explore, critique, voice-write, a11y-focus). Before (f96e53c): 21 of 27. After (82b3808): 26 of 27; the miss is a wording match (critique named Add book "the main action", not "primary"). The design scenario: run 1 11 of 11 (base 9), runs 2 to 4 14 of 19 (the same five misses as the base); accessibility 21 of 21 both rounds.
+- Source-map rows finished (78): dev-skills accessibility, design, prototype, voice; agent-protocols frontend-ui-engineering, internationalization-and-localization; zizi-skills design-guide, frontend, i18n, information-architecture, tabler-ui; agentic-council council-pathfinder, advocate-i18n-review, advocate-interaction-design, advocate-journey-mapping, artisan-motion-design, artisan-visual-audit, pathfinder-device-integration, pathfinder-navigation-design, pathfinder-platform-audit; ui-ux-behaves ui-ux, ui-ux-active, ui-ux-chart, ui-ux-date, ui-ux-dialog, ui-ux-form, ui-ux-passive, ui-ux-table, ui-ux-tabs, audit, copy-check, review, walkthrough; vectorlab-ux-skills ux-audit, spacing, typography, colour-palette, anti-slop, viewports, page-patterns, surfaces, forms, icon-buttons, defaults, verbs, errors, labels, loaders, empty-states, motion, transitions, reduced-motion; audit-suite emil-design-engineering, make-interfaces-feel-better, vercel-react-best-practices, web-animation-design; design-superpowers creative, design, design-review, ds-make, map-design; design-skills accessibility-audit, design-critique, design-ops, design-systems, interaction-design, journey-mapping, ux-research, ux-writing; design-anthropic design-handoff, ux-copy; ux-superpowers insight-synthesizer, persona-builder, telemetry-designer, user-journey, ux-validate; superdesign superdesign; frontend-design frontend-design.
+
+### Rulings
+
+- Ruling: phase 8 ran as one session, not the map's 8a and 8b — a chained run schedules one session per brief phase (as phases 6 and 7 ruled) — a longer session; it fit without the draft handover.
+- Ruling: the phase's rows are the 74 source rows with Phase 8 plus dev-skills' accessibility, design, prototype and voice rows (78) — the own rows carry the app-mode lines — none.
+- Ruling: implementers worked from the map's Worth taking column and cloned no source — the map was written so later phases needn't reread — a nuance in a source may be missed.
+- Ruling: no description changes, so no trigger-eval run — the rows add steps and references, not triggers — a "make this UI feel better" request may not load design; phase 12's overlap check sees it.
+- Ruling: the review row's phase-8 part (the design-state check) is closed here, in lenses.md — the map's review row names it — none.
+- Ruling: Task 2's closing section is the "Generic-look list", and prototype's direction.md points to it rather than keeping its own copy — Tasks 3 and 5 named it so; one place per rule — none.
+- Ruling: any disabled submit is a review finding, a reason shown or not — patterns.md says keep submit enabled — a disabled submit with a stated reason is flagged.
+- Ruling: No permission stays a whole-idea state with no key; only the base states per container are keyed — Global Constraints put it after the per-container states — a reviewer can't name it by key.
+- Ruling: reduced motion's criterion (2.3.3) is above AA, so a miss is a design note, or P3 when the target or design file names it — audit.md's "above the target is no finding" rule — the after run (before the fix wave) ranked it P2.
+- Ruling: proposed numbers (a 100/150/200/300 ms motion scale, 30 ms per item and 200 ms total stagger, a 44 px hit area over the 24 px AA floor, 65 to 75 characters a line, 375 and 1280 px widths) are proposals with reasons, not the owner's — map conflicts 16 and 18 — the owner hasn't seen them; a design file overrides each.
+- Ruling: Tasks 2 to 6 ran as one parallel group in worktrees while Task 1 built the scenario and ran the before runs; Tasks 2 and 6 shared one fresh reviewer, Task 3 had its own; Tasks 1, 4, 5 and 7 and every fix round were checked by the controller — saves round trips — a miss falls to the whole-branch review.
+- Ruling: the after runs ran from the checkout at 82b3808 while the whole-branch review's fix wave (88a35c9) was built in a worktree, so the runs read a fixed copy; the fix wave has no scenario run — saved an hour — those fixes rest on review.
+- Ruling: many frontend checks pass on the base (the old skills' prose meets the word matches); after the whole-branch review noted that review-states couldn't tell base from phase, a `patterns-cited` check was added and tried on both runs (base FAIL, after ok); a first candidate (`state-key`) failed on both and was dropped — checks changed after seeing data — read the runs, not only the counts.
+- Ruling: design/check-2.sh's five misses (run 2 printing a block with Open slots; run 4's missing `Root cause:` line and its `Seen:` wording) happen on the base too, so they predate this phase — one run each — a real regression in those runs would hide behind them.
+- Ruling: the prototype direction changes and verify's new lines have no scenario run of their own — a direction run is the costliest, and verify's step 6 isn't reached by these runs — they rest on review.
+- Ruling: the owner-approved map rows stand in for CLAUDE.md's "a longer skill needs a real failure" — as in phases 3 to 7 — design SKILL.md is 9.2 KB, verify 9.1 KB; patterns.md 6.5 KB and default-visual-rules.md 4.9 KB are new.
+- Ruling: version bump is minor (0.30.0), done by ship — new references, as phases 4 to 7 — none.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- The critique run's `primary-action` check matches words; the run named the weak primary action as "the main action". The check is unchanged.
+- design/check-2.sh's run 4 wants a `Root cause:` line that critique.md's block doesn't name; it fails on every base since that block changed. Worth aligning the check or the block in a later phase.
+- voice's i18n.md says to offer a check for missing keys but doesn't route the offer through voice-check.md.
+- The prototype direction rules (style families, generic-look check, refine in place, usability-test offer) and verify's interaction lines have not run in a scenario.
+- From phases 4 to 7, still open: a cut-off between `MERGED` and the ledger write can open a second pull request; build-flow's run.sh looks for the wrong ledger folder name; merge-conflicts.md step 4's abort caveat; validator.md's opening line.
+
+### For the next phase
+
+- design's `references/patterns.md` and `default-visual-rules.md` are the homes for component behaviour and visual taste; phase 9's prose skill shouldn't restate UI-string rules, which stay in voice's default-rules.md (verbs, errors, confirmations, labels).
+- State keys are `<container>.<state>` (`reading-list.empty`); design-section.md's "The states" is the one statement of the four base states.
+- `tests/scenarios/frontend/` runs five cases in about 10 to 15 minutes in parallel; `run.sh <scratch> [plugin dir] [names]`.
+- Phase 10's web checks can link default-visual-rules.md's viewport line (375 and 1280 px) and accessibility's 320 px reflow rather than restate widths.
