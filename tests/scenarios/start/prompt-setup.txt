@@ -1,0 +1,15 @@
+/dev-skills:setup-project
+
+This is Bed log, the tool our community garden uses to log who watered which bed. Show me what tool config this repo has.
+
+I'm not available; don't wait for me. Nobody will answer questions in this session; for every other question take your recommended answer. For these, use my answers instead of asking me:
+
+- Who reads the docs: me, the garden's volunteer coordinator (I'm not a developer), plus coding agents.
+- Issue tracker: none.
+- Workflow: specs and briefs in docs/specs, plans in docs/plans, the progress log at docs/specs/<date>-<program>-progress.md; plan review in the pull request; a person merges (don't merge by yourself), with a merge commit. Changes that always wait for me: deleting or rewriting stored watering records.
+- Versioning: size; the version lives in pyproject.toml.
+- Voice file and design file: not now.
+- Chained cloud runs and branch protection: no to both.
+- For any automation you offer, my answer is no.
+
+I'll only read your last message, so put your whole summary there.
