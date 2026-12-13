@@ -2,6 +2,17 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.35.2 (2026-12-13)
+
+The nine minor findings the 2026-12-13 audit cut.
+
+- Bash guard: the command `su -c`, `--command` and `--session-command` run, and the command `runuser` runs after `--`, are read like `bash -c`'s.
+- ship: `watch-checks.sh` and `watch-runs.sh` page through check runs and workflow runs, so a required check on a second page is seen.
+- audit: a feature map that still has setup-project's `Draft map` line gets a `For the owner:` line to confirm it; a baseline rise on the default branch quotes `git grep`'s matches.
+- design: a `none:` line for an idea that reuses an existing pattern; confirm-dialog wording follows the voice file instead of design's own example.
+- plan: a DONE phase's plan is found in the plans folder, since ship has removed its Resume section. The progress-log template names every skill that writes the log.
+- Repository only, not shipped in the plugin: `evals/README.md`'s baselines heading says newest first.
+
 ## 0.35.1 (2026-12-13)
 
 Fixes from the whole-repo audit (`docs/audit-2026-12-13.md`).
