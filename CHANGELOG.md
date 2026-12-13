@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.31.0 (2026-12-13)
 
 - prose: new skill for writing people read outside the product (a README, a how-to guide, a pull request description, a changelog entry, a decision record, a project status note). It makes text plainer, tighter and less like AI, or reviews how it reads, by rules that add nothing and strengthen nothing, drop nothing a reader can act on, leave code, tables, links and frontmatter as written and say so, and never write planned behaviour as shipped. `references/patterns.md` marks strong and weak tells; `references/doc-kinds.md` says what each kind of document is for. Review mode returns a verdict and ranked findings without changing text. New `loads-prose` trigger case (29 cases).
 - ship: after drafting, the pull request description goes through prose, keeping the template's headings, `Version:` line and collapsed blocks; a change easier seen than told gets its smallest view; a changelog entry is worded for the reader.
