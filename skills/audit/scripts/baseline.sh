@@ -21,7 +21,8 @@ Options:
 
 The baseline file: UTF-8 text, one baseline per line,
   <max> TAB <label> TAB <extended regex> [TAB <pathspec>...]
-<max> is a whole number. Pathspecs are git pathspecs from the repository root; with none, every
+<max> is a whole number. The regex is POSIX extended: write [0-9] and [[:space:]], since \d is not
+in it and is refused. Pathspecs are git pathspecs from the repository root; with none, every
 tracked file counts. Blank lines and lines starting with # are skipped. The baseline file itself
 never counts, even when it is tracked.
 
@@ -117,6 +118,10 @@ for line in ${lines[@]+"${lines[@]}"}; do
     fail "line $n: needs <max>, <label> and <regex>, separated by tabs"
   fi
   max=${fields[0]} label=${fields[1]} regex=${fields[2]}
+  # git grep -E reads \d as a plain d, so a Perl-style pattern matches nothing and reads as debt paid off.
+  if [[ $regex =~ (^|[^\\])(\\\\)*\\[dD] ]]; then
+    fail "line $n: \\d is not in git's extended regex; write [0-9] instead"
+  fi
   case $max in ''|*[!0-9]*) fail "line $n: max \"$max\" is not a whole number" ;; esac
   # Read it as decimal: shell arithmetic takes a leading 0 as octal, so 08 would crash.
   # shortcut: a max over 18 digits overflows shell arithmetic, upgrade if a repo ever needs one.

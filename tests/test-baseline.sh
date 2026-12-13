@@ -205,6 +205,12 @@ errors() {
   baselines "1\tbad path\tTODO\t:(nosuchmagic)src\n"
   run_in "$R" "$B"
   error_case "pathspec git rejects" "line 1:"
+  baselines "1\ttodo\tTODO\n2\tdigits\tTODO \\\\d+\n"
+  run_in "$R" "$B"
+  error_case "a Perl-style \\d, which git grep -E reads as d" "line 2: \\d is not in git's extended regex; write [0-9] instead"
+  baselines "0\tslash d\tTODO \\\\\\\\d\n"
+  run_in "$R" "$B"
+  check_eq "(l) an escaped backslash before d is no \\d: runs" "0" "$code"
   mkdir -p "$T_TMP/outside"
   baselines "1\ttodo\tTODO\n"
   out="$(cd "$T_TMP/outside" && GIT_CEILING_DIRECTORIES="$T_TMP" bash "$script" "$B" 2>/dev/null)"; code=$?
