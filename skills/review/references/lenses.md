@@ -28,7 +28,7 @@ Quote the spec line for each finding. When a requirement cannot be checked from 
 
 ## Lens: Correctness, security and reliability
 
-These generic lenses overlap /code-review; keep them short here. Correctness: edge cases real inputs hit, wrong branches, a caller the change breaks. Security and data: missing permission or ownership checks, injection, secrets or personal data leaking, writes that can lose data (the security-audit skill does a full audit). Reliability: races and double work, a query per item, unbounded growth, external calls with no timeout, judged against the project's real load (state the load you assumed).
+These generic lenses overlap /code-review; keep them short here. Correctness: edge cases real inputs hit, wrong branches, a caller the change breaks. Security and data: missing permission or ownership checks, injection, secrets or personal data leaking, writes that can lose data (the security-audit skill does a full audit). Reliability: races and double work, a retried operation that isn't safe to repeat, concurrent work with no bound, an error nobody owns (each is expected and handled, retried, or final and reported), a query per item, unbounded growth, external calls with no timeout, judged against the project's real load (state the load you assumed).
 
 ## Lens: Standards and lean
 

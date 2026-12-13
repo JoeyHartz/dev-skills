@@ -84,6 +84,7 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 - Scheme: <size | semver> (ship's versioning reference holds the default rules for each)
 - Release version lives in: <file paths>
 - Release trigger: <for example "a change to VERSION on main">
+- Deploys: <what a merge to the default branch starts that reaches users (a workflow, a host's auto-deploy), or none>
 - Size rules or Semver rules: <only where the owner's rules differ from the defaults, for example extra triggers for a minor release>
 
 ## Features

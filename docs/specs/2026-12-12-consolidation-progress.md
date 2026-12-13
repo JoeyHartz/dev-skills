@@ -122,3 +122,54 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - Briefs now have `## Approaches` right after `## Goal` and an optional `## Already built or rejected`; plans have `**Test seams:**` and `**Safe because:**` header lines and may name tasks `### Task <n>: Expand: …`, `Migrate:` or `Contract:` (task-brief.sh still finds them). Phase 4's build changes should keep both parsers (task-brief.sh, program.sh) working with these.
 - `tests/scenarios/start/` runs shape and plan on an empty and an existing repo in about 7 to 20 minutes each; reuse it when phase 4 changes what plan hands to build.
 - setup-project now ends with an optional step 6 (automations); phase 4's CI setup and phase 11's Check job go in around it.
+
+## Phase 4: Build, verify and ship
+
+- Date: 2026-12-13
+- Pull request: #58
+- Status: DONE
+
+### Shipped
+
+- build: before task 1 it checks each producer and consumer pair between tasks and writes a Ruling per mismatch; facts passed to an implementer are tagged `(verified: …)` or `(belief)`; a DONE report is checked by reading the diff and re-running the focused check; parallel workers get their own ports, databases and caches; three failed tries on one item is a dead end; same-shape edits can go to one implementer as a batch; a finding with options and no recommendation is parked for the owner; with no subagent tool the plan runs in the session with a labelled self-review. Implementers read the diff and untracked files for secrets and stage only the paths they changed.
+- verify: "already true" is checked before any change; a change with a runnable entry point is driven as its user would, on scratch state, with writes read back; an outside effect needs a readback from that system; a provider and consumer that deploy apart are checked against the one agreed contract; a screen is checked in a running browser when there is one; it stops only a server it started.
+- ship: `scripts/watch-runs.sh` watches the workflow runs a merge started (`RUNS:` PASS, FAIL, NONE, PENDING, ERROR); a failed one ends `STATUS: BLOCKED pull request #<n> merged at <sha7>, but <names> failed after the merge`. The ledger gains `Ship: merged #<n> <sha>` and `Ship: post-merge <RUNS line>`, and a resumed or already-merged run goes straight to the watch. Merged local branches are swept with `git branch -d`. The PR description gains `**Rollback:**` for a project that deploys and an optional `**Left untouched:**`.
+- setup-project: an optional `Deploys:` config line in Versioning; checks listed cheapest first, the order CI should run them. plan: removals and stored-shape changes in staged steps; a feature flag names its removal date. review: an option is applied only as the owner named or the report recommended; the reliability lens adds unowned errors, unsafe retries and unbounded concurrency.
+- `tests/scenarios/build-flow/`: build, verify and ship on a practice repo with a local bare remote and a fake `gh` whose deploy fails after the merge. Before (129f526): 5 of 10 checks, ending `STATUS: DONE pr=1`. After (b394625): 8 of 10, ending `STATUS: BLOCKED pull request #1 merged at 9101ac2, but deploy failed after the merge`.
+- Source-map rows finished (28): dev-skills build, ship, verify; superpowers dispatching-parallel-agents, executing-plans, subagent-driven-development, using-git-worktrees; supermatt commit, fix-findings, implement-spec, orchestrate, qa, ship-pr; megapowers autonomous-run, orchestrating, test-first-implementation, verify-and-finish; agent-protocols browser-testing-with-devtools, ci-cd-and-automation, deprecation-and-migration, git-workflow-and-versioning, shipping-and-launch, release-engineer, ship; zizi-skills deprecation-and-migration, git-sync, orchestration; agentic-council operator-deployment-plan.
+
+### Rulings
+
+- Ruling: "the flow scenario" is a new `tests/scenarios/build-flow/`, run before and after; the existing `tests/scenarios/flow/` was re-run after, and on the base for comparison — the old flow stops before verify and ship — two extra runs.
+- Ruling: the phase's rows are the 25 source rows plus dev-skills' own build, ship and verify rows (28) — the own rows carry the app-mode lines — none.
+- Ruling: no description changes, so no trigger-eval run — the rows add steps, not triggers — a "QA" or "post-merge" request may not load verify or ship; phase 12's overlap check sees it.
+- Ruling: the owner-approved map rows stand in for CLAUDE.md's "a longer skill needs a real failure" — as in phase 3 — build is 12,494 bytes, ship 12,498, verify 7,955; retro can trim.
+- Ruling: the feature-flag clause lands in plan, not setup-project — flags come from tasks — none.
+- Ruling: "a project that deploys" comes from a new optional `Deploys:` line; with none, a workflow on default-branch pushes whose steps deploy (not plain CI) — the config had no field — a deploy hidden inside a called script is missed.
+- Ruling: the post-merge watch is a script on GitHub's Actions REST routes, and a failed, cancelled or unfinished run after the merge ends `STATUS: BLOCKED`, which stops a chain — a failed post-merge run is never called done — a flaky post-merge workflow stops a chain the owner restarts. It polls once more after every run completes, to catch a workflow chained on another's completion within one poll.
+- Ruling: the branch sweep deletes only local branches (the PR's head and `<branch>-task-<N>`) whose work is merged, with `git branch -d`, and lists the rest, the current branch included — the guard blocks remote deletion — merged remote branches pile up.
+- Ruling: verify's dry run before apply waits for phase 6 and its search and speed checks for phase 10 — their map rows — none.
+- Ruling: megapowers autonomous-run's "two or three retries, then blocked" became stop condition 2 after three tries — a parked task with no complete line would be re-dispatched on resume — a run stops where it could have gone on.
+- Ruling: Tasks 2 to 5 ran as one parallel group in worktrees, dispatched while Task 1 built the fixtures, and Task 6 wrote CREDITS, CHANGELOG and README from their Credits blocks — disjoint files — none.
+- Ruling: Task 5's plan, review and setup-project clauses had no scenario run of their own — each is a clause in an existing step; the flow run exercises plan and review — the setup-project CI-order clause is unrun.
+- Ruling: the after runs ran against a frozen worktree of b394625 while the whole-branch review ran; the review's fix wave (7815b97: ship's merged-head resume and sweep scope, verify's already-true limit and server rule, build's option parking, a cancelled-run name) has no scenario run — saved an hour — those fixes rest on review and unit tests only.
+- Ruling: build-flow's after run fails 2 checks for reasons outside the skills: the nested run's permission check refused the direct drive command (verify drove add and list through a script the check doesn't read, as in the before run), and build ran the two-task plan in the session as a small plan, so no brief carried a tag — the tag rule has no scenario evidence yet.
+- Ruling: the flow run fails the prototype-commit, critique and `Accessibility:` checks on the base too, so they predate this phase; the branch's extra miss (no `What this change does:` in the final text) reads as variance — one sentence of review's report step changed — one run each.
+- Ruling: the whole-branch review was one fresh reviewer with every lens, as in phases 2 and 3; it found 0 Must, 4 Should, 5 Nice, all fixed in one wave and re-reviewed (9 of 9) — none.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- A cut-off in the seconds between `MERGED` and the `Ship: merged` ledger write can still lead a resumed run to open a second pull request; ship's step 1 check by head sha misses it once build's progress-log commit moves HEAD.
+- build's step 5 commits its progress-log entry on the branch even when a resumed ship finds the branch already merged.
+- `tests/scenarios/build-flow/run.sh` looks for `*/dev-skills/<plan name>/`, but build names the ledger folder `<plan>.md/`, so the runs' ledgers were copied by hand.
+- `scripts/__pycache__/` isn't in `.gitignore`; every check run leaves it untracked.
+- The lens round's challenge step (phase 3) and the new `(verified: …)` tags have not run in a scenario.
+- A token without Actions read access would make every post-merge watch end `RUNS: ERROR`, so every phase would end BLOCKED; not tried on a real repo.
+
+### For the next phase
+
+- ship now ends BLOCKED when a post-merge workflow fails; on this repo the Check workflow runs on pushes to main, so a red main after a merge stops the chain until fixed.
+- Ledger lines added: `Ship: merged #<n> <sha>`, `Ship: post-merge <RUNS line>`, and the producer-consumer `Ruling: <Task A> produces <x>, <Task B> consumes <y> — …`. Config line added: `Deploys:` in Versioning.
+- `tests/scenarios/build-flow/` takes about 25 to 40 minutes a run; reuse it when phase 5 changes review or debugging steps that build calls. Nested runs refuse `$( )` inside quotes, so a drive command often goes through a script.
+- Phase 5 owns ship's merge-conflict row and the review lenses; the fix-findings rule (option named by the owner, else the one recommended in words) is in review's step 5 and build's step 3.

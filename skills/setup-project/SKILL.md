@@ -46,7 +46,7 @@ For the feature map, propose features from the folder structure and spec names, 
 
 ## 3. Prove the commands run
 
-Run each command in the Checks section, cheapest first. A check that needs something unavailable here (Docker, a secret, a running service) stays in the file with a note saying what it needs.
+Run each command in the Checks section, cheapest first, the order CI should run them in too, so a failure shows in minutes (when the repo's CI runs a slow check before a cheap one, offer the reorder in step 6). A check that needs something unavailable here (Docker, a secret, a running service) stays in the file with a note saying what it needs.
 
 ## 4. Write and commit
 

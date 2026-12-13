@@ -7,27 +7,28 @@ description: Use when a finished branch should become a merged pull request; whe
 
 House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
 
-Turn a finished branch into a merged pull request: bump the version, write the description, open the pull request, watch the required checks, fix what fails, and merge through a script that checks again.
+Turn a finished branch into a merged pull request: bump the version, describe it, open it, watch and fix the required checks, and merge through a script that checks again.
 
-Routes below are GitHub's REST API via `gh api`; on other hosts, use theirs. The `STATUS:` lines below are parsed by the phase runner: write them exactly, slots filled in.
+Routes below are GitHub's REST API via `gh api`; on other hosts, use theirs. Without a shell or `gh`, give the owner the version level, the pull request text, and the push and pull request commands; the watch and the merge are theirs. The `STATUS:` lines below are parsed by the phase runner: write them exactly, slots filled in.
 
 ## What the caller hands you
 
-A caller such as build hands over: the description material (what a person can now do, the Rulings, the parked items, verify's report word for word, anything that waits for the owner); the lines to fill with the pull request number, such as a progress log's `Pull request:` line; whether the work stopped early; the base branch when it isn't the default; and its ledger, if it keeps one. Write `Ship: pr #<n> opened`, `Ship: round <k> — <check> — <cause>` and, last, `Ship: <the status line>` to that ledger as they happen.
+A caller such as build hands over: the description material (what a person can now do, the Rulings, the parked items, verify's report word for word, anything that waits for the owner); the lines to fill with the pull request number, such as a progress log's `Pull request:` line; whether the work stopped early; the base branch when it isn't the default; and its ledger, if it keeps one. Write `Ship: pr #<n> opened`, `Ship: round <k> — <check> — <cause>`, `Ship: merged #<n> <full sha>`, `Ship: post-merge <RUNS line>` and, last, `Ship: <the status line>` to that ledger as they happen.
 
 Run alone, ship gathers the material itself: commits, diff, and any issue or request the branch names.
 
-Resuming (the caller says so, or the ledger holds `Ship:` lines for this branch): run steps 1 to 4, then step 5, counting the ledger's rounds. An earlier `Ship: STATUS:` other than DONE doesn't stop you.
+Resuming (the caller says so, or the ledger holds `Ship:` lines for this branch): a `Ship: merged` or `Ship: post-merge` line, or a `merged at` status, means the pull request is merged and steps 1 to 4 would open a second one. Go straight to step 8, with the full sha from that line, else from step 1's item 6. Otherwise run steps 1 to 4, then step 5, counting the ledger's rounds; an earlier `Ship: STATUS:` other than DONE doesn't stop you.
 
 ## 1. Read the config and check the branch
 
 1. `git fetch origin <base>`.
 2. Read the merge rules from the base's config, `git show origin/<base>:.claude/project.md`, so a branch can't loosen its own rules: `Merge`, `Merge method`, `Changes that always wait for the owner`, `Fix rounds before stopping on a failing check` and `Required checks on pull requests`. With no config on the base, read them from the branch and treat Merge as `wait`. Defaults: method `merge`, 3 fix rounds.
-3. Read Checks, Versioning and Features from the branch's config.
+3. Read Checks, Versioning (with its `Deploys:` line) and Features from the branch's config.
 4. The required checks are the names as GitHub shows them, without notes like "(runs on every push)". `none` or empty means none.
 5. The branch isn't the base or the default branch, and `git status --porcelain` is empty.
-6. Verify's report comes from this session and covers the current head; otherwise call the Skill tool with `verify`.
-7. When a check in the report fails, find the cause (the debugging skill's method helps) and fix it as the caller's workflow does; commit `fix: <what it changes>` and verify again. That isn't a fix round. When it can't be fixed: `STATUS: BLOCKED branch <branch>: <check> fails in verify`. When the caller stopped early, carry the report as it is and go on.
+6. Check this head isn't merged already, as a cut-off run may have merged it: `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=closed" --jq '.[] | select(.merged_at and .head.sha == "<head sha>") | "\(.number) \(.merge_commit_sha)"'`. A line means it is: go to step 8 with that number and sha.
+7. Verify's report comes from this session and covers the current head; otherwise call the Skill tool with `verify`.
+8. When a check in the report fails, find the cause (the debugging skill's method helps) and fix it as the caller's workflow does; commit `fix: <what it changes>` and verify again. That isn't a fix round. When it can't be fixed: `STATUS: BLOCKED branch <branch>: <check> fails in verify`. When the caller stopped early, carry the report as it is and go on.
 
 ## 2. Version
 
@@ -36,6 +37,8 @@ Follow [references/versioning.md](references/versioning.md): it picks the level,
 ## 3. Write the description
 
 Follow [references/pr-description.md](references/pr-description.md). Write it to `<git common dir>/dev-skills/ship/<branch, with / turned into ->.md`, outside the commits.
+
+Merge danger gets a `**Rollback:**` line when the project deploys: `Deploys:` names something other than `none`, or, with no `Deploys:` line, a workflow run on pushes to the default branch (`.github/workflows/` on GitHub) deploys.
 
 ## 4. Push and open the pull request
 
@@ -88,7 +91,7 @@ In order:
 
 1. The base config says `Merge: wait`: `STATUS: NEEDS_OWNER pull request #<n> is ready; the config says a person merges (Merge: wait)`.
 2. The caller named something that waits for the owner: `STATUS: NEEDS_OWNER pull request #<n> is ready; it waits for the owner: <the item>`.
-3. The diff against the base (`git diff origin/<base>...HEAD`, at the passing sha) touches an always-wait item, CI configuration (`.github/workflows/` on GitHub), branch protection, or the five merge fields: `STATUS: NEEDS_OWNER pull request #<n> is ready; it changes <what the diff changes>`, as a noun phrase such as "CI configuration" or "the config's merge rules". This holds under any merge policy.
+3. The diff against the base (`git diff origin/<base>...HEAD`, at the passing sha) touches an always-wait item, CI configuration (`.github/workflows/` on GitHub), branch protection, or the five merge fields: `STATUS: NEEDS_OWNER pull request #<n> is ready; it changes <what the diff changes>`, as a noun phrase such as "CI configuration".
 4. Otherwise merge with the sha from the last `CHECKS: PASS` line, only through this script, which checks again at that exact sha (not GitHub's auto-merge):
 
 ```
@@ -97,17 +100,32 @@ bash <this skill's folder>/scripts/merge-pr.sh --method <method> <n> <sha> <chec
 
 | Result | Next |
 | --- | --- |
-| `MERGED #<n> <sha>` | Step 8 |
+| `MERGED #<n> <sha>` | Write `Ship: merged #<n> <sha>`, then step 8 |
 | `NOT MERGED #<n>: the head moved ...` | Step 5 again; not a fix round |
 | `NOT MERGED #<n>: the required checks are not all passing (...)` | Step 5 again |
 | `NOT MERGED #<n>: GitHub refused the merge: <reason>` | `STATUS: BLOCKED pull request #<n>: GitHub refused the merge: <reason>` |
 
-## 8. Clean up and report
+## 8. Watch the merge, clean up and report
 
-1. Remove the worktree (`git rev-parse --show-toplevel`) only when it sits under `<git common dir>/dev-skills/wt/`, with `git worktree remove <path>` from outside it. When git refuses, it holds files that exist nowhere else: leave it and name them.
-2. Leave the branch and stay where you are; switching and pulling are the caller's job.
-3. Write the ledger line, then end on the status line, alone on the last line: after a merge, `STATUS: DONE pr=<n>`.
+1. Watch the workflow runs the merge started, at its exact commit: a failure there reaches the default branch and whatever deploys from it. Run it as step 5 runs its watch, with 30 minutes in place of an hour, then write `Ship: post-merge <RUNS line>`:
+
+```
+bash <this skill's folder>/scripts/watch-runs.sh <merge sha>
+```
+
+2. Remove the worktree (`git rev-parse --show-toplevel`) only when it sits under `<git common dir>/dev-skills/wt/`, with `git worktree remove <path>` from outside it. When git refuses, it holds files that exist nowhere else: leave it and name them.
+3. Sweep the branches, so merged work doesn't pile up: `git fetch origin <base>`; of the pull request's head branch and the `<branch>-task-<N>` branch of each ledger task, for each that `git merge-base --is-ancestor <branch> <merge sha>` says the merge holds, `git branch -d <branch>` (it refuses unmerged work). List the rest for the owner: the branch you're on (stay there; switching and pulling are the caller's job), remote branches, branches a squash or rebase merge left unheld, and any branch git refused.
+4. Write `Ship: <the status line>`, then end on it, alone on the last line. A failed run is reported, not fixed: after the merge, a revert or a follow-up is the owner's call.
+
+| RUNS line | Status line |
+| --- | --- |
+| `RUNS: PASS` or `RUNS: NONE` | `STATUS: DONE pr=<n>` |
+| `RUNS: FAIL sha=<sha> <names>` | `STATUS: BLOCKED pull request #<n> merged at <sha7>, but <names> failed after the merge` |
+| `RUNS: PENDING sha=<sha> <names>` | `STATUS: BLOCKED pull request #<n> merged at <sha7>; <names> still running after <m> minutes` |
+| `RUNS: ERROR <reason>` | `STATUS: BLOCKED pull request #<n> merged at <sha7>; gh api failed: <reason>` |
+| Exit 64 | Fix the call from its usage line |
+| Exit 66 | `STATUS: BLOCKED pull request #<n> merged at <sha7>; gh api failed: gh isn't on PATH` |
 
 ## Firm limits
 
-From the house rules: no force push (on a rejected push, stop as step 4 says), no deleting a branch, no editing, skipping or weakening a test, snapshot or check to make it pass, and no merge except through `merge-pr.sh`.
+From the house rules: no force push (see step 4), no deleting a branch with unmerged work or a remote branch (step 8 lists them), no editing, skipping or weakening a test, snapshot or check to make it pass, and no merge except through `merge-pr.sh`.
