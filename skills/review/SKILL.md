@@ -35,13 +35,13 @@ Read [references/lenses.md](references/lenses.md) for the brief each reviewer ge
 
 Each reviewer starts with a fresh context and gets the diff, the commit list, the spec, the standards files and the stack files, and isn't told about the others, so their agreement means something. Reviewers only read and report. They share this session's model family, so they are fresh, not independent of it.
 
-**Outside reviewer.** The config's `Outside reviewer:` line may name a command that sends a diff to another vendor's model; a missing line means none, and in app mode skip it. Sending code off the machine is the owner's call: before you send, list the files and the destination and get the owner's yes for that payload. With no one to answer, don't send, and say so under what wasn't checked. Send the diff with the shared brief; its findings go to the validator like any lens's, labelled `Outside reviewer`. Call an agreement cross-family only when that provider is known to differ from this session's.
+**Outside reviewer.** The config's `Outside reviewer:` line may name a command that sends a diff to another vendor's model; a missing line means none, and in app mode skip it. Sending code off the machine is the owner's call: before you send, list the files and the destination and get the owner's yes for that payload. With no one to answer, don't send, and say so under what wasn't checked. The payload is the diff plus the shared brief, with a line saying the diff is all it has: declare exactly that, then run the command from an empty scratch folder outside the repo with the payload on stdin, so a tool that reads files can't upload more. Its findings go to the validator like any lens's, labelled `Outside reviewer`. Call an agreement cross-family only when that provider is known to differ from this session's.
 
 ## 4. Validate every finding
 
 Read [references/validator.md](references/validator.md). Send all findings to one fresh validator, or apply its rules yourself when there are five or fewer.
 
-The validator keeps a finding only when it can name the concrete trigger and the concrete consequence. Merge findings two lenses reached independently, and note it: agreement is evidence. Items a reviewer listed under `Unproven:` or `Set aside:` pass through as validator.md says.
+The validator keeps a finding only when it can name the concrete trigger and the concrete consequence. Merge findings two lenses reached independently, and note it: agreement is evidence. Items a reviewer listed under `Unproven:` pass through, and `Set aside:` lines are ruled on, as validator.md says.
 
 ## 5. Report
 
@@ -59,7 +59,7 @@ Write in plain English for a reader who may not know this code. A suggested shap
    - If we skip it: popular events overbook and staff cancel someone by hand.
 ```
 
-- A verdict (ship, or fix these first), how many findings the validator dropped, and what wasn't checked, including each Unproven and Set aside item. A visual claim no screenshot or run in this session showed is Unproven, never a finding.
+- A verdict (ship, or fix these first), how many findings the validator dropped, what wasn't checked, including each Unproven item, and the `Out of scope:` lines. A visual claim no screenshot or run in this session showed is Unproven, never a finding.
 - When the change touches sign-in, permissions, secrets, personal data, a new kind of stored data or a new exit channel, suggest the security-audit skill. When it touches files people see, suggest the accessibility skill's Audit.
 
 With no kept findings, say it looks good to ship and what was checked.

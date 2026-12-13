@@ -42,8 +42,10 @@ Merge findings that describe the same problem, and note when two lenses found it
 
 ## Protected subjects
 
-Security, data loss, concurrency, secrets and public contracts (a changed signature, response, schema or stored format) are where a wrongly dropped finding costs most. Drop such a finding only with a refuting line, `DROP <n>: refuted by <file:line>`, or a run of its exact trigger that shows it doesn't happen; a passing suite or an assumed framework guarantee is neither. On the fence, keep it as Plausible: `KEEP <n> (Plausible): <trigger> leads to <consequence>`, and the report says Plausible in its title.
+Security, data loss, concurrency, secrets and public contracts (a changed signature, response, schema or stored format) are where a wrongly dropped finding costs most. For such a finding, every drop reason but Taste and Overengineering needs a refuting line, `DROP <n>: refuted by <file:line>`, or a run of its exact trigger that shows it doesn't happen; a passing suite or an assumed framework guarantee is neither. On the fence, keep it: `KEEP <n> (unrefuted): <trigger> leads to <consequence>`, and the report says unrefuted in its title.
 
 ## Unproven items
 
-An item a reviewer lists under `Unproven:` or `Set aside:` is not a finding: give it no verdict, and never keep, drop or merge it. After your verdict lines, copy each one under the same label, word for word, one line each.
+An item a reviewer lists under `Unproven:` is not a finding: give it no verdict, and never keep, drop or merge it. After your verdict lines, copy each one under `Unproven:`, word for word, one line each.
+
+Rule on each `Set aside:` line: when the spec or a reasonable user would expect the behaviour, judge it as a finding; otherwise copy it under `Out of scope:`, one line each.
