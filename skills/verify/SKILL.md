@@ -22,7 +22,9 @@ Write down each claim you are about to make. Each one needs its own evidence.
 | Regression test works | It failed with the fix reverted and passes with the fix restored | It passes once |
 | Config change took effect | The specific value that should differ, observed in output | A 200 status; no errors |
 | The program does what its user asks | The running program, driven on a user's inputs, seen doing it; each write read back from where it lands, after a reload or restart | Tests passing; a "Saved" message |
-| An outside effect happened (a deploy, a sent message, a published package, a remote record) | A read back from that outside system | A local build or check; the command exiting 0 |
+| An outside effect happened (a deploy, a sent message, a published package, a remote record) | A read back from that outside system; for a deploy, the running artifact's version or config | A local build or check; the command exiting 0; the change merged |
+| An infrastructure or deploy config change is ready to apply | The tool's dry run or plan, read in full: only the intended resources change, and nothing is replaced or destroyed unexpectedly. The apply waits for the owner unless a config line allows it (house rules, Safety); after it, the outside-effect row proves the result | The file parses; a review of the diff |
+| A running service behaves | Its output captured to a file: the success line present, the failure lines absent; and a check from outside the process: a read-only status code from the owner's deployment, or a written row on scratch state | A clean start; scrollback glanced at |
 | Already true, nothing to change | A fresh check of the outcome, run before any change | The code looks like it does it |
 | Provider and consumer agree, where they deploy apart | The provider's real responses, errors and empty values included, checked against the one agreed contract | A mock that matches; each side's own tests |
 | A subagent finished | Its diff shows the change, and its tests ran | Its report says so |

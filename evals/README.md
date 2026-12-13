@@ -18,6 +18,8 @@ Run it after changing a skill's description, the house rules or the session-star
 
 ## Baseline (0.24.0, 2026-12-13)
 
+- 0.28.0 (the new architecture skill and its `loads-architecture` case): 27 cases; every case passed 3 of 3 but `loads-debugging`, 2 of 3. Re-run six times, it loaded debugging 5 of 6 on the branch and 6 of 6 on the base; each miss loaded no skill, so architecture took nothing from it. The debugging description didn't change; read as variance, to watch in the next run.
+
 All 26 cases pass 3 of 3. Across the two suite runs after the change, `loads-voice-copy-review` missed once in 6 runs, the same run-to-run variance as before. Every run loaded one skill, the right one; no case loaded a near neighbour.
 
 - 0.24.0: the session start stopped pasting the whole house rules. Without them, `loads-debugging` fell from 7 of 9 runs to 0 of 12; the session start now says to load a fitting skill before acting, and it loads 3 of 3 again.

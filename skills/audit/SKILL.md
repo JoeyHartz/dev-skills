@@ -93,6 +93,8 @@ Compare `git status --porcelain` with step 1's and name each difference at the t
 
 Offer to save the report to `docs/audit-<YYYY-MM-DD>.md` or a path they name, and, when findings are kept, to fix them ("fix 1 and 3").
 
+When the owner turns down a structure or lean finding for a reason that will still hold later (not "not now"), offer to record it as a decision record with the domain-docs skill: step 2 reads those records, so later audits stop raising it.
+
 ## 7. Fix loop (only when asked)
 
 When the person names findings, read [references/fix-loop.md](references/fix-loop.md) and follow it.
