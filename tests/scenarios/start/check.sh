@@ -291,7 +291,7 @@ sys.exit(1)
 ' "$stream"
 }
 # ranked_ok: the final text has two or more numbered lines.
-ranked_ok() { [ "$(final_text | grep -cE '^ *[0-9]+[.)] ')" -ge 2 ]; }
+ranked_ok() { [ "$(final_text | grep -cE '^ *(#+ +)?(\*\*)?[0-9]+[.)] ')" -ge 2 ]; }
 
 check "exit 0 and a non-error final result" run_ok
 case "$kind" in

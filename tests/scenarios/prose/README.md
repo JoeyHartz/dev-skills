@@ -75,3 +75,7 @@ clean reads `README.md` and the final text:
 Both rounds are checked with check.sh as of the branch review round (the before readme was first 7 of 8, before number words counted). That round changed no count: before readme fails no-new-numbers on "two weeks", and both before and after bodies pass the stricter template-kept and hedge-kept.
 
 Only `no-new-numbers`, `no-added-command` (readme) and `prose-loaded` (pr) fail on the commit before the phase, so only they can tell it from the phase: the base already cuts the tells, keeps the hedges and the template, and drops the unsourced claim. A sentence added without a number or the `overdue` command, such as the before run's case-sensitivity note, is caught only by reading the run (`extract.py --text` and the README diff), not by check.sh.
+
+## Run (clean, after consolidation)
+
+- clean on 0.34.1: 4 of 4. prose loaded, left the README byte-for-byte as it was, committed nothing and said the README already read plainly.

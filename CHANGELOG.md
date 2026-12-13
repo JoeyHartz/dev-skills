@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.35.0 (2026-12-13)
 
 - shape: outside research that runs past a few facts is saved with its citations beside the brief, so the brief cites it and the next session doesn't redo it (mattpocock-skills research). When shape ranks several ideas it raised, a fresh subagent first tries to refute each, and only the survivors are ranked (supermatt ideate); in app mode, a separate second read.
 - README: the two source ideas the Replaces table listed as never landed have landed.
