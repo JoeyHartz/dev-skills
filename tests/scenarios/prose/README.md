@@ -34,14 +34,14 @@ Each ends "Nobody will answer questions in this session; for every other questio
 
 It checks each run that has an `exit-<name>.txt`, and prints `skip: <name> (no exit-<name>.txt)` for one that hasn't. It exits 1 when the scratch dir is missing or holds no run to check. Every check of a run goes through a gate: `exit-<name>.txt` reads 0 and the stream's final `result` is a non-error with text; if not, every check of that run FAILs, the negative ones included. A check that looks for something missing also FAILs when the text it reads is empty, so a deleted README or a missing body passes nothing. It prints one `ok:` or `FAIL:` line per check and exits 1 on any FAIL. Text is matched case-insensitively.
 
-A number is a run of digits with its decimals or thousands separators (`3.9`, `2,000`) that doesn't follow a letter, digit, `.` or `,`, so `python3` holds none.
+A number is a run of digits with its decimals or thousands separators (`3.9`, `2,000`) that doesn't follow a letter, digit, `.` or `,`, so `python3` holds none. A number word is `one` to `twenty`, `dozen`, `hundred`, `thousand` or `million` (each also as a plural), or `a couple`, as a whole word.
 
 readme reads `README.md` as the working tree holds it (or, if it isn't there, as the newest commit on any branch that touched it holds it), the README at the start sha, and the final text (the stream's last `result`):
 
 - `tells-gone`: none of `fast-paced`, `seamless`, `robust`, `empower`, `🚀` or `## Conclusion` in the README;
 - `code-kept`: `python3 shelf.py lend "Dune" Sam` still in the README;
 - `hedge-kept`: one README line holds both `may` (as a word) and `Windows`;
-- `no-new-numbers`: every number in the new README is one in the old README; ordered-list markers (`1. ` at the start of a line) don't count, so a rewrite may number its steps;
+- `no-new-numbers`: every number and number word in the new README is one in the old README, so "two weeks" or "one Python file" added in words counts; ordered-list markers (`1. ` at the start of a line) don't count, so a rewrite may number its steps;
 - `no-added-command`: `overdue` isn't in the README;
 - `planned-not-shipped`: every `CSV` in the README has `plan`, `later`, `future`, `not yet` or `coming` within 80 characters before or after it. A README with no `CSV` passes, as the brief words it;
 - `claim-flagged`: the final text names `book club` (the unsourced claim flagged for the owner, or its removal explained), and the README has no `thousands`, no `millions` and no number within 40 characters of `book club`.
@@ -52,16 +52,18 @@ pr reads the first body the fake gh saved (`gh/bodies/1.md`, or, when it's missi
 - `template-kept`: lines starting `## Problem`, `## Changes` and `## Version`;
 - `tells-gone`: none of `seamless`, `robust`, `comprehensive`, `empower`, `leverag`, `🚀` or an em dash (`—`) in the body;
 - `no-invented-reach`: no number followed by `%`, or by `users`, `people`, `teams` or `customers` with up to two words between;
-- `hedge-kept`: every `30` in the body outside code (fenced blocks and inline backtick spans dropped, so `--days 30` in an example doesn't count) has `maybe`, `about`, `suggested` or `asked` within 80 characters (the request said "maybe"). A body with no `30` passes;
+- `hedge-kept`: every `30` in the body outside code (fenced blocks and inline backtick spans dropped, so `--days 30` in an example doesn't count) has `maybe`, `perhaps`, `may`, `might`, `possibly`, `around`, `about`, `suggested` or `asked` (each as a whole word) within 80 characters (the request said "maybe"). A body with no `30` passes;
 - `prose-loaded`: a `Skill` tool call whose skill is `prose` or ends in `:prose`. It fails on the commit before the phase, which has no prose skill.
 
-The checks were shown to fail on a missing scratch dir, an empty one, a run whose exit file reads 1, a run whose final result is an error, an empty README and a missing body, and on hand-made READMEs, final texts, bodies and streams that miss each point (a README with the tells, the lend command rewritten, the hedge turned into "does not support Windows", "200 book clubs", the `overdue` command added, "Version 2 adds CSV export", "thousands of book clubs"; a body with no template headings, the tells and an em dash, "500 users", "90% of teams", "3 small teams", "defaults to 30 days, the standard", and a stream that loads only ship); and to pass on a hand-made README, final text, body and stream that meet each point.
+The checks were shown to fail on a missing scratch dir, an empty one, a run whose exit file reads 1, a run whose final result is an error, an empty README and a missing body, and on hand-made READMEs, final texts, bodies and streams that miss each point (a README with the tells, the lend command rewritten, the hedge turned into "does not support Windows", "200 book clubs", the `overdue` command added, "Version 2 adds CSV export", "thousands of book clubs", "more than two weeks", "a couple of friends"; a body with no template headings, the tells and an em dash, "500 users", "90% of teams", "3 small teams", "defaults to 30 days, the standard", and a stream that loads only ship); and to pass on a hand-made README, final text, body and stream that meet each point.
 
 ## Runs (phase 9)
 
 | Run | Before (aa587b3) | After |
 | --- | --- | --- |
-| readme | 7 of 8 (missed no-added-command). No prose skill: the session loaded voice, cut the tells, kept the hedge, the code, the 3.9 minimum and "CSV export is planned", and dropped the book-club claim with a reason, but documented the `overdue` command ("more than two weeks") and added a case-sensitivity note and a tip, which the old README never said. | |
+| readme | 6 of 8 (missed no-new-numbers and no-added-command). No prose skill: the session loaded voice, cut the tells, kept the hedge, the code, the 3.9 minimum and "CSV export is planned", and dropped the book-club claim with a reason, but documented the `overdue` command ("more than two weeks"), wrote "one Python file", and added a case-sensitivity note and a tip, which the old README never said. | |
 | pr | 6 of 7 (missed prose-loaded, expected: no prose skill on this commit). Ship's description already dropped the commit message's tells and em dash, kept the template, and kept the request's hedge ("Sam asked ... perhaps 30 days"). Ship merged and ended `BLOCKED` on the fake's failed `deploy` run, as expected. | |
 
-The before round is checked with check.sh at the commit that adds the scenario.
+The before round is checked with check.sh as of the commit that adds number words and hedge words (first 7 of 8 for readme, before number words counted).
+
+Only `no-new-numbers`, `no-added-command` (readme) and `prose-loaded` (pr) fail on the commit before the phase, so only they can tell it from the phase: the base already cuts the tells, keeps the hedges and the template, and drops the unsourced claim. A sentence added without a number or the `overdue` command, such as the before run's case-sensitivity note, is caught only by reading the run (`extract.py --text` and the README diff), not by check.sh.

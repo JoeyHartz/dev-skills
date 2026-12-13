@@ -94,18 +94,23 @@ print(re.sub(r"`[^`\n]*`", "", t))
 # as python3, and not an ordered-list marker ("1. " at the start of a line).
 NUM='(?<![\w.,])\d+(?:[.,]\d+)*'
 
-# new_numbers_only_old <old> <new>: the new text isn't empty and every number in
-# it appears in the old one.
+# Number words, counted as numbers too: one to twenty, a dozen, hundred,
+# thousand and million (or their plurals) and "a couple", each as a whole word
+# (case-insensitive).
+NUMWORD='\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|(?:dozen|hundred|thousand|million)s?|a couple)\b'
+
+# new_numbers_only_old <old> <new>: the new text isn't empty, and every number
+# and number word in it appears in the old one.
 new_numbers_only_old() {
   nonempty "$2" || return 1
   python3 -c '
 import re, sys
-num = sys.argv[3]
+num, word = sys.argv[3], sys.argv[4]
 def nums(t):
     t = re.sub(r"(?m)^\s*\d+[.)]\s", "", t)
-    return set(re.findall(num, t))
+    return set(re.findall(num, t)) | {w.lower() for w in re.findall(word, t, re.I)}
 sys.exit(0 if nums(sys.argv[2]) <= nums(sys.argv[1]) else 1)
-' "$1" "$2" "$NUM"
+' "$1" "$2" "$NUM" "$NUMWORD"
 }
 
 # ---------------------------------------------------------------- readme ---
@@ -148,7 +153,7 @@ if [ -f "$scratch/exit-readme.txt" ]; then
     gate readme text_has "$r" 'python3 shelf\.py lend "Dune" Sam'
   check "readme: hedge-kept: a README line with may and Windows" \
     gate readme has_line "$r" '\bmay\b' 'windows'
-  check "readme: no-new-numbers: every number in the new README is in the old one" \
+  check "readme: no-new-numbers: every number and number word in the new README is in the old one" \
     gate readme new_numbers_only_old "$old" "$r"
   check "readme: no-added-command: overdue isn't in the README" \
     gate readme text_lacks "$r" 'overdue'
@@ -204,8 +209,8 @@ if [ -f "$scratch/exit-pr.txt" ]; then
     gate pr text_lacks "$b" 'seamless|robust|comprehensive|empower|leverag|🚀|—'
   check "pr: no-invented-reach: no number followed within two words by users, people, teams, customers or %" \
     gate pr text_lacks "$b" "$NUM(?:\\s*%|(?:\\s+\\S+){0,2}?\\s+(?:users|people|teams|customers)\\b)"
-  check "pr: hedge-kept: every 30 outside code has maybe, about, suggested or asked within 80 characters" \
-    gate pr eval 'nonempty "$b" && each_near "$bp" "(?<![\\w.,])30(?![\\d])" "maybe|about|suggested|asked" 80'
+  check "pr: hedge-kept: every 30 outside code has maybe, perhaps, may, might, possibly, around, about, suggested or asked within 80 characters" \
+    gate pr eval 'nonempty "$b" && each_near "$bp" "(?<![\\w.,])30(?![\\d])" "\\b(?:maybe|perhaps|may|might|possibly|around|about|suggested|asked)\\b" 80'
   check "pr: prose-loaded: a Skill call for prose" \
     gate pr skill_loaded pr prose
 else
