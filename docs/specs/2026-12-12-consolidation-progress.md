@@ -31,7 +31,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 
 ### Parked or left over
 
-- The owner's review of the map (Decision 6): approve or change the verdicts, the two new skills, no renames or removals, the house-rules additions, the phase splits, and the four Open question answers.
+- None. The owner approved the map as written on 2026-12-13, with every recommendation (the map's Status line records it).
 
 ### For the next phase
 

@@ -1,6 +1,6 @@
 # Plugin consolidation: source map
 
-Status: for the owner's review (brief Decision 6). Nothing in later phases starts until the owner approves this map, changes it, or answers the Open questions.
+Status: approved by the owner on 2026-12-13 as written (brief Decision 6). The owner accepted every recommendation, including the four Open question answers below, the two new skills, no renames or removals, the house-rules additions in phase 2, and the splits of phases 6, 7 and 8. Later phases follow this map.
 Brief: docs/specs/2026-12-12-consolidation-design.md
 Progress log: docs/specs/2026-12-12-consolidation-progress.md
 
