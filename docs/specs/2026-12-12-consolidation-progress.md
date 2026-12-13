@@ -378,3 +378,51 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - State keys are `<container>.<state>` (`reading-list.empty`); design-section.md's "The states" is the one statement of the four base states.
 - `tests/scenarios/frontend/` runs five cases in about 10 to 15 minutes in parallel; `run.sh <scratch> [plugin dir] [names]`.
 - Phase 10's web checks can link default-visual-rules.md's viewport line (375 and 1280 px) and accessibility's 320 px reflow rather than restate widths.
+
+## Phase 9: Writing
+
+- Date: 2026-12-13
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- prose (new skill, the 21st): rewrites, writes or reviews writing people read outside the product (a README, a how-to, a reference page, a pull request description, a changelog entry, a decision record, a project status note). It adds nothing and strengthens nothing ("may" stays "may"), drops nothing a reader can act on, leaves code, commands, tables, links and frontmatter as written, never writes planned work as shipped, and puts gaps and unsourced claims in `Notes:` for the owner. Review mode gives a verdict and ranked, quoted findings and changes nothing. A calling skill always gets the full text back. `references/patterns.md` holds the tells (strong on sight, weak only in clusters) and what technical writing keeps; `references/doc-kinds.md` says what each kind of doc owes its reader (a README a newcomer can run from, one job per doc, changelog entries by what changes for the reader, a status note's decision first).
+- ship: step 3 sends its drafted description through prose, naming the fixed parts that stay word for word (headings in order, bold labels, the `Version:` line, `- None.` lines, the caller's section, `<details>` blocks), and fixes or cuts an unsourced specific prose flags; pr-description.md gains the smallest-view row; versioning.md words changelog entries by doc-kinds.md.
+- domain-docs: a decision record notes what would make it wrong. living-docs: step 5 calls prose for a rewritten passage. voice: developer docs, READMEs and pull request text go to prose. writing-skills: state the behaviour wanted rather than a ban; a rule that must block belongs in a check or hook.
+- `tests/scenarios/prose/`: `readme` (a sloppy README, no skill named) and `pr` (`/dev-skills:ship` on a finished branch with a fake gh). Before (aa587b3): readme 6 of 8 (the session loaded voice, documented the undocumented `overdue` command and added "two weeks"), pr 6 of 7 (no prose). After (9550420): readme 8 of 8 (prose loaded with no skill named, kept the book-club claim and asked the owner to confirm it, named `overdue` as a gap instead of adding it), pr 7 of 7. Trigger evals: 29 cases, 87 runs, all 3 of 3, with the new `loads-prose`.
+- Source-map rows finished (20): dev-skills domain-docs, living-docs, writing-skills (and ship's phase-9 part); supermatt pr, writing-for-agents; megapowers humanizing-prose, writing-agent-instructions; agent-protocols documentation-and-adrs, documentation-specialist; zizi-skills plain-language, status-update; agentic-council council-chronicler, chronicler-adr-template, chronicler-changelog-design, chronicler-documentation-plan; humanize-writing humanize-writing; humanizer-blader humanizer-blader; humanizer-mycelium humanizer; unslop unslop; anti-ai-writing anti-ai-writing.
+
+### Rulings
+
+- Ruling: the phase's rows are the 17 source rows plus dev-skills' domain-docs, living-docs and writing-skills rows (20), and ship's phase-9 part — the map's dev-skills rows name phase 9 — none.
+- Ruling: the ten writing sources were re-cloned at the pinned commits (all matched `sources.txt`) and the prose implementer read them in full — prose is a new skill built on one backbone source — more context spent reading.
+- Ruling: ship calls prose with the Skill tool rather than pr-description.md restating its rules; the fixed-parts list lives only in ship's step 3, and prose and doc-kinds.md point to "the caller's fixed parts" — one rule, one place — one more skill load per ship run.
+- Ruling: a calling skill always gets the full text back; prose edits a file in place only when the owner asked it to fix that file — the plan said text; an owner-asked fix is the natural reading — a caller that expects a file edit gets text.
+- Ruling: build's progress-log entry and shape's brief don't call prose; doc-kinds.md's status-note lines apply when someone asks — the map gives prose the wording when asked, not a step in every phase — a progress log may keep a tell.
+- Ruling: the changelog wording rule lands in doc-kinds.md and versioning.md points to it; voice's description is unchanged and its Write step points to prose — the map's targets — none.
+- Ruling: an owner's "done" in a status note keeps its word and gets a note asking for evidence, never "in progress" — add-nothing outranks the status-update row's "nothing is done unless verified" — an unverified "done" can reach the note with only a flag.
+- Ruling: the new description needed the trigger evals; they ran once on a `git archive` copy of 9550420 (the harness refuses a plugin under `.git/`) — CLAUDE.md — none.
+- Ruling: one scenario folder with two runs, before on a worktree of aa587b3 and after on a frozen worktree of 9550420; the `pr` run reuses build-flow's fake gh, whose post-merge deploy fails, so ship ends BLOCKED in both rounds and check.sh doesn't read the status — the brief's two done-whens — none.
+- Ruling: scenario checks changed after seeing data: number words counted in `no-new-numbers` (the before run wrote "two weeks"), then `one` dropped as a false fail; `asked` and `suggested` dropped from pr `hedge-kept` (a false pass); `template-kept` widened to the `Version:` line, `## Not checked`, `## Merge danger` and `**Door:**`; `claim-flagged` needs a confirm word; pr `tells-gone` skips `<details>` blocks. Both rounds were re-checked with the final check.sh; counts didn't move — checks changed after seeing data — an added "one" is caught only by reading the run.
+- Ruling: the base already cuts tells, keeps hedges and the template, so only `no-new-numbers`, `no-added-command` and `prose-loaded` tell before from after; the README says added sentences in general are caught only by reading the run — none.
+- Ruling: Tasks 1, 2 and 3 ran as one parallel group in worktrees, Task 2 had a fresh review (spec FAIL on three missing map items, 0 Must, 5 Should, 4 Nice, all fixed in one round and checked by the controller), Tasks 1, 3 and 4 and every fix round were checked by the controller — saves round trips — a miss falls to the whole-branch review.
+- Ruling: the whole-branch review was one fresh reviewer applying the review skill's lenses: 0 Must, 5 Should, 8 Nice; all fixed in two clusters (4d743bf, 0d753d0) but the trigger-overlap note, which is parked; the skills fixes came after the after runs and have no scenario run — saved a round — they rest on review.
+- Ruling: the owner-approved map rows stand in for CLAUDE.md's "a longer skill needs a real failure" — as in phases 3 to 8 — prose SKILL.md is about 9.8 KB, ship's step 3 grew one paragraph.
+- Ruling: version bump is minor (0.31.0), done by ship — a new skill — none.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- Map row 943 (unslop, "test with cases that must stay clean"): no scenario run hands prose an already-clean draft to check it comes back unchanged.
+- Trigger overlap: voice's description ("any string a person reads, even a one-line rewording") still covers a README sentence, and "a project status note" sits near product-management's stakeholder-update. All 29 eval cases pass; a `loads-prose-reword` case with a `not-voice` grader would show a real overlap. Phase 12's overlap check should look.
+- pr `hedge-kept` still counts `about` and `around`, so "Sam asked about…" can pass without a hedge.
+- ship's new fixed-parts list and prose's notes handling have no scenario run; build-flow's check for `**Rollback:**` would catch a lost label.
+- From phases 4 to 8, still open: a cut-off between `MERGED` and the ledger write can open a second pull request; build-flow's run.sh looks for the wrong ledger folder name; merge-conflicts.md step 4's abort caveat; validator.md's opening line; design/check-2.sh's `Root cause:` line.
+
+### For the next phase
+
+- prose is the home for how non-product text reads; phase 10's SEO rows shouldn't restate writing rules (seo-content was skipped; prose holds "no invented claims").
+- A calling skill names its fixed parts when it calls prose and gets the full text back; ship's step 3 is the example.
+- `tests/scenarios/prose/` runs two cases in about 10 minutes in parallel; the `pr` run reuses `tests/scenarios/build-flow/fake-gh.py`.
+- The trigger-eval suite has 29 cases (87 runs, about $6.50).
