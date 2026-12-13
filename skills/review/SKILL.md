@@ -62,7 +62,7 @@ Write in plain English for a reader who may not know this code. A suggested shap
 
 With no kept findings, say it looks good to ship and what was checked.
 
-This skill reports and changes no code. When the owner or build asks for fixes, fix them as the next section's steps 4 and 6 say. When a finding offers options, apply the option the owner named, else only the one its report recommended in words (an option listed first is not a recommendation); with none, leave the finding waiting on the owner's choice, since picking one would make their decision for them.
+This skill reports and changes no code. When the owner or build asks for fixes, fix them as the next section's steps 4 and 6 say. When a finding offers options, apply the option the owner named, else only the one its report recommended in words (an option listed first is not a recommendation); with none, leave the finding waiting on the owner's choice, since picking one would make their decision for them (under build, build's step 3 parks it).
 
 ## Acting on review comments
 

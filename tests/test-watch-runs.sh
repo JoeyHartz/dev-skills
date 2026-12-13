@@ -68,8 +68,17 @@ fail_waits_for_the_rest() {
   runs "A${T}completed${T}failure${T}u1"$'\n'"B${T}in_progress${T}${T}u2" \
     "A${T}completed${T}failure${T}u1"$'\n'"B${T}completed${T}cancelled${T}u2"
   watch --poll 0 ${S}
-  check_eq "(b) a failure waits for the other runs: FAIL names both" "1:RUNS: FAIL sha=${S} A, B" "$code:$last"
+  check_eq "(b) a failure waits for the other runs: FAIL names both, a cancelled one by name" \
+    "1:RUNS: FAIL sha=${S} A, B (cancelled)" "$code:$last"
   check_eq "(b) a failure waits for the other runs, then one settling poll: three calls" "3" "$(run_calls)"
+}
+
+cancelled_run_named() {
+  new_case cancelled
+  runs "CI${T}completed${T}success${T}u1"$'\n'"Deploy${T}completed${T}cancelled${T}u2"
+  watch --poll 0 ${S}
+  check_eq "(i) a cancelled run: FAIL names it as cancelled" "1:RUNS: FAIL sha=${S} Deploy (cancelled)" "$code:$last"
+  check_contains "(i) a cancelled run: its line still reads fail" "Deploy${T}fail${T}u2" "$out"
 }
 
 chained_run_counts() {
@@ -177,6 +186,7 @@ options_after_sha() {
 all_pass
 one_fails
 fail_waits_for_the_rest
+cancelled_run_named
 chained_run_counts
 skipped_and_neutral_pass
 no_runs

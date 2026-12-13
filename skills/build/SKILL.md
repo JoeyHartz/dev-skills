@@ -13,7 +13,7 @@ Read `.claude/project.md` first: Checks for commands, Workflow for model tiers, 
 
 ## The ledger and when to stop
 
-Keep a ledger at `<git common dir>/dev-skills/<plan file name>/ledger.md` (`git rev-parse --git-common-dir`). It sits in git's own folder, so it's never committed and every worktree sees it. Write to it as things happen: it's what you read first after a compacted context. Its lines are read only by agents resuming the work, so keep them short and consistent; resume looks for these:
+Keep a ledger at `<git common dir>/dev-skills/<plan file name>/ledger.md` (`git rev-parse --git-common-dir`). It sits in git's own folder, so it's never committed and every worktree sees it. Write to it as things happen: it's what you read first after a compacted context. Keep its lines short and consistent; resume looks for these:
 
 - `BASE <sha>`, once, before the first task.
 - `Task <N>: dispatched (<model>, base <sha7>)` and `Task <N>: complete (<sha7>..<sha7>, review clean | <K> parked)`.
@@ -21,7 +21,7 @@ Keep a ledger at `<git common dir>/dev-skills/<plan file name>/ledger.md` (`git 
 - `Task <N>: parked — <finding> — Ruling: <why the code stands>` and `Task <N>: minor — <one line>`.
 - `Verify: <one line>` and the `Ship:` lines ship writes.
 
-The ledger, the task reports and any runner log live only on this machine. A cloud session doesn't keep them for the next one, so a resumed build or a retro in a new session works from the progress log and the pull request instead.
+The ledger, task reports and runner logs live only on this machine; a new cloud session works from the progress log and the pull request instead.
 
 Work straight through the tasks: while work is owed, take the next step rather than announcing it, because a turn that only says what comes next stalls an unattended run. Stop early only for:
 
@@ -34,7 +34,7 @@ Anything else becomes a Ruling and the work goes on. One item (a dispatch, a che
 
 ## 1. Prepare
 
-1. Read the plan whole, and the ledger if it exists. When it has `Ship: STATUS: DONE pr=<n>`, print that line and stop (in a chained run whose ledger has no `Chain:` line yet, run step 5's Chain item first). Otherwise resume from the first task not marked complete.
+1. Read the plan whole, and the ledger if it exists. When it has `Ship: STATUS: DONE pr=<n>`, print that line and stop (in a chained run whose ledger has no `Chain:` line yet, run step 5's Chain item first). On `Ship: merged`, `Ship: post-merge` or a `merged at` status, go to step 5's Ship item: ship resumes after the merge. Otherwise resume from the first task not marked complete.
 2. **Check producers and consumers** (skip when the ledger has `BASE`). For each task that consumes what an earlier one produces (the plan's Interfaces lines, or a file one creates and another reads), compare the two: a name, shape or path that differs passes both task reviews and breaks only when they meet. Per mismatch, write `Ruling: <Task A> produces <x>, <Task B> consumes <y> — <the correction> — <cost if wrong>` to the ledger before the first dispatch, and pass it to both implementers.
 3. Work on a branch for this phase, not the default branch. With parallel groups, this branch is where the group worktrees merge.
 4. Run the config's static and unit checks once, so a failure you inherit isn't blamed on task 1. In a new project with no checks yet, the first task sets them up; note that as a Ruling.
@@ -48,7 +48,7 @@ Take the tasks in plan order and finish one before starting the next. Each task 
 1. **Extract the brief:** `bash <this skill's folder>/scripts/task-brief.sh <plan> <N> <ledger dir>` writes the task's text plus the plan's Global Constraints to `task-<N>-brief.md` and prints the path. Send that, not the whole plan: the implementer stays focused and can't drift into other tasks.
 2. **Record the base** (`git rev-parse HEAD`) on the `dispatched` line.
 3. **Dispatch the implementer** on the task's model tier with [implementer.md](references/implementer.md): the brief path, the report path (`task-<N>-report.md` beside it), the interfaces earlier tasks produced, and any Ruling or parked finding that touches this task. Tag each fact you pass on `(verified: <command, or path:line>)` or `(belief)`, and write a negative as `my search found none (<the search>)`: an untagged guess reads as fact, and the implementer builds on it. Not the history of earlier tasks.
-4. **Handle the report.** It's a claim: on DONE, read the diff and re-run the focused check the report names yourself (or the config's fast checks). Save long output of your own to a file in the ledger folder too, keeping the command, exit status, counts and path, so your context stays free. Otherwise follow [handling-reports.md](references/handling-reports.md).
+4. **Handle the report.** It's a claim: on DONE, read the diff and re-run the focused check the report names yourself (or the config's fast checks). Save your own long output to a file in the ledger folder and keep only its command, exit status, counts and path. Otherwise follow [handling-reports.md](references/handling-reports.md).
 5. **Review it:** `bash <this skill's folder>/scripts/review-package.sh <base> HEAD <ledger dir>/task-<N>-diff.md`, then a fresh reviewer with [task-review.md](references/task-review.md), handed files rather than a pasted diff.
 6. **Fix loop.** On a spec miss or a Must or Should finding, resume the same implementer with the findings word for word and re-review only the fix. Three rounds is the default; after that a fresh implementer on the strongest tier gets one more, then rule on what's left and park it. Nice findings go to the ledger as minors.
 7. **Complete:** write the completion line, naming the review's outcome, and tick the task.
@@ -59,7 +59,7 @@ Outside a small plan, resume the implementer rather than fixing code yourself: a
 
 ## 3. Review the whole branch
 
-Call the Skill tool with `review` on the branch against `BASE`, with the brief and plan as the spec, pointing it at the plan's Review Focus and the ledger's minors and parked findings. Fix its Must and Should findings in one wave, one implementer per cluster of findings with one cause, each handed its findings and errors word for word and each re-reviewed. Clusters with unrelated causes can run as a parallel group; then check their edits don't overlap and run the full checks, because two fixes that pass alone can break together. Anything left gets a Ruling.
+Call the Skill tool with `review` on the branch against `BASE`, with the brief and plan as the spec, pointing it at the plan's Review Focus and the ledger's minors and parked findings. Fix its Must and Should findings in one wave, one implementer per cluster of findings with one cause, each handed its findings and errors word for word and each re-reviewed. Clusters with unrelated causes can run as a parallel group; then check their edits don't overlap and run the full checks, because two fixes that pass alone can break together. Anything left gets a Ruling. A finding that offers options with none recommended is parked, its Ruling naming the options for the owner, and the merge goes on.
 
 ## 4. Verify
 
@@ -68,7 +68,7 @@ Call the Skill tool with `verify` for the whole diff, even when the tests alread
 ## 5. Ship and hand off
 
 1. **Progress log.** Append this phase's entry from [progress-log-template.md](../shape/references/progress-log-template.md), creating the log from it when needed: what shipped, every Ruling, what's parked, what the next phase must know. Write `Pull request: pending` and the `Status:` (`DONE`, or `BLOCKED` or `NEEDS_OWNER` with the reason). When the entry is already on the branch, update it instead of adding a second. Commit it on the branch; it reaches the default branch through the merge.
-2. **Ship.** Call the Skill tool with `ship` (saying it is resuming when the ledger holds `Ship:` lines), handing it: what a person can now do, the Rulings, what's parked, verify's report word for word or that verify didn't run, anything that waits for the owner, the `Pull request:` line to fill, whether you stopped early, the base branch when it isn't the default, and the ledger. Ship opens the pull request; when you stopped early it opens a draft and stops, otherwise it watches the checks, fixes failures and merges.
+2. **Ship.** Call the Skill tool with `ship` (saying it is resuming when the ledger holds `Ship:` lines), handing it: what a person can now do, the Rulings, what's parked, verify's report word for word or that verify didn't run, anything that waits for the owner, the `Pull request:` line to fill, whether you stopped early, the base branch when it isn't the default, and the ledger. When you stopped early, ship opens a draft and stops; otherwise it merges.
 3. **Chain.** Only when this is a chained run (its prompt has the line `Chain: on`; [chaining.md](references/chaining.md)'s "When it runs"), follow chaining.md with `--after phase` before the status line.
 4. **Status line.** End on exactly one status line, alone on the last line (house rules: its format is parsed). Print ship's when it printed one; otherwise, after an early stop, your own: `STATUS: BLOCKED <what stops the work>` or `STATUS: NEEDS_OWNER <the decision needed>`. In a chained run, chaining's `STATUS: NEEDS_OWNER chain:` line takes its place on a chain failure.
 

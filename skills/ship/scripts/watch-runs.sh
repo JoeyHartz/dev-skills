@@ -25,7 +25,8 @@ Output, on stdout: one line per run,
   <name> TAB <pass|fail|pending> TAB <url, or - when there is none>
 then one last line:
   RUNS: PASS sha=<sha>                 exit 0, every run concluded success, skipped or neutral
-  RUNS: FAIL sha=<sha> <names>         exit 1, a run concluded otherwise
+  RUNS: FAIL sha=<sha> <names>         exit 1, a run concluded otherwise; a cancelled one is
+                                       named <name> (cancelled)
   RUNS: NONE sha=<sha>                 exit 0, no run appeared within --appear-wait
   RUNS: PENDING sha=<sha> <names>      exit 3, time ran out and some still run
   RUNS: ERROR <reason>                 exit 4, gh api failed three polls in a row
@@ -92,7 +93,8 @@ gh_api() {
   printf -v "$var" '%s' "$output"
 }
 
-# classify: reads $runs and prints "<name>\t<state>\t<url>" per run, in the order GitHub lists them.
+# classify: reads $runs and prints "<name>\t<state>\t<url>\t<conclusion>" per run, in the order
+# GitHub lists them. The fourth field is only for names_in; print_lines leaves it out.
 classify() {
   printf '%s\n' "$runs" | awk -F'\t' '
     NF == 0 || $1 == "" { next }
@@ -101,14 +103,21 @@ classify() {
       else if ($3 == "success" || $3 == "neutral" || $3 == "skipped") s = "pass"
       else s = "fail"
       url = ($4 == "") ? "-" : $4
-      print $1 "\t" s "\t" url
+      print $1 "\t" s "\t" url "\t" $3
     }'
 }
 
-# names_in <state>: the distinct names of the runs in that state, joined by ", ".
+# print_lines: the per-run lines, "<name>\t<state>\t<url>".
+print_lines() { printf '%s' "$lines" | cut -f1-3; }
+
+# names_in <state>: the distinct names of the runs in that state, joined by ", ". A cancelled run
+# (often a newer push cancelling it) is named "<name> (cancelled)", since it didn't fail on its own.
 names_in() {
   printf '%s' "$lines" | awk -F'\t' -v want="$1" '
-    $2 == want && !seen[$1]++ { out = out (out == "" ? "" : ", ") $1 }
+    $2 == want {
+      n = ($4 == "cancelled") ? $1 " (cancelled)" : $1
+      if (!seen[n]++) out = out (out == "" ? "" : ", ") n
+    }
     END { printf "%s", out }'
 }
 
@@ -168,12 +177,12 @@ while :; do
   fi
   # A failure is final, but the other runs still finish, so the report names every one that failed.
   if [ -z "$pending" ]; then
-    printf '%s' "$lines"
+    print_lines
     if [ -n "$failed" ]; then echo "RUNS: FAIL sha=$sha $failed"; exit 1; fi
     echo "RUNS: PASS sha=$sha"; exit 0
   fi
   if [ "$timed_out" -eq 1 ]; then
-    printf '%s' "$lines"
+    print_lines
     if [ -n "$failed" ]; then echo "RUNS: FAIL sha=$sha $failed"; exit 1; fi
     echo "RUNS: PENDING sha=$sha $pending"; exit 3
   fi
