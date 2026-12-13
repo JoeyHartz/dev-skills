@@ -2,6 +2,18 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.35.1 (2026-12-13)
+
+Fixes from the whole-repo audit (`docs/audit-2026-12-13.md`).
+
+- Bash guard: a `"$( )"` holding a quote, or a `$'...'` string, no longer hides the commands after it (`git commit -m "$(printf "it's done")" && git push --force` was allowed). Shortened long options (`--force-w`, `--mir`, `--del`, `--recur`, `--har`) are read as the options they stand for. `git switch -f` and `--discard-changes` pause like `git checkout -f`.
+- ship: `merge-pr.sh` refuses a merge GitHub's branch protection reads as `blocked`, so a config that lists fewer checks than GitHub requires can't let an admin token merge past one. The clean-tree check reads tracked files only and names the owner's untracked files instead of stopping without a status.
+- build: `run-phases.sh` finds a progress log named from the brief's folder or as a Markdown link, so a resumed run no longer restarts at phase 1; it waits for a phase ship left "ready" for a person to merge instead of stopping, and names the retro to run by hand when a wait stops. `task-brief.sh` reads headings inside code blocks as text. Parallel task worktrees are removed after their merge. living-docs runs before verify, so ship's report check holds.
+- verify: a release is named (the caller says so, or the diff changes the release version), and ship re-runs verify as a release after a bump the config's `Release trigger` makes one.
+- retro pages through a pull request's commits, files and comments. setup-project reads the repo over REST, not `gh repo view`. shape says to start a same-session phase branch from the brief's branch. accessibility's audit ranks a missed criterion above the target one way, and its description no longer says review or verify call it.
+- audit: `baseline.sh` refuses a `\d` pattern, which git grep reads as a plain d, instead of reporting the debt paid off.
+- Repository only, not shipped in the plugin: `check_skills.py` checks `/dev-skills:<name>` commands and prefixed Skill calls, and every check has a failing-tree test; the `none-*` eval graders name every skill and the `not-*` graders count bare names, with a test that keeps them in step.
+
 ## 0.35.0 (2026-12-13)
 
 - shape: outside research that runs past a few facts is saved with its citations beside the brief, so the brief cites it and the next session doesn't redo it (mattpocock-skills research). When shape ranks several ideas it raised, a fresh subagent first tries to refute each, and only the survivors are ranked (supermatt ideate); in app mode, a separate second read.
