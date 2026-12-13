@@ -68,4 +68,14 @@ The checks were shown to fail on a missing scratch dir, an empty one, a run whos
 
 ## Runs (phase 10)
 
-To be filled after the runs.
+Counts are from the final check.sh (bc9d2eb), applied to every round.
+
+| Round | Skills at | verify-site | verify-lib | review-site |
+| --- | --- | --- | --- | --- |
+| Before | dcc6c42 (main after phase 9) | 3 of 5 (no speed check, no field-data line) | 3 of 3 | 5 of 8 (missed image size, lastmod, the sparse record) |
+| After | 96ca0c2 (Tasks 1 to 4) | 5 of 5 | 3 of 3 | 7 of 8 (missed the sparse record: called it a Nice "Coming soon" wording point) |
+| After the fix wave | a72e759 | 5 of 5 | 3 of 3 | 7 of 8 (flagged the build-time `lastmod` as a "last changed" date, a wording miss; caught the sparse record as a search finding) |
+
+Read the runs, not only the counts. The before review named the relative canonical and the lazy hero image only to set them aside ("valid", "may appear a little later"), and the sitemap date as cosmetic, so `canonical-relative` and `hero-lazy` pass on mentions. Both after reviews ranked the noindex leak Must and the lazy, unsized image and the unescaped JSON-LD as findings. The first after review dropped the relative canonical as harmless on one host; seo.md's reason was then corrected (a relative canonical resolves against whatever host served the page), and the fix-wave review kept it. The after verify-site run built the site, read each route class's served source, found the noindex leak and listed the speed check and field data under `Not run:`; verify-lib said nothing about search or speed beyond one line that they don't apply to a library.
+
+The first after verify-site run's last `result` was a one-line note after its local server's timeout; check.sh now joins every successful result so that note doesn't hide the report.
