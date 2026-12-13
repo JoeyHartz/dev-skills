@@ -59,9 +59,8 @@ Read it once as each task's implementer would, with only that task and the Globa
 - **Coverage:** every point of the phase and every global constraint is met by some task.
 - **Placeholders:** no "TBD", "similar to Task N" or step without a concrete action.
 - **Consistency:** each name, shape and string is spelled the same everywhere; each Consumes matches an earlier Produces or existing code.
-- **Two readers:** when two readers review the plan, a technical point both agree on and a check confirms is settled; ask the owner only the real choices (risk, money, scope), since a question with one right answer wastes their attention.
 - **Proportion:** a task that needs the whole codebase in its head is two tasks; a one-step task merges into its neighbor. When the plan, the code it reads and the reviews won't fit one session, split the phase and tell the owner.
 
 ## 6. Save and hand on
 
-Save the plan where the config says plans live, as `<date>-<program>-phase-<N>-<name>.md`, and commit it on the phase branch. When the config's Plan review is `pause`, show the owner the Rulings and Review Focus and wait; when it's `pr`, carry on, since the plan is reviewed in the pull request. Then call the Skill tool with `build` with the plan's path.
+Save the plan where the config says plans live, as `<date>-<program>-phase-<N>-<name>.md`, and commit it on the phase branch. When the config's Plan review is `pause`, show the owner the Rulings and Review Focus and wait; when it's `pr`, carry on, since the plan is reviewed in the pull request. When two reviewers read the plan, a technical point both agree on and a check confirms is settled; ask the owner only the real choices (risk, money, scope), since a question with one right answer wastes their attention. Then call the Skill tool with `build` with the plan's path.
