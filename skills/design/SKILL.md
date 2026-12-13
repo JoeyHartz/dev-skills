@@ -1,6 +1,6 @@
 ---
 name: design
-description: "Use when asked to set up, write or update a project's design file: its users, platforms, viewports, themes, design system, principles or standing design decisions; when asked to critique prototype variants or a built screen; when asked how a screen should look or behave in a state (empty, error, loading, invalid input), or to grill on the users, jobs, flow or states of an idea for something people see; when asked to make, find or repair a design system's tokens, or to list the colours, sizes or spacing the code hard-codes; and when setup-project, shape or prototype calls it."
+description: "Use when asked to set up, write or update a project's design file: its users, platforms, viewports, themes, design system, principles or standing design decisions; when asked to critique prototype variants or a built screen; when asked how a screen should behave in a state (empty, error, loading, invalid input), or to grill on the users, jobs, flow or states of an idea for something people see; when asked to make, find or repair a design system's tokens, or to list the colours, sizes or spacing the code hard-codes; and when setup-project, shape or prototype calls it."
 ---
 
 # Design

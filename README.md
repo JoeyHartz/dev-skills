@@ -39,13 +39,66 @@ Then, in each repo, run `/dev-skills:setup-project` once.
 | `skills/build/` | Runs a plan with one fresh subagent per task and a review after each, or in the session itself for a small, low-risk plan; then verify and ship. Before task 1 it checks that each task consumes what an earlier one produces, and it tags each fact it passes on as verified or a belief. `scripts/run-phases.sh` runs a whole brief, one session per phase; `scripts/next-step.sh` picks a chained run's next step. |
 | `skills/debugging/` | Reproduces a bug before fixing it, tests ranked hypotheses one at a time, and reports a failing CI check. When users are being hurt now, it stops the harm with a reversible step first. |
 | `skills/ship/` | Bumps the version by the config's rules, writes the pull request description (with a rollback line when the project deploys), watches the required checks, fixes failures, and merges through the REST API when the config allows. After the merge it watches the workflow runs the merge started, reports a failed one as blocked, and sweeps merged branches. A merge conflict is resolved by intent. Its scripts are `watch-checks.sh`, `merge-pr.sh` and `watch-runs.sh`. |
-| `skills/retro/` | Run by hand after a merge, or with `--retro` in a program: turns the merged pull request's lessons into checks, review standards and rules, proposed as a new pull request. |
+| `skills/retro/` | Run by hand after a merge, or with `--retro` in a program: turns what the merged pull request showed into checks, review standards and rules, proposed as a new pull request. |
 | `scripts/check_skills.py` | Hygiene checks run in CI: frontmatter, size caps, step done-whens, description form, links, manifests, script syntax. |
+| `scripts/trigger_overlap.py` | Lists any trigger phrase two skill descriptions share, or that a description shares with a plugin kept beside dev-skills (`scripts/kept-separate-triggers.txt`); `tests/run.sh` runs it. |
 | `tests/` | `bash tests/run.sh` runs every test for the hooks and scripts, with stub `claude` and `gh`; CI runs it too. |
+
+## Replaces
+
+dev-skills draws on 31 plugins. Every skill, agent, command and hook they ship has a row and a verdict in the [source map](docs/specs/2026-12-12-consolidation-source-map.md), so each plugin can be turned off. Four were read a few versions newer than installed (ui-ux-behaves, reverse-engineering, unslop, anti-ai-writing); their installed versions ship the same parts. What was taken is credited in [CREDITS.md](CREDITS.md).
+
+| Plugin | What dev-skills took | Where it lives now | Turn off? |
+| --- | --- | --- | --- |
+| superpowers | approaches before the brief, parallel and in-session plan runs, worktree checks, a spec's silence isn't permission | build, shape, review | Yes |
+| mattpocock-skills | test seams, expand-migrate-contract, codebase design, triage and research rules, merge conflicts | shape, plan, architecture, build, review, audit, ship, setup-project | Yes |
+| supermatt | grilling, ideas and jury rules, codebase design, commit checks, QA, refactoring, PR text, phase handover, dependency vetting | shape, plan, build, audit, verify, review, testing, debugging, architecture, ship, retro, writing-skills, house rules | Yes |
+| megapowers | the destructive-command guard, safe effects, the opt-in outside reviewer, prose rules, the subagent report contract; its doctor is now `/dev-skills:setup-project check` | hooks, house rules, build, plan, shape, verify, review, debugging, setup-project, prose, writing-skills | Yes |
+| agent-protocols | interface promises, CI check order, rollback plans, README and decision-record rules, translated strings, two house-rules defaults | ship, debugging, prose, shape, architecture, verify, review, audit, plan, design, voice, prototype, security-audit, setup-project, house rules | Yes |
+| zizi-skills | service design, integrations, monitoring, plain language and status notes, staged migrations, translation key checks | architecture, plan, design, verify, build, prose, review, debugging, ship, voice, shape, security-audit, testing, setup-project, house rules | Yes |
+| agentic-council | shape's engineering lens round, data, cost and failure lenses, threat model, privacy, mobile and embedded notes; its business councils are skipped | architecture, shape, security-audit, design, prose, testing, voice, domain-docs, ship, review | Yes |
+| backend-design | design before code, safe retries, failure tables, migration and query review, database plan notes | architecture, review, debugging, audit, security-audit | Yes |
+| system-design-skills | the system-design method and its topic references: estimates, caching, storage, scaling, resilience, async work | architecture | Yes |
+| securitymaxxing | threat model, route-by-route access checks, secrets in history, predictions before a probe, the launch check, hardening | security-audit, review | Yes |
+| claude-security | ideas only: ranking what an attacker reaches first, a fresh disprover per finding, patch checks, asking before stopping processes | security-audit, hooks | Yes |
+| reverse-engineering | inspecting your own shipped build as an outsider would | security-audit | Yes |
+| ui-ux-behaves | behaviour rules per component (forms, tables, dialogs, dates, charts), the four base states, the walkthrough | design, review, voice | Yes |
+| vectorlab-ux-skills | default visual rules (spacing, type, colour, motion), loaders and empty states, button and error wording | design, voice, verify, accessibility | Yes |
+| audit-suite | design, developer-experience, UX, performance and production-readiness lenses, per-stack notes, interface polish | review, audit, design | Yes |
+| design-superpowers | directions from distinct style families, before-and-after critique, component specs, seeding a design system | design, prototype | Yes |
+| design-skills | focus after actions, critique at the fidelity shown, component states, a short usability test, permission copy | design, accessibility, review, prototype, voice | Yes |
+| design (Anthropic) | handoff edge cases such as the longest content, buttons named by their outcome | design, voice | Yes |
+| ux-superpowers | personas by situation, principles that rule things out, telemetry design, journeys | design, review | Yes |
+| superdesign | refining the picked variant in place | prototype | Yes |
+| frontend-design | checking each direction against a list of generic generated looks | prototype | Yes |
+| humanize-writing | add nothing, strengthen nothing: the backbone of prose | prose | Yes |
+| humanizer (blader) | act on strong tells at once and weak ones only in clusters | prose | Yes |
+| humanizer (Mycelium) | code, tables and frontmatter left untouched; its install-ping hook is left out | prose | Yes |
+| unslop | technical text keeps its words and hedges | prose | Yes |
+| anti-ai-writing | review mode: verdict first, each finding quoted | prose | Yes |
+| seo-audit | what isn't a search finding, title and robots checks, checking the served page after release | review, audit, verify | Yes |
+| seo-aeo-geo-ultimate | canonical, language-alternate, image, structured-data and sitemap checks; a template checked across its routes | review, verify | Yes |
+| seo-geo-consultant | link-preview tags and escaping `<` in inline structured data | review | Yes |
+| claude-md-management | stale command and path smells in agent files | retro | Yes |
+| claude-code-setup | offering at most two automations after setup | setup-project | Yes |
+
+Two small parts never landed: mattpocock-skills' "save research where the repo keeps notes" and supermatt's fresh reviewer that tries to refute each idea before ranking. Whether either is worth adding later is the owner's call.
+
+These 11 plugins stay on beside dev-skills, and no dev-skills description competes with their triggers: active-memory, council (advisory), ai-mentor, education-agent-skills, cloudflare, learn, posthog, product-management, prompt-optimizer, research-superpowers and strategy-frameworks. `scripts/trigger_overlap.py` checks this against their trigger phrases in `scripts/kept-separate-triggers.txt`.
+
+## In the Claude app
+
+The skills are written for Claude Code, where they have a shell, git, hooks and subagents. When the skills are uploaded to the Claude app, where those may be missing, each step says what to do instead:
+
+- **Work fully, as reasoning:** architecture, design, review, prose, debugging and security-audit. Review reads a pasted diff through each lens in turn and says the reviewers weren't independent; debugging hands you one probe at a time and reads back what you paste; security-audit gives reproducers as code with their command, its confidence capped until you paste a failing run.
+- **Write downloads for you to take to Claude Code:** shape's brief and progress log, the plan from plan (paths marked provisional), setup-project's config (each command marked unproven), and the design file, voice file and copy deck.
+- **Hand over a command or a kickoff:** build writes one task at a time and gives the code as files or a patch; ship gives the version level, the pull request text and the push and pull request commands; verify picks the checks and gives their commands, cheapest first, with every claim unverified until you paste the output. living-docs can't keep hash-stamped docs there; it runs only the light sweep on uploaded docs.
+
+There are no hooks in the app, so the house rules reach it through the line under each skill's title, which carries the firm list and points to `rules/house-rules.md`.
 
 ## Status
 
-Version 0.23.0 removed the prompt and stop hooks, made the skills guidance rather than restrictions, made chaining and prototypes opt-in, light docs the default and setup work in an empty repo, made retro opt-in, capped review standards at 20 rules, runs small plans in one session and updates living docs once per phase. Version 0.22.0 added review's design and accessibility lens, verify's accessibility check and the design and accessibility routes. Version 0.21.0 added the accessibility skill. Version 0.20.0 made a prototype required for every change to what people see, added the direction prototype and plan's prototype gate. Version 0.19.0 added the design skill's System and the token deck. Version 0.18.0 added the design skill's Explore and Critique. Version 0.17.0 added the design skill (Set up) and the Design file, Accessibility target and Accessibility check config lines. Version 0.16.0 added the voice skill's Audit, the copy deck and the voice check. Version 0.15.0 added the voice skill (Set up and Write). Version 0.14.0 lets cloud sessions start the next phase on their own. Version 0.13.0 added the writing-skills skill, the last of the set. Version 0.12.0 added the prototype skill. Version 0.11.0 added the audit skill. Version 0.10.0 added the living-docs skill. Version 0.9.0 added the domain-docs skill. Version 0.8.0 added the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check).
+Versions 0.24.0 to 0.34.0 folded parts of 31 other plugins into dev-skills (see Replaces). 0.24.0 put the house-rules line in every skill and widened the Bash guard. The releases after it covered starting, building, quality, architecture, security, design, writing, the web and continuity, and added the architecture and prose skills. 0.34.0 adds the trigger-overlap check and the Replaces table. Version 0.23.0 removed the prompt and stop hooks, made the skills guidance rather than restrictions, made chaining and prototypes opt-in, light docs the default and setup work in an empty repo, made retro opt-in, capped review standards at 20 rules, runs small plans in one session and updates living docs once per phase. Version 0.22.0 added review's design and accessibility lens, verify's accessibility check and the design and accessibility routes. Version 0.21.0 added the accessibility skill. Version 0.20.0 made a prototype required for every change to what people see, added the direction prototype and plan's prototype gate. Version 0.19.0 added the design skill's System and the token deck. Version 0.18.0 added the design skill's Explore and Critique. Version 0.17.0 added the design skill (Set up) and the Design file, Accessibility target and Accessibility check config lines. Version 0.16.0 added the voice skill's Audit, the copy deck and the voice check. Version 0.15.0 added the voice skill (Set up and Write). Version 0.14.0 lets cloud sessions start the next phase on their own. Version 0.13.0 added the writing-skills skill, the last of the set. Version 0.12.0 added the prototype skill. Version 0.11.0 added the audit skill. Version 0.10.0 added the living-docs skill. Version 0.9.0 added the domain-docs skill. Version 0.8.0 added the security-audit skill. Version 0.7.0 added the retro skill, the runner's retro step after each merge and the `Review standards` config field. Version 0.6.0 added the git, prompt and stop hooks and setup-project's branch protection step. Version 0.5.0 added the ship skill with automatic versioning; build ends by calling it. Version 0.4.0 added the debugging skill. Before that came the workflow (shape, plan, build and the phase runner), the quality gates (testing, verify, review) and the foundation (house rules, hooks, setup-project, hygiene check).
 
 ## Running a program of phases
 
@@ -118,4 +171,4 @@ Run `python3 scripts/check_skills.py` and `bash tests/run.sh` before every commi
 
 ## Credits
 
-dev-skills adapts material from ten projects, eight under the MIT License and two under the Apache License 2.0. See [CREDITS.md](CREDITS.md).
+[CREDITS.md](CREDITS.md) lists the 31 projects dev-skills adapts material from: PostHog, ponytail and the plugins in Replaces (the three from anthropics/claude-plugins-official share one entry). 24 are under the MIT License and six under the Apache License 2.0; Anthropic's claude-security allows its ideas only, which dev-skills uses in its own words.
