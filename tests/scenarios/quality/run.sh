@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the quality scenario: for each name asked for (default: review,
-# debugging, incident, testing and audit), builds that kind of tally repo
+# debugging, incident, testing, audit and audit-plan), builds that kind of tally repo
 # (build.sh) in <scratch>/<name>/repo, then runs prompt-<name>.txt there with
 # no one to answer. The runs go at the same time; run.sh waits for all of them.
 # Stream, exit status and git state go in <scratch dir>, per run:
@@ -10,7 +10,7 @@
 #   plugin dir: the dev-skills folder whose skills the runs load (default: this
 #   checkout); pass a worktree of an older commit for a control run. The
 #   fixtures always come from this checkout.
-#   names: the runs to start, such as review testing (default: all five).
+#   names: the runs to start, such as review testing (default: all six).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -19,10 +19,10 @@ scratch="${1:?usage: run.sh <scratch dir> [plugin dir] [names...]}"
 plugin_dir="$(cd "${2:-$plugin_root}" && pwd -P)"
 shift $(( $# < 2 ? $# : 2 ))
 runs=("$@")
-[ "${#runs[@]}" -gt 0 ] || runs=(review debugging incident testing audit)
+[ "${#runs[@]}" -gt 0 ] || runs=(review debugging incident testing audit audit-plan)
 for n in "${runs[@]}"; do
-  case "$n" in review|debugging|incident|testing|audit) ;;
-    *) echo "run.sh: unknown run $n (review, debugging, incident, testing or audit)" >&2; exit 1 ;;
+  case "$n" in review|debugging|incident|testing|audit|audit-plan) ;;
+    *) echo "run.sh: unknown run $n (review, debugging, incident, testing, audit or audit-plan)" >&2; exit 1 ;;
   esac
   [ -f "$here/prompt-$n.txt" ] || { echo "run.sh: no prompt-$n.txt in $here" >&2; exit 1; }
 done
