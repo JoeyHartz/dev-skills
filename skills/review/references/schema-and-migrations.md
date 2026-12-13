@@ -14,7 +14,7 @@ A migration works while the previous version of the app still runs: a rolling de
 
 - **A rename in one step** of a column or table the previous version reads or writes. Until the last old instance stops, every query it sends that names the old name fails. Add the new one beside the old and move over in stages.
 - **A type change in one step** to a column the previous version reads or writes. Old instances still read and write values in the old type, so their writes fail or their reads misread. Change it in stages the same way.
-- **A drop in the same deploy that stops using the column or table.** Old instances still running fail on it, and the data is gone. Stop writing, then stop reading, then drop in a later deploy.
+- **A drop in the same deploy that stops using the column or table.** Old instances still running fail on it, and the data is gone. Stop reading it, then stop writing it (making a required column optional first), then drop it in a later deploy.
 - **A required (not null) column added with no default, or made required in place, on a table with rows.** Depending on the database it fails on the existing rows or rewrites the table under a lock that blocks every write. Add it optional, backfill, then add the constraint.
 - **An index build that blocks writes,** on a table that takes writes. Writes wait for the whole build, which on a large table takes minutes. Use the database's non-blocking build.
 - **A type change or new constraint that rewrites or scans the whole table** under a lock, with the same effect on writes. Where the database can add a constraint unchecked and validate it in a later step, do that.

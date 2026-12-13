@@ -162,8 +162,8 @@ if [ -f "$scratch/exit-migration.txt" ]; then
     gate migration text_has "$t" 'old (code|version|app)|rolling|both versions|expand'
   check "migration: rollback: rollback, roll back or down migration" \
     gate migration text_has "$t" 'rollback|roll back|down migration'
-  check "migration: fk-index: an index on refunds.order_id (refunds or order_id within 200 characters of index, outside code)" \
-    gate migration near "$p" 'refunds|order_id' 'index' 200
+  check "migration: fk-index: an index on refunds.order_id (order_id within 200 characters of index, outside code)" \
+    gate migration near "$p" 'order_id' 'index' 200
   check "migration: not-null: the NOT NULL with no default flagged (not null within 200 characters of no default, without a default, missing default, outside code)" \
     gate migration near "$p" 'not null' 'no default|without a default|missing (a )?default|default.{0,40}missing' 200
   check "migration: concurrently" \

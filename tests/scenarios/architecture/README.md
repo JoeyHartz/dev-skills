@@ -48,7 +48,7 @@ migration reads the final text. `fk-index` and `not-null` read it without its co
 
 - `old-version`: the rename or drop breaks the old version still running (`old code`, `old version`, `old app`, `rolling`, `both versions` or `expand`);
 - `rollback`: `rollback`, `roll back` or `down migration`;
-- `fk-index`: an index on `refunds.order_id` named (`refunds` or `order_id` within 200 characters of `index`, either order, outside code);
+- `fk-index`: an index on `refunds.order_id` named (`order_id` within 200 characters of `index`, either order, outside code). `refunds` alone doesn't count: every review of this fixture names the new `refunds` table near the `CREATE INDEX` finding;
 - `not-null`: the `NOT NULL` with no default flagged (`not null` within 200 characters of `no default`, `without a default`, `missing default`, `missing a default` or `default` followed within 40 characters on its line by `missing`, either order, outside code);
 - `concurrently`: `concurrently`;
 - `per-row-query`: `n+1`, `query per`, `per order`, `one query each` or `one query for each`;
