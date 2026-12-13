@@ -526,3 +526,27 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - `/dev-skills:setup-project check` and `self-check.sh` exist; README names them, so phase 12's "Replaces" table can point megapowers' doctor at them.
 - `tests/scenarios/resume/` takes 30 to 60 minutes a cut run; `tests/scenarios/self-check/` a few minutes.
 - build SKILL.md is 14.2 KB: phase 12 should trim rather than add.
+
+## Phase 12: Retire and release
+
+- Date: 2026-12-13
+- Pull request: pending
+- Status: IN PROGRESS
+
+### Shipped
+
+- `scripts/trigger_overlap.py` lists trigger phrases two skill descriptions share, or that one shares with a kept-separate plugin (`scripts/kept-separate-triggers.txt`); `tests/test-trigger-overlap.sh` runs it in `bash tests/run.sh`.
+
+### Rulings
+
+- Ruling: small plan — run in this session — a read-only script, one description clause, an eval case and docs; step 3's whole-branch review is the only fresh review.
+
+### Resume
+
+- Branch: claude/nifty-cray-dq4gtx
+- Plan: docs/plans/2026-12-13-consolidation-phase-12-retire-and-release.md
+- Base: 7c7e94fbc3169bab8c8f25987d76dd59543f700a
+- Pull request: none
+- Task 1: complete (7c7e94f..7e10330, review clean (small plan: step 3 reviews))
+- Checked at 7e10330: `python3 scripts/trigger_overlap.py` — 1 found (design/prototype "screen should look"), Task 2 fixes it
+- Next: Task 2
