@@ -20,7 +20,7 @@ The template, with every field explained, is [references/project-template.md](re
 
 Settle every field you can from the repo itself:
 
-- `git remote -v`, the default branch, and `gh repo view` if the remote is GitHub.
+- `git remote -v`, the default branch, and `gh api repos/{owner}/{repo}` if the remote is GitHub (REST: some sessions refuse GraphQL, which `gh repo view` uses).
 - `CLAUDE.md`, `AGENTS.md`, `README.md` and any developer guide they point to.
 - An existing `.claude/project.md`. If one exists, this run updates it in place, filling fields that have appeared since.
 - Build and package files and CI workflows, for the test, lint and build commands and the check names a pull request must pass.
