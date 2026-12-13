@@ -6,6 +6,16 @@ Read this when the target adds a new kind of stored data. A new kind of data rea
 
 Name the new data, who owns it (the person it is about, or the account that created it), and every place the code writes it. Done when each write site is listed with its file and line.
 
+## Why keep it
+
+For each personal field the data adds, write why it is collected and when it is deleted. A field with neither goes to the owner as a question, not a finding: the answer decides whether to keep it.
+
+Deletion that reaches only the project's own stores is half done. Name each outside party that holds a copy (analytics, email service, payment processor, error reporter, backups) and how the erase reaches it. A copy with no path to it is a gap.
+
+Real personal data copied into test or staging is a leak: those places have weaker access and longer-lived logs. Look for production dumps, seed files built from real rows and screenshots in the repo. Safe: made-up or scrubbed data outside production.
+
+Done when each personal field has a purpose and a deletion time, or is a question to the owner.
+
 ## Export
 
 When the project lets a person export their data, ask two questions:
@@ -24,6 +34,7 @@ When the project lets a person or an admin erase an account or a person's data, 
 - search indexes;
 - derived copies: thumbnails, summaries, aggregates, denormalized fields, copies in other tables;
 - logs;
+- outside parties that hold a copy, and the path that reaches them;
 - backups, and how long they are kept.
 
 The request sequence that proves a gap:
