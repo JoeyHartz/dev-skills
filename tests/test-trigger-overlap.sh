@@ -81,6 +81,25 @@ phrases "$R" "active-memory: handoff"
 run "$R"
 check_eq "clause break exits 0" "0" "$code"
 
+# Plurals, verb endings and hyphens: "lessons" hits "lesson", "design-thinking" hits "design thinking".
+R="$T_TMP/forms"
+skill "$R" alpha "Use when turning lessons into rules, or design-thinking into steps."
+phrases "$R" "education-agent-skills: lesson
+
+strategy-frameworks: design thinking"
+run "$R"
+check_contains "plural hits" 'KEPT-SEPARATE alpha education-agent-skills: "lesson"' "$out"
+check_contains "hyphen hits" 'KEPT-SEPARATE alpha strategy-frameworks: "design thinking"' "$out"
+
+# An unquoted description with an inner quoted phrase is read the same way.
+R="$T_TMP/unquoted"
+mkdir -p "$R/skills/alpha" "$R/skills/beta"
+printf -- '---\nname: alpha\ndescription: Use when they say "how a screen should look" today.\n---\n' > "$R/skills/alpha/SKILL.md"
+printf -- '---\nname: beta\ndescription: Use when asked what a screen should look like.\n---\n' > "$R/skills/beta/SKILL.md"
+phrases "$R" "active-memory: handoff"
+run "$R"
+check_contains "unquoted description with inner quotes" 'OVERLAP alpha beta: "screen should look"' "$out"
+
 # Usage errors.
 R="$T_TMP/nophrases"
 skill "$R" alpha "Use when testing."
@@ -89,6 +108,8 @@ check_eq "missing phrase file exits 64" "64" "$code"
 check_contains "missing phrase file prints usage" "usage: trigger_overlap.py [repo root]" "$out"
 run "$T_TMP/nothing-here"
 check_eq "missing skills folder exits 64" "64" "$code"
+out="$(python3 "$script" "$T_TMP/pair" extra 2>&1)"
+check_eq "extra argument exits 64" "64" "$?"
 
 # This repo.
 run "$DEV_SKILLS_ROOT"

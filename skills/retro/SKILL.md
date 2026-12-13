@@ -1,6 +1,6 @@
 ---
 name: retro
-description: "Run after a merge: turn a merged pull request's lessons into checks, review standards and rules, proposed as a new pull request."
+description: "Run after a merge: turn what a merged pull request showed into checks, review standards and rules, proposed as a new pull request."
 disable-model-invocation: true
 ---
 

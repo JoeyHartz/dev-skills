@@ -4,10 +4,11 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 
 ## Unreleased
 
+- retro: its description says "what a merged pull request showed" instead of "lessons", a word a kept-separate teaching plugin uses.
 - design: its description no longer claims "how a screen should look", which prototype holds; design keeps how a screen behaves in a state (empty, error, loading, invalid input).
 - debugging: its description now names a failure in production and a release that broke something users are hitting now, so a live incident loads it (a new trigger-eval case loaded no skill in 3 of 3 runs before, 3 of 3 debugging after).
-- README: a Replaces table lists the 31 plugins dev-skills takes from, what it took and where, and that each can be turned off; it names the 11 plugins that stay beside it and says how the skills work in the Claude app.
-- Repository only, not shipped in the plugin: `scripts/trigger_overlap.py` lists any trigger phrase two skill descriptions share, or that a description shares with a kept-separate plugin (`scripts/kept-separate-triggers.txt`), and `tests/test-trigger-overlap.sh` runs it; a `loads-debugging-incident` trigger-eval case.
+- README: a Replaces table lists the 31 plugins dev-skills takes from, what it took and where, and that each can be turned off; it names the 11 plugins that stay beside it and says how the skills work in the Claude app. Its Status and Credits sections are brought up to date.
+- Repository only, not shipped in the plugin: `scripts/trigger_overlap.py` lists any trigger phrase two skill descriptions share, or that a description shares with a kept-separate plugin (whole words; a hyphen reads as a space; plural and verb endings count) (`scripts/kept-separate-triggers.txt`), and `tests/test-trigger-overlap.sh` runs it; a `loads-debugging-incident` trigger-eval case, and graders that keep prototype out of `loads-design-states`, design out of `loads-prototype` and security-audit out of the incident case.
 
 ## 0.33.0 (2026-12-13)
 

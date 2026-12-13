@@ -8,7 +8,8 @@ Usage: python3 scripts/trigger_overlap.py [repo root]   (default: the folder abo
   since an owner-started skill never loads on its own. A phrase is three consecutive words left
   in one clause once stop words are dropped; clauses break at ; : , . ( ) and the words "and"/"or".
 - Every description, owner-started ones too, is checked against scripts/kept-separate-triggers.txt
-  (one `<plugin>: <phrase>; <phrase>` line per plugin), matching whole words in any case.
+  (one `<plugin>: <phrase>; <phrase>` line per plugin), matching whole words in any case, with a
+  hyphen read as a space and an -s, -es, -ed or -ing ending allowed on the last word.
 """
 import itertools
 import re
@@ -68,11 +69,14 @@ def read_kept(path):
 
 
 def main(argv):
+    if len(argv) > 2:
+        print(USAGE, file=sys.stderr)
+        return 64
     root = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent
     skills_dir = root / "skills"
     kept_file = root / "scripts" / "kept-separate-triggers.txt"
-    for need in (skills_dir, kept_file):
-        if not need.exists():
+    for need, ok in ((skills_dir, skills_dir.is_dir()), (kept_file, kept_file.is_file())):
+        if not ok:
             print(USAGE, file=sys.stderr)
             print(f"missing: {need}", file=sys.stderr)
             return 64
@@ -93,9 +97,10 @@ def main(argv):
             findings.append(f'OVERLAP {a} {b}: "{phrase}"')
 
     for name in sorted(skills):
-        text = skills[name][0].lower()
+        text = skills[name][0].lower().replace("-", " ")
         for plugin, phrase in read_kept(kept_file):
-            if re.search(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", text):
+            pattern = re.escape(phrase.replace("-", " ")) + r"(?:s|es|ed|ing)?"
+            if re.search(r"(?<![a-z0-9])" + pattern + r"(?![a-z0-9])", text):
                 findings.append(f'KEPT-SEPARATE {name} {plugin}: "{phrase}"')
 
     for line in sorted(findings):
