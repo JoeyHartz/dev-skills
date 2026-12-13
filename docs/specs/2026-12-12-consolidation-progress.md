@@ -531,15 +531,44 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 
 - Date: 2026-12-13
 - Pull request: pending
-- Status: IN PROGRESS
+- Status: DONE
 
 ### Shipped
 
-- `scripts/trigger_overlap.py` lists trigger phrases two skill descriptions share, or that one shares with a kept-separate plugin (`scripts/kept-separate-triggers.txt`); `tests/test-trigger-overlap.sh` runs it in `bash tests/run.sh`.
+- README.md has a `## Replaces` table: each of the 31 sources, what dev-skills took, where it lives now, and "Turn off? Yes" for all 31; the 11 kept-separate plugins named as staying on; and a `## In the Claude app` section from the map's App-mode gaps table. Status and Credits brought up to date.
+- `scripts/trigger_overlap.py` lists trigger phrases two model-invoked skill descriptions share (three content words in one clause), and any description holding a kept-separate plugin's phrase from `scripts/kept-separate-triggers.txt` (whole words, hyphens as spaces, plural and verb endings); `tests/test-trigger-overlap.sh` (30 cases) runs it on fixtures and the repo in `bash tests/run.sh`. It reports `Trigger overlap: none` (checked at d75ea2d: `python3 scripts/trigger_overlap.py`).
+- Descriptions: design leaves "how a screen should look" to prototype (the one pair overlap found); debugging names a failure in production and a release that broke something users are hitting now; retro (owner-started) says "what a merged pull request showed" instead of "lessons", an education-agent-skills word.
+- Trigger evals: 30 cases (new `loads-debugging-incident`), $6.53: all 3 of 3 but the incident case, 0 of 3, each run reading files to its turn limit with no skill. After debugging's description change it, `loads-debugging`, `loads-testing`, `loads-architecture`, `loads-verify`, `none-typo`, `none-git-question` and `small-change-flag` each passed 3 of 3; after the review's exclusion graders (`not-prototype` on design-states, `not-design` on prototype, `not-security-audit` on the incident case) those cases and `loads-design` passed 3 of 3 (checked at d75ea2d by `claude plugin eval --case` on a `git archive` copy; recorded in evals/README.md).
+- Skill count 21: the map's target 21, ceiling 25. No skill renamed or removed.
+- Four sources read newer than installed (ui-ux-behaves 1.5.0, reverse-engineering 2.2.3, unslop 1.8.4, anti-ai-writing 2.1.0): at the commit carrying the installed version, each ships the same parts as the commit the map read, and no file was deleted in between, so the owner's copies hold nothing the map didn't see. anti-ai-writing does have a tag for 2.1.0 (`anti-ai-writing--v2.1.0`, eeb42e5), which the map missed.
+- Checks: `python3 scripts/check_skills.py` 0 problems, `bash tests/run.sh` 17 of 17 files, `claude plugin validate .` passed (checked at d75ea2d).
+- Source-map rows finished: none (phase 12 has 0 rows); the program's last phase.
 
 ### Rulings
 
-- Ruling: small plan — run in this session — a read-only script, one description clause, an eval case and docs; step 3's whole-branch review is the only fresh review.
+- Ruling: small plan — run in this session — a read-only script, description clauses, an eval case and docs; step 3's whole-branch review was the only fresh review.
+- Ruling: kept-separate phrases come from the source map's trigger-check table, as the plugins aren't installed in this container; "help me decide" and "roadmap" are added as near-synonyms of the table's words and commented in the file — the map is the owner-approved record — a trigger added since 2026-12-12 goes unchecked; the owner can add it.
+- Ruling: a shared trigger phrase is three content words in one clause — two-word runs flag "pull request" between skills whose verbs differ — a two-word shared trigger goes unflagged; the eval suite's `not-<skill>` graders are the behavioural check.
+- Ruling: the stop-word list adds auxiliary verbs and "such, than, then, there" to the plan's categories — they carry no trigger — none today (a fuller list finds nothing either).
+- Ruling: the script runs through its test in `bash tests/run.sh`, not in check_skills.py — the Stack notes give every script a test file, and CI runs run.sh — none.
+- Ruling: debugging's description changed though the plan fixed only design's — the new incident case loaded no skill 0 of 3, the gap phases 5 and 6 noted — a description change outside the plan; the eval runs cover it.
+- Ruling: retro's "lessons" is reworded rather than ruled a non-trigger — the stricter word-form match the review asked for flags it, and retro is owner-started, so no eval is needed — none.
+- Ruling: the incident eval prompt is about the cart total, not the plan's order export — the Corner Shop fixture has a cart and no export — none.
+- Ruling: the whole-branch review (2 Must, 4 Should, 7 Nice) was fixed in one wave by the controller and checked against the findings, not re-reviewed fresh — the fixes are wording, a phrase list and test cases, each checked by a run — a miss falls to the owner.
+- Ruling: build SKILL.md is not trimmed, and the four leftovers from phases 4 to 11 stay parked — each is a skill-step or scenario change outside this phase's scope (Global constraint 11) — they stay open for the owner or a retro.
+- Ruling: verify ran in this session as the checks listed above plus the eval runs — the diff is a script, docs and descriptions, with no runnable app — none.
+- Ruling: version bump is minor (0.34.0), done by ship — no skill renamed or removed — none.
+
+### Parked or left over
+
+- Two small source clauses never landed (from phase 3): mattpocock-skills research's "saved where the repo keeps notes" and supermatt ideate's fresh reviewer refuting each idea before ranking. README says so.
+- From phases 4 to 11, still open: build-flow's run.sh ledger folder name; merge-conflicts.md step 4's abort caveat; validator.md's opening line; design/check-2.sh's `Root cause:` line; `gh pr ready` untested against a real host; build SKILL.md at 14.2 KB.
+- CREDITS names only megapowers for the outside-reviewer idea, which also traces to Every's ce-code-review via supermatt (from phase 5).
+
+### For the next phase
+
+- This is the program's last phase. The owner can turn off the 31 sources listed in README's Replaces table.
+- After a description change, run `python3 scripts/trigger_overlap.py` (run.sh does) and the trigger evals; the baseline is 30 cases in evals/README.md.
 
 ### Resume
 
@@ -548,7 +577,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - Base: 7c7e94fbc3169bab8c8f25987d76dd59543f700a
 - Pull request: none
 - Task 1: complete (7c7e94f..7e10330, review clean (small plan: step 3 reviews))
-- Task 2: in progress (eff281b: design description and the incident eval case committed; the trigger-eval run is pending)
+- Task 2: complete (7e10330..d594f39, review clean (small plan: step 3 reviews))
 - Task 3: complete (eff281b..c857a23, review clean (small plan: step 3 reviews))
-- Checked at 7e10330: `python3 scripts/trigger_overlap.py` — 1 found (design/prototype "screen should look"), Task 2 fixes it
-- Next: Task 2's trigger-eval run, then the whole-branch review
+- Checked at d75ea2d: `bash tests/run.sh` — 17 passed, 0 failed
+- Next: ship
