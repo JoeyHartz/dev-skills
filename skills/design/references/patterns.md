@@ -37,7 +37,7 @@ A dialog interrupts, so it is for a short task or a decision needed now. Pick by
 
 ## Tables, lists and empty results
 
-- Keep `<list>.empty` (nothing here yet) apart from a no-results state for a filter or search, and both apart from `<list>.error`. Each needs a different next step, and showing "No items" for a failed load tells people their data is gone.
+- Keep the list's empty, no-results and error states apart, as design-section.md's ["The states"](design-section.md#the-states) says. Showing "No items" for a failed load tells people their data is gone.
 - The no-results state names the filter or search that caused it and offers to reset it.
 - Show the count of results, and of selected rows when rows can be selected, so people know what a bulk action will touch.
 
@@ -73,7 +73,6 @@ A dialog interrupts, so it is for a short task or a decision needed now. Pick by
 ## Empty states
 
 - A first-use empty state says what belongs here and why it helps, and offers one action to add the first item. A blank area leaves people unsure whether it is broken.
-- An empty result for a filter offers to clear the filters instead (see Tables, lists and empty results).
 
 ## Surfaces and page patterns
 

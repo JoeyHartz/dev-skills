@@ -23,15 +23,15 @@ Use the name a person sees on screen, never an internal name, key or id, and the
 
 Rewrite the sentence, or use a period, comma or colon.
 
-## Errors and empty states say what happened and what to do next
+## Errors and empty states say what happened, then what to do next
 
 - Wrong: "Something went wrong."
 - Right: "Couldn't load your reports. Refresh the page, and if it keeps happening, contact support."
 
-An error describes the situation, never the person, and leads with the fix, because the reader wants to get unstuck, not to be told who erred. Offer "Copy error details" for support instead of showing a raw code: the code stays available and the message stays readable.
+Say what happened, then the fix, in one short sentence where you can. Never blame the person, because the reader wants to get unstuck, not to be told who erred. Offer "Copy error details" for support instead of showing a raw code: the code stays available and the message stays readable.
 
 - Wrong: "You entered an invalid date. Error 4012."
-- Right: "Use a date like 2026-03-14. Copy error details"
+- Right: "That date isn't valid. Use a date like 2026-03-14. Copy error details"
 
 ## A button is a verb plus its object
 

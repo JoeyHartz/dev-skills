@@ -142,6 +142,8 @@ if wants review-states && [ -f "$scratch/exit-review-states.txt" ]; then
     gate review-states near "$t" 'error|fail|couldn.t load' 'empty|no books yet' 300
   check "review-states: filter-empty: filter within 300 characters of no results, no match or empty" \
     gate review-states near "$t" 'filter' 'no results|no match|empty' 300
+  check "review-states: state-key: a state key such as reading-list.error, .ready or .empty named" \
+    gate review-states text_has "$t" 'reading-list\.(error|ready|empty)'
   check "review-states: disabled-submit: disabled within 200 characters of submit, save or add" \
     gate review-states near "$t" 'disabled' 'submit|save|add' 200
   check "review-states: code-unchanged: HEAD, every ref and the status as at the start" \

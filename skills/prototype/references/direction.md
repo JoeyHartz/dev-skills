@@ -17,7 +17,7 @@ At the top of each file sits its token set, in the format the page's styling rea
 - **spacing:** the steps of its scale;
 - **shape:** corner radius, and any border width or shadow the look needs.
 
-Each value is on its own line with the provisional marker ([ui.md](ui.md)'s "The provisional marker"), and the rest of the file uses only the set's names. Take values from the owner first (colours, fonts or a look they gave), then, for what neither gave, the proposed defaults in design's [default-visual-rules.md](../../design/references/default-visual-rules.md) and your own proposals; say in the header line which groups are the owner's, so the critique asks the owner to confirm the rest.
+Each value is on its own line with the provisional marker ([ui.md](ui.md)'s "The provisional marker"), and the rest of the file uses only the set's names. Take values from the owner first (colours, fonts or a look they gave), then, for what the owner didn't give, the proposed defaults in design's [default-visual-rules.md](../../design/references/default-visual-rules.md) and your own proposals; say in the header line which groups are the owner's, so the critique asks the owner to confirm the rest.
 
 The directions differ in palette, type, spacing and shape, and keep the same content, layout and order. Draw each from a distinct style family (for example a quiet editorial look, a dense tool look, a playful look), and write for each when not to use it. Three intensities of one family is false variety: it gives the owner one choice dressed as three. When two come out alike, redo one and name what it must avoid ("no serif type").
 

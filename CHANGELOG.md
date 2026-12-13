@@ -9,7 +9,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 - voice: defaults for buttons, errors, labels and confirmations, and a new `references/i18n.md` for translated text (whole sentences, named placeholders, plurals from a library, locale formats, start/end layout).
 - accessibility: the keyboard pass checks where focus goes after an action; a reduced-motion check.
 - prototype: directions come from distinct style families, each with when not to use, are checked against the generic-look list, and the picked variant is refined in place; a short usability test is offered.
-- review and verify: the design lens checks each state in the Design section is built with real long, empty and error content, flags known anti-patterns, and checks the diff builds the signal the success measure reads; verify drives the interaction, looks at each changed screen at a narrow and a wide width and confirms a style fix in the page.
+- review and verify: the design lens checks every container's four base states even when the Design section is silent or old, flags an error shown as empty, checks each state is built with real long, empty and error content, flags known anti-patterns, and checks the diff builds the signal the success measure reads; verify drives the interaction, looks at each changed screen at a narrow and a wide width and confirms a style fix in the page; the React notes list fixes in impact order; design, accessibility and prototype each say what to do in app mode.
 - Repository only, not shipped in the plugin: `tests/scenarios/frontend/` holds the scenario runs for this phase.
 
 ## 0.29.0 (2026-12-13)

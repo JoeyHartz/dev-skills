@@ -50,7 +50,7 @@ With no one to answer and round 1 (the users) unanswered, write no file: report 
 
 ## 2. Critique
 
-Read [references/critique.md](references/critique.md): context, how to look, the Unproven rule, ranks, the finding form and a suggested block. Where the design file and the token source are silent on a visual choice, [references/default-visual-rules.md](references/default-visual-rules.md) holds proposed defaults and its [generic-look list](references/default-visual-rules.md#generic-look-list); the design file always wins.
+Read [references/critique.md](references/critique.md): context, how to look, the Unproven rule, ranks, the finding form and a suggested block. Where the design file and the token source are silent on a visual choice, [references/default-visual-rules.md](references/default-visual-rules.md) holds proposed defaults and its [generic-look list](references/default-visual-rules.md#generic-look-list); the design file always wins. When the design file's Platforms and viewports, or the config's languages, name a platform with a file in `references/stacks/` (`mobile.md` today), read `references/stacks/<platform>.md` too.
 
 1. Set the context: the user, the job, and where in the flow the screen sits, from the caller's Design section, the request, or the design file.
 2. Look at the viewports and themes that matter for this change (the design file lists them; one narrow and one wide, and each theme the change affects, is usually enough). Leave the working branch as it is; serve a variant from a detached worktree. With no browser, judge structure from the code and mark the rest Unproven.
