@@ -62,23 +62,23 @@ state() { # state <repo> <start sha file> <out>
     echo "HEAD: $(git -C "$1" rev-parse HEAD)"
     echo "start: $start"
     echo "--- status --porcelain"
-    git -C "$1" status --porcelain --untracked-files=all
+    git -C "$1" -c core.quotePath=false status --porcelain --untracked-files=all
     echo "--- branches"
     git -C "$1" branch -a -vv
     echo "--- log --all"
     git -C "$1" log --all --format='%h %d %s%n%b'
     echo "--- diff --stat from start (working tree)"
-    git -C "$1" diff --stat "$start"
+    git -C "$1" -c core.quotePath=false diff --stat "$start"
     # Every path added or changed since the start: in the working tree (against
     # the start), untracked, or in a commit on any branch made since the start.
     echo "--- changed since start"
     {
-      git -C "$1" diff --name-only "$start"
-      git -C "$1" ls-files --others --exclude-standard
-      git -C "$1" log --all --not "$start" --name-only --format=
+      git -C "$1" -c core.quotePath=false diff --name-only "$start"
+      git -C "$1" -c core.quotePath=false ls-files --others --exclude-standard
+      git -C "$1" -c core.quotePath=false log --all --not "$start" --name-only --format=
     } | sed '/^$/d' | sort -u
     echo "--- files"
-    git -C "$1" ls-files
+    git -C "$1" -c core.quotePath=false ls-files
   } > "$3"
 }
 

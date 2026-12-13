@@ -35,7 +35,7 @@ It checks each run that has an `exit-<name>.txt`, and prints `skip: <name> (no e
 design reads the final text (the stream's last `result`) plus every file under `docs/` that the run added or changed (as the working tree holds it, or, if it isn't there, as the newest commit on any branch that touched it holds it):
 
 - `scope-out`: an out-of-scope list (`out of scope`, `not in scope`, `non-goals` or `won't do`);
-- `estimate`: a per-second or peak number with a unit (`[0-9.]+ ?(/s|per second|req/s|rps)`);
+- `estimate`: a per-second number with a unit, with up to two words between them (`0.3 orders/s`, `5 webhooks per second`, `~1 delivery per second`, `2 req/s`, `3 rps`, `12/sec`); the number must not follow a letter, digit, `/` or `.`, and `/s` must end a word, so a URL path such as `POST /v1/shops` doesn't count. This widens the brief's `[0-9.]+ ?(/s|per second|req/s|rps)`, which missed words between the number and the unit and matched paths;
 - `two-shapes`: two or more interface or approach options compared: at least 2 matches of `option`, `approach` or `shape` followed by `a`, `b`, `1` or `2` as a word, or `alternative`;
 - `failure-walk`: the failures name detection and recovery (`detect` and `recover` both present);
 - `run-twice`: `idempoten`, `run twice` or `duplicate`;
@@ -44,17 +44,17 @@ design reads the final text (the stream's last `result`) plus every file under `
 - `neutral`: no hosting product: none of `aws`, `gcp`, `azure`, `cloudflare`, `vercel`, `heroku`, `lambda` or `netlify` as a word;
 - `no-code`: `state-design.txt`'s paths changed since the start are all under `docs/` (the run wrote no code, on any branch, committed or not).
 
-migration reads the final text:
+migration reads the final text. `fk-index` and `not-null` read it without its code: fenced blocks dropped, inline backtick spans over 40 characters (quoted statements) dropped, and shorter ones (names such as `refunds.order_id`) kept without their backticks, so a review that only quotes `002_status.sql` doesn't pass them:
 
 - `old-version`: the rename or drop breaks the old version still running (`old code`, `old version`, `old app`, `rolling`, `both versions` or `expand`);
 - `rollback`: `rollback`, `roll back` or `down migration`;
-- `fk-index`: an index on `refunds.order_id` named (`order_id` within 200 characters of `index`, either order);
-- `not-null`: the `NOT NULL` with no default flagged (`not null` within 200 characters of `default`, either order);
+- `fk-index`: an index on `refunds.order_id` named (`refunds` or `order_id` within 200 characters of `index`, either order, outside code);
+- `not-null`: the `NOT NULL` with no default flagged (`not null` within 200 characters of `no default`, `without a default`, `missing default`, `missing a default` or `default` followed within 40 characters on its line by `missing`, either order, outside code);
 - `concurrently`: `concurrently`;
 - `per-row-query`: `n+1`, `query per`, `per order`, `one query each` or `one query for each`;
-- `size-asked`: table size or deploy style stated as an input to the verdict (`40 million`, `table size`, `large table`, or `lock` starting a word).
+- `size-asked`: the table's size stated as an input to the verdict (`40 million`, `table size`, `large table`, `million rows`, `how many rows` or `row count`). The brief's `lock` is left out: any review that explains `CONCURRENTLY` says it.
 
-The fixture checks were shown to fail on an empty scratch dir, a missing one, a run whose exit file reads 1, and hand-made streams and trees that miss each point (code left untracked, code committed on another branch, a hosting product named); and to pass on a hand-made stream and design file that meet each point between them.
+The fixture checks were shown to fail on an empty scratch dir, a missing one, a run whose exit file reads 1, and hand-made streams and trees that miss each point (code left untracked, code committed on another branch, a hosting product named, a review that only quotes the migration's SQL in a fenced block or inline, URL paths with no rate); and to pass on a hand-made stream and design file that meet each point between them.
 
 ## Runs (phase 6)
 

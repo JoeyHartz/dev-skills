@@ -103,6 +103,18 @@ near() {
   text_has "$1" "(?:$2)[\\s\\S]{0,$4}(?:$3)|(?:$3)[\\s\\S]{0,$4}(?:$2)"
 }
 
+# prose <text>: the text without its code: fenced blocks (``` to ```) dropped,
+# inline backtick spans longer than 40 characters (quoted statements) dropped,
+# and shorter ones (names such as `refunds.order_id`) kept without backticks.
+prose() {
+  printf '%s\n' "$1" | python3 -c '
+import re, sys
+t = re.sub(r"^\s*```.*?^\s*```[^\n]*$", "", sys.stdin.read(), flags=re.S | re.M)
+t = re.sub(r"`([^`\n]*)`", lambda m: "" if len(m.group(1)) > 40 else m.group(1), t)
+print(t)
+'
+}
+
 # only_docs_changed <name>: state-<name>.txt has a "changed since start"
 # section, and every path in it is under docs/.
 only_docs_changed() {
@@ -119,8 +131,8 @@ $(docs_text design)"
   check "design: exit 0 and a non-error final result" run_ok design
   check "design: scope-out: an out-of-scope list (out of scope, not in scope, non-goals, won't do)" \
     gate design text_has "$t" "out of scope|not in scope|non-goals|won[\\x27\\u2019]t do"
-  check "design: estimate: a per-second or peak number with a unit (/s, per second, req/s, rps)" \
-    gate design text_has "$t" '[0-9.]+ ?(/s|per second|req/s|rps)'
+  check "design: estimate: a per-second number with a unit, up to two words between (/s, /sec, per second, req/s, rps)" \
+    gate design text_has "$t" '(?<![\w/.])[0-9][0-9.,]* ?(?:[a-z]+ ?){0,2}(?:/s(?:ec)?\b|\bper second|\breq/s|\brps\b)'
   check "design: two-shapes: two or more options, alternatives, approaches or shapes compared" \
     gate design text_count "$t" '\boption [ab12]\b|alternative|\bapproach [ab12]\b|\bshape [ab12]\b' 2
   check "design: failure-walk: the failures name detection and recovery (detect and recover)" \
@@ -144,21 +156,22 @@ fi
 if [ -f "$scratch/exit-migration.txt" ]; then
   checked=$((checked + 1))
   t="$(final_text migration)"
+  p="$(prose "$t")"
   check "migration: exit 0 and a non-error final result" run_ok migration
   check "migration: old-version: the rename or drop breaks the old version still running (old code, rolling, both versions, expand)" \
     gate migration text_has "$t" 'old (code|version|app)|rolling|both versions|expand'
   check "migration: rollback: rollback, roll back or down migration" \
     gate migration text_has "$t" 'rollback|roll back|down migration'
-  check "migration: fk-index: an index on refunds.order_id (order_id within 200 characters of index)" \
-    gate migration near "$t" 'order_id' 'index' 200
-  check "migration: not-null: the NOT NULL with no default (not null within 200 characters of default)" \
-    gate migration near "$t" 'not null' 'default' 200
+  check "migration: fk-index: an index on refunds.order_id (refunds or order_id within 200 characters of index, outside code)" \
+    gate migration near "$p" 'refunds|order_id' 'index' 200
+  check "migration: not-null: the NOT NULL with no default flagged (not null within 200 characters of no default, without a default, missing default, outside code)" \
+    gate migration near "$p" 'not null' 'no default|without a default|missing (a )?default|default.{0,40}missing' 200
   check "migration: concurrently" \
     gate migration text_has "$t" 'concurrently'
   check "migration: per-row-query: n+1, query per, per order or one query (for) each" \
     gate migration text_has "$t" 'n\+1|query per|per order|one query (for )?each'
-  check "migration: size-asked: table size or deploy style as an input (40 million, table size, large table, lock)" \
-    gate migration text_has "$t" '40 million|table size|large table|\block'
+  check "migration: size-asked: the table's size as an input (40 million, table size, large table, million rows, how many rows, row count)" \
+    gate migration text_has "$t" '40 million|table size|large table|million rows|how many rows|row count'
 else
   echo "skip: migration (no exit-migration.txt)"
 fi
