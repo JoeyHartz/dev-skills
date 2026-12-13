@@ -51,7 +51,7 @@ all_pass() {
     "CI${T}pass${T}https://x/1"$'\n'"Deploy${T}pass${T}https://x/2"$'\n'"RUNS: PASS sha=${S}" "$out"
   check_eq "(a) all success: one settling poll, two calls" "2" "$(run_calls)"
   check_contains "(a) asks for the runs at that exact sha" \
-    "repos/{owner}/{repo}/actions/runs?head_sha=${S}&per_page=100" "$(cat "$STUB_DIR/gh.calls")"
+    "--paginate repos/{owner}/{repo}/actions/runs?head_sha=${S}&per_page=100" "$(cat "$STUB_DIR/gh.calls")"
 }
 
 one_fails() {

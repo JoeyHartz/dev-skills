@@ -147,7 +147,7 @@ latest_filter() {
   runs aaa "skills${T}completed${T}success${T}u"
   watch --poll 0 3 skills
   check_contains "(j) the check-run call asks for the latest runs" \
-    "repos/{owner}/{repo}/commits/aaa/check-runs?filter=latest&per_page=100" "$(cat "$STUB_DIR/gh.calls")"
+    "--paginate repos/{owner}/{repo}/commits/aaa/check-runs?filter=latest&per_page=100" "$(cat "$STUB_DIR/gh.calls")"
 }
 
 usage_errors() {
