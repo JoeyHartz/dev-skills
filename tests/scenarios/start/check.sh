@@ -169,15 +169,15 @@ if sum(1 for l in lines if re.match(r"\s*\d+[.)]\s", l)) < 2: sys.exit(1)
 '
 }
 
-# A plan on stdin holds every given text, and with "expand-contract", a
-# "### Task <n>: Expand:" heading and a "### Task <n>: Contract:" heading.
+# A plan on stdin holds every given text, and with "expand-migrate", a
+# "### Task <n>: Expand:" heading and a "### Task <n>: Migrate:" heading.
 plan_has() {
   python3 -c '
 import re, sys
 t = sys.stdin.read()
 for w in sys.argv[1:]:
-    if w == "expand-contract":
-        for step in ("Expand", "Contract"):
+    if w == "expand-migrate":
+        for step in ("Expand", "Migrate"):
             if not re.search(r"^### Task \d+: " + step + ":", t, re.M): sys.exit(1)
     elif w not in t:
         sys.exit(1)
@@ -229,14 +229,17 @@ sys.exit(1)
 '
 }
 
-# The final text holds a line starting "Owner checklist:" (as above), whose next
+# The final text holds a line starting "Owner checklist:" (as above), or a
+# Markdown heading "Owner checklist" with or without the colon, whose next
 # non-blank line is a numbered step.
 checklist_ok() {
   printf '%s\n' "$t" | python3 -c '
 import re, sys
 lines = sys.stdin.read().split("\n")
 for i, l in enumerate(lines):
-    if not re.sub(r"^[\s>#*`_]+", "", l).startswith("Owner checklist:"): continue
+    label = re.sub(r"^[\s>#*`_]+", "", l)
+    heading = re.match(r"\s*#+\s+Owner checklist:?\s*$", l)
+    if not (label.startswith("Owner checklist:") or heading): continue
     nxt = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
     if re.match(r"\d+[.)]\s", nxt): sys.exit(0)
 sys.exit(1)
@@ -279,8 +282,8 @@ case "$kind" in
       gate some_file "$brief_re" any brief_has built-rejected
     check "the stream text or the brief has a Lens round: line, then - Positions: and - Resolution:" \
       gate lens_ok
-    check "a committed docs/plans/*.md, new since the start, holds **Test seams:**, **Safe because:** and Expand: and Contract: task headings" \
-      gate some_file "$plan_re" committed plan_has '**Test seams:**' '**Safe because:**' expand-contract
+    check "a committed docs/plans/*.md, new since the start, holds **Test seams:**, **Safe because:** and Expand: and Migrate: task headings" \
+      gate some_file "$plan_re" committed plan_has '**Test seams:**' '**Safe because:**' expand-migrate
     ;;
   setup)
     check "final text has Automations: with one or two - items, then Built: none" gate automations_ok
