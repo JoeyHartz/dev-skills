@@ -18,15 +18,15 @@ Each rule here applies only when the design file and the code's token source are
 
 ## Viewports
 
-- No sideways page scroll at a narrow width (about 375 px) or a wide one (about 1280 px). Inside a wide table, scroll the table, not the page.
+- No sideways page scroll at a narrow width (about 375 px, a common phone) or a wide one (about 1280 px, a common laptop), the two widths most people use. Inside a wide table, scroll the table, not the page. Accessibility's reflow check goes narrower, to 320 CSS px.
 - Hover is never the only way to an action, since touch screens have no hover. Hover may only add to what is already there.
 - Side navigation folds into a menu at narrow widths, so content keeps the screen.
-- Give each control a hit area of 44 by 44 px by default. WCAG 2.2 AA's floor is 24 px; 44 is what a thumb hits reliably, so keep 24 for dense desktop tables where the design file allows it.
+- Give each control a hit area of 44 by 44 px by default. WCAG 2.2 AA's floor is 24 px; 44 is what a thumb hits reliably, so keep 24 for dense desktop tables where the owner accepts it. When the accessibility target is AAA, 44 px is required, not a default (criterion 2.5.5).
 
 ## Motion
 
 - One duration scale: 100 ms for small feedback (a press, a focus ring), 150 ms for exits and hover, 200 ms for something entering (a popover, a side panel), 300 ms only for a large surface. Few values keep the interface feeling consistent; anything slower feels like waiting.
-- Animate only transform and opacity. Other properties make the page recalculate its layout each frame and stutter.
+- Move and resize things only through transform and opacity. Animating size or position makes the page recalculate its layout each frame, and it stutters. A short colour or outline fade for hover and focus is fine: colour repaints but doesn't recalculate layout.
 - Ease out for both enter and exit, with exit a little faster than enter (150 against 200 ms). Ease-out answers at once; a slow start feels sluggish, and leaving matters less than arriving.
 - Things that move together share one duration and curve, so they read as one change.
 - Stagger a list's items by at most about 30 ms each and 200 ms in all, and only for a new batch, never on each filter keystroke. Longer cascades make people wait.
@@ -44,6 +44,6 @@ Each rule here applies only when the design file and the code's token source are
 - A rounded corner nested inside another uses the outer radius minus the padding between them, so the two curves stay parallel.
 - Transition named properties, never all of them, so a later style change doesn't start animating by accident.
 
-## Generic-AI-default check
+## Generic-look list
 
-Before calling a new screen done, look for the defaults generated screens fall into: one accent colour on everything, gradients, maximum rounding on every corner, a grid of identical cards, and equal padding everywhere. Use the project's tokens and the hierarchy the content needs instead. Delete decoration whose only job is decoration (glass blur, rainbow buttons, cartoon people, pills on plain metadata), but never delete structure such as the frame of a table or the line between groups.
+Before calling a new screen done, look for the defaults generated screens fall into: the accent colour on every element, gradients, maximum rounding on every corner, a grid of identical cards, equal padding everywhere, and default system fonts chosen for no reason. Use the project's tokens and the hierarchy the content needs instead. Delete decoration whose only job is decoration (glass blur, rainbow buttons, cartoon people, pills on plain metadata), but never delete structure such as the frame of a table or the line between groups.

@@ -67,7 +67,8 @@ A dialog interrupts, so it is for a short task or a decision needed now. Pick by
 
 - Show no loader for a wait under about 0.1 s, since a flash reads as a glitch.
 - Up to about 1 s, show a small indicator at the control that started the work.
-- Beyond that, show a skeleton shaped like the content, so the layout doesn't jump when it arrives.
+- Beyond that, when content is loading, show a skeleton shaped like it, so the layout doesn't jump when it arrives. An action keeps its indicator at the control.
+- Show progress where the content will appear, never a spinner over the whole page, so the rest stays usable.
 
 ## Empty states
 
