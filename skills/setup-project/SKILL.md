@@ -87,7 +87,7 @@ Automations:
 Built: none
 ```
 
-Build one only on the owner's yes for it, as a follow-up commit on the same branch, then write `Built: <what>, in <files>`. With no signal, write `Automations:` then "no signal found" in words, then `Built: none`. A hook you build makes no network call and adds a few lines at most to the session start. Put the block in the closing message with step 4's summary. Without a shell or repo, list each with the files to add.
+List them even when the owner has already said no: the list shows what the repo suggests for later, and `Built: none` records the no. Build one only on the owner's yes for it, as a follow-up commit on the same branch, then write `Built: <what>, in <files>`. With no signal, write `Automations:` then "no signal found" in words, then `Built: none`. A hook you build makes no network call and adds a few lines at most to the session start. Put the block in the closing message with step 4's summary. Without a shell or repo, list each with the files to add.
 
 ## Starting from nothing
 
