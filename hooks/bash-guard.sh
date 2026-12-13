@@ -75,15 +75,17 @@ check_git() {
     push)
       for word in "$@"; do
         case "$word" in
-          --force|--force-with-lease|--force-with-lease=*|--force-if-includes|--mirror|+*) block_msg="$force_msg"; return 1 ;;
-          --*) ;;
+          --force|--force=*|+*) block_msg="$force_msg"; return 1 ;;
+          # git takes any unique prefix of a long option, so --force-w is --force-with-lease and --mi is --mirror.
+          --*) if long_opt "$word" --force-with-lease 9 || long_opt "$word" --force-if-includes 9 ||
+            long_opt "$word" --mirror 4; then block_msg="$force_msg"; return 1; fi ;;
           -*f*) [[ $word =~ $short_re ]] && { block_msg="$force_msg"; return 1; } ;;
         esac
       done
       for word in "$@"; do
         case "$word" in
-          --delete|--prune|:*) block_msg="$delete_msg"; return 1 ;;
-          --*) ;;
+          :*) block_msg="$delete_msg"; return 1 ;;
+          --*) if long_opt "$word" --delete 4 || long_opt "$word" --prune 5; then block_msg="$delete_msg"; return 1; fi ;;
           -*d*) [[ $word =~ $short_re ]] && { block_msg="$delete_msg"; return 1; } ;;
         esac
       done
@@ -94,9 +96,10 @@ check_git() {
       local del=0 force=0
       for word in "$@"; do
         case "$word" in
-          --delete) del=1 ;;
-          --force) force=1 ;;
-          --*) ;;
+          --*)
+            long_opt "$word" --delete 5 && del=1
+            long_opt "$word" --force 6 && force=1
+            ;;
           -*)
             if [[ $word =~ $short_re ]]; then
               case "$word" in *D*) block_msg="$delete_msg"; return 1 ;; esac
@@ -109,17 +112,19 @@ check_git() {
       if [ "$del" -eq 1 ] && [ "$force" -eq 1 ]; then block_msg="$delete_msg"; return 1; fi
       ;;
     # A discard is marked, not blocked, so the scan goes on to find any block later in the line.
-    reset) has_word --hard "$@" && discard_hit=1 ;;
+    reset) has_long --hard 4 "$@" && discard_hit=1 ;;
     clean)
-      if { has_word --force "$@" || has_short f "$@"; } && ! has_word --dry-run "$@" && ! has_short n "$@"; then
+      if { has_long --force 4 "$@" || has_short f "$@"; } && ! has_long --dry-run 4 "$@" && ! has_short n "$@"; then
         discard_hit=1
       fi
       ;;
-    checkout) { has_word --force "$@" || has_short f "$@" || whole_tree "$@"; } && discard_hit=1 ;;
+    checkout) { has_long --force 4 "$@" || has_short f "$@" || whole_tree "$@"; } && discard_hit=1 ;;
+    # switch --force-create (-C) only resets a branch pointer, so only --force, -f and --discard-changes count.
+    switch) { has_word --force "$@" || has_long --discard-changes 4 "$@" || has_short f "$@"; } && discard_hit=1 ;;
     restore)
       # --staged alone only unstages; with --worktree (-W) it also overwrites the files.
-      if whole_tree "$@" && ! { { has_word --staged "$@" || has_short S "$@"; } &&
-        ! has_word --worktree "$@" && ! has_short W "$@"; }; then
+      if whole_tree "$@" && ! { { has_long --staged 5 "$@" || has_short S "$@"; } &&
+        ! has_long --worktree 4 "$@" && ! has_short W "$@"; }; then
         discard_hit=1
       fi
       ;;
@@ -143,6 +148,28 @@ has_word() {
   shift
   for word in "$@"; do
     [ "$word" = "$want" ] && return 0
+  done
+  return 1
+}
+
+# long_opt <word> <option> <min>: returns 0 when the word, less any =value, is the option or a prefix of it at
+# least <min> characters long. git and GNU tools take any unique prefix of a long option; <min> is where it gets unique.
+long_opt() {
+  local word="${1%%=*}"
+  [ "${#word}" -ge "$3" ] || return 1
+  case "$2" in "$word"*) return 0 ;; esac
+  return 1
+}
+
+# has_long <option> <min> <words...>: returns 0 when a word before -- matches the option, as long_opt reads it.
+has_long() {
+  local option="$1" min="$2" word
+  shift 2
+  for word in "$@"; do
+    case "$word" in
+      --) return 1 ;;
+      --*) long_opt "$word" "$option" "$min" && return 0 ;;
+    esac
   done
   return 1
 }
@@ -363,9 +390,11 @@ check_tree() {
     if [ "$opts" -eq 1 ]; then
       case "$word" in
         --) opts=0; continue ;;
-        --recursive) recursive=1; continue ;;
-        --no-preserve-root) nopreserve=1; continue ;;
-        --*) continue ;;
+        --*)
+          long_opt "$word" --recursive 5 && recursive=1
+          long_opt "$word" --no-preserve-root 6 && nopreserve=1
+          continue
+          ;;
       esac
       if [[ $word =~ $short_re ]]; then
         case "$word" in *[$letters]*) recursive=1 ;; esac

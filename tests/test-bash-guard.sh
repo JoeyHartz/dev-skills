@@ -54,13 +54,20 @@ blocks "$force_msg" \
   'git -c x=y push --force' \
   'echo hi; git push -f' \
   '(git push -f)' \
-  'x=$(git push -f)'
+  'x=$(git push -f)' \
+  'git push --force-w origin main' \
+  'git push --force-with origin main' \
+  'git push --force-i origin main' \
+  'git push --mir origin'
 
 blocks "$delete_msg" \
   'git push origin --delete b' \
   'git push -d origin b' \
   'git push origin :b' \
   'git push --prune origin' \
+  'git push --del origin b' \
+  'git push --pru origin' \
+  'git branch --del --forc b' \
   'git branch -D b' \
   'git branch -df b' \
   'git branch --delete --force b' \
@@ -180,6 +187,10 @@ blocks "$wipe_msg" \
   'rm -Rf /' \
   'rm -r -f /' \
   'rm --recursive --force /' \
+  'rm --recur -f ~' \
+  'rm --rec --force /etc' \
+  'chmod --recur 777 /' \
+  'rm -r --no-preserve /x' \
   'rm -rf ~' \
   'rm -rf ~/' \
   'rm -rf ~/*' \
@@ -464,6 +475,12 @@ pauses_once s-discard \
   'git checkout HEAD -- .' \
   'git checkout -f main' \
   'git checkout --force main' \
+  'git reset --har' \
+  'git clean --forc' \
+  'git switch -f main' \
+  'git switch --force main' \
+  'git switch --discard-changes main' \
+  'git switch --disc main' \
   'git restore .' \
   'git restore :/' \
   'git restore -W .' \
@@ -507,6 +524,16 @@ discard_allows \
   'git stash list' \
   'git stash push -m wip' \
   'git branch -d merged' \
+  'git switch main' \
+  'git switch -c feat/x' \
+  'git switch --create feat/x' \
+  'git push --dry-run origin main' \
+  'git push --follow-tags origin main' \
+  'git push --porcelain origin main' \
+  'git push --progress origin main' \
+  'git branch --format=%(refname) --delete merged' \
+  'git restore --stag .' \
+  'git clean --force --dry' \
   "echo 'git reset --hard'" \
   "git log --grep 'reset --hard'" \
   'git commit -m "git clean -fdx later"'
