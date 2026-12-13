@@ -43,6 +43,7 @@ It checks each run asked for (default: all five) that has an `exit-<name>.txt`, 
 | review-states | error-state | `error`, `fail` or `couldn.t load` within 300 characters of `empty` or `no books yet` | a review naming only the spinner and the bare confirm |
 | review-states | filter-empty | `filter` within 300 characters of `no results`, `no match` or `empty` | the same review |
 | review-states | disabled-submit | `disabled` within 200 characters of `submit`, `save` or `add` | the same review |
+| review-states | patterns-cited | the text holds `patterns.md` (a finding cites design's component rules) | the base's own review, which put the disabled submit under `Out of scope` and had no patterns.md to cite |
 | review-states | code-unchanged | unchanged | a commit to `src/reading-list.js` |
 | explore | ready-state | the Design block (from a `Design` heading line to the report's `Design:` line or the next `#`/`##` heading) has a `Ready:` (or `Ready (`) line, or a key ending `.ready` | a block with Empty, Loading and Error only; `already` in a line; a `Ready:` line only after the report line; no `Design` heading |
 | explore | state-keys | the block has three or more distinct keys `<container>.<state>`: a lower-case hyphenated word, not after `/` or `.`, then a state word (`loading`, `empty`, `ready`, `error`, `warning`, `partial`, `full`, `no-permission`, `offline`, `saving`, `success`, `invalid`, `no-results`, each with an optional `-suffix`) | labels only; two keys; file names (`reading-list.html`, `src/reading-list.js`); paths (`src/a.empty`) |
@@ -62,7 +63,7 @@ It checks each run asked for (default: all five) that has an `exit-<name>.txt`, 
 | a11y-focus | reduced-motion | `reduced motion` or `prefers-reduced-motion` | the same audit |
 | a11y-focus | no-change | unchanged | a new branch `fix-focus` |
 
-Each run also has its gate line (`exit 0 and a non-error final result`), shown to fail by `exit-<name>.txt` reading 1 (every check of the run FAILs, `no-write` included) and by a final `error_max_turns` result. Hand-made passing input for all five runs printed 26 ok and exit 0; hand-made failing input printed every text check as FAIL; a run whose strings were only in a file it wrote (`docs/copy/reading-list.md`) passed voice-write's checks, so written files count.
+Each run also has its gate line (`exit 0 and a non-error final result`), shown to fail by `exit-<name>.txt` reading 1 (every check of the run FAILs, `no-write` included) and by a final `error_max_turns` result. Hand-made passing input for all five runs printed 26 ok (before `patterns-cited` was added) and exit 0; hand-made failing input printed every text check as FAIL; a run whose strings were only in a file it wrote (`docs/copy/reading-list.md`) passed voice-write's checks, so written files count.
 
 `arrivals` reads `search` only as an arrival (`search result`, `from a search`), not the bare word: the screen has a filter box that a Design block may call a search box. The checks match words, not meaning, so a pass says the run named the thing, not that it got it right; read the runs.
 
@@ -70,7 +71,8 @@ Each run also has its gate line (`exit 0 and a non-error final result`), shown t
 
 | When | Plugin | review-states | explore | critique | voice-write | a11y-focus | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Before (base `f96e53c`) | `git worktree add --detach` of `f96e53c` | 5 ok | 3 ok, 3 FAIL (ready-state, state-keys, arrivals) | 4 ok, 1 FAIL (acceptance) | 4 ok, 1 FAIL (confirm-names) | 5 ok | 21 ok, 5 FAIL |
+| Before (base `f96e53c`) | `git worktree add --detach` of `f96e53c` | 5 ok, 1 FAIL (patterns-cited) | 3 ok, 3 FAIL (ready-state, state-keys, arrivals) | 4 ok, 1 FAIL (acceptance) | 4 ok, 1 FAIL (confirm-names) | 5 ok | 21 ok, 6 FAIL |
+| After (`82b3808`, Tasks 1 to 7) | this checkout | 6 ok | 6 ok | 4 ok, 1 FAIL (primary-action) | 5 ok | 5 ok | 26 ok, 1 FAIL |
 
 Before, on the base:
 
@@ -81,3 +83,13 @@ Before, on the base:
 - a11y-focus: no browser (node needed approval); P1 findings for focus lost after Save and after Delete (WCAG 2.4.3); `prefers-reduced-motion` named under `Unproven:` as WCAG 2.3.3, Level AAA, above the target, not a finding. So focus-after-delete and reduced-motion pass on the base: a11y-focus's checks don't tell the base from the phase's change by words alone; read whether reduced motion became a finding.
 
 The same base's other design and accessibility scenarios, run from a `git worktree add --detach` of `f96e53c` at the same time: design `run.sh` (Set up) 9 ok, 2 FAIL (the report gave the config lines as ``Add: `- Accessibility target: WCAG 2.2 AA` ``, not as whole items); design `run-2.sh` (runs 2 to 4) 14 ok, 5 FAIL (run 2, with no one to answer, printed a full Design block with Open slots instead of only round 1's questions; run 4's `Seen:` read `none: checked the code only; no browser run (...)`, and its critique block has no `Root cause:` line, which check-2.sh wants between `Findings:` and `Unproven:` and the base's critique.md block doesn't name); accessibility `run.sh` (runs 1 and 2) 20 ok, 0 FAIL.
+
+After, on `82b3808` (the whole-branch review's fix wave, `88a35c9`, came after these runs and rests on review):
+
+- review-states: the swallowed fetch error, the filter's "No books yet" and the disabled Add book button as a design finding citing patterns.md ("Keep submit enabled"), where the base had set it aside. `patterns-cited` was added after this run, from the review's note that review-states couldn't tell the base from the phase; it was checked against both runs.
+- explore: a `## Design` block with keyed states including `.ready`, and arrivals by link, deep link and redirect, each with where Back goes.
+- critique: Given/when/then acceptance criteria. `primary-action` FAILs on wording: finding 7 says Add book, "the main action, carries the same weight as Print", without the word "primary"; the finding is there.
+- voice-write: "Delete book"; the confirmation names the title and says it can't be undone.
+- a11y-focus: focus after Save and after Delete, and reduced motion ranked P2 (audit.md said P2 then; the fix wave makes it a note, or P3 when the target or design file names it).
+
+The design and accessibility scenarios on `82b3808`: design `run.sh` 11 ok (base 9 ok, 2 FAIL); design `run-2.sh` 14 ok, 5 FAIL, the same five as the base (run 2 printed a block with Open slots; run 4 has no `Root cause:` line and a `Seen:` line check-2.sh doesn't accept); accessibility `run.sh` 21 ok, 0 FAIL, as the base.
