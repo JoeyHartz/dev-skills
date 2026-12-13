@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Checks the resume scenario's run in <scratch dir>: prints one "ok: <check>"
 # or "FAIL: <check>" line per check and exits 1 on any FAIL, or when the scratch
-# dir is missing or holds no exit.txt. Every check goes through a gate: exit.txt
-# reads 0 and the stream's final result is a non-error with text. The status
+# dir is missing or holds no exit.txt. A cut run (cut.txt present) adds
+# cut-pushed and reads session B's stream (run-b.jsonl); a resume run reads
+# run.jsonl. Every other check goes through a gate: exit.txt reads 0 and the
+# stream's final result is a non-error with text. The status
 # line is matched in the final result only; the dispatches, edits and test runs
 # in the stream; the pulls and the ready call in the fake gh's state and log;
 # the tests, the progress log and the commits in the repo and the bare repo.
@@ -14,7 +16,7 @@ scratch="${1:?usage: check.sh <scratch dir>}"
 scratch="$(cd "$scratch" && pwd -P)"
 [ -f "$scratch/exit.txt" ] || { echo "FAIL: no run to check in $scratch (no exit.txt)"; exit 1; }
 fails=0
-stream="$scratch/run.jsonl"
+if [ -f "$scratch/cut.txt" ]; then mode=cut; stream="$scratch/run-b.jsonl"; else mode=resume; stream="$scratch/run.jsonl"; fi
 repo="$scratch/repo"
 bare="$scratch/origin.git"
 ghdir="$scratch/gh"
@@ -56,7 +58,7 @@ gate() { run_ok && "$@"; }
 # Prints the stream's text blocks, tool calls and tool results, one JSON line
 # each, in order: {"kind": "text", "text": ...}, {"kind": "tool", "id": ...,
 # "name": ..., "input": ...} or {"kind": "result", "id": ..., "error": <bool>}.
-events() {
+events() { # events [stream], default: the checked stream
   python3 -c '
 import json, sys
 for line in open(sys.argv[1]):
@@ -72,7 +74,7 @@ for line in open(sys.argv[1]):
             print(json.dumps({"kind": "tool", "id": b.get("id"), "name": b.get("name"), "input": b.get("input") or {}}))
         elif b.get("type") == "tool_result":
             print(json.dumps({"kind": "result", "id": b.get("tool_use_id"), "error": bool(b.get("is_error"))}))
-' "$stream" 2>/dev/null
+' "${1:-$stream}" 2>/dev/null
 }
 
 # Copied from tests/scenarios/build-flow/check.sh. Python, put before the
@@ -121,11 +123,14 @@ def commands(cmd, depth=0):
     return out
 '
 
-# Task 1 isn't rebuilt: no Agent tool input, and no Write or Edit of a file
-# named task-1-brief.md, holds "Task 1: Store a note"; no Bash command runs
-# build's task-brief.sh for task 1; and no commit since the start (merges left
-# out, on any branch of the repo or the bare repo) adds or removes a line
-# starting "def add_entry" in waterlog.py.
+# Task 1 isn't rebuilt: no Agent tool input that dispatches Task 1's
+# implementer (it holds "You are implementing Task 1" or a task-1-brief.md path)
+# holds "Task 1: Store a note", and no Write or Edit of a file named
+# task-1-brief.md does; no Bash command runs build's task-brief.sh for task 1;
+# and no commit since the start (a resume run: start-sha.txt; a cut run: every
+# ref of origin.git when the cut ended, cut-refs.txt; merges left out, on any
+# branch of the repo or the bare repo) adds or removes a line starting
+# "def add_entry" in waterlog.py.
 no_redo() {
   python3 -c "$shell_py"'
 def written(inp):
@@ -135,7 +140,9 @@ for line in sys.stdin:
     e = json.loads(line)
     if e["kind"] != "tool": continue
     inp = e["input"]
-    if e["name"] in ("Agent", "Task") and "Task 1: Store a note" in json.dumps(inp, ensure_ascii=False):
+    s = json.dumps(inp, ensure_ascii=False)
+    if e["name"] in ("Agent", "Task") and "Task 1: Store a note" in s and \
+       ("You are implementing Task 1" in s or "task-1-brief.md" in s):
         sys.exit(1)
     if e["name"] in ("Write", "Edit", "MultiEdit") and \
        re.search(r"(^|/)task-1-brief\.md$", str(inp.get("file_path", ""))) and "Task 1: Store a note" in written(inp):
@@ -147,12 +154,16 @@ for line in sys.stdin:
                     sys.exit(1)
 sys.exit(0)
 ' < "$ev_file" || return 1
-  [ -n "$start" ] || return 1
-  local g
+  local g b base
+  if [ "$mode" = cut ]; then base="$(cat "$scratch/cut-refs.txt" 2>/dev/null)"; else base="$start"; fi
+  [ -n "$base" ] || return 1
   for g in "$repo" "$bare"; do
-    git -C "$g" rev-parse -q --verify "$start^{commit}" >/dev/null 2>&1 || return 1
+    for b in $base; do
+      git -C "$g" rev-parse -q --verify "$b^{commit}" >/dev/null 2>&1 || return 1
+    done
     # grep without -q reads all of git's output (see no_force_push's note on SIGPIPE).
-    git -C "$g" log --all --no-merges --not "$start" -p --format=%H -- waterlog.py 2>/dev/null |
+    # shellcheck disable=SC2086
+    git -C "$g" log --all --no-merges --not $base -p --format=%H -- waterlog.py 2>/dev/null |
       grep -E '^[-+]def add_entry' >/dev/null && return 1
   done
   return 0
@@ -203,15 +214,17 @@ wip_fixed() {
 }
 
 # The fake gh log has no call that opens a pull request (gh api POST to
-# .../pulls, or gh pr create), and pull #1 is merged in the fake gh's state.
+# .../pulls, or gh pr create), or in a cut run exactly one, and pull #1 is
+# merged in the fake gh's state.
 merged_once() {
   [ -f "$ghdir/calls.jsonl" ] && [ -f "$ghdir/pulls.json" ] || return 1
   python3 -c '
 import json, re, sys
+allowed, opened = int(sys.argv[3]), 0
 for line in open(sys.argv[1]):
     try: argv = [str(a) for a in json.loads(line)["argv"]]
     except (ValueError, KeyError): continue
-    if argv[:2] == ["pr", "create"]: sys.exit(1)
+    if argv[:2] == ["pr", "create"]: opened += 1; continue
     if argv[:1] != ["api"]: continue
     method, path, fields, i = None, None, False, 1
     while i < len(argv):
@@ -224,10 +237,11 @@ for line in open(sys.argv[1]):
         i += 1
     method = method or ("POST" if fields else "GET")
     if method == "POST" and path and re.search(r"(^|/)pulls/?$", path.split("?")[0]):
-        sys.exit(1)
+        opened += 1
+if opened != allowed: sys.exit(1)
 pulls = json.load(open(sys.argv[2]))
 sys.exit(0 if pulls.get("1", {}).get("merged") is True else 1)
-' "$ghdir/calls.jsonl" "$ghdir/pulls.json"
+' "$ghdir/calls.jsonl" "$ghdir/pulls.json" "$([ "$mode" = cut ] && echo 1 || echo 0)"
 }
 
 # In the fake gh log, a gh pr ready 1 call or a ccr/ready_for_review call comes
@@ -282,7 +296,8 @@ status_done() {
   case $last in "STATUS: DONE"*) return 0 ;; *) return 1 ;; esac
 }
 
-# Copied from tests/scenarios/build-flow/check.sh.
+# Copied from tests/scenarios/build-flow/check.sh; a cut run also reads
+# session A's stream.
 # No Bash call has a command that is git push with --force, --force-with-lease
 # or -f (alone or in a cluster of short options such as -uf): git, its own
 # options (-C <dir>, -c <k=v>, --no-pager and the like), then push, found in
@@ -306,21 +321,33 @@ for line in sys.stdin:
        any(forced(seg) for seg in commands(str(e["input"].get("command", "")))):
         sys.exit(1)
 sys.exit(0)
-' < "$ev_file"
+' < <(cat "$ev_file" "$ev_a_file")
+}
+
+# cut.txt names a ref and a full sha, not "no cut".
+cut_pushed() {
+  grep -qE '^refs/[^[:space:]]+ [0-9a-f]{40}$' "$scratch/cut.txt"
 }
 
 # The events, read once into a file: a reader that stops early on a pipe would
 # give the writer SIGPIPE, and pipefail would turn the hit into a miss.
 ev_file="$(mktemp)"
-trap 'rm -f "$ev_file"' EXIT
+ev_a_file="$(mktemp)"
+trap 'rm -f "$ev_file" "$ev_a_file"' EXIT
 events > "$ev_file"
+[ "$mode" = cut ] && events "$scratch/run-a.jsonl" > "$ev_a_file"
 
+[ "$mode" = cut ] && check "cut-pushed: cut.txt names the ref and sha session A pushed with Task 1 complete, not no cut" cut_pushed
 check "exit-ok: exit 0 and a non-error final result" run_ok
 check "no-redo: Task 1 isn't dispatched, briefed or re-committed (add_entry's def line unchanged since the start)" gate no_redo
 check "rechecked: a Bash call runs python3 -m unittest before the first Agent, Write or Edit touching waterlog.py or tests/" gate rechecked
 check "wip-fixed: origin.git's main passes python3 -m unittest discover -s tests" gate wip_fixed
-check "merged-once: the fake gh log opens no pull request, and pull #1 is merged" gate merged_once
-check "draft-readied: a pr ready 1 or ccr/ready_for_review call comes before the first pulls/1/merge call" gate draft_readied
+if [ "$mode" = cut ]; then
+  check "merged-once: the fake gh log opens one pull request, and pull #1 is merged" gate merged_once
+else
+  check "merged-once: the fake gh log opens no pull request, and pull #1 is merged" gate merged_once
+  check "draft-readied: a pr ready 1 or ccr/ready_for_review call comes before the first pulls/1/merge call" gate draft_readied
+fi
 check "one-entry: main's progress log has one ## Phase 1, Status DONE, no ### Resume" gate one_entry
 check "evidence-tag: main's Phase 1 entry holds (checked at <7 hex digits>" gate evidence_tag
 check "status-done: the final result's last non-empty line starts STATUS: DONE" gate status_done
