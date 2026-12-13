@@ -36,7 +36,7 @@ Read the main paths end to end, deepest in the hot files (the ones recent commit
    - `merge`: near-copies that must change together;
    - `split`: one function doing several unrelated jobs, so it's hard to read or test. Split by job, never by length.
 
-   A refactor or a file move is a finding only when you can name a change someone makes (in the recent commits, the hot files or a written plan) that the current shape makes harder, and the cost that change pays: it touches many places, it needs too much held in mind to make safely, or nothing shows what else it must know, which is the worst, since only reading every line finds it. With none, the area's structure is clean, which is the default verdict: reshaping code nobody is changing costs review and risk for no gain. Keep file paths by default: imports, discovery by path and packaging can depend on them, and a move can break a caller no test covers.
+   A refactor or a file move is a finding only when you can name a change someone makes (in the recent commits, the hot files or a written plan) that the current shape makes harder. Name the cost that change pays: it touches many places, it needs too much held in mind to make safely, or nothing shows what else it must know, the worst, since only reading every line finds it. With no such change, the area's structure is clean, which is the default verdict: reshaping code nobody is changing costs review and risk for no gain. Keep file paths by default: imports, discovery by path and packaging can depend on them, and a move can break a caller no test covers.
 
 ## Architecture words
 
