@@ -15,8 +15,7 @@ Fix performance findings by impact, biggest first: request waterfalls (start ind
 
 ## Search
 
-Read this with [seo.md](../seo.md) when it applies.
+Only when the config's `Public site:` line names an address (and, in a review, the diff changes what a page serves, as [seo.md](../seo.md) defines it); with no such line or `none`, skip this section. Read it with seo.md.
 
-- **Metadata set in an effect, or only after the client renders,** is missing from the HTML the server sends, so the search engine may never read it. Set it on the server.
+- **Metadata set in an effect, or only after the client renders,** is missing from the HTML the server sends, so the search engine may never read it. Prerender or server-render the pages search should reach.
 - **Head tags come from the framework's server-side metadata mechanism,** checked in the served page source, not in the browser's live page.
-- **A link is an anchor with an `href`,** not a click handler on another element: a handler isn't followed, so the page behind it may never be found.

@@ -1,6 +1,6 @@
 # Search
 
-Read this when the config's `Public site:` line names an address and the diff changes what a page serves: head tags, routes, redirects, status codes, robots rules, sitemaps, structured data, images, scripts, fonts or style sheets of pages a visitor can reach. A missing `Public site:` line, or `none`, means the project has no public site, and this file doesn't apply.
+Read this when the config's `Public site:` line names an address and the diff changes what a page serves. What a page serves means the head tags, routes, redirects, status codes, robots rules, sitemaps, structured data, images, scripts, fonts or style sheets of pages a visitor can reach; review and verify use this definition. A missing `Public site:` line, or `none`, means the project has no public site, and this file doesn't apply.
 
 A search engine sees the HTML the server sends, the status code and the links in it, so a search defect rarely fails a test: it shows up weeks later as a page missing from results. Each line below is a default with its reason. Where the search engine's own docs say something newer, follow them and say so.
 
@@ -10,15 +10,15 @@ A search engine sees the HTML the server sends, the status code and the links in
 - **A missing page that answers 200** (a soft 404): a "not found" or empty template served with a success code. It gets indexed as a thin page and wastes crawling. Answer 404 or 410.
 - **A head tag set only in the browser** (title, description, canonical, robots) after the page loads. The served HTML is what is reliably read, and a noindex that script later removes may still apply. Put it in the served HTML.
 - **A redirect chain or loop,** or a temporary redirect for a permanent move. Each hop costs a fetch and can drop the move's signals. Redirect once, straight to the final URL, permanent when the move is.
-- **A status code that doesn't match the page:** an error page answering 200, or a working page answering an error. The engine trusts the code over the content.
+- **A status code that doesn't match the page:** an error page answering 200, or a working page answering an error. A mismatched code misleads the engine: it may index the error page or drop the working one.
 
 ## Metadata
 
-- **Each indexable page has its own title and description that name the page's topic** and agree with its main heading. The engine may rewrite a title that doesn't match the page, and two pages with one title compete with each other.
+- **Each indexable page has its own title and description that name the page's topic** and agree with its main heading. The engine may rewrite a title that doesn't match the page, and two pages with one title look alike in results, so a searcher can't tell them apart.
 - **Keep the offer's qualifiers** (the place, the version, the price model) in the title. Dropping them for brevity makes the page match searches it can't answer. No fixed character limit applies: the engine cuts by width and may rewrite either way.
 - **Public pages carry link-preview tags** (title, description, image, card type), so a shared link shows the page rather than a bare URL.
 - **The home page of each hostname declares one square, crawlable favicon.** Results show it; an icon in a browser tab doesn't prove the engine can fetch it.
-- **The canonical is an absolute URL and, on the page it names, points to itself.** A relative or wrong canonical tells the engine to index another URL or none.
+- **The canonical is an absolute URL and, on the page it names, points to itself.** A relative URL resolves against whatever host or scheme served the page, so a staging host, a preview host or an http copy each name themselves as canonical; Google's docs recommend absolute URLs for that reason. A canonical that names another page asks the engine to index that page instead.
 
 ## Links and crawl paths
 
@@ -59,11 +59,11 @@ A search engine sees the HTML the server sends, the status code and the links in
 
 ## Not a finding
 
-The search engine's docs call these non-issues, so reporting them spends fixes on nothing.
+These are not search findings, so reporting them spends fixes on nothing.
 
 - A missing meta keywords tag.
 - Word count.
-- The number of H1s or the order of headings.
+- The number of H1s or the order of headings, for search; accessibility's criteria still judge heading structure.
 - A missing llms.txt.
 - Sitemap priority or change frequency.
 - A lab speed score on its own, with no field data or user-facing problem behind it.

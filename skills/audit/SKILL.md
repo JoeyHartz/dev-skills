@@ -16,12 +16,12 @@ The arguments are an optional area, then an optional `fix <numbers>`: `/dev-skil
 
 The audit reads and reports; it fixes only the findings the person names afterwards, in the fix loop. Until then it changes no tracked file and makes no commit, so the person gets a report, not surprise edits: experiments go in a scratch folder outside the repo, reviewers run only their area's existing tests and checks, and docs drift is named rather than fixed. When a file changes during the audit, name it at the top of the report and leave it for the person.
 
-In app mode, audit the uploaded files, and give each Plausible finding the command that would confirm it, for the person to run.
+In app mode, audit the uploaded files, and give each Plausible finding the command that would confirm it, for the person to run; without the review references, judge search and speed by the code alone and say so.
 
 ## 1. Pin the target and the load
 
 1. With `fix <numbers>` and a report already in this session, go to step 7.
-2. Read `.claude/project.md`: `Languages and frameworks`, `Checks`, Domain and docs, and `Features`. A missing field or config means `none`; say so where it matters.
+2. Read `.claude/project.md`: `Public site:`, `Languages and frameworks`, `Checks`, Domain and docs, and `Features`. A missing field or config means `none`; say so where it matters.
 3. Record `git status --porcelain`, to compare at the end.
 4. Resolve the target: a feature from the map is its Source paths and Specs; a path is the files under it, unless it is a plan or brief; words are the files a search finds. A plan or brief is read whole, with the code it names (with no code yet, the plan is the one area): run only the priorities it touches, because the rest have nothing to read yet, and list the skipped ones with why on the report's `Skipped:` line. A request to reorganize or refactor is an audit of that area, answered with area-reviewer.md's lean rule on friction. The inventory in step 4 covers the whole repo.
 5. Choose the load from what the repo shows (the README, deploy config, the config's `Kind`): one person running a script, a small team, or many users at once. The load decides what "holds under load" means.
