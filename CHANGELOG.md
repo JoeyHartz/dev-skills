@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.34.0 (2026-12-13)
 
 - retro: its description says "what a merged pull request showed" instead of "lessons", a word a kept-separate teaching plugin uses.
 - design: its description no longer claims "how a screen should look", which prototype holds; design keeps how a screen behaves in a state (empty, error, loading, invalid input).
