@@ -382,7 +382,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 9: Writing
 
 - Date: 2026-12-13
-- Pull request: pending
+- Pull request: #63
 - Status: DONE
 
 ### Shipped
