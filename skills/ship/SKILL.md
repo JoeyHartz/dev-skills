@@ -11,9 +11,11 @@ Turn a finished branch into a merged pull request: bump the version, write the d
 
 Routes below are GitHub's REST API via `gh api`; on other hosts, use theirs. The `STATUS:` lines below are parsed by the phase runner: write them exactly, slots filled in.
 
+Without a shell or `gh`: give the owner the version level, the pull request text, and the push and pull request commands to run; the watch and the merge are theirs.
+
 ## What the caller hands you
 
-A caller such as build hands over: the description material (what a person can now do, the Rulings, the parked items, verify's report word for word, anything that waits for the owner); the lines to fill with the pull request number, such as a progress log's `Pull request:` line; whether the work stopped early; the base branch when it isn't the default; and its ledger, if it keeps one. Write `Ship: pr #<n> opened`, `Ship: round <k> — <check> — <cause>` and, last, `Ship: <the status line>` to that ledger as they happen.
+A caller such as build hands over: the description material (what a person can now do, the Rulings, the parked items, verify's report word for word, anything that waits for the owner); the lines to fill with the pull request number, such as a progress log's `Pull request:` line; whether the work stopped early; the base branch when it isn't the default; and its ledger, if it keeps one. Write `Ship: pr #<n> opened`, `Ship: round <k> — <check> — <cause>`, `Ship: post-merge <RUNS line>` and, last, `Ship: <the status line>` to that ledger as they happen.
 
 Run alone, ship gathers the material itself: commits, diff, and any issue or request the branch names.
 
@@ -23,7 +25,7 @@ Resuming (the caller says so, or the ledger holds `Ship:` lines for this branch)
 
 1. `git fetch origin <base>`.
 2. Read the merge rules from the base's config, `git show origin/<base>:.claude/project.md`, so a branch can't loosen its own rules: `Merge`, `Merge method`, `Changes that always wait for the owner`, `Fix rounds before stopping on a failing check` and `Required checks on pull requests`. With no config on the base, read them from the branch and treat Merge as `wait`. Defaults: method `merge`, 3 fix rounds.
-3. Read Checks, Versioning and Features from the branch's config.
+3. Read Checks, Versioning (with its `Deploys:` line) and Features from the branch's config.
 4. The required checks are the names as GitHub shows them, without notes like "(runs on every push)". `none` or empty means none.
 5. The branch isn't the base or the default branch, and `git status --porcelain` is empty.
 6. Verify's report comes from this session and covers the current head; otherwise call the Skill tool with `verify`.
@@ -36,6 +38,8 @@ Follow [references/versioning.md](references/versioning.md): it picks the level,
 ## 3. Write the description
 
 Follow [references/pr-description.md](references/pr-description.md). Write it to `<git common dir>/dev-skills/ship/<branch, with / turned into ->.md`, outside the commits.
+
+When the project deploys, Merge danger gets a `**Rollback:**` line, so the way back is written before the release needs it. It deploys when `Deploys:` names something other than `none`; with no `Deploys:` line, when a workflow runs on pushes to the default branch (`.github/workflows/` on GitHub) and its steps deploy. Otherwise leave the line out.
 
 ## 4. Push and open the pull request
 
@@ -102,12 +106,25 @@ bash <this skill's folder>/scripts/merge-pr.sh --method <method> <n> <sha> <chec
 | `NOT MERGED #<n>: the required checks are not all passing (...)` | Step 5 again |
 | `NOT MERGED #<n>: GitHub refused the merge: <reason>` | `STATUS: BLOCKED pull request #<n>: GitHub refused the merge: <reason>` |
 
-## 8. Clean up and report
+## 8. Watch the merge, clean up and report
 
-1. Remove the worktree (`git rev-parse --show-toplevel`) only when it sits under `<git common dir>/dev-skills/wt/`, with `git worktree remove <path>` from outside it. When git refuses, it holds files that exist nowhere else: leave it and name them.
-2. Leave the branch and stay where you are; switching and pulling are the caller's job.
-3. Write the ledger line, then end on the status line, alone on the last line: after a merge, `STATUS: DONE pr=<n>`.
+1. Watch the workflow runs the merge started, at its exact commit: a failure there reaches the default branch and whatever deploys from it. Run it in the background as step 5 does (or rerun on PENDING until 30 minutes have passed), then write the ledger line `Ship: post-merge <RUNS line>`:
+
+```
+bash <this skill's folder>/scripts/watch-runs.sh <merge sha>
+```
+
+2. Remove the worktree (`git rev-parse --show-toplevel`) only when it sits under `<git common dir>/dev-skills/wt/`, with `git worktree remove <path>` from outside it. When git refuses, it holds files that exist nowhere else: leave it and name them.
+3. Sweep the branches, so merged work doesn't pile up: `git fetch origin <base>`, then for each local branch this session created that `git merge-base --is-ancestor <branch> <merge sha>` says the merge holds, `git branch -d <branch>` (it refuses unmerged work). List the rest for the owner: remote branches, branches a squash or rebase merge left unheld, and any branch git refused. Stay where you are; switching and pulling are the caller's job.
+4. Write the ledger line, then end on the status line, alone on the last line. A failed run is reported, not fixed here: the merge is done, and a revert or a follow-up is the owner's call.
+
+| RUNS line | Status line |
+| --- | --- |
+| `RUNS: PASS` or `RUNS: NONE` | `STATUS: DONE pr=<n>` |
+| `RUNS: FAIL sha=<sha> <names>` | `STATUS: BLOCKED pull request #<n> merged at <sha7>, but <names> failed after the merge` |
+| `RUNS: PENDING sha=<sha> <names>` | `STATUS: BLOCKED pull request #<n> merged at <sha7>; <names> still running after <m> minutes` |
+| `RUNS: ERROR <reason>`, or exit 66 | `STATUS: BLOCKED pull request #<n> merged at <sha7>; gh api failed: <reason>` |
 
 ## Firm limits
 
-From the house rules: no force push (on a rejected push, stop as step 4 says), no deleting a branch, no editing, skipping or weakening a test, snapshot or check to make it pass, and no merge except through `merge-pr.sh`.
+From the house rules: no force push (on a rejected push, stop as step 4 says), no deleting a branch with unmerged work or a remote branch (step 8 lists those for the owner), no editing, skipping or weakening a test, snapshot or check to make it pass, and no merge except through `merge-pr.sh`.

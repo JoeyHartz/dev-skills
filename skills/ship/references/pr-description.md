@@ -16,6 +16,7 @@ The file holds the body only, since ship sends it as is. The title goes in its o
 - <what a person now sees or does differently>
 - <the mechanism under it>
 - **Before:** <failing test, output or screenshot> **After:** <the same, now passing>
+- **Left untouched:** <what was deliberately not changed, and why>
 
 ## Version
 
@@ -30,6 +31,8 @@ The file holds the body only, since ship sends it as is. The title goes in its o
 **Door:** <one-way or two-way>: <one line on why>
 
 **Blast radius:** <who or what a bad merge would reach>
+
+**Rollback:** <the steps that undo a bad release, and the signal that says to take them>
 
 <details><summary>Verify's report</summary>
 
@@ -84,7 +87,8 @@ The first line of Problem is the one line a reviewer surely reads. Spend it on t
 - The first bullet says what a person now sees or does differently, then the mechanism under it. When nothing a person sees changed, say so in one line.
 - Say which part is mechanical, such as renames or regenerated files, and put it last.
 - When one part is riskier than the rest, name it.
-- Evidence comes last: before and after. A screenshot for a visual change; otherwise the test or command that failed before and passes after. Link the run or output, or say it wasn't checked.
+- Evidence comes after the change: before and after. A screenshot for a visual change; otherwise the test or command that failed before and passes after. Link the run or output, or say it wasn't checked.
+- **Left untouched** is the last bullet: what was deliberately not changed, such as a similar gap nearby or an old form kept for callers, and why. It tells a reviewer the scope was chosen, not missed. Leave it out when nothing was.
 
 ## Route each fact to its form
 
@@ -115,6 +119,7 @@ Not checked holds only what wasn't checked. What a fix round found and fixed goe
 
 - **Door:** two-way when a revert undoes it cleanly; one-way when it deletes or migrates stored data, changes a public interface others build on, or sends something that can't be recalled.
 - **Blast radius:** one plain phrase for what a bad merge would reach, such as "this one screen", "every page", or "every project that installs this".
+- **Rollback,** only when the project deploys (ship's step 3 says how to tell): the steps that undo a bad release, such as reverting the merge or turning a flag off, and the signal that says to take them, such as an error rate or a failing health check. Writing them before the release means nobody works them out during an outage. A stored-shape change ships add-first, so the old release still runs on it; plan's Expand, Migrate and Contract tasks hold the steps.
 - When the caller named anything that waits for the owner, add a `> [!WARNING]` line here for each item.
 
 ## Shape
