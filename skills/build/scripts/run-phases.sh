@@ -84,6 +84,12 @@ if [ "$dry" -eq 0 ]; then
   # Read the log on the pulled default branch: a leftover phase branch's DONE entry isn't merged.
   git checkout --quiet "$default_branch"
   git pull --quiet --ff-only
+else
+  # A dry run changes nothing, so it reads the checked-out log; say when that isn't the one a real run reads.
+  current_branch=$(git branch --show-current 2>/dev/null || true)
+  if [ -n "$current_branch" ] && [ "$current_branch" != "$default_branch" ]; then
+    say "Dry run on branch $current_branch: a real run checks out and pulls $default_branch first and reads its progress log, so it may start elsewhere."
+  fi
 fi
 [ -n "$from" ] || from=$(( $(program_last_done "$log_path") + 1 ))
 [ -n "$to" ] || to=$last_phase

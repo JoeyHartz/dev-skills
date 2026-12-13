@@ -166,6 +166,11 @@ nothing_to_run() {
   check_eq "resume dry run: exit 0" "0" "$code"
   check_contains "resume dry run: would run phase 2" "Would run phase 2: ship" "$out"
   check_not_contains "resume dry run: skips the done phase 1" "Would run phase 1" "$out"
+  check_not_contains "resume dry run on the default branch: no branch note" "a real run checks out" "$out"
+  git -C "$work" checkout -q -b leftover-phase
+  run_phases "$work" "$brief" --dry-run
+  check_contains "dry run on another branch: says a real run reads the default branch" "a real run checks out and pulls" "$out"
+  git -C "$work" checkout -q -
 }
 
 # from_default_branch: the first phase comes from the default branch's log, pulled, not the
