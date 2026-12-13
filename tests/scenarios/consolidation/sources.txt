@@ -1,0 +1,32 @@
+# name | repository | ref read | commit | plugin folder in the repo | license
+superpowers | https://github.com/obra/superpowers | v7.1.0 | 522986dabe61 | . | MIT
+mattpocock-skills | https://github.com/mattpocock/skills | v1.2.3 | 6acc160e4e0c | . | MIT
+supermatt | https://github.com/svyatov/supermatt | v0.22.0 | 6e83db048176 | . | MIT
+megapowers | https://github.com/lawzava/megapowers | v0.34.0 | 506694eeef38 | plugins/megapowers | MIT
+agent-protocols | https://github.com/arneesh/agent-protocols | main | de768e04e410 | . | MIT
+zizi-skills | https://github.com/ziazon/zizi-skills | v0.5.0 | f43145c31473 | . | MIT
+agentic-council | https://github.com/dtsong/agentic-council | main | 36cf1d333899 | . | Apache-2.0
+backend-design | https://github.com/sheitabrk/backend-design | main | 17b5e04dd7bd | . | MIT
+system-design-skills | https://github.com/proyecto26/system-design-skills | main | 228d57dc6fa7 | . | MIT
+securitymaxxing | https://github.com/kenjichristopherv-del/securitymaxxing | v0.2.1 | b6dc0287ce93 | . | Apache-2.0
+claude-security | installed copy (Anthropic) | 0.13.1 | none | . | Anthropic terms: ideas only
+reverse-engineering | https://github.com/EncidXVII/claude-reverse-engineering-skill | main (2.2.11) | c80130dcb4dd | . | Apache-2.0
+ui-ux-behaves | https://github.com/lohbrandt/ui-ux-behaves | main (1.7.0) | 591e66482b4f | . | MIT
+vectorlab-ux-skills | https://github.com/VectorLabAU/skills | main | 0756cc951658 | . | MIT
+audit-suite | https://github.com/Recusive/Orbit-plugin | main | db14d72bd581 | . | MIT
+design-superpowers | https://github.com/LSDimi/design-superpowers | main | 202fcb118bd7 | . | MIT
+design-skills | https://github.com/cuellarfr/design-skills | main | 7e25e66e87f6 | . | MIT
+design-anthropic | https://github.com/anthropics/knowledge-work-plugins | main | ac1fedc80c31 | design | Apache-2.0
+ux-superpowers | https://github.com/adnanmir123/ux-superpowers | main | 8db982f45b5f | . | MIT
+superdesign | https://github.com/superdesigndev/superdesign-skill | main | f9f05cd988c2 | . | MIT
+frontend-design | https://github.com/anthropics/claude-plugins-official | main | c976f697a0dd | plugins/frontend-design | Apache-2.0
+humanize-writing | https://github.com/Traction-AI-Labs/skills | main | a74d98b04a9b | plugins/humanize-writing | MIT
+humanizer-blader | https://github.com/blader/humanizer | v3.1.0 | 225a6f39ac85 | . | MIT
+humanizer-mycelium | https://github.com/adelaidasofia/humanizer | main | 904c666a4647 | . | MIT
+unslop | https://github.com/jlwin/unslop_ai | main (1.8.5) | d65241e66f2b | . | MIT
+anti-ai-writing | https://github.com/avectats7/anti-ai-writing | main (2.3.0) | 036992b4185d | . | MIT
+seo-audit | https://github.com/grayskripko/marketing-skills | main | d4fc9c7635a1 | plugins/seo-audit | MIT
+seo-aeo-geo-ultimate | https://github.com/oegeyilmaz9/seo-aeo-geo-ultimate | v3.3.0 | 6cf93cc5bcdd | . | Apache-2.0
+seo-geo-consultant | https://github.com/AndreasH96/seo-geo-consultant | main | 88bdfa66e58a | . | MIT
+claude-md-management | https://github.com/anthropics/claude-plugins-official | main | c976f697a0dd | plugins/claude-md-management | Apache-2.0
+claude-code-setup | https://github.com/anthropics/claude-plugins-official | main | c976f697a0dd | plugins/claude-code-setup | Apache-2.0
