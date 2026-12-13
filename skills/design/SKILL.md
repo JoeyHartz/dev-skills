@@ -14,7 +14,9 @@ The jobs:
 - **Set up** (step 1): write or update the design file through an interview. In a new project with no code yet, it records the users, platforms and principles before the first screen exists.
 - **Critique** (step 2): judge prototype variants or a built screen.
 - **Explore** (step 3): grill on an idea's users, jobs, flow and states, and print its Design section. Shape's own grilling covers most of this; Explore is there when asked for directly or when shape wants the block written.
-- **System** (step 4), only on request: list the values the code writes out and propose tokens for them in a token deck, or pick a design system for a project with no code yet. For a visual direction alone, the `frontend-design` skill is a fine alternative.
+- **System** (step 4), only on request: list the values the code writes out and propose tokens for them in a token deck, or pick a design system for a project with no code yet.
+
+**In app mode** (no shell or repo), Critique judges the screenshots and files the owner uploads, and Set up and System give the design file and the token deck as downloads, with the path each belongs at.
 
 Read `.claude/project.md` first, its Domain and docs section: `Design file`, `Voice and tone`, `Accessibility target` and `Accessibility check`. A missing config or field is no stop: find the answer and propose the config line under `For the owner:`.
 
@@ -48,16 +50,16 @@ With no one to answer and round 1 (the users) unanswered, write no file: report 
 
 ## 2. Critique
 
-Read [references/critique.md](references/critique.md): context, how to look, the Unproven rule, ranks, the finding form and a suggested block.
+Read [references/critique.md](references/critique.md): context, how to look, the Unproven rule, ranks, the finding form and a suggested block. Where the design file and the token source are silent on a visual choice, [references/default-visual-rules.md](references/default-visual-rules.md) holds proposed defaults and its [generic-look list](references/default-visual-rules.md#generic-look-list); the design file always wins.
 
 1. Set the context: the user, the job, and where in the flow the screen sits, from the caller's Design section, the request, or the design file.
 2. Look at the viewports and themes that matter for this change (the design file lists them; one narrow and one wide, and each theme the change affects, is usually enough). Leave the working branch as it is; serve a variant from a detached worktree. With no browser, judge structure from the code and mark the rest Unproven.
 3. Do a light accessibility pass yourself: keyboard reach and visible focus on the main controls, names on controls and images, and contrast where a tool can measure it. Call the Skill tool with `accessibility` for a full Audit only when the owner asks for one or the change is mostly about accessibility (forms, focus handling, custom controls, a new colour palette).
-4. Rank each finding P0 to P3, end with questions for the owner and, for variants, which one wins, with your recommendation. Print the block just above the report.
+4. Rank each finding P0 to P3, name states by their keys, end the findings with numbered acceptance criteria, then questions for the owner and, for variants, which one wins, with your recommendation. Print the block just above the report.
 
 ## 3. Explore
 
-Read [references/explore.md](references/explore.md): the facts to find, the rounds, and where each answer goes in [references/design-section.md](references/design-section.md)'s block. When the idea changes nothing people see, print the matching `none:` line from design-section.md instead. With no one to answer and no users or job known, print round 1's questions and no block.
+Read [references/explore.md](references/explore.md): the facts to find, the rounds, and where each answer goes in [references/design-section.md](references/design-section.md)'s block. Every container gets its four base states by key, as design-section.md's "The states" says; [references/patterns.md](references/patterns.md) gives each component's default behaviour as the recommended answer. When the idea changes nothing people see, print the matching `none:` line from design-section.md instead. With no one to answer and no users or job known, print round 1's questions and no block.
 
 ## 4. System
 

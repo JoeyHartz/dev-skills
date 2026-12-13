@@ -8,8 +8,8 @@ How Field notes looks and behaves for the people who use it: its screens, compon
 
 | Audience | Jobs | Motives | Context | Abilities and assistive tech |
 | --- | --- | --- | --- | --- |
-| Patrons | Functional: save a note about a book in under a minute. Emotional: feel their notes are safe. Social: share a reading list with a group | Remember what they read | Phone, at home or on the bus, a few times a week | Some use larger text; some use a screen reader |
-| Staff | Functional: read notes to plan displays; fix sign-up problems. Emotional: feel confident nothing is missed. Social: look prepared at team meetings | Plan displays faster | Desktop at the front desk, daily | Keyboard users |
+| Patrons | Functional: save a note about a book in under a minute. Emotional: feel their notes are safe. Social: share a reading list with a group | Remember what they read | Phone, at home or on the bus, a few times a week; seen in data | Some use larger text; some use a screen reader |
+| Staff | Functional: read notes to plan displays; fix sign-up problems. Emotional: feel confident nothing is missed. Social: look prepared at team meetings | Plan displays faster | Desktop at the front desk, daily; assumed | Keyboard users |
 
 ## Platforms and viewports
 

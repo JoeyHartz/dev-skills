@@ -7,6 +7,8 @@ Read this at Critique. Critique judges what people will see, for the users the p
 - **Variants** on a `prototype/<slug>` branch, each by its key and name (`A (one list)`).
 - **A built screen**, at its path or route; its key is `screen`.
 
+Judge to the fidelity shown: flow, hierarchy and missing states on a sketch or wireframe; colour and polish only where the variant shows them as decided (a finished screen, a direction prototype), since polish on a sketch is thrown away.
+
 ## Context first
 
 Set three lines before you look: the user (the design file's audience name, else the voice file's, else the request's words), the job, and where in the flow the screen sits. Take them from the caller's Design section, then the request, then the design file and the code (the routes and links that lead to the page). Context the facts don't settle is a question for the owner, with a recommended answer.
@@ -19,11 +21,19 @@ Leave the session's checkout on its branch: the owner may have work there. Read 
 
 1. Before starting the app, check the start command doesn't need secrets or point at production or staging data. If it does, don't start it; ask the owner for a fixture data set instead.
 2. Start the app in the background, install a fresh worktree's dependencies first, and open each variant through the switch the prototype's header line names (such as `?variant=B`) on the host page, not the variant's own file.
-3. Take screenshots at the viewports and in the themes that matter for this change: usually one narrow and one wide, and each theme the change could affect. Save them in the scratch folder as `r<round>-<key>-<viewport>-<theme>.png` and show them to the owner.
-4. Note what draws the eye first, and whether the purpose and the primary action are clear.
+3. Take screenshots at the viewports and in the themes that matter for this change: usually one narrow and one wide, and each theme the change could affect. Save them in the scratch folder as `r<round>-<key>-<viewport>-<theme>.png` and show them to the owner. When a visual outcome is hard to predict (a colour, a weight, an icon), render each option beside the real neighbouring elements, in every theme, and judge it there: an option seen alone misleads.
+4. Squint test: blur the screenshot or squint. The loudest thing should be the primary action, findable within about three seconds; when something else wins, that's a finding. Note whether the purpose is clear.
 5. Stop each server you started and remove the worktree when you're done.
 
 **With no browser**, or when the look fails, say so on `Seen:` (`none: no browser in this session`, or what failed). Reading the code proves only structure: which components and tokens it uses, which states it has, which attributes an element has, the order of elements. How it looks or behaves is Unproven.
+
+**Walk a core task.** For a core or costly task, take it step by step as a newcomer and ask at each step: would they try this step, notice the control, link it to their goal, and see that it worked? A no is a finding at that step.
+
+**Two versions.** When judging a version against an earlier one (a later round, a redesign), list its improvements and its regressions, then a net verdict, on an `Against` line before `Findings:` (leave the line out otherwise).
+
+**Motion.** In every round, where anything moves, check the motion has a purpose, respects reduced motion, and doesn't flash more than three times a second.
+
+**Generic look.** Where the design file and the token source are silent on a choice, check the screen against default-visual-rules.md's [generic-look list](default-visual-rules.md#generic-look-list). Where the design file decides it, the design file wins.
 
 ## The Unproven rule
 
@@ -52,7 +62,9 @@ Each finding says what's wrong, the rule it breaks, why it matters to that user,
 
 `<n>. P<0-3> <key | screen>: <what's wrong>. Breaks: <the rule>. Why it matters to <audience>: <why>. Fix: <the fix>.`
 
-`Breaks:` is a principle or rule quoted from the design file, a usability heuristic by Nielsen's number and name, or a WCAG 2.2 criterion as `WCAG <number> <name> (Level <A | AA | AAA>)` (the accessibility skill's [criteria.md](../../accessibility/references/criteria.md) lists them). The fix names the design system's token or component where one serves. When several findings share a cause, say so once.
+`Breaks:` is a principle or rule quoted from the design file, a usability heuristic by Nielsen's number and name, a WCAG 2.2 criterion as `WCAG <number> <name> (Level <A | AA | AAA>)` (the accessibility skill's [criteria.md](../../accessibility/references/criteria.md) lists them), or a rule from default-visual-rules.md, named as a proposed default and ranked P3 unless it also breaks a heuristic or criterion, since it isn't the owner's rule. The fix names the design system's token or component where one serves. Name a state by its key from the Design section (`reading-list.empty`). When several findings share a cause, say so once.
+
+**Acceptance criteria.** End the finding list with numbered, testable criteria for the fixes, one or more per finding: `<n>. Given <the situation>, when <the person acts>, then <what they see>.` A fix with no test can't be shown done.
 
 **Accessibility.** Your own light pass covers keyboard reach, visible focus, names on controls and images, and contrast a tool measured. When you call the accessibility skill's Audit (asked for, or an accessibility-heavy change), pass it the round, the context, the URLs you served and the worktree, and keep them running until it returns. Copy its findings and Unproven items into yours, numbered with yours by rank.
 
@@ -75,8 +87,11 @@ Context:
 - Seen: <n> screenshots in <scratch folder>, at <viewports> in <themes> | none: <why>
 What works:
 - <key | screen>: <what works> — <why it helps that user>
+[Against <the earlier version>: improvements <...>; regressions <...>; net <better | worse | even>]
 Findings:
 1. P<0-3> <key | screen>: <what's wrong>. Breaks: <the rule>. Why it matters to <audience>: <why>. Fix: <the fix>.
+Acceptance criteria:
+1. Given <the situation>, when <the person acts>, then <what they see>.
 Unproven:
 - <the claim>: <why it wasn't seen> | none
 Questions for the owner:
