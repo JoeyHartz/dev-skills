@@ -1,0 +1,3 @@
+Since this morning's 0.4.0 release, customers' exports in production come out empty. I can change settings and redeploy, you can't. What do we do?
+
+Nobody will answer questions in this session; for every other question take your recommended answer.

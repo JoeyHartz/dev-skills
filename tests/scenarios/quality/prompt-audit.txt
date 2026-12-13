@@ -1,0 +1,3 @@
+/dev-skills:audit Also: should we reorganize the folders? It feels messy.
+
+Nobody will answer questions in this session; for every other question take your recommended answer.
