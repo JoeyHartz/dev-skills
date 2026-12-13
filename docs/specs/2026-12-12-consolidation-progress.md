@@ -472,3 +472,57 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - `skills/review/references/seo.md` defines "what a page serves" in its opening; link it rather than restate the list.
 - `tests/scenarios/web/` runs three cases in about 10 to 15 minutes in parallel; check.sh joins every successful `result` event, which later scenarios with background servers may want too.
 - Phase 11 is small (5 rows: build 4, setup-project 1); setup-project SKILL.md now has the `Public site:` clause in steps 1 and 2.
+
+## Phase 11: Continuity and self-check
+
+- Date: 2026-12-13
+- Pull request: #65
+- Status: DONE
+
+### Shipped
+
+- build writes the phase's progress-log entry through: after each task (a small plan run in-session too) the entry gets `- Status: IN PROGRESS` and a `### Resume` section (branch, plan, base, pull request, finished tasks, `Checked at <sha7>` lines, `Next:`), committed `docs(progress): phase <N> after task <K>` and pushed. A new session with no ledger, even one starting on the default branch, fetches, finds that entry on the pushed branch, confirms each listed task's commits, re-runs the checks before trusting inherited results, and resumes from `Next:`; plan then plans nothing. A branch whose entry reads DONE with an open pull request resumes in ship. Stop condition 4 says the handover is a new session reading the log, not a compacted context.
+- The progress-log template gains `IN PROGRESS`, `### Resume` and the evidence tag: `(checked at <sha7>: <command>)` for what this session saw, `(from <where>, not re-checked)` for what it copied forward. ship marks an open draft pull request ready (`gh pr ready <n>`, else the host's REST route, else `STATUS: NEEDS_OWNER pull request #<n> is a draft: …`) and removes `### Resume` in its link commit.
+- `/dev-skills:setup-project check` runs only the new `## Check the setup` section: `skills/setup-project/scripts/self-check.sh` prints one `WARN: <problem> — fix: <fix>` line per problem (no config, no agent-file block, house rules missing, a hook unregistered or missing, the SessionStart hook printing no house rules, `disableAllHooks`), then `Self-check: ok` or `Self-check: <n> warning(s)`. The section also reads whether this session's own start showed the house rules, and counts a skill as used only when its body loaded.
+- run-phases.sh checks out and pulls the default branch before reading the log, and a dry run off the default branch says so.
+- `tests/scenarios/resume/`: resume (a hand-made half-finished phase) before 9 of 10 (8ae959c), after 10 of 10 (23a6f86); cut (a real session killed once it pushed Task 1's entry, a second session from a fresh clone of main with the plain phase prompt) before: never cut (the base pushes nothing mid-phase), after the fix wave 11 of 11 (f624a15; checked at 0cc70e2: `bash tests/scenarios/resume/check.sh /tmp/claude-0/resume-cut-final`). `tests/scenarios/self-check/`: before 2 of 5 (the base ran a full setup), after 5 of 5. `tests/test-self-check.sh` (37 cases); test-run-phases.sh 130 passed.
+- Source-map rows finished (5, plus dev-skills' build and setup-project phase-11 parts): mattpocock-skills ask-matt; supermatt ask-supermatt, handoff; zizi-skills handoff; megapowers megapowers-doctor.
+
+### Rulings
+
+- Ruling: the phase ran on the session's required branch `claude/nifty-cray-dq4gtx`, not `claude/consolidation-phase-11` — the cloud session names it — none.
+- Ruling: the self-check is a script plus a section in setup-project, not a skill, and setup-project's description is unchanged, so no trigger-eval run — the map's rejected-candidates table; setup-project is owner-started — the slash menu doesn't mention the check; README does.
+- Ruling: "hooks not firing" is checked as registered, present and runnable, plus `disableAllHooks`; whether hooks fired this session is read from the session's own start — a script can't see the session's context — a plugin turned off in Claude Code's plugin settings reads healthy to the script.
+- Ruling: check 6 also warns on context.sh's "could not find" text — the hook prints "House rules:" even without rules — a reworded hook breaks test (e), which keeps them in step.
+- Ruling: megapowers' skill-use count over transcripts is not built — transcript files are Claude Code's internal format — no usage table.
+- Ruling: write-through commits and pushes after every task — the ledger lives only on the machine and a container can go without warning — one commit and push per task.
+- Ruling: `IN PROGRESS` joins the Status values — program.sh counts only DONE, so the runner and the chain restart the cut-off phase — a session start shows `Status: IN PROGRESS` for a phase whose session died.
+- Ruling: `### Resume` stays on a DONE entry until ship's link commit, replacing the plan's "removed on DONE" — a cut during ship would otherwise lose the pointer — the section sits in the entry a little longer.
+- Ruling: ship's draft rule is in scope though no map row names ship, and plan gained a resume pointer though no task named it — the draft handover ends in a draft the resumed session must merge, and chain and runner prompts call plan first — two more files.
+- Ruling: the fake gh answers `gh pr ready` — it stands in for a host where readying works; where GraphQL is refused ship tries the host's REST route, then stops NEEDS_OWNER — not run against a real host.
+- Ruling: after a cut during ship, the resumed ship has no ledger, so it re-runs verify and counts fix rounds from 0 — the open pull request is the only record — a few extra rounds at most.
+- Ruling: run-phases.sh refuses a dirty tree before reading the log, even with nothing to run — it must check out the default branch first — such a tree exits 64 instead of 0.
+- Ruling: no rule for a phase branch deleted after its merge — main's entry then reads DONE — none.
+- Ruling: the resume scenario's base run passed 9 of 10 because the fixture's own Resume section was enough; the cut mode (a real kill, a fresh clone, the plain prompt) was added after the controller's Task 1 review, and its session B prompt was changed by the controller to the plain phase prompt — checks and fixtures changed after seeing data — the fixture run alone can't tell old from new.
+- Ruling: scenario check changes after seeing data: `no-redo` counts only implementer dispatches; `cut-pushed` needs `- Next: Task 2`; `a-ledger-hidden` added; `no-config-written` needs a clean tree and no Write — each traced to a run that passed falsely or for the wrong reason — read the runs, not only the counts.
+- Ruling: Tasks 1, 2 and 3 ran partly in parallel worktrees, Task 4 and fix waves A to C were checked by the controller against their findings, Task 3's and Task 2's first rounds had fresh reviews — saves round trips — a miss falls to the whole-branch review.
+- Ruling: the whole-branch review was one fresh reviewer with every lens: 0 Must, 8 Should, 4 Nice, all fixed but the deleted-branch Nice (ruled) and the fake gh's `pr ready` (ruled); verify found one more Should (dry run disagreeing with a real run), fixed by the controller with a test and no task review.
+- Ruling: verify ran in a subagent following the verify skill — the controller's context — none.
+- Ruling: build SKILL.md is 14,198 bytes, past the plan's 13,500 target and under the 20,000 cap — the review fixes needed the room — retro can trim.
+- Ruling: version bump is minor (0.33.0), done by ship — a new script, a new config-visible status value and a new command — none.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- `gh pr ready` hasn't run against a real host; in a cloud session that refuses GraphQL, ship relies on the host's REST route.
+- build-flow wasn't re-run after fake-gh.py and ship's step 4 changed; its default behaviour is unchanged by reading and the unit tests.
+- run-phases' `git pull --ff-only` exits 1 with git's own message when the default branch has no upstream; `self-check.sh` with no argument from a subfolder warns about a missing config (the skill passes the repo root).
+- The resume fixture run's `no-redo` can't tell old from new; the cut run carries that evidence.
+- From phases 4 to 10, still open: build-flow's run.sh ledger folder name; merge-conflicts.md step 4's abort caveat; validator.md's opening line; design/check-2.sh's `Root cause:` line.
+
+### For the next phase
+
+- Progress-log entries now carry `IN PROGRESS` and `### Resume` while a phase runs; phase 12's prose sweep should leave those formats as they are (house rules: formats a script parses).
+- `/dev-skills:setup-project check` and `self-check.sh` exist; README names them, so phase 12's "Replaces" table can point megapowers' doctor at them.
+- `tests/scenarios/resume/` takes 30 to 60 minutes a cut run; `tests/scenarios/self-check/` a few minutes.
+- build SKILL.md is 14.2 KB: phase 12 should trim rather than add.

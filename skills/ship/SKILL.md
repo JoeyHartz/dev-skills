@@ -32,7 +32,7 @@ Resuming (the caller says so, or the ledger holds `Ship:` lines for this branch)
 
 ## 2. Version
 
-Follow [references/versioning.md](references/versioning.md): it picks the level, edits every version file, and gives the `Version:` line. When a version isn't `major.minor.patch`, or the base released after the branch forked, change nothing: open the pull request (a draft when the caller stopped early) with the reason in the Version section, fill the caller's lines, and stop with the line versioning.md gives. After a bump, the config's static checks pass on the new head.
+Follow [references/versioning.md](references/versioning.md): it picks the level, edits every version file, and gives the `Version:` line. When a version isn't `major.minor.patch`, or the base released after the branch forked, change nothing: open the pull request (a draft when the caller stopped early) with the reason in the Version section, fill the caller's lines and remove any section it named (as step 4 item 5 does), then stop with the line versioning.md gives. After a bump, the config's static checks pass on the new head.
 
 ## 3. Write the description
 
@@ -47,8 +47,8 @@ When a session merges the base into the branch (the owner asks, or a fix round n
 1. `git push -u origin <branch>`. A rejected push, now or later, means someone else pushed code this session didn't verify. Leave the branch and stop: before the pull request exists, `STATUS: NEEDS_OWNER branch <branch>: the remote has commits this session didn't verify`; after, `STATUS: NEEDS_OWNER pull request #<n>: its head <sha7> has commits this session didn't verify`, with the remote head from `git fetch origin <branch>`.
 2. Find an open pull request: `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=open" --jq '.[].number'`.
 3. None: `gh api -X POST repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file> --jq .number`, adding `-F draft=true` when the caller stopped early.
-4. One open: `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title=<title> -F body=@<file>`, keeping what a person added.
-5. Fill each line the caller named with `#<n>`; commit `docs: link pull request #<n>` and push.
+4. One open: `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title=<title> -F body=@<file> --jq .draft`, keeping what a person added. When it prints `true` (a draft) and the caller didn't stop early, mark it ready for review before step 5: `gh pr ready <n>`; where that is refused (a host that refuses GraphQL), the host's own REST route for it when it documents one. When neither works, stop with `STATUS: NEEDS_OWNER pull request #<n> is a draft: mark it ready for review, then run ship again`.
+5. Fill each line the caller named with `#<n>`, or in the form it gave, and remove any section it named; commit `docs: link pull request #<n>` and push.
 6. When the caller stopped early, stop here: it prints its own status line.
 
 ## 5. Watch the checks

@@ -196,6 +196,37 @@ at_time() {
   check_eq "at: rounds up to the next whole minute" "AT: $expected" "$(line_of AT:)"
 }
 
+# Build writes "Status: IN PROGRESS" and a "### Resume" section after each task; only DONE
+# counts as finished, so an unfinished phase is the one run next.
+in_progress_phase() {
+  local b="docs/specs/2026-01-01-resume-design.md" p="docs/specs/2026-01-01-resume-progress.md"
+  sed "s|^Progress log: .*|Progress log: $p|" "$work/$brief" > "$work/$b"
+  cat > "$work/$p" <<'EOF'
+# Resume progress
+
+## Phase 1: debugging, and a test runner
+
+- Status: DONE
+
+## Phase 2: ship
+
+- Pull request: pending
+- Status: IN PROGRESS
+
+### Resume
+
+- Branch: phase-2
+- Task 1: complete (aaaaaaa..bbbbbbb, review clean)
+- Next: Task 2
+EOF
+  next_step "$b" --after retro --status "STATUS: DONE pr=none"
+  check_eq "IN PROGRESS phase 2: exit 0" "0" "$code"
+  check_eq "IN PROGRESS phase 2: next is phase 2" "NEXT: phase 2" "$(line_of NEXT:)"
+  # shellcheck source=/dev/null
+  source "$scripts/program.sh"
+  check_eq "IN PROGRESS phase 2: last done is 1" "1" "$(program_last_done "$work/$p")"
+}
+
 bad_arguments() {
   next_step
   check_eq "no brief: exit 64" "64" "$code"
@@ -354,6 +385,7 @@ done_rule
 phase_from_the_log
 double_dash
 at_time
+in_progress_phase
 bad_arguments
 program_functions
 runner_prompts

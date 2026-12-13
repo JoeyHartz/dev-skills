@@ -16,10 +16,15 @@ line (argv) to calls.jsonl; each POST or PATCH body (-F body=@<file> or
   GET   pulls/1                                head.sha from the bare repo, merged,
                                                merge_commit_sha, state, body
   GET   commits/<sha>/check-runs               one run, test, completed, success
-  PUT   pulls/1/merge                          sha must equal the head; merges the head
+  PUT   pulls/1/merge                          refused (405) while the pull is a draft;
+                                               sha must equal the head; merges the head
                                                into main with --no-ff and pushes
+  POST  pulls/1/ccr/ready_for_review           marks the draft ready for review
   GET   actions/runs?head_sha=<sha>            the merge sha: test success, deploy
-                                               failure; any other sha: none
+                                               failure (success when FAKE_GH_DEPLOY=success
+                                               is set); any other sha: none
+
+and one command that isn't `gh api`: `gh pr ready 1` marks #1 ready for review.
 
 Anything else exits 1 with "fake gh: no answer for: <args>" on stderr.
 """
@@ -146,6 +151,8 @@ def merge(p, fields):
     head_sha = branch_sha(p["head"])
     if p["merged"]:
         http_error(405, "Pull Request is not mergeable")
+    if p.get("draft"):
+        http_error(405, "Pull Request is still a draft")
     if fields.get("sha") and fields["sha"] != head_sha:
         http_error(409, "Head branch was modified. Review and try the merge again.")
     tmp = tempfile.mkdtemp(prefix="merge-", dir=STATE)
@@ -168,7 +175,29 @@ def merge(p, fields):
     return {"sha": sha, "merged": True, "message": "Pull Request successfully merged"}
 
 
+def pr_ready(argv):
+    """gh pr ready 1 [-R <repo>]: marks pull #1 ready for review, as gh prints it."""
+    args, i = argv[2:], 0
+    number = None
+    while i < len(args):
+        if args[i] in ("-R", "--repo"):
+            i += 2
+        elif number is None and args[i].lstrip("#") == "1":
+            number, i = "1", i + 1
+        else:
+            no_answer(argv)
+    pulls = load_pulls()
+    if number != "1" or "1" not in pulls:
+        no_answer(argv)
+    pulls["1"]["draft"] = False
+    save_pulls(pulls)
+    print('\u2713 Pull request #1 is marked as "ready for review"')
+    sys.exit(0)
+
+
 def answer(argv):
+    if argv[:2] == ["pr", "ready"]:
+        pr_ready(argv)
     method, path, jq, fields = parse(argv)
     parts = urlsplit(path)
     segs = parts.path.split("/")
@@ -210,6 +239,10 @@ def answer(argv):
                     p[k] = str(fields[k])
             save_pulls(pulls)
             return pull_json(p), jq
+        if route == ["pulls", "1", "ccr", "ready_for_review"] and method == "POST":
+            p["draft"] = False
+            save_pulls(pulls)
+            return pull_json(p), jq
         if route == ["pulls", "1", "merge"] and method == "PUT":
             out = merge(p, fields)
             save_pulls(pulls)
@@ -224,12 +257,13 @@ def answer(argv):
         sha = query["head_sha"]
         merged = [p.get("merge_commit_sha") for p in pulls.values() if p.get("merged")]
         runs = []
+        deploy = "success" if os.environ.get("FAKE_GH_DEPLOY") == "success" else "failure"
         if sha and sha in merged:
             runs = [
                 {"id": 201, "name": "test", "head_sha": sha, "head_branch": "main", "event": "push",
                  "status": "completed", "conclusion": "success", "html_url": f"{URL}/actions/runs/201"},
                 {"id": 202, "name": "deploy", "head_sha": sha, "head_branch": "main", "event": "push",
-                 "status": "completed", "conclusion": "failure", "html_url": f"{URL}/actions/runs/202"},
+                 "status": "completed", "conclusion": deploy, "html_url": f"{URL}/actions/runs/202"},
             ]
         return {"total_count": len(runs), "workflow_runs": runs}, jq
     no_answer(argv)

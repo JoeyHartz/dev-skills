@@ -2,6 +2,14 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.33.0 (2026-12-13)
+
+- build: after each task the phase's progress-log entry is written through, with `Status: IN PROGRESS` and a `### Resume` section (branch, plan, base, pull request, finished tasks, checks with the commit they ran at, next step), committed and pushed. A fresh session with no ledger finds that entry on the pushed branch and resumes from it; plan then plans nothing. A result a session didn't see is tagged `(from <where>, not re-checked)`.
+- ship: an open draft pull request is marked ready (`gh pr ready <n>`) before the checks are watched, unless the caller stopped early; ship removes the Resume section when the entry becomes `DONE`.
+- build, plan and ship: a session cut off while ship watches the checks resumes in ship (the branch's entry reads `DONE` and its pull request is open) instead of planning and building again; a small plan run in-session pushes the progress log after each task; the branch lookup lists branches only when a progress commit matches; ship's early stop at the version step also removes the Resume section. `run-phases.sh` checks out and pulls the default branch before it reads the progress log, so a leftover phase branch no longer skips a phase.
+- setup-project: `/dev-skills:setup-project check` runs only the skill's "Check the setup" section: `scripts/self-check.sh` reads the config, the dev-skills block, the plugin's rules and hooks and the `disableAllHooks` setting, and prints one warning line per problem with its fix.
+- Repository only, not shipped in the plugin: `tests/test-self-check.sh`, `tests/scenarios/self-check/` (`setup-project check` on a repo with no config and a plugin copy missing a hook), and `tests/scenarios/resume/` (a half-finished phase resumed from its log, and a real cut-off run).
+
 ## 0.32.0 (2026-12-13)
 
 - review: two new references for a project with a public site, `references/seo.md` (what a diff can break for search: head tags, status codes and redirects, robots rules, canonicals, links, alternates, sitemaps, structured data, with a list of things that are not findings and how to check a live page) and `references/web-performance.md` (the Core Web Vitals thresholds as Google publishes them, a baseline before any fix, fixes ranked by impact over effort). The review reads them when the config's `Public site:` line names an address and the diff changes what a page serves.

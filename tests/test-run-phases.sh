@@ -166,6 +166,36 @@ nothing_to_run() {
   check_eq "resume dry run: exit 0" "0" "$code"
   check_contains "resume dry run: would run phase 2" "Would run phase 2: ship" "$out"
   check_not_contains "resume dry run: skips the done phase 1" "Would run phase 1" "$out"
+  check_not_contains "resume dry run on the default branch: no branch note" "a real run checks out" "$out"
+  git -C "$work" checkout -q -b leftover-phase
+  run_phases "$work" "$brief" --dry-run
+  check_contains "dry run on another branch: says a real run reads the default branch" "a real run checks out and pulls" "$out"
+  git -C "$work" checkout -q -
+}
+
+# from_default_branch: the first phase comes from the default branch's log, pulled, not the
+# checked-out branch's. A leftover phase branch's DONE entry isn't merged yet, and a local
+# default branch can be behind its remote.
+from_default_branch() {
+  new_case leftover
+  git -C "$work" checkout -q -b phase-1 &&
+    printf '## Phase 1: x\n\n- Status: DONE\n' > "$work/$progress" &&
+    git -C "$work" add "$progress" &&
+    git -C "$work" -c commit.gpgsign=false commit -q -m "Progress" ||
+    not_ok "leftover phase branch: commit the progress log" "commit_progress failed"
+  echo 'STATUS: BLOCKED x' > "$STUB_DIR/claude.1.out"
+  run_phases "$work" "$brief" --poll 0 --no-retro
+  check_contains "leftover phase branch: phase 1 still runs" "Phase 1: debugging, and a test runner" \
+    "$(cat "$STUB_DIR/claude.1.args" 2>/dev/null)"
+
+  new_case behind
+  commit_progress "$work" $'## Phase 1: x\n\n- Status: DONE' &&
+    git -C "$work" reset -q --hard HEAD~1 ||
+    not_ok "local default branch behind: set up" "commit or reset failed"
+  echo 'STATUS: BLOCKED x' > "$STUB_DIR/claude.1.out"
+  run_phases "$work" "$brief" --poll 0 --no-retro
+  check_contains "local default branch behind: starts at phase 2" "Phase 2: ship" \
+    "$(cat "$STUB_DIR/claude.1.args" 2>/dev/null)"
 }
 
 bad_arguments() {
@@ -509,6 +539,7 @@ not_merged_in_time
 dirty_tree_at_start
 tree_dirtied_by_a_phase
 nothing_to_run
+from_default_branch
 bad_arguments
 extra_options_reach_claude
 retro_after_each_phase

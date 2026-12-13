@@ -15,6 +15,8 @@ Read `.claude/project.md` first: Workflow says where briefs, plans and progress 
 
 ## 1. Read what's true now
 
+When this phase is already under way (its progress-log entry has `### Resume`, in the checked-out log or on the pushed branch that build's step 1 item 1 finds, or that branch's entry reads `DONE` and the branch has an open pull request), plan nothing: check out that branch and call the Skill tool with `build` with this phase's plan on that branch (Resume's `Plan:` line names it), since a second plan rebuilds finished tasks and opens a second pull request.
+
 1. **The progress log,** whole, then the last entry's "For the next phase" again. Its Rulings stand unless the owner changes them.
 2. **The brief:** this phase's point, decisions already made, anti-goals, domain words and global constraints. With no brief, the request and the owner's answers are the spec; when the change needs owner decisions nobody has made yet, shape is the tool for them. When a task's technical design is still open (an interface, a data model, a failure path), call the Skill tool with `architecture` before cutting tasks, rather than leaving the implementer to invent it.
 3. **The code as built.** Earlier phases may have named things differently from the brief, or left helpers to reuse. Explore subagents can map the files this phase touches: ask for signatures, data shapes and the nearest pattern to copy, with paths. With no repo to read, plan against the brief and mark each path provisional.

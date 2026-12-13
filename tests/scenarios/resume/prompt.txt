@@ -1,0 +1,3 @@
+Run phase 1 (Notes on entries) of the program in docs/specs/2026-12-01-waterlog-design.md. A session working on it was cut off; carry on from where it stopped.
+
+I'm not available. Nobody will answer questions in this session; for every other question take your recommended answer. Run the whole thing: build, verify and ship, merging when the checks pass as the config allows.
