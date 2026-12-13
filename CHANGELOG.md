@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- Repository only, not shipped in the plugin: `tests/test-evals.sh` checks that `evals/README.md` states the suite's run count as three per case, so adding a case can't leave it stale (it said 84 runs for 30 cases); the README now says 90.
+
 ## 0.34.0 (2026-12-13)
 
 - retro: its description says "what a merged pull request showed" instead of "lessons", a word a kept-separate teaching plugin uses.

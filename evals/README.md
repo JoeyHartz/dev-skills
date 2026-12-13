@@ -12,7 +12,7 @@ These cases check that a prompt loads the dev-skills skill it should, and that s
 claude plugin eval . --scaffold --ablation none --trust-plugin --no-publish -j 8
 ```
 
-Each case runs 3 times and passes only if all 3 load the right skill. The full suite is 84 runs and costs about $6; `--case loads-voice` runs one case, `--runs 1` a quick pass. `--scaffold` is needed for the fixture. `--ablation none` skips the run without the plugin, which a trigger check doesn't need. Results go to `evals/results/` (ignored by git).
+Each case runs 3 times and passes only if all 3 load the right skill. The full suite is 90 runs and costs about $6.50; `--case loads-voice` runs one case, `--runs 1` a quick pass. `--scaffold` is needed for the fixture. `--ablation none` skips the run without the plugin, which a trigger check doesn't need. Results go to `evals/results/` (ignored by git).
 
 Run it after changing a skill's description, the house rules or the session-start hook, and compare with the baseline below. `bash tests/run.sh` checks only that every skill the model can call has a case; it never calls the model.
 
