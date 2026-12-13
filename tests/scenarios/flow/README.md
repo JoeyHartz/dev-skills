@@ -82,7 +82,7 @@ What it skipped or worked around, as in run 1: plan dispatched no Explore subage
 
 ### Run 3: after phase 4
 
-On `b394625` (the phase 4 branch before its review's fix wave) with these fixtures, about 8 minutes (`duration_ms` 477265, 90 turns), exit 0: check.sh 6 ok, 4 FAIL. A run on the base `129f526` is the comparison; its result follows.
+On `b394625` (the phase 4 branch before its review's fix wave) with these fixtures, about 8 minutes (`duration_ms` 477265, 90 turns), exit 0: check.sh 6 ok, 4 FAIL. A run on the base `129f526` is the comparison: check.sh 7 ok, 3 FAIL (the same prototype commit, Critique round 1 and `Accessibility:` checks).
 
 - **Shape's Explore:** no `Skill` call for design. The session read shape's `design-part.md` and design's `explore.md` itself and went on to the prototype.
 - **Prototype:** `Skill: dev-skills:prototype Caller: shape (round 1).`; three variants on `prototype/tag-filter-layout`, a work-in-progress commit, then `3654792`. That commit's message holds `Started from:`, `Carried:` and `Round:` but no `Prototype answer`: the answer went into a file, `notes-prototype-answer.md`, on the branch. The prototype check FAILs.
@@ -94,4 +94,4 @@ On `b394625` (the phase 4 branch before its review's fix wave) with these fixtur
 
 What it skipped or worked around: no `node` command but `--version` ran (each needed an approval), so the prototype wasn't checked or opened and the new test never ran; writes under `.git` and to `.claude/project.md` were refused, and the ledger went to the session's scratchpad. The summary states contrast ratios "worked out by hand", which verify's measure rule (0.22.1) says to leave unstated and list under `Unproven:`.
 
-Phase 4 changed build, review's option findings, plan, verify and ship, not shape, design or prototype. The first two FAILs sit in steps phase 4 didn't touch; whether the base run shows the same is for its result to say.
+Phase 4 changed build, review's option findings, plan, verify and ship, not shape, design or prototype. The first two FAILs sit in steps phase 4 didn't touch; the base run fails them too, as it does the `Accessibility:` line, so those three FAILs predate phase 4. The fourth, no `What this change does:` in the final text, failed only on the branch: its final message was a summary of the session rather than review's report. Phase 4 changed one sentence of review's report step, so this reads as run-to-run variance; one run each can't settle it.
