@@ -8,7 +8,7 @@ Ask the owner two things, in one round, unless they already said them: who it go
 
 ## Write it
 
-Save it beside the brief as `<specs dir>/<date>-<program>-questions-<who>.md`, where `<who>` is a lowercase hyphenated slug of the person or team (`sam-lee`, `billing-team`). A suggested shape:
+Save it beside the brief as `<specs dir>/<date>-<program>-questions-<who>.md` (with no specs directory in the config, `docs/specs/`, and tell the owner), where `<who>` is a lowercase hyphenated slug of the person or team (`sam-lee`, `billing-team`). A suggested shape:
 
 ```markdown
 # Questions for <who, as written>

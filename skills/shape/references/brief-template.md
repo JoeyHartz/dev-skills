@@ -14,7 +14,7 @@ Progress log: <path to the progress log beside this file>
 
 ## Approaches
 
-<The two or three real ways to build it from shape's step 2, one line each, then exactly one Picked line: the owner's pick. When only one way is sensible, list the ones you dropped with why they don't fit.>
+<The two or three real ways to build it from shape's step 2, one line each, then exactly one Picked line: the owner's pick. When only one way is sensible, the others are the ones you dropped, each with why it doesn't fit.>
 
 - <name>: <what it is> — <its main trade-off>
 - <name>: <what it is> — <its main trade-off>
@@ -22,7 +22,7 @@ Progress log: <path to the progress log beside this file>
 
 ## Already built or rejected
 
-<Optional: leave the section out when step 1 found nothing. What the idea asks for that the code already does, or that the project tried and dropped, with what the owner decided about it.>
+<Optional: the one section left out, not written `none`, when step 1 found nothing. What the idea asks for that the code already does, or that the project tried and dropped, with what the owner decided about it.>
 
 - Already built: <what> — <where, as a path or a decision record>
 - Already rejected: <what> — <the source that rejected it, and why>
