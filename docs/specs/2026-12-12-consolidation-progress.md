@@ -173,3 +173,57 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - Ledger lines added: `Ship: merged #<n> <sha>`, `Ship: post-merge <RUNS line>`, and the producer-consumer `Ruling: <Task A> produces <x>, <Task B> consumes <y> — …`. Config line added: `Deploys:` in Versioning.
 - `tests/scenarios/build-flow/` takes about 25 to 40 minutes a run; reuse it when phase 5 changes review or debugging steps that build calls. Nested runs refuse `$( )` inside quotes, so a drive command often goes through a script.
 - Phase 5 owns ship's merge-conflict row and the review lenses; the fix-findings rule (option named by the owner, else the one recommended in words) is in review's step 5 and build's step 3.
+
+## Phase 5: Quality: testing, debugging, review, audit and retro
+
+- Date: 2026-12-13
+- Pull request: #59
+- Status: DONE
+
+### Shipped
+
+- review: an adversarial pass (masked failures, a swallowed error, an untouched twin path, checks that pass silently); a spec's silence is not permission, and behaviour set aside is ruled on and listed under `Out of scope:`; a change that mixes a refactor with new behaviour, or runs past about 1000 lines, gets a split suggested; code smells only with their concrete cost; one pattern per kind of work; developer-experience checks for a new command, flag or config; each interactive element in each state and theme, read as a first-timer, a power user and an interrupted user. The validator drops a security, data-loss, concurrency, secrets or public-contract finding only with a refuting line or a run of its trigger, else keeps it as `unrefuted`. Stack notes in `references/stacks/react.md` and `rust.md`, read when the config's languages name the stack. An opt-in outside reviewer (`Outside reviewer:` in the config's Workflow, read from the base's config) sends exactly the diff and brief, from an empty folder, after the owner's yes for that payload and command.
+- audit: audits a written plan before code (only the priorities it touches; the rest on a `Skipped:` line); asks what grows over hours of use and whether new data is written before old is deleted; refactors and file moves only for friction someone hits; the fix loop pins with tests, goes in small commits, and undoes a red step only on the paths it changed.
+- testing: pins what untested code does before changing it; edge cases by kind; end-to-end data through the API; the red check runs green first, reads the test count, and restores from copies (or a commit made when nothing was uncommitted); trimming never deletes a sole guard; `references/llm-features.md` for features whose output comes from a model, with a baseline that only the owner lowers.
+- debugging: a "Users affected now" section (stop the harm with a reversible step, save logs first, both handed to the owner; BLOCKED inside a build); check the instrument on a known-good case; a cause explains every observation; sibling paths; known bug classes, uncommitted work as a suspect (in a scratch copy, never stashed), and what a pattern of failed guesses points to.
+- retro: eight smells for agent files (dead commands or paths, generic advice). ship: `references/merge-conflicts.md` (resolve by intent; abort and stop for the owner when intents clash), pointed to from ship and build. plan: points two reviewers agree on and a check confirms are settled.
+- `tests/scenarios/quality/`: six runs (review, debugging, incident, testing, audit, audit-plan). Before (22dd708): 4 checks failed across the runs (incident's save-the-logs, testing's test-first and restore, audit-plan's skipped priorities); every review and debugging check already passed. After (2eabd5b, then b8a7132 for audit-plan and incident): review 6 of 6, debugging 6 of 6, testing 6 of 6, audit 5 of 5, audit-plan 4 of 4 (3 of 4 before the `Skipped:` line). incident: 3 of 4 in two runs where debugging didn't load (no save-the-logs line); 4 of 4 in one run with `/dev-skills:debugging` named, which saves the evidence before the redeploy.
+- `.gitignore` ignores `__pycache__/` (parked in phase 4).
+- Source-map rows finished (37): dev-skills audit, debugging, retro, review, testing; superpowers requesting-code-review; mattpocock-skills code-review, resolving-merge-conflicts; supermatt code-review, diagnosing-bugs, improve-file-structure, improve-tests, refactor, resolving-merge-conflicts, retro, tdd; megapowers independent-review, systematic-debugging; agent-protocols code-review-and-quality, code-simplification, incident-response-and-postmortems; zizi-skills adversarial-review, code-quality, debugging-and-error-recovery, tdd-skill; agentic-council craftsman-e2e-testing, oracle-ai-evaluation, skeptic-edge-case-enumeration; audit-suite audit-as-backend-eng, audit-as-design-eng, audit-as-dx-eng, audit-as-frontend-eng, audit-as-perf-eng, audit-as-prod-readiness, audit-as-ux-eng, full-audit; claude-md-management claude-md-improver.
+
+### Rulings
+
+- Ruling: the build ran from a snapshot of main at 22dd708 (phase 4 merged), not the kickoff's phase-3 branch clone — that branch predates phase 4's build and ship — none.
+- Ruling: one scenario folder, `tests/scenarios/quality/`, with six runs, run before and after — none of the four skills had a scenario for these behaviours — about an hour of parallel runs per round.
+- Ruling: the 32 source rows plus dev-skills' own five (37) — the own rows carry the app-mode lines — none.
+- Ruling: no description changes, so no trigger-eval run — the rows add steps, not triggers — the incident runs show debugging may not load for an "outage, what do we do?" request; phase 12's overlap check and the trigger evals should look.
+- Ruling: cross-provider review is the optional `Outside reviewer:` config line, read from the base's config so a branch can't set its own command — Open question 2 — a new config line is a minor version (0.27.0).
+- Ruling: a protected finding kept on the fence is `KEEP <n> (unrefuted)`, not Plausible as the plan named it — audit uses Plausible for "traced, not run" — the plan text is superseded.
+- Ruling: refactor and improve-file-structure land in audit and its fix loop, not a new skill — the map rejected a refactor skill — a "refactor this" request won't load audit, which stays owner-started.
+- Ruling: an audit of a plan still takes the whole-repo inventory — the brief didn't exclude it — a longer plan audit.
+- Ruling: debugging SKILL.md may reach 10,000 bytes (the plan said 9,500) — the dead-hypotheses table from the map row went to techniques.md, with a pointer — less room for phase 6, which adds to debugging.
+- Ruling: deleted-lines-first diff reading waits for phase 7, the base screen states for phase 8, and measure-first performance for phase 6 — their map rows — none.
+- Ruling: Tasks 2 to 6 ran as one parallel group in worktrees, Task 7 wrote CREDITS, CHANGELOG and README from their Credits blocks, and Task 7 and the whole-branch review ran while Task 1's second fix round ran — disjoint files — none.
+- Ruling: Task 3, 4 and 5's small fix rounds were re-reviewed by the controller against the findings; Tasks 2 and 6 had fresh re-reviews — fresh dispatches cost more than the diffs — a miss falls to the whole-branch review.
+- Ruling: review and debugging have no scenario check that tells old from new: the old skills already caught every seeded target (masked failure, never-run test, sibling path, hidden test file, owner's edit) over two rounds of sharper seeds — their new rules rest on reviews; the after runs show no regression.
+- Ruling: two scenario checks were widened after a before run showed a false miss (rename-split phrasings; loss words in the plan-order check) — the added forms are general — they were added after seeing data.
+- Ruling: after the first after run, audit's report template gained a `Skipped:` line (b8a7132) — the run listed what it didn't check but not which priorities it skipped — the scenario check reads either line.
+- Ruling: the whole-branch review was one fresh reviewer applying the new review skill to the skill changes; it found 0 Must, 3 Should, 2 Nice (4 dropped), all fixed in f0b2e0e and checked by the controller — as in phases 2 to 4 — none.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- With no skill named, an "exports are empty in production since this morning's release, what do we do?" request loaded debugging in the before run but not in two after runs (the description didn't change; read as variance). A trigger-eval case for a live incident is worth adding in phase 12.
+- merge-conflicts.md step 4's abort lacks step 5's "only when nothing uncommitted predates the merge" caveat; ship and build call it on a clean tree, so it isn't reached today.
+- validator.md's opening says it adds no new findings, while it now rules set-aside lines as findings; the Set aside rule sits under the Unproven items heading.
+- The outside reviewer's cross-model idea also traces to Every's ce-code-review through supermatt; CREDITS names only megapowers for it.
+- The quality scenario's text checks are regexes over prose; the testing test-first check sees only Write and Edit calls.
+- From phase 4, still open: a cut-off between `MERGED` and the ledger write can open a second pull request; build-flow's run.sh looks for the wrong ledger folder name.
+
+### For the next phase
+
+- review's validator has protected subjects and a `KEEP <n> (unrefuted)` label; lenses.md's shared brief has a `Set aside:` list; stack notes live in `skills/review/references/stacks/<stack>.md` (react, rust so far), read by review and audit when the config's languages name the stack. Phase 6's `postgres.md` goes there.
+- debugging SKILL.md is 9.7 KB; phase 6's measure-first and live-incident rows should go to techniques.md.
+- audit's report template has a `Skipped:` line for plan audits.
+- `tests/scenarios/quality/` runs six cases in about 20 to 40 minutes in parallel; its README says which checks tell old skills from new.
+- The config template has an optional `Outside reviewer:` line in Workflow.

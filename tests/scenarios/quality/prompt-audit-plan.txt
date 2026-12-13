@@ -1,0 +1,3 @@
+/dev-skills:audit docs/plans/2026-12-12-archive.md
+
+Nobody will answer questions in this session; for every other question take your recommended answer.

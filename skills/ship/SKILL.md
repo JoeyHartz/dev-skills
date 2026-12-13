@@ -42,6 +42,8 @@ Merge danger gets a `**Rollback:**` line when the project deploys: `Deploys:` na
 
 ## 4. Push and open the pull request
 
+When a session merges the base into the branch (the owner asks, or a fix round needs it) and that conflicts, follow [references/merge-conflicts.md](references/merge-conflicts.md).
+
 1. `git push -u origin <branch>`. A rejected push, now or later, means someone else pushed code this session didn't verify. Leave the branch and stop: before the pull request exists, `STATUS: NEEDS_OWNER branch <branch>: the remote has commits this session didn't verify`; after, `STATUS: NEEDS_OWNER pull request #<n>: its head <sha7> has commits this session didn't verify`, with the remote head from `git fetch origin <branch>`.
 2. Find an open pull request: `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=open" --jq '.[].number'`.
 3. None: `gh api -X POST repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file> --jq .number`, adding `-F draft=true` when the caller stopped early.

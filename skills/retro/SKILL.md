@@ -61,7 +61,7 @@ Follow where-lessons-go.md's ladder. Keep the top three changes, from lessons th
 ## 5. Branch, and trim the steering files when needed
 
 1. Branch before any edit: a fresh `git switch -c retro/pr-<n> origin/<default>` (then `-2`, `-3` when taken). When the session must use an assigned branch, it needs no commits beyond origin/<default> and a clean tree; otherwise `STATUS: BLOCKED retro: branch <branch> has work that isn't on <default>`.
-2. Only when a steering lesson is on the list: check AGENTS.md and CLAUDE.md against where-lessons-go.md's six smells, move at most three flagged passages to their home (a check, the review standards file, a skill or reference, a docs page, the config), and leave a pointer line in each one's place.
+2. Only when a steering lesson is on the list: check AGENTS.md and CLAUDE.md against where-lessons-go.md's eight smells, move at most three flagged passages to their home (a check, the review standards file, a skill or reference, a docs page, the config), and leave a pointer line in each one's place.
 
 ## 6. Make the changes
 

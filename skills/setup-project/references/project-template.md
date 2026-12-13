@@ -73,6 +73,7 @@ Cheapest first. Each row says what the check proves and which changes it is enou
 - Plans: <directory>
 - Progress log: <path or pattern, for example docs/specs/<program>-progress.md>
 - Plan review: <pr (the plan is reviewed in the pull request) | pause (wait for approval before building)>
+- Outside reviewer: <a command that sends a diff to another vendor's model and prints its review, or none (the default)>
 - Merge: <auto (ship merges when every required check passes) | wait (a person merges)>
 - Merge method: <merge | squash | rebase> (how ship merges; merge when left out)
 - Changes that always wait for the owner: <none, or a list such as "deleting stored data", "changing permissions">
