@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.26.0 (2026-12-13)
 
 - ship: after the merge, a new script, `scripts/watch-runs.sh`, watches the workflow runs the merge started at its exact commit and prints one `RUNS:` line (PASS, FAIL, NONE, PENDING or ERROR). A failed run ends `STATUS: BLOCKED pull request #<n> merged at <sha7>, but <names> failed after the merge`, never `DONE`, and is reported, not fixed. The ledger gains `Ship: merged #<n> <sha>` and `Ship: post-merge <RUNS line>`; a resumed run, or one whose head is already merged, goes straight to the watch instead of opening a second pull request. Ship then sweeps merged local branches with `git branch -d` and lists the rest. The pull request description gains a `**Rollback:**` line in Merge danger when the project deploys (the steps that undo a bad release and the signal to take them), and an optional `**Left untouched:**` bullet at the end of Changes.
 - setup-project: a new optional config line in Versioning, `- Deploys: <what a merge to the default branch starts that reaches users, or none>`, which ship reads to decide on the Rollback line. With no line, ship looks for a workflow on pushes to the default branch that deploys. The config's checks are listed cheapest first, the order CI should run them in.
