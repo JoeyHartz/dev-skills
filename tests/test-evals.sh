@@ -29,6 +29,16 @@ for case_dir in "$evals"/*/; do
   check_eq "$case_name names itself" "name: $case_name" "$(grep -m1 '^name:' "$case_dir/prompt.md")"
 done
 
+# evals/README.md's run count stays in step with the cases (3 runs each), so adding a case
+# can't leave the documented suite size stale.
+cases=0
+for case_dir in "$evals"/*/; do
+  case "$(basename "$case_dir")" in _* | results) continue ;; esac
+  cases=$((cases + 1))
+done
+documented="$(sed -n 's/.*The full suite is \([0-9][0-9]*\) runs.*/\1/p' "$evals/README.md")"
+check_eq "evals/README.md states the suite's run count ($cases cases x 3)" "$((cases * 3))" "$documented"
+
 workspace="$T_TMP/workspace"
 mkdir -p "$workspace"
 if (cd "$workspace" && bash "$evals/loads-review/scaffold.sh") >"$T_TMP/scaffold.log" 2>&1; then
