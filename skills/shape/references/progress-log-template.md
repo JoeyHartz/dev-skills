@@ -13,13 +13,11 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 
 - Date: <YYYY-MM-DD>
 - Pull request: <link or number>
-- Status: <DONE | IN PROGRESS | BLOCKED | NEEDS_OWNER> <one line of why, when not DONE>
+- Status: <DONE | IN PROGRESS | BLOCKED | NEEDS_OWNER> <one line of why, for BLOCKED or NEEDS_OWNER>
 
 ### Shipped
 
 - <What a person can now do or see, in the brief's words. One line each.>
-
-A result this session saw is written `(checked at <sha7>: <command>)`; a claim copied from an earlier entry, another session's ledger or a report is written `(from <where>, not re-checked)`.
 
 ### Rulings
 
@@ -46,4 +44,6 @@ Every call the session made that the brief or plan didn't settle.
 - Next: Task <N> | the whole-branch review | verify | ship
 ````
 
-Build writes `### Resume` after each finished task, while the Status is `IN PROGRESS`, so a new session can pick the phase up with no ledger: one `- Task <N>: complete` line per finished task in plan order, and zero or more `- Checked at` lines. It's removed when the Status becomes `DONE`, and kept on `BLOCKED`, `NEEDS_OWNER` or a draft pull request.
+Build writes `### Resume` after each finished task, while the Status is `IN PROGRESS`, so a new session can pick the phase up with no ledger: one `- Task <N>: complete` line per finished task in plan order, and zero or more `- Checked at` lines. On `DONE` it reads `- Next: ship` until ship removes it as it links the pull request; on `BLOCKED`, `NEEDS_OWNER` or a draft pull request it stays.
+
+A result this session saw is written `(checked at <sha7>: <command>)`; a claim copied from an earlier entry, another session's ledger or a report is written `(from <where>, not re-checked)`.
