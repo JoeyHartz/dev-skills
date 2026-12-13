@@ -23,10 +23,11 @@ For each named finding, in report order:
 1. **Blocked cases:** a fix that touches a path with uncommitted changes from before, or needs a change on the config's "Changes that always wait for the owner" list, is `blocked` with the reason; go to the next.
 2. **A safe finding** is often worth a full threat model first: the security-audit skill's assessment and reproducer test help here, with the finding's paths as the target.
 3. **Test first** for a correct, load or `tested` finding: a test that fails on the current code and shows the finding's case (the testing skill has the guidance). When it passes on the current code, the finding is wrong: `won't fix`, with the run as evidence.
-4. **Fix** with the smallest change the finding names.
-5. **Run the cheapest check that proves it:** the new test, then the layer that covers the changed files. For a lean, `fast`, feature map or baseline finding, the existing checks pass and the inventory or evidence command shows the gap gone.
-6. **Commit** the finding's paths, one commit per finding: `fix: <the finding's title> (audit finding <n>)`, with the message passed by file (`-F`).
-7. Set it to `fixed <sha7>`.
+4. **A lean or structure finding** must not change behavior, so pin it first: tests that cover the target and pass now (when there are none, write them first, in their own commit). Before removing code, find why it exists: its callers, string and dynamic references included, and the history (`git log -S <name>`). Then change it in small commits, running those tests after each: a step that goes red is undone back to the last commit and retried smaller, rather than debugged forward, and a step that needs a test edited has changed behavior, so undo it too (house rules, Tests).
+5. **Fix** with the smallest change the finding names.
+6. **Run the cheapest check that proves it:** the new test, then the layer that covers the changed files. For a lean, `fast`, feature map or baseline finding, the existing checks pass and the inventory or evidence command shows the gap gone.
+7. **Commit** the finding's paths, one commit per finding (a lean finding's small steps each get one): `fix: <the finding's title> (audit finding <n>)`, with the message passed by file (`-F`).
+8. Set it to `fixed <sha7>`.
 
 ## Close
 
