@@ -548,5 +548,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - Base: 7c7e94fbc3169bab8c8f25987d76dd59543f700a
 - Pull request: none
 - Task 1: complete (7c7e94f..7e10330, review clean (small plan: step 3 reviews))
+- Task 2: in progress (eff281b: design description and the incident eval case committed; the trigger-eval run is pending)
+- Task 3: complete (eff281b..c857a23, review clean (small plan: step 3 reviews))
 - Checked at 7e10330: `python3 scripts/trigger_overlap.py` — 1 found (design/prototype "screen should look"), Task 2 fixes it
-- Next: Task 2
+- Next: Task 2's trigger-eval run, then the whole-branch review
