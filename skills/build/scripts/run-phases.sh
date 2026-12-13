@@ -74,6 +74,17 @@ phase_names=$(program_phases "$brief" || true)
 last_phase=$(program_last_phase "$brief")
 phase_name() { program_phase_name "$brief" "$1" || true; }
 
+default_branch=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)
+[ -n "$default_branch" ] || default_branch=main
+if [ "$dry" -eq 0 ]; then
+  if [ -n "$(git status --porcelain)" ]; then
+    echo "run-phases: the working tree has uncommitted changes; commit or stash them first" >&2
+    exit 64
+  fi
+  # Read the log on the pulled default branch: a leftover phase branch's DONE entry isn't merged.
+  git checkout --quiet "$default_branch"
+  git pull --quiet --ff-only
+fi
 [ -n "$from" ] || from=$(( $(program_last_done "$log_path") + 1 ))
 [ -n "$to" ] || to=$last_phase
 if [ "$from" -gt "$to" ]; then
@@ -81,8 +92,6 @@ if [ "$from" -gt "$to" ]; then
   exit 0
 fi
 
-default_branch=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)
-[ -n "$default_branch" ] || default_branch=main
 run_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd)/dev-skills/runs/$(date '+%Y%m%d-%H%M%S')"
 
 # status_of <file>: the session's last status line, or nothing.
@@ -167,10 +176,6 @@ run_retro() {
 }
 
 if [ "$dry" -eq 0 ]; then
-  if [ -n "$(git status --porcelain)" ]; then
-    echo "run-phases: the working tree has uncommitted changes; commit or stash them first" >&2
-    exit 64
-  fi
   command -v claude >/dev/null || { echo "run-phases: claude isn't on PATH" >&2; exit 66; }
   command -v gh >/dev/null || { echo "run-phases: gh isn't on PATH" >&2; exit 66; }
   mkdir -p "$run_dir"

@@ -32,7 +32,7 @@ Resuming (the caller says so, or the ledger holds `Ship:` lines for this branch)
 
 ## 2. Version
 
-Follow [references/versioning.md](references/versioning.md): it picks the level, edits every version file, and gives the `Version:` line. When a version isn't `major.minor.patch`, or the base released after the branch forked, change nothing: open the pull request (a draft when the caller stopped early) with the reason in the Version section, fill the caller's lines, and stop with the line versioning.md gives. After a bump, the config's static checks pass on the new head.
+Follow [references/versioning.md](references/versioning.md): it picks the level, edits every version file, and gives the `Version:` line. When a version isn't `major.minor.patch`, or the base released after the branch forked, change nothing: open the pull request (a draft when the caller stopped early) with the reason in the Version section, fill the caller's lines and remove any section it named (as step 4 item 5 does), then stop with the line versioning.md gives. After a bump, the config's static checks pass on the new head.
 
 ## 3. Write the description
 
