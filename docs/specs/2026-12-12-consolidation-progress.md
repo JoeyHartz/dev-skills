@@ -177,7 +177,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 5: Quality: testing, debugging, review, audit and retro
 
 - Date: 2026-12-13
-- Pull request: pending
+- Pull request: #59
 - Status: DONE
 
 ### Shipped
