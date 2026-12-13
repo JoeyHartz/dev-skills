@@ -14,6 +14,10 @@ usage() {
 }
 
 [ "$#" -le 1 ] || usage
+# An empty argument is a mistake, not a request for the current folder.
+if [ "$#" -eq 1 ] && [ -z "$1" ]; then
+  usage
+fi
 project_arg="${1:-.}"
 [ -d "$project_arg" ] || usage
 # cd and pwd instead of realpath, which stock macOS lacks.
@@ -74,7 +78,9 @@ fi
 
 # 7: a settings file that turns every hook off, the plugin's included.
 settings_files=("$project/.claude/settings.json" "$project/.claude/settings.local.json")
-if [ -n "${HOME:-}" ]; then
+# When the project is the home folder, its settings.json is the user's, so it is read once.
+home="$(CDPATH= cd -- "${HOME:-}" 2>/dev/null && pwd)"
+if [ -n "${HOME:-}" ] && [ "$home" != "$project" ]; then
   settings_files+=("$HOME/.claude/settings.json")
 fi
 for file in "${settings_files[@]}"; do

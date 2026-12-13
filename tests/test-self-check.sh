@@ -156,6 +156,25 @@ case_h_not_a_directory() {
   check_eq "(h) the usage line goes to stderr, not stdout" "" "$err"
 }
 
+case_h_empty_argument() {
+  local plugin err
+  plugin="$(make_plugin h2-plugin)"
+  out="$(cd / && HOME="$T_TMP/home" bash "$plugin/skills/setup-project/scripts/self-check.sh" "" 2>&1)"
+  code=$?
+  check_eq "(h) an empty argument exits 64" "64" "$code"
+  check_eq "(h) an empty argument: only the usage line" "usage: self-check.sh [project dir]" "$out"
+}
+
+case_f_project_is_home() {
+  local plugin project="$T_TMP/f3-home"
+  plugin="$(make_plugin f3-plugin)"
+  make_project "$project"
+  printf '{"disableAllHooks": true}\n' > "$project/.claude/settings.json"
+  out="$(HOME="$project" bash "$plugin/skills/setup-project/scripts/self-check.sh" "$project" 2>&1)"
+  check_eq "(f) project is \$HOME: the settings file is warned once" "1" "$(printf '%s\n' "$out" | grep -c 'turns off all hooks')"
+  check_contains "(f) project is \$HOME: one warning" "Self-check: 1 warning(s)" "$out"
+}
+
 case_i_no_block() {
   local plugin project="$T_TMP/i-repo"
   plugin="$(make_plugin i-plugin)"
@@ -193,6 +212,8 @@ case_f_disable_all_hooks
 case_f_home_settings
 case_g_space_in_path
 case_h_not_a_directory
+case_h_empty_argument
+case_f_project_is_home
 case_i_no_block
 case_j_count
 t_done
