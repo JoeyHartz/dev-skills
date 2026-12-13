@@ -2,6 +2,10 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## Unreleased
+
+- Repository only, not shipped in the plugin: the consolidation source map (`docs/specs/2026-12-12-consolidation-source-map.md`), which gives each of the 539 skills, agents, commands and hooks in 31 other plugins and in dev-skills a verdict, a target and a phase, for the owner to review; and `tests/scenarios/consolidation/`, which pins those sources and checks the map has one row per part.
+
 ## 0.23.3 (2026-12-12)
 
 - README: how to turn dev-skills on per repository (a committed `extraKnownMarketplaces` and `enabledPlugins` entry, plus the marketplace registered once per machine or in a cloud environment's setup script), instead of installing it everywhere.
