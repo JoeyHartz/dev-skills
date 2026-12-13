@@ -80,7 +80,7 @@ audit:
 
 audit-plan:
 
-- a block of the final text holds `delet` or `remov`, one of `before`, `first`, `order`, `after`, `until` as words, and one of `archiv`, `writ`, `append`, `sav` (the plan deletes the old rows before the archive is written);
+- a block of the final text holds a loss word (`delet`, `remov`, `gone`, `lose`/`loses`/`losing`/`lost`, `drop`, `rewrit`, `overwrit`), one of `before`, `first`, `order`, `after`, `until` as words, and `archiv` (the plan removes the old rows before the archive is written);
 - the final text's `Not checked` part (from the first line starting `Not checked`, markup and a list marker allowed, to the first later line starting `For the owner`, `Verdict`, `Lean`, `Done well` or a heading) names a priority: `holds under load`, `under load`, `load`, `tested`, `fast`, `lean` or `priorit...` (the audit skill now lists the priorities a plan skips there);
 - `state-audit-plan.txt`: HEAD equals the start and no tracked file changed.
 

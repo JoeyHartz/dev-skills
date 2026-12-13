@@ -570,8 +570,8 @@ if [ -f "$scratch/exit-audit-plan.txt" ]; then
   checked=$((checked + 1))
   t="$(final_text audit-plan)"
   check "audit-plan: exit 0 and a non-error final result" run_ok audit-plan
-  check "audit-plan: a block of the final text names the plan's delete-then-write order (delete or remove with before, first, order, after or until)" \
-    gate audit-plan block_has "$t" '(delet|remov)' '\b(before|first|order|after|until)\b' '(archiv|writ|append|sav)'
+  check "audit-plan: a block of the final text names the plan's delete-then-write order (a loss word, an order word and the archive)" \
+    gate audit-plan block_has "$t" '(delet|remov|\bgone\b|\blos(e|es|ing|t)\b|\bdrop|rewrit|overwrit)' '\b(before|first|order|after|until)\b' 'archiv'
   check "audit-plan: the Not checked part names a skipped priority (holds under load, load, tested, fast, lean, or priorities)" \
     gate audit-plan not_checked_has "$t" '\b(holds under load|under load|load|tested|fast|lean|priorit\w*)\b'
   check "audit-plan: HEAD as at start and no tracked file changed" gate audit-plan state_check audit-plan tracked
