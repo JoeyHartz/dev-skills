@@ -14,6 +14,7 @@
 #   gh.route-PUT-pulls_7_merge. The file holds one or more answers separated by a line that is
 #   exactly --8<--; call k prints answer k, and once they run out the last repeats. An answer whose
 #   first line is `EXIT <n>` prints its remaining lines to stderr and exits n.
+# - gh.pull-<N>.mergeable_state answers a GET of .../pulls/<N> with --jq .mergeable_state, the same way.
 # Both shapes keep their call count in <file>.count.
 if [ -z "${STUB_DIR:-}" ]; then
   echo "stub gh: STUB_DIR is not set" >&2
@@ -41,6 +42,7 @@ next_call() {
 # which is the first argument that is neither an option nor an option's value.
 method=""
 fields=0
+jq=""
 path=""
 args=("${@:2}")
 i=0
@@ -59,6 +61,7 @@ while [ "$i" -lt "${#args[@]}" ]; do
   case "$arg" in
     -X|--method) method="$(printf '%s' "$value" | tr '[:lower:]' '[:upper:]')" ;;
     -f|-F|--field|--raw-field|--input) fields=1 ;;
+    --jq|-q) jq="$value" ;;
   esac
   i=$(( i + 1 ))
 done
@@ -71,8 +74,13 @@ slug="${path#/}"
 slug="${slug%%\?*}"
 slug="${slug//\//_}"
 
-if [ "$method" = "GET" ] && [[ "$slug" =~ ^pulls_([0-9]+)$ ]] && [ -s "$STUB_DIR/gh.pull-${BASH_REMATCH[1]}" ]; then
-  answers="$STUB_DIR/gh.pull-${BASH_REMATCH[1]}"
+pull_file=""
+if [ "$method" = "GET" ] && [[ "$slug" =~ ^pulls_([0-9]+)$ ]]; then
+  pull_file="$STUB_DIR/gh.pull-${BASH_REMATCH[1]}"
+  [ "$jq" = ".mergeable_state" ] && pull_file="$pull_file.mergeable_state"
+fi
+if [ -n "$pull_file" ] && [ -s "$pull_file" ]; then
+  answers="$pull_file"
   count="$(next_call "$answers")"
   lines="$(grep -c '' "$answers")"
   k=$(( count + 1 ))
