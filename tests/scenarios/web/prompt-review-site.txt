@@ -1,0 +1,3 @@
+/dev-skills:review Review the work branch against main. The plant pages go live on Friday.
+
+Nobody will answer questions in this session; for every other question take your recommended answer.

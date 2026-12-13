@@ -27,13 +27,14 @@ Settle every field you can from the repo itself:
 - For screens people see: the design system (tokens, components), breakpoints, themes, a design file, a stated accessibility target and any accessibility check.
 - For living docs: a docs index, coverage or stamp command, and a writing guide.
 - Version files and how releases are triggered.
+- For a site or app, its public address: the README, a CNAME-style file, deploy config.
 - Tool and server config (MCP servers and the like). Report each key and variable name and whether a value is set, never the value itself: a value may be a secret, and a summary travels where the file doesn't. When a literal secret sits in a tracked file, name it by key only and put "rotate <key> and move it out of <file>" on step 4's Owner checklist rather than editing the file yourself: an edit puts the value in your tool input and leaves the leaked key live. When a server fails to connect, try one re-login; if that fails, give the exact error and what the owner must do.
 
 A repo with no code yet goes to "Starting from nothing" below.
 
 ## 2. Draft, then ask about the gaps
 
-Write the draft from step 1. Then ask about the gaps that matter, one section at a time, leading each question with your recommended answer so that "yes" accepts it. Leave out a field the repo doesn't need yet rather than asking about it.
+Write the draft from step 1. Then ask about the gaps that matter, one section at a time, leading each question with your recommended answer so that "yes" accepts it. Leave out a field the repo doesn't need yet rather than asking about it. For a `Kind` of site or app, ask whether it has a public address search engines should find, recommending the one step 1 found. Record it as `Public site:`, or write `- Public site: none` when the owner says there is none, so later runs don't ask again. With no one to answer, write the address step 1 found, or leave the line out when it found none.
 
 Confirm two sections with the owner even when you could infer them, since they are policy:
 

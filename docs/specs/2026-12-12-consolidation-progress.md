@@ -426,3 +426,49 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - A calling skill names its fixed parts when it calls prose and gets the full text back; ship's step 3 is the example.
 - `tests/scenarios/prose/` runs two cases in about 10 minutes in parallel; the `pr` run reuses `tests/scenarios/build-flow/fake-gh.py`.
 - The trigger-eval suite has 29 cases (87 runs, about $6.50).
+
+## Phase 10: Web: SEO and performance
+
+- Date: 2026-12-13
+- Pull request: #64
+- Status: DONE
+
+### Shipped
+
+- A new optional config line, `Public site:` in Project (setup-project's template). setup-project looks for the public address first (README, deploy config) for a site or app, then asks; `Public site: none` records that there is none. With no address, nothing below runs.
+- review: `references/seo.md` (stack-neutral search rules: indexing, metadata, links and crawl paths, structured data with `<` escaped in inline JSON-LD, sitemaps, several languages or regions, pages generated from data, images, AI search as the owner's call, a "Not a finding" list, and checking a live page read-only within robots.txt) and `references/web-performance.md` (a baseline first, the three Core Web Vitals as Google publishes them, lab and field data told apart, causes in impact order, fixes by impact over effort). review reads both when the config names a public site and the diff changes what a page serves; `stacks/react.md` gains a gated Search section.
+- audit: a reviewer whose area holds pages, templates or routes gets both references for a public site, and a search or speed finding on their "Not a finding" lists is dropped. verify: two claims rows (a search change took effect; a page got faster) and step 2 item 8, which offers search and speed checks for a public site (served source per route class, a before-and-after lab measure with a browser, fixed `Not run:` lines for field data and search results). security-audit's build-artifacts.md: reading public pages for a search check is the one allowed live read.
+- `tests/scenarios/web/`: verify on a site, verify on a library, review on a site. Before (dcc6c42): 3 of 5, 3 of 3, 5 of 8. After (96ca0c2): 5 of 5, 3 of 3, 7 of 8. After the fix wave (a72e759): 5 of 5, 3 of 3, 7 of 8. The brief's done-when holds: the site gets search and speed checks offered by verify; the library gets none.
+- Source-map rows finished (14, plus the phase-10 parts of dev-skills' review, audit and verify rows): agentic-council tuner-performance-audit; seo-audit seo-audit, seo-fix-plan, seo-page-audit, technical-seo-code-audit; seo-aeo-geo-ultimate seo-architecture, seo-hreflang, seo-images, seo-page, seo-programmatic, seo-schema, seo-sitemap, seo-technical; seo-geo-consultant seo-geo-consultant.
+
+### Rulings
+
+- Ruling: DS is this checkout's own `skills/` on `claude/consolidation-phase-10` from main at dcc6c42, not a clone of `claude/consolidation-phase-7` — the repo is dev-skills itself and main holds phases 1 to 9 — none.
+- Ruling: "a config that names a public site" is a new optional `Public site:` line in Project, not `Kind:` — an app or site may be internal — a new config line, so a minor version (0.32.0).
+- Ruling: brief items the map skipped stay skipped: local search, AEO and GEO content work, keyword research and analytics — the owner approved the map's verdicts — a "local SEO" request gets nothing new.
+- Ruling: no description changes, so no trigger-eval run — the map keeps web performance and Core Web Vitals out of every description (cloudflare's) — an "is my site fast?" request may not load verify; phase 12's overlap check sees it.
+- Ruling: the references live beside review and are read by audit and verify by relative path, as schema-and-migrations.md is — the map's targets — a skill uploaded alone to the app can't reach them; audit's app-mode line says so.
+- Ruling: verify "offers" the checks by running the cheap ones it can (served source of a local build; a lab measure with a browser) and listing the rest under `Not run:` with fixed lines — an unattended run has nobody to accept an offer — a slow lab check may run where the owner would skip it.
+- Ruling: `Public site: none` silences verify's "add a Public site: line" note; only a missing line on a site or app gets it — the owner's recorded no stands (branch review) — none.
+- Ruling: the "what a page serves" list is defined once, in seo.md's opening; review, verify and web-performance.md point to it — one rule, one place — none.
+- Ruling: Tasks 2 and 3 merged before Task 1, and Task 4 ran while Task 1 built fixtures — disjoint files — none.
+- Ruling: Tasks 1 to 5 were checked by the controller against the plan's fixed names and wording rather than by fresh task reviewers; the whole-branch review was one fresh reviewer with every lens — saves round trips — a miss fell to the branch review, which found 1 Must, 9 Should, 6 Nice; all fixed (a72e759, bc9d2eb, 0aa5504).
+- Ruling: scenario checks changed after seeing data: check.sh joins every successful `result` (the first after verify-site run's last result was a note after its server's timeout); hero, image and JSON-LD words widened to picture, photo and product data; `noindex-leak` needs a production or site-wide word nearby; `sitemap-lastmod` needs a build-time phrase; verify-lib's guard also catches the fixed `Not run:` lines. Every round was re-checked with the final check.sh — checks changed after seeing data — read the runs, not only the counts.
+- Ruling: the verify-site and verify-lib runs were repeated on the fix wave (a72e759) because it changed verify's item 8; audit's and setup-project's changes have no scenario of their own — audit gains a reference hand-off and a validator line, setup-project one template line and one clause — they rest on review.
+- Ruling: the owner-approved map rows stand in for CLAUDE.md's "a longer skill needs a real failure" — as in phases 3 to 9 — verify SKILL.md grew from 9.1 KB to 11.0 KB; seo.md is about 7 KB, web-performance.md about 4 KB.
+- Ruling: version bump is minor (0.32.0), done by ship — a new config line and references — none.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- review-site's `sparse-record` and `sitemap-lastmod` checks are word matches: the first after run ranked the empty "Coming soon" page as a Nice wording point, and the fix-wave run named the build-time lastmod as a "last changed" date. Both are visible in the runs.
+- verify SKILL.md is at 10,999 bytes, against this plan's own 11 KB target (the hard cap is 20 KB); a later phase adding to verify should trim first.
+- The speed half of verify's item 8 (a before-and-after lab measure in a browser) has not run in a scenario: the runs have no browser, so they only show the `Not run:` lines.
+- From phases 4 to 9, still open: a cut-off between `MERGED` and the ledger write can open a second pull request; build-flow's run.sh looks for the wrong ledger folder name; merge-conflicts.md step 4's abort caveat; validator.md's opening line; design/check-2.sh's `Root cause:` line.
+
+### For the next phase
+
+- The config's Project section has an optional `Public site:` line; a skill that needs to know whether a project faces search engines reads it (missing or `none` means no).
+- `skills/review/references/seo.md` defines "what a page serves" in its opening; link it rather than restate the list.
+- `tests/scenarios/web/` runs three cases in about 10 to 15 minutes in parallel; check.sh joins every successful `result` event, which later scenarios with background servers may want too.
+- Phase 11 is small (5 rows: build 4, setup-project 1); setup-project SKILL.md now has the `Public site:` clause in steps 1 and 2.

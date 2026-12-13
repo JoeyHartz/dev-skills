@@ -2,6 +2,15 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.32.0 (2026-12-13)
+
+- review: two new references for a project with a public site, `references/seo.md` (what a diff can break for search: head tags, status codes and redirects, robots rules, canonicals, links, alternates, sitemaps, structured data, with a list of things that are not findings and how to check a live page) and `references/web-performance.md` (the Core Web Vitals thresholds as Google publishes them, a baseline before any fix, fixes ranked by impact over effort). The review reads them when the config's `Public site:` line names an address and the diff changes what a page serves.
+- audit: a reviewer whose area holds pages, templates or routes gets the same two references when `Public site:` is set, and drops a finding they list as not a finding.
+- verify: a new item in step 2 offers search and speed checks for a public site: the served source of one page per changed route class, and largest-content time and layout shift measured before and after. Two new rows in the checks table say what proves a search change or a speed change took effect.
+- setup-project: an optional `Public site:` config line. For a site or app, setup looks for the public address first, then asks; `Public site: none` records that there is none, so verify stops suggesting the line.
+- security-audit: reading public pages read-only for a search check is the one allowed request to a live site; every other request stays a probe.
+- Repository only, not shipped in the plugin: `tests/scenarios/web/` (a `review-site`, a `verify-site` and a `verify-lib` run on a small practice project, with a check script).
+
 ## 0.31.0 (2026-12-13)
 
 - prose: new skill for writing people read outside the product (a README, a how-to guide, a pull request description, a changelog entry, a decision record, a project status note). It makes text plainer, tighter and less like AI, or reviews how it reads, by rules that add nothing and strengthen nothing, drop nothing a reader can act on, leave code, tables, links and frontmatter as written and say so, and never write planned behaviour as shipped. `references/patterns.md` marks strong and weak tells; `references/doc-kinds.md` says what each kind of document is for. Review mode returns a verdict and ranked findings without changing text. New `loads-prose` trigger case (29 cases).

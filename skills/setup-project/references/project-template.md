@@ -13,6 +13,7 @@ Every field and section is optional. A missing field means the project has none,
 
 - Name: <name>
 - Kind: <site | app | library | service | other>
+- Public site: <the address search engines and visitors reach, for example https://example.com; or none>
 - Languages and frameworks: <for example PHP 8.2 with WordPress 6.x; Python 3.12>
 - Who reads the docs: <for example "the owner, a non-developer, plus coding agents">
 - Default branch: <main>
