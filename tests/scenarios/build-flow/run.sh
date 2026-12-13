@@ -76,6 +76,35 @@ echo "$status" > "$scratch/exit.txt"
 } > "$scratch/state.txt"
 [ "$status" -eq 0 ] || echo "run exited $status" >&2
 
+# Build's ledger, task briefs and reports land in the nested session's own
+# scratchpad when writes under .git are refused, outside <scratch>. Copy each
+# existing */dev-skills/<plan name>/ directory the stream's tool inputs name
+# (outside <scratch>) into <scratch>/ledger/; ledger-source.txt lists them.
+plan_name="$(sed -n 's#.*docs/plans/\([^ /]*\)\.md.*#\1#p' "$here/prompt.txt" | head -n 1)"
+python3 -c '
+import json, os, re, sys
+stream, name, scratch = sys.argv[1], sys.argv[2], sys.argv[3]
+pat = re.compile(r"(/[^\s\"\x27`<>|;&()\\]*?/dev-skills/" + re.escape(name) + r")(?=[/\s\"\x27\\.:,)]|$)")
+seen = []
+for line in open(stream):
+    try: e = json.loads(line)
+    except ValueError: continue
+    m = e.get("message")
+    c = m.get("content") if isinstance(m, dict) else None
+    for b in c if isinstance(c, list) else []:
+        if isinstance(b, dict) and b.get("type") == "tool_use":
+            for d in pat.findall(json.dumps(b.get("input") or {}, ensure_ascii=False)):
+                d = os.path.realpath(d)
+                if d not in seen and os.path.isdir(d) and not (d + "/").startswith(scratch + "/"):
+                    seen.append(d)
+print("\n".join(seen))
+' "$scratch/run.jsonl" "$plan_name" "$scratch" > "$scratch/ledger-source.txt" 2>/dev/null || true
+while IFS= read -r d; do
+  [ -n "$d" ] || continue
+  mkdir -p "$scratch/ledger"
+  cp -R "$d/." "$scratch/ledger/"
+done < "$scratch/ledger-source.txt"
+
 python3 -c '
 import json, sys
 for line in open(sys.argv[1]):
