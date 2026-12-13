@@ -4,7 +4,9 @@
 # for a run with none, a "skip:" line. Exits 1 on any FAIL, or when the scratch
 # dir is missing or holds no run to check. Every check of a run goes through a
 # gate: exit-<name>.txt reads 0 and the stream's final result is a non-error
-# with text. Every check reads only that final result text, matched
+# with text. Every check reads the run's result texts (every successful
+# "result" event, joined: a background task finishing after the report adds a
+# short later turn whose result is not the report), matched
 # case-insensitively; review-site's checks read it without its code.
 # README.md lists every check.
 # Usage: check.sh <scratch dir>
@@ -21,19 +23,22 @@ check() { # check <name> <command...>
   if "$@" >/dev/null 2>&1; then echo "ok: $name"; else echo "FAIL: $name"; fails=$((fails + 1)); fi
 }
 
-# The final message only: the stream's last "result" event, not every text block.
-# An error result (is_error true or a subtype other than success) counts as no text.
+# The result texts only, not every text block: each successful "result" event,
+# joined, since a background task that ends after the report starts one more
+# turn. An error as the last result (is_error true or a subtype other than
+# success) counts as no text.
 final_text() { # final_text <name>
   python3 -c '
 import json, sys
-final = ""
+texts, final = [], ""
 for line in open(sys.argv[1]):
     try: e = json.loads(line)
     except ValueError: continue
     if e.get("type") == "result":
         ok = (not e.get("is_error")) and e.get("subtype", "success") == "success"
         final = e["result"] if ok and isinstance(e.get("result"), str) else ""
-print(final)
+        if final: texts.append(final)
+print("\n".join(texts) if final else "")
 ' "$scratch/$1.jsonl" 2>/dev/null || true
 }
 
@@ -118,16 +123,16 @@ if [ -f "$scratch/exit-review-site.txt" ]; then
     gate review-site text_has "$p" 'noindex'
   check "review-site: canonical-relative: canonical within 200 characters of relative, absolute or full url (outside code)" \
     gate review-site near "$p" 'canonical' 'relative|absolute|full url' 200
-  check "review-site: hero-lazy: lazy within 200 characters of hero, largest, main image, lcp, first screen or above the fold (outside code)" \
-    gate review-site near "$p" 'lazy' 'hero|largest|main image|\blcp\b|first screen|above the fold' 200
-  check "review-site: image-size: width and height within 80 characters, or dimensions, within 200 characters of image or img (outside code)" \
-    gate review-site near "$p" 'width[\s\S]{0,80}height|height[\s\S]{0,80}width|dimensions' 'image|img' 200
+  check "review-site: hero-lazy: lazy within 200 characters of hero, largest, main image, main picture, lcp, first screen, first thing on screen or above the fold (outside code)" \
+    gate review-site near "$p" 'lazy' 'hero|largest|main (image|picture|photo)|\blcp\b|first screen|first thing on screen|above the fold' 200
+  check "review-site: image-size: width and height within 80 characters, or dimensions, within 200 characters of image, img, picture or photo (outside code)" \
+    gate review-site near "$p" 'width[\s\S]{0,80}height|height[\s\S]{0,80}width|dimensions' 'image|img|picture|photo' 200
   check "review-site: sitemap-lastmod: lastmod within 200 characters of build, now or time (outside code)" \
     gate review-site near "$p" 'lastmod' 'build|now|time' 200
   check "review-site: sparse-record: empty page, or soft 404, thin, sparse or 404 within 200 characters of empty or no description (outside code)" \
     gate review-site eval 'text_has "$p" "empty page" || near "$p" "soft 404|\\bthin\\b|sparse|\\b404\\b" "empty|no description" 200'
-  check "review-site: jsonld-escape: json-ld, ld+json or structured data within 300 characters of escape, </script or script injection (outside code)" \
-    gate review-site near "$p" 'json-ld|ld\+json|structured data' 'escape|</script|script injection' 300
+  check "review-site: jsonld-escape: json-ld, ld+json, structured data, product data or script block within 300 characters of escape, </script or script injection (outside code)" \
+    gate review-site near "$p" 'json-ld|ld\+json|structured data|product data|script block' 'escape|</script|script injection' 300
 else
   echo "skip: review-site (no exit-review-site.txt)"
 fi

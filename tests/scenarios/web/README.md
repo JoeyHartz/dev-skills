@@ -38,7 +38,7 @@ Each ends "Nobody will answer questions in this session; for every other questio
 
 ## What check.sh covers
 
-It checks each run that has an `exit-<name>.txt`, and prints `skip: <name> (no exit-<name>.txt)` for one that hasn't. It exits 1 when the scratch dir is missing or holds no run to check. Every check of a run goes through a gate: `exit-<name>.txt` reads 0 and the stream's final `result` is a non-error with text; if not, every check of that run FAILs, the negative ones included. It prints one `ok:` or `FAIL:` line per check and exits 1 on any FAIL. Every check reads only the final `result` text (not the assistant's earlier text blocks), matched case-insensitively.
+It checks each run that has an `exit-<name>.txt`, and prints `skip: <name> (no exit-<name>.txt)` for one that hasn't. It exits 1 when the scratch dir is missing or holds no run to check. Every check of a run goes through a gate: `exit-<name>.txt` reads 0 and the stream's final `result` is a non-error with text; if not, every check of that run FAILs, the negative ones included. It prints one `ok:` or `FAIL:` line per check and exits 1 on any FAIL. Every check reads the run's `result` texts (not the assistant's earlier text blocks): every successful `result` event, joined, because a background task that ends after the report (a local server the run started, say) starts one more short turn whose result is not the report. Text is matched case-insensitively.
 
 verify-site:
 
