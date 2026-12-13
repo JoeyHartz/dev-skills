@@ -21,4 +21,4 @@ A model is a component with known failure modes: it invents facts, shifts with e
 ## Running it
 
 - **Decide what the user sees when the model is slow, down or fails the check:** a fallback, a retry or a plain error, as for any outside call (resilience.md).
-- **Estimate cost and latency per call at today's load and at 10x** (estimation.md), since per-call charges grow with every user.
+- **Estimate cost and latency per call at 2x, 5x and 10x today's load** (estimation.md), since per-call charges grow with every user.

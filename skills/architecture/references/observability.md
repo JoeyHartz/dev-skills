@@ -23,7 +23,7 @@ Decide before coding what a stranger paged at night needs to find the fault with
 ## Alerts
 
 - **Page on what users feel:** errors or latency past the agreed target, burning the error budget too fast. A resource threshold such as CPU becomes a ticket for capacity, not a page at night.
-- **Every page has an owner and a runbook line:** what it means and what to check first. An alert nobody acts on teaches people to ignore pages.
+- **Every page has an owner and a runbook line:** what it means and what to check first. An alert nobody acts on gets pages ignored.
 - **Group alerts by cause,** so one database outage is one page, not fifty.
 
 ## Numbers people see
