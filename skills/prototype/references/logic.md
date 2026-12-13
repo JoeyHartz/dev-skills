@@ -8,6 +8,8 @@ A logic prototype is one self-contained page that drives a pure state module. An
 
 Open the page with a visible intro: a title, then the header line as plain text. Under it, one or two plain sentences on what to try and what to watch for.
 
+When the question is whether an approach can work at all and a pure module can answer it (a spike; a real library or server needs the real code), put three lines in the intro before any code: the one question, the evidence that will answer it, and a timebox; the question also becomes the answer block's `Question:`. When the time is up, stop, and in the hand-over recommend proceed, pivot or stop with the evidence, so the spike ends in a decision instead of growing into the build; the owner's pick still decides.
+
 ## The pure module
 
 Put the logic that answers the question in one module, in its own block of the page. Give it the shape and names the real module would have, so the rewrite can follow it. Pick the shape the question needs, not the one easiest to wire up:

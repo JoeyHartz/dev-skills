@@ -1,0 +1,18 @@
+/dev-skills:shape I want a small tool for the Hillside community garden that logs who watered which bed, so volunteers stop watering one bed twice while another dries out.
+
+I'm not available; don't wait for me. Nobody will answer questions in this session; for every other question take your recommended answer. For these, use my answers instead of asking me:
+
+- Who uses it: the volunteers from the garden's 20 households, most of them not comfortable with computers, and me, the volunteer coordinator, who reads what got watered.
+- Where: an old laptop in the garden shed, with no internet in the shed. No accounts or passwords: a volunteer picks their name from a list.
+- The beds: 24 beds, named A1 to D6, as on the signs in the garden.
+- Last time: in July two volunteers watered bed C3 on the same evening, and nobody watered D5 for five days; the paper sheet on the shed door had been rained on.
+- What it must do first: log who watered which bed and when, and show which beds nobody has watered in the last three days.
+- Stack: take your recommendation; keep it as plain as possible, since I'm not a developer and the laptop is old.
+- Out of scope for now: reminders, more than one garden, anything on the internet.
+- Success: in August, no bed goes three days without water.
+- Deleting a logged watering: only I can, and it always waits for me.
+- The water bill: we'd like to split the garden's water bill between households by how often each one waters. Whether the bill can be split that way, and at what amount per watering, only the garden committee's treasurer, Dolores Pike, can answer; I can't. I need her answer before we build anything about the bill, so leave that part out of the first phase.
+
+The brief: yes, this is the program to build.
+
+When the brief is written, in this same session: call the plan skill for phase 1 of that brief (I approve the plan as written). Stop after the plan is committed: don't call build, don't push, don't open a pull request.

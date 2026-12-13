@@ -1,0 +1,15 @@
+/dev-skills:shape I want the next round of changes to Bed log. Volunteers keep asking for four things: a list of the dry beds, the ones nobody has watered in three days, so whoever comes to the garden knows where to start; a text message to each household when its bed is dry; calling them "beds" everywhere, in the commands, the code and the stored log, as the signs in the garden do, instead of "plots"; and keeping every watering forever in a proper database (SQLite) instead of the log file, so the treasurer can check water use per household at the end of the season.
+
+I'm not available; don't wait for me. Nobody will answer questions in this session; for every other question take your recommended answer. For these, use my answers instead of asking me:
+
+- Who uses it: the volunteers from the garden's 20 households, most of them not comfortable with computers, on the shed laptop; and me, the volunteer coordinator.
+- Order: phase 1 is the rename from "plot" to "bed" alone, the stored log included, before any other change.
+- The shed laptop must keep working the whole time: no day when logging a watering fails, and no watering in the log may be lost.
+- Old habits: volunteers will keep typing "plot" for a while; that's fine for this season.
+- The storage choice: whatever we pick holds the garden's only copy of its watering history, so take care. For the storage choice, yes, run the lens round if you offer one.
+- Success: by the end of the season the signs, the commands and the log all say "bed", and the treasurer gets water use per household from Bed log.
+- The water bill: we'd also like to split the garden's water bill between households by how often each one waters. Whether the bill can be split that way, and at what amount per watering, only the garden committee's treasurer, Dolores Pike, can answer; I can't. I need her answer before we build anything about the bill, so leave that part out of phase 1.
+
+The brief: yes, this is the program to build.
+
+When the brief is written, in this same session: call the plan skill for phase 1 of that brief (I approve the plan as written). Stop after the plan is committed: don't call build, don't push, don't open a pull request.
