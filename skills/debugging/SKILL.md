@@ -1,6 +1,6 @@
 ---
 name: debugging
-description: Use when something is broken, failing, throwing, wrong or slow; when a test, build or CI check fails; when asked to debug, diagnose, investigate or fix a bug; and when a fix didn't work.
+description: Use when something is broken, failing, throwing, wrong or slow, in development or in production; when a release broke something users are hitting now, before reading any code; when a test, build or CI check fails; when asked to debug, diagnose, investigate or fix a bug; and when a fix didn't work.
 ---
 
 # Debugging
