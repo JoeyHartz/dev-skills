@@ -22,7 +22,7 @@ firm='**safety**: no force push, no deleting a branch with unmerged work, no mer
 # which stock macOS lacks.
 rules_dir="$(CDPATH= cd "$root/rules" 2>/dev/null && pwd)"
 if [ -n "$rules_dir" ] && [ -r "$rules_dir/house-rules.md" ]; then
-  rules="House rules: $rules_dir/house-rules.md. Read it before your first change in this session; it holds in every skill and subagent. These stay firm: $firm"
+  rules="House rules: $rules_dir/house-rules.md. Read it before your first change in this session; it holds in every skill and subagent. When a dev-skills skill's description fits the task, load it before you act: its steps are in the body. These stay firm: $firm"
 else
   rules="House rules: dev-skills could not find its rules/house-rules.md. These stay firm: $firm"
 fi

@@ -48,7 +48,7 @@ This phase's own constraints:
 - **Guard outputs.** Allow: exit 0, no output. Block and pause: exit 2, the message as one line on stderr. Ask: exit 0 and this JSON on stdout, one line: `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"<ask_reason>"}}`.
 - **SessionStart context**, at most 5 lines including the `<dev-skills>` and `</dev-skills>` tag lines:
   1. `<dev-skills>`
-  2. `House rules: <absolute path of the plugin's rules/house-rules.md>. Read it before your first change in this session; it holds in every skill and subagent. These stay firm: ` followed by the house-rules line's text from `**safety**` through `stay exact.` (the same words, so one edit changes both; context.sh may read them from any shipped file, or hold a copy that a test compares with `HOUSE_RULES_LINE`).
+  2. `House rules: <absolute path of the plugin's rules/house-rules.md>. Read it before your first change in this session; it holds in every skill and subagent. When a dev-skills skill's description fits the task, load it before you act: its steps are in the body. These stay firm: ` followed (the load sentence added at verify, after the trigger evals) by the house-rules line's text from `**safety**` through `stay exact.` (the same words, so one edit changes both; context.sh may read them from any shipped file, or hold a copy that a test compares with `HOUSE_RULES_LINE`).
   3. The existing config status line, unchanged.
   4. The existing progress line, unchanged, only when there is one.
   5. `</dev-skills>`

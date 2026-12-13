@@ -184,7 +184,8 @@ path = s[1][len("House rules: "):].split(". Read it before", 1)[0]
 assert path.startswith("/") and path.endswith("/rules/house-rules.md") and os.path.isfile(path), path
 assert "/../" not in path and "/./" not in path, path
 expected = ("House rules: " + path + ". Read it before your first change in this session; it holds in every"
-            " skill and subagent. These stay firm: " + summary)
+            " skill and subagent. When a dev-skills skill's description fits the task, load it before you act:"
+            " its steps are in the body. These stay firm: " + summary)
 assert s[1] == expected, "line 2 is:\n%s\nexpected:\n%s" % (s[1], expected)
 assert "## Match the process to the change" not in "\n".join(s), "the full rules are still pasted"
 report = ["Report: lead with the result (done, blocked, or the answer), then the evidence.",
