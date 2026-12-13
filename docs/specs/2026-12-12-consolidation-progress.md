@@ -530,7 +530,7 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 ## Phase 12: Retire and release
 
 - Date: 2026-12-13
-- Pull request: pending
+- Pull request: #66
 - Status: DONE
 
 ### Shipped
@@ -570,14 +570,3 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - This is the program's last phase. The owner can turn off the 31 sources listed in README's Replaces table.
 - After a description change, run `python3 scripts/trigger_overlap.py` (run.sh does) and the trigger evals; the baseline is 30 cases in evals/README.md.
 
-### Resume
-
-- Branch: claude/nifty-cray-dq4gtx
-- Plan: docs/plans/2026-12-13-consolidation-phase-12-retire-and-release.md
-- Base: 7c7e94fbc3169bab8c8f25987d76dd59543f700a
-- Pull request: none
-- Task 1: complete (7c7e94f..7e10330, review clean (small plan: step 3 reviews))
-- Task 2: complete (7e10330..d594f39, review clean (small plan: step 3 reviews))
-- Task 3: complete (eff281b..c857a23, review clean (small plan: step 3 reviews))
-- Checked at d75ea2d: `bash tests/run.sh` — 17 passed, 0 failed
-- Next: ship
