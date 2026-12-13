@@ -5,6 +5,7 @@ dev-skills uses semantic versioning: major for a change that breaks existing `.c
 ## Unreleased
 
 - setup-project: reports tool and server config by key and variable name, never a value, and tries one re-login before giving the exact error; ends its summary with an `Owner checklist:` of numbered steps only the owner can do; a new step 6 offers at most two automations from the repo's signals and builds none without the owner's yes; and a session that discovers a fact the config lacks proposes the config line in the same session.
+- plan: the plan's header names the test seams (existing and higher first, as few as possible) and the one fact that makes the change safe, with where the caller search stopped (`**Test seams:**`, `**Safe because:**`); a wide rename or retype that no slice can land green is planned as `Expand:`, `Migrate:` and `Contract:` tasks; a claim about current code in a task ends with `(checked: ...)`; an earlier decision that what shipped since changes goes back to the owner as a question; and with no repo to read, paths are marked provisional.
 
 ## 0.24.0 (2026-12-13)
 

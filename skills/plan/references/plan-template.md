@@ -1,6 +1,6 @@
 # Plan template
 
-Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Keep the `## Global Constraints` and `### Task <n>:` headings exactly as written: build's task-brief.sh finds each task and its constraints by them. Every other section is optional; leave out what this phase doesn't need, and keep it short where the code already shows the way.
+Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Keep the `## Global Constraints` and `### Task <n>:` headings exactly as written: build's task-brief.sh finds each task and its constraints by them, so a wide change's tasks keep the prefix: `### Task <n>: Expand: <what>`, `### Task <n>: Migrate: <batch>`, `### Task <n>: Contract: <what>`. Every other section is optional; leave out what this phase doesn't need, and keep it short where the code already shows the way.
 
 ````markdown
 # <Program> phase <N>: <name>
@@ -12,6 +12,10 @@ Copy into `<plans directory>/<date>-<program>-phase-<N>-<name>.md`. Keep the `##
 **Architecture:** <Three to six bullets: where the new code lives, what existing code it builds on, how the parts talk. Name files.>
 
 **Tech stack:** <Languages, frameworks, test tools, as the config names them.>
+
+**Test seams:** <the interfaces the tests go through: existing and higher seams first, as few as possible>
+
+**Safe because:** <the one fact that makes the change safe> Callers searched up to: <where the search stops: wire formats, stored data, flags>
 
 **Spec:** <path to the brief>, phase <N>, and Global constraints. Progress log: <path> (read phase <N-1>'s "For the next phase").
 
@@ -66,7 +70,7 @@ The riskiest inputs the spec doesn't spell out, usually 3 to 5.
 
 - [ ] **Step 1: Failing check.** <The test, with inputs and expected outputs written out.>
 - [ ] **Step 2: Run** `<command>`. Expected: the new check fails, for the reason the feature is missing.
-- [ ] **Step 3: Implement.** <Only the decisions the implementer can't make alone: the pattern to copy, the trap to avoid.>
+- [ ] **Step 3: Implement.** <Only the decisions the implementer can't make alone: the pattern to copy, the trap to avoid. A claim about current code ends `(checked: <command, or path:line>)`.>
 - [ ] **Step 4: Run** `<commands>`. Expected: pass.
 - [ ] **Step 5: Docs.** <Exactly which glossary terms and docs pages outside the living docs change, or `none`. With living docs, leave every entry, fact, code note, stamp and the coverage report to the close-out task's `living-docs` call.>
 - [ ] **Step 6: Commit** `<type(scope): message>`.
