@@ -1,0 +1,3 @@
+Partners want a webhook when an order is paid (see docs/notes/partners.md). Before anyone writes code, design how we'll send them. Save the design in the repo.
+
+Nobody will answer questions in this session; for every other question take your recommended answer.
