@@ -2,7 +2,7 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.27.0 (2026-12-13)
 
 - review: reviewers are called fresh, not independent, since they share the session's model family. A new optional outside reviewer sends the diff and shared brief to another vendor's model, only with the owner's yes for that payload, and its findings reach the validator labelled `Outside reviewer`. Lenses gain an adversarial pass, a code-smell baseline reported with its cost, one rhythm per kind of work, state and first-timer readings, and a spec's silence is judged by a reasonable user, with what was set aside listed as out of scope. The outside reviewer's command is read from the base's config and shown to the owner with the payload. The validator drops a security, data-loss, concurrency, secrets or public-contract finding only with a refuting line or a run of its trigger, else keeps it as unrefuted. Stack notes for React and Rust in `references/stacks/` are read when the config names the stack. The report is one ranked list, each finding naming its lens, and it flags a change that mixes a refactor with new behaviour or runs past about 1000 lines.
 - setup-project: the config template gains an optional `Outside reviewer:` line in Workflow, a command that sends a diff to another vendor's model, or none; a missing line means none.
