@@ -1,6 +1,6 @@
 # Where lessons go
 
-Read this at retro's steps 2 to 6. It gives the lesson line, the shape of outside comments, the line for a config edit that can't be made, the ladder of destinations, the review standards file's shape, and the six smells to check AGENTS.md and CLAUDE.md against.
+Read this at retro's steps 2 to 6. It gives the lesson line, the shape of outside comments, the line for a config edit that can't be made, the ladder of destinations, the review standards file's shape, and the eight smells to check AGENTS.md and CLAUDE.md against.
 
 ## The lesson line
 
@@ -70,15 +70,17 @@ Keep it to rules a reader must judge. When a line there could become a check, th
 
 Every reviewer reads the whole file, so keep it short. When it already holds 20 rules or more, don't add one: propose to the owner, under "Proposals for the owner" in the description, which rules to merge or remove, and put the new rule there too.
 
-## The six smells
+## The eight smells
 
 AGENTS.md and CLAUDE.md load in full into every session, so every line costs every task. Check each passage against these:
 
 1. **Lint leakage:** it restates what a check already enforces. Cut it to the reason and the check's name; the check is the gate.
 2. **Context bloat:** it applies to few sessions: setup for one environment, product docs, long background. Move it to a docs page or reference.
 3. **Skill leakage:** it gives steps for one kind of task. Move it to the skill or reference for that task, when this repo holds it; otherwise to a docs page.
-4. **Conflicting instructions:** two passages disagree, often because one aged. Keep the one the code follows and delete the other.
-5. **Stale generated text:** written once by a tool or a setup run and never checked since. Check it against the code; fix or delete it.
+4. **Conflicting instructions:** two passages disagree, often because one aged. Keep the one the code follows and delete the other; fix a contradiction first, since it misleads more than a stale line.
+5. **Stale generated text:** written once by a tool or a setup run and never checked since. Check it against the code; fix or delete it. Trace its source before editing: a copy a tool wrote is overwritten on the next run, so change what generates it, or put the lesson on the "For dev-skills" or owner list.
 6. **Links with no "read this when":** a link that doesn't say what it holds or when to follow it. Add the clause.
+7. **Dead commands or paths:** it names a command, script or path that no longer exists or works. Check each against the repo; fix it or cut it.
+8. **Generic advice:** it is advice any project would get ("write clean code"). Cut it; it costs every task and changes none.
 
 A moved passage leaves one pointer line: `Read <path> when <situation>.` Moving a passage higher in the file so it gets noticed doesn't change whether sessions follow it; move it out, or leave it.

@@ -63,4 +63,4 @@ Read it once as each task's implementer would, with only that task and the Globa
 
 ## 6. Save and hand on
 
-Save the plan where the config says plans live, as `<date>-<program>-phase-<N>-<name>.md`, and commit it on the phase branch. When the config's Plan review is `pause`, show the owner the Rulings and Review Focus and wait; when it's `pr`, carry on, since the plan is reviewed in the pull request. Then call the Skill tool with `build` with the plan's path.
+Save the plan where the config says plans live, as `<date>-<program>-phase-<N>-<name>.md`, and commit it on the phase branch. When the config's Plan review is `pause`, show the owner the Rulings and Review Focus and wait; when it's `pr`, carry on, since the plan is reviewed in the pull request. When two reviewers read the plan, a technical point both agree on and a check confirms is settled; ask the owner only the real choices (risk, money, scope), since a question with one right answer wastes their attention. Then call the Skill tool with `build` with the plan's path.
