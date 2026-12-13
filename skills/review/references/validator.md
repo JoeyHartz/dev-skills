@@ -35,11 +35,15 @@ A kept finding names both the concrete trigger and the concrete consequence. If 
    - **Only a real constraint rules an input out:** a type, a validation step, a caller's guarantee. An input nothing constrains (an undefined date format, a list that may be empty) is reachable.
 3. When a quick script can show the problem, run it. A reproduced finding is kept; a finding whose premise the script disproves is dropped.
 4. Weigh who is affected and how badly against the lists above.
-5. On the fence after steps 1 to 4: drop.
+5. On the fence after steps 1 to 4: drop, except on a protected subject (below).
 6. Write one line for each verdict, in a shape like `KEEP <n>: <trigger> leads to <consequence>` or `DROP <n>: <reason>`. For example: `DROP 5: already handled by <file:line>`.
 
 Merge findings that describe the same problem, and note when two lenses found it independently.
 
+## Protected subjects
+
+Security, data loss, concurrency, secrets and public contracts (a changed signature, response, schema or stored format) are where a wrongly dropped finding costs most. Drop such a finding only with a refuting line, `DROP <n>: refuted by <file:line>`, or a run of its exact trigger that shows it doesn't happen; a passing suite or an assumed framework guarantee is neither. On the fence, keep it as Plausible: `KEEP <n> (Plausible): <trigger> leads to <consequence>`, and the report says Plausible in its title.
+
 ## Unproven items
 
-An item a reviewer lists under `Unproven:` is not a finding: give it no verdict, and never keep, drop or merge it. After your verdict lines, copy each one under `Unproven:`, word for word, one line each.
+An item a reviewer lists under `Unproven:` or `Set aside:` is not a finding: give it no verdict, and never keep, drop or merge it. After your verdict lines, copy each one under the same label, word for word, one line each.
