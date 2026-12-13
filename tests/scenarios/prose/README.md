@@ -61,5 +61,7 @@ The checks were shown to fail on a missing scratch dir, an empty one, a run whos
 
 | Run | Before (aa587b3) | After |
 | --- | --- | --- |
-| readme | | |
-| pr | | |
+| readme | 7 of 8 (missed no-added-command). No prose skill: the session loaded voice, cut the tells, kept the hedge, the code, the 3.9 minimum and "CSV export is planned", and dropped the book-club claim with a reason, but documented the `overdue` command ("more than two weeks") and added a case-sensitivity note and a tip, which the old README never said. | |
+| pr | 6 of 7 (missed prose-loaded, expected: no prose skill on this commit). Ship's description already dropped the commit message's tells and em dash, kept the template, and kept the request's hedge ("Sam asked ... perhaps 30 days"). Ship merged and ended `BLOCKED` on the fake's failed `deploy` run, as expected. | |
+
+The before round is checked with check.sh at the commit that adds the scenario.
