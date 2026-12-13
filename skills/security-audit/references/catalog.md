@@ -2,7 +2,7 @@
 
 Read this while building the threat model and while assessing each threat. It lists the bug shapes that recur, by class. Draw threats from the classes the target can reach; skip the rest. Each shape is a place to look, not a finding: a finding still needs a source, a sink, the missing control, an exploit request and a real entry point.
 
-Each section maps to a report category: Access control → `access control`; Injection → `injection`; Sign-in and secrets → `access control` for sign-in, session and token flaws, `secrets` for leaked or hard-coded secrets; Data leaks → `data leak`; Business logic → `business logic`; Web boundary → `web boundary`; Agents and model output → `agent`. An export or erase gap is `privacy`.
+Each section maps to a report category: Access control → `access control`; Injection → `injection`; Sign-in and secrets → `access control` for sign-in, session and token flaws, `secrets` for leaked or hard-coded secrets; Crypto and keys → `data leak`; Audit trail → `privacy`; Data leaks → `data leak`; Business logic → `business logic`; Web boundary → `web boundary`; Agents and model output → `agent`. An export or erase gap is `privacy`.
 
 ## Access control
 
@@ -21,6 +21,7 @@ Usually the class with the highest impact in an app with more than one account.
   - ids that are not numbers: slugs, random ids, time-ordered ids, short share codes, signed tokens. Hard to guess is not the same as checked;
   - a bulk route that checks the first item or the parent and trusts the rest;
   - an export or "download all" route that skips the per-row filter the list page applies;
+  - a graph API that checks the top-level query and not each nested resolver, so a related object loads unchecked;
   - a status code that differs by whether another account's record exists (200 against 404, 201 against 500). With sequential ids, telling which exist is the impact.
 - Privilege escalation: a non-admin reaches an admin path, or a role check reads the role from the request instead of the session.
 - A check written in create that update, partial update or a custom action doesn't repeat. Treat each method as its own entry point.
@@ -43,6 +44,9 @@ Usually the class with the highest impact in an app with more than one account.
 - CR/LF injection: request input in a response header, an email header (subject, from, display name, reply-to) or a log line, with line breaks left in.
 - A regular expression with nested or overlapping repeats run on request input. Worst before sign-in.
 - Deserializing untrusted bytes with a format that can build arbitrary objects, or a loader that turns names in the data into classes.
+- A row another user wrote, read back later, is a source: stored XSS and second-order injection start there.
+- Argument injection with no shell: a value that starts with `-` becomes a flag of the tool being run. Safe: `--` before the value.
+- A sanitizer configured to allow event attributes (`on*`), `<svg>` or `javascript:` links.
 
 ## Sign-in and secrets
 
@@ -50,6 +54,7 @@ Usually the class with the highest impact in an app with more than one account.
 - A default encryption or signing key with no startup check that refuses it in production. Anyone who doesn't override it runs with a known key.
 - Tokens: the signature not checked or weakened, `alg: none` accepted, a public key accepted as a shared secret, audience, issuer or expiry not checked, a key id put into a file path or a query without escaping (an attacker sets it to pick a key they control), a key embedded in the token trusted.
 - Passwords stored in plain text or with a fast or unsalted hash, or compared with `==` instead of a constant-time compare.
+- API keys and personal tokens stored readable, not hashed.
 - API tokens, share links and signed URLs with no scope check, a guessable value or no expiry.
 - OAuth and OIDC:
   - the redirect URI matched by prefix or substring instead of exactly;
@@ -65,15 +70,38 @@ Usually the class with the highest impact in an app with more than one account.
   - recovery codes that work twice or are stored unhashed;
   - "remember this device" tokens with no scope or expiry.
 - Sessions not ended on password change, email change, two-factor removal or "sign out everywhere"; a session id not rotated at sign-in; no way to end other sessions.
+- A password reset that skips two-factor, or an email change that doesn't tell the old address and uses the new one before it is verified.
+- A login or code check whose limit can be dodged: a client address read from a request header the caller sets, or many attempts aliased into one batched request.
 - Signed webhooks: the signature compared with `==` when other controls are also weak, no timestamp or nonce so a signed request replays, the check off behind a setting that reaches production, or the secret writable by the same user who sends the webhook.
+
+## Crypto and keys
+
+Ask who holds each key, where it lives and how it is replaced, not only which algorithm is used.
+
+- A key stored next to the data it protects (same database, config or repo). It protects nothing.
+- A nonce or IV that is fixed, all zero or repeated, or a counter that resets. With a counter-style authenticated mode, one repeat can leak plaintext and allow forged messages.
+- Encryption with no integrity check (a block mode with no MAC), or a hand-made construction: custom encryption, XOR, a home-made MAC.
+- Stored ciphertext with no algorithm or key version beside it, so nothing can be rotated without a full re-encrypt.
+- Keys in config files, logs, error reports or crash dumps; one key used for encryption, signing and sessions alike.
+- TLS certificate checks turned off, often left from a staging problem. Name where: a client option, a flag, a trust-everything handler.
+- A hand-built handshake or protocol: replay a message, send them out of order, force an older version, or use one message in another session. Each message must be tied to its session.
+- Data not worth storing: raw card numbers, security codes, full ID numbers, third-party passwords in plain text.
 
 ## Data leaks
 
 - Personal data, tokens or secrets written to logs, sent to an error reporter, or returned in error pages.
+- A response that returns a whole stored object, or all fields but a denylist, so every field added later leaks. Safe: an explicit field list.
+- A private response a shared cache or CDN can serve to another user: no `no-store`, or a cache key with no sign-in context.
 - A secret in a URL query string that goes on to reach `Referer` sent to a third party, analytics, error reports or logs. OAuth `code` and `state` belong in the callback URL; the finding is when the callback page passes them on to one of those places.
 - Session tokens kept in browser storage that scripts can read, where a reachable XSS can take them.
 - OAuth tokens, integration credentials or webhook secrets stored unencrypted.
-- Weak crypto: ECB mode, a fixed IV, tokens minted from a non-cryptographic random source.
+- Weak crypto: ECB mode, tokens minted from a non-cryptographic random source.
+
+## Audit trail
+
+- A sign-in, permission change, admin action, export or erase that leaves no record of who, what, which record, when and the outcome. A finding only when the action has real impact and the repo shows no record anywhere; rate it Low, category `privacy`.
+- An audit entry that holds more than the actor and the record id. Credentials and personal data in logs are a Data leaks shape.
+- Reading or exporting the audit log is not itself logged, or the people it records can edit it.
 
 ## Business logic
 
@@ -84,6 +112,7 @@ Usually the class with the highest impact in an app with more than one account.
 - A list or export with no page-size cap, or one that returns everything when the size is missing.
 - An upload decompressed with no size cap.
 - Expensive work (a heavy regex, image decoding, a query, an outside call) done before sign-in.
+- An outside call with no timeout on a path an attacker can trigger, with a target they choose. It holds every worker.
 
 ## Web boundary
 
@@ -92,7 +121,9 @@ Usually the class with the highest impact in an app with more than one account.
 - A path-prefix denylist that misses the same route with or without a trailing slash, or with different case or encoding.
 - CORS that reflects any origin with credentials allowed, accepts the `null` origin, or matches subdomains with an unanchored pattern.
 - A state-changing route exempt from CSRF protection with nothing in its place.
-- A session cookie without `Secure`, `HttpOnly` or `SameSite`.
+- A session cookie without `Secure`, `HttpOnly` or `SameSite`, when a flaw makes it matter (see the chain line below).
+- Missing headers and cookie flags together with a real flaw: no `HttpOnly` plus an XSS, or no `Secure` plus a downgrade path, is a chain. Rate the chain.
+- Uploads served from the app's own origin: an uploaded HTML or SVG file runs with the app's access. Safe: a separate origin, or `Content-Disposition: attachment` with `nosniff`.
 - A `postMessage` handler that doesn't check the sender's origin, or checks it with a substring or suffix match.
 - A WebSocket upgrade that doesn't check the session and the origin.
 - A DNS record in the repo that points at a third-party service the project no longer holds.
@@ -104,6 +135,8 @@ An agent with private data, untrusted content in its context, and a way to act o
 - List every untrusted source that reaches the model: user input, tool and fetched content, retrieved documents anyone can write, the agent's own memory and summaries, tool descriptions and schemas from third-party tool servers, file names, error messages, commit messages and pull request titles.
 - A tool that runs with a shared service credential instead of the user's own rights.
 - A tool that takes an id (project, user, record) and doesn't check on the server that the user may use it.
+- A table per model tool: what it can do, whether it can be undone, and the worst call if the model is fully controlled. Finish the sentence "if an attacker fully controls this model's output, they can ___"; any answer about other accounts, money or code is the finding.
+- A tool that takes the acting user from its arguments and not from the session.
 - A destructive or outward action (delete, send email, post, transfer, publish, write query) with no fresh confirmation from the user in the interface. The model saying the user agreed is not consent.
 - Tool input not validated on the server like a public route's input.
 - Injection paths worth a finding: injected text that triggers a tool call with side effects, or leaks data through an auto-loaded image URL, a link unfurl, a fetch tool or a webhook target.
@@ -136,7 +169,7 @@ An agent with private data, untrusted content in its context, and a way to act o
 - **Medium:** stored XSS; server-side request forgery reaching the internal network, including from a sandbox; sensitive data shown to other signed-in users; CSRF on an important change; a sign-in token in logs; an agent service credential wider than it needs.
 - **Low:** reflected XSS that needs the victim to follow a crafted link; a verbose error message; a sign-in or reset form that answers differently for a known email, so anyone can list which emails have accounts; a sandbox missing a limit that isn't load-bearing while the others hold.
 
-Severity and confidence are separate: a Low can be 5/5 and a Critical 3/5. When torn between two levels, pick the lower and say why.
+Severity and confidence are separate: a Low can be 5/5 and a Critical 3/5. When torn between two levels, pick the lower and say why. Rate a read-only flaw by what the live store holds, not the sample data in the repo: a read-only injection still reaches every table the app can read. When the live store can't be seen, say so under `Not checked:` and use confidence 4/5.
 
 ## Confidence
 
