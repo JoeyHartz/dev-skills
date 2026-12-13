@@ -81,3 +81,44 @@ Read the whole log before planning a phase. Entries are oldest first. Each phase
 - The house rules now hold the app-mode default (no shell, no subagents, no repo, no hooks); a skill adds app-mode lines only where that default isn't enough (Global constraint 4).
 - `tests/test-bash-guard.sh` takes about 8 s; keep new cases in its tables rather than new processes where possible.
 - Phase 3 should run the trigger evals after changing shape, plan or setup-project descriptions; the 0.24.0 baseline is in `evals/README.md`.
+
+## Phase 3: Start: setup, shape and plan
+
+- Date: 2026-12-13
+- Pull request: pending
+- Status: DONE
+
+### Shipped
+
+- shape: two or three approaches with a pick (`## Approaches` in the brief), a check by concept for what is already built or already rejected (`## Already built or rejected`), the smallest option offered in every choice, load-bearing claims marked stated, observed, sourced or inferred, a time-boxed look for prior art, "should" and "might" settled as decisions, each direction's bet with its cheapest test, a quick three-view take for a small idea, a destination and smallest version first for a big, foggy effort, one named contract when two sides deploy apart, and a questionnaire file (`references/questionnaire.md`) when only someone else can answer.
+- shape: an opt-in engineering lens round (`references/lens-round.md`) for a costly, hard-to-reverse choice: 3 to 5 of six lens checklists (systems, user, operations, risk, scope, prior art), positions written independently, one challenge round on the real clashes, a fixed output block, a clash of values put to the owner. No votes, scores or personas.
+- plan: `**Test seams:**` and `**Safe because:**` header lines, wide changes as Expand, Migrate, Contract tasks, `(checked: …)` on claims about current code, and an earlier decision whose effect has changed goes back to the owner (kept, with a Ruling, when nobody answers).
+- setup-project: tool config reported by key name, never value (a literal secret in a tracked file goes on the owner's checklist to rotate); an `Owner checklist:` for steps only the owner can do; an optional step 6 that offers at most two automations from repo signals and builds none without a yes.
+- prototype: logic.md's spike lines (the question, its evidence, a timebox; proceed, pivot or stop in the hand-over).
+- `tests/scenarios/start/`: shape then plan on an empty and an existing repo, and setup-project, each run before and after. Before: 2 of 5, 2 of 5 and 1 of 4 checks (the setup run printed the fake secret). After: 5 of 5, 5 of 5 and 4 of 4.
+- Source-map rows finished (38): superpowers brainstorming; mattpocock-skills triage, to-spec, to-tickets, wayfinder, research, wizard, to-questionnaire; supermatt grilling, ideate, jury, research, to-questionnaire, to-spec, to-tickets, triage, wayfinder, what-would-you-do; megapowers design-and-plan, evidence-research, mcp-setup; agent-protocols idea-refine, research-spike-and-poc, spec-analyst; zizi-skills idea-refine, planning, project-config; agentic-council council-advocate, council-architect, council-operator, council-scout, council-skeptic, council-steward, council-strategist, _council-engine, brainstorm, council; claude-code-setup claude-automation-recommender.
+
+### Rulings
+
+- Ruling: no description changes — the rows add steps, not triggers, so the 0.24.0 trigger-eval baseline holds and no eval run was needed — a questionnaire or lens-round request may not load shape; phase 12's overlap check sees it.
+- Ruling: the owner-approved map rows stand in for CLAUDE.md's "a longer skill needs a real failure" — each row was approved at the map review — shape grew from 7.2 KB to 11.3 KB, setup-project from 8.8 KB to 11.2 KB, plan from 6.6 KB to 8.0 KB; retro can trim.
+- Ruling: one scenario folder with three runs, each before and after; the empty repo holds a first config from setup-project's new-project example — shape stops before writing a brief without a Workflow section — a repo with no config at all isn't run.
+- Ruling: the spike rule stays in logic.md for questions a pure module can answer, with no scenario run, and prototype's routing is unchanged (a first fix widened it; the whole-branch review had it reverted) — none.
+- Ruling: the lens round is opt-in, skipped unless asked when nobody answers, one subagent per lens (in turn in app mode) — both after runs reported `Clashes: none`, so the challenge round has not run in a scenario yet.
+- Ruling: Tasks 2, 3, 4 and 5 were dispatched while the previous task's review ran — disjoint files — two shared files (CHANGELOG, CREDITS) were committed in order with no conflict.
+- Ruling: scenario check changes after a run: the existing run's plan check wants Expand and Migrate tasks and a named Contract (a heading, or a line naming it with a phase), not a Contract task in phase 1, because the owner keeps "plot" working all season; the setup check accepts an `## Owner checklist` heading. The passing existing run names its Contract only in a Ruling that defers it past the program — the plan states the choice and its cost — a plan could defer a Contract indefinitely.
+- Ruling: the setup prompt gained an owner line for a refused config write, so the setup "before" run was repeated with it; the first run (same leak) is kept as extra evidence — none.
+- Ruling: the whole-branch review was one fresh reviewer with every lens, as in phase 2; it found 0 Must, 4 Should, 5 Nice, all fixed in one wave — none.
+- Ruling: rows are marked done here, not in the map — the map is the owner-approved record — none.
+
+### Parked or left over
+
+- The project-config rule ("a session that discovers a fact the config lacks proposes the config line") lives only in setup-project, which runs only by hand. Making every session hold it means the agent-file block or the house rules: the owner's call, with a trigger-eval run.
+- Two map clauses didn't land: supermatt ideate's fresh reviewer refuting each idea before ranking, and mattpocock research's "saved where the repo keeps notes".
+- The lens round's challenge step, third option and tie rule have not run in a scenario.
+
+### For the next phase
+
+- Briefs now have `## Approaches` right after `## Goal` and an optional `## Already built or rejected`; plans have `**Test seams:**` and `**Safe because:**` header lines and may name tasks `### Task <n>: Expand: …`, `Migrate:` or `Contract:` (task-brief.sh still finds them). Phase 4's build changes should keep both parsers (task-brief.sh, program.sh) working with these.
+- `tests/scenarios/start/` runs shape and plan on an empty and an existing repo in about 7 to 20 minutes each; reuse it when phase 4 changes what plan hands to build.
+- setup-project now ends with an optional step 6 (automations); phase 4's CI setup and phase 11's Check job go in around it.
