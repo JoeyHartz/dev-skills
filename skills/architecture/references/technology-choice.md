@@ -13,7 +13,7 @@ Extend what the project already runs by default: each new technology brings its 
 
 ## Adding a library
 
-- **Follow the house rules' order:** reuse what the codebase has, then the platform, then an installed dependency, then a new one.
+- **Follow the house rules' order for the smallest change** before adding a dependency.
 - **Check upkeep, size and licence:** recent releases, issues answered, more than one maintainer; its size and its transitive dependencies; a licence compatible with the project's.
 - **One deal-breaker outweighs any total score:** an incompatible licence, an abandoned project, a known unpatched vulnerability. A weighted total hides a disqualifier behind strong points elsewhere.
 

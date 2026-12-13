@@ -13,7 +13,7 @@ Read this when the design must take load beyond one instance, or a resource is r
 Take only the next step the numbers justify; each later step costs more to run and adds a failure mode.
 
 1. Make the slow query fast: an index, a rewrite, fewer round trips. It often gains the most and costs nothing to run.
-2. Pool connections, sized to what the database allows, shared across the instances.
+2. Pool connections in each instance, keeping pool size × instance count under the database's connection limit, so adding instances can't exhaust it.
 3. Resize: a bigger machine needs no code change, up to its ceiling or the point where cost jumps.
 4. Add a read replica for heavy reads and reports. A read that must see the caller's own write still goes to the primary, because a replica lags.
 5. Cache the expensive read (caching.md).
