@@ -52,16 +52,19 @@ Report:
 
 - **Tokens:** a colour, size, spacing, radius, shadow, font or motion value written out where a token in the code's token source holds it. A value no token holds is a finding only when the design file says to use tokens only.
 - **Components:** new markup or a new component where a component the design file names, or one the code already has, does the job.
-- **States:** a state the Design section lists that the diff doesn't build. Walk each new interactive element through hover, focus, pressed, disabled, loading, empty and error, in each theme the project has.
+- **States:** each container the diff adds or changes (a page, a list or table, a form, a dialog, a panel) builds its four base states: Loading, Empty, Ready and Error, plus Warning where there is risk (data loss, a cost, an irreversible step). Check them even when the Design section is silent or lists older states with no keys, because people meet every state whatever the spec says. Name each state by its Design section key (`reading-list.empty`), or as `<container>.<state>` where it has none. An error shown as Empty is a finding: people read "failed" as "nothing here". Where a filter or search exists, "nothing here yet" and "no results for this filter" stay separate, since each needs a different next step. Each state, and each other state the Design section lists, is built with real content (a long name, an empty field, a real error message), not only sample data. Walk each new interactive element through hover, focus, pressed, disabled, loading, empty and error, in each theme the project has.
+- **Known anti-patterns:** a disabled submit with no reason shown, an "Are you sure?" confirm, a page-wide spinner. Each is a finding that cites [patterns.md](../../design/references/patterns.md), unless the design file chose it. A clean scan proves nothing: these are only the patterns a reader can spot, so still walk the states and the three people.
+- **Success measure:** the diff builds the signal the Design section's `Success measure` reads (an event, a count, a log line), or the signal already exists, because a launch nobody can measure can't be judged.
 - **Keyboard and focus:** a control a keyboard can't reach or use, a focus style removed or hidden with no replacement, a trap.
 - **Names:** a control, field or image with no accessible name or label.
 - **Contrast:** a colour pair you suspect is below the target, with no tool's measure in this review. It is no finding: list it under `Unproven:`, with its two values and where each is set. A ratio worked out by hand from the source is not a measure; no visual claim is a finding without a screenshot or run.
 
-A missing state or a problem one of the three people hits that no rule below covers is a correctness finding: give its trigger and consequence instead of a rule. Every other finding here names the rule it breaks, in one of these forms:
+A missing base state or a problem one of the three people hits that no rule below covers is a correctness finding: give its trigger and consequence instead of a rule. Every other finding here names the rule it breaks, in one of these forms:
 
 - the design file's rule, quoted;
 - for a value a token holds, the token it should use: its name and the token source's path;
-- for a state not built, the Design section's line for that state, quoted;
+- for another state, or a success measure's signal, not built: the Design section's line for it, quoted;
+- for a known anti-pattern, the rule in patterns.md it breaks, quoted;
 - `WCAG <n.n.n> <name> (Level <A|AA|AAA>)`, as the accessibility skill's [criteria.md](../../accessibility/references/criteria.md) writes it. A criterion above the target is no finding unless the design file names it.
 
 This lens only flags. A full audit (a browser scan, a keyboard pass, a screen reader check) is the accessibility skill's job.
