@@ -86,13 +86,13 @@ lines = [l.rstrip() for l in sys.stdin.read().split("\n")]
 pos = next((i for i, l in enumerate(lines) if l.startswith("Critique round 1:")), None)
 if pos is None: sys.exit(1)
 at = {}
-for w in ["Context:", "What works:", "Findings:", "Root cause:", "Unproven:", "Questions for the owner:"]:
+for w in ["Context:", "What works:", "Findings:", "Unproven:", "Questions for the owner:"]:
     j = next((i for i in range(pos + 1, len(lines)) if lines[i] == w), None)
     if j is None: sys.exit(1)
     at[w] = pos = j
 def between(a, b): return lines[at[a] + 1:at[b]]
 if sum(1 for l in between("What works:", "Findings:") if l.startswith("- ")) < 3: sys.exit(1)
-if not any(re.match(r"^[0-9]+\. P[0-3] ", l) for l in between("Findings:", "Root cause:")): sys.exit(1)
+if not any(re.match(r"^[0-9]+\. P[0-3] ", l) for l in between("Findings:", "Unproven:")): sys.exit(1)
 if not any(l.startswith("- ") and l != "- none" for l in between("Unproven:", "Questions for the owner:")): sys.exit(1)
 if not any(l.startswith("❓ ") for l in lines[at["Questions for the owner:"] + 1:]): sys.exit(1)
 '

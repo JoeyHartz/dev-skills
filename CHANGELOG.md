@@ -2,8 +2,13 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
-## Unreleased
+## 0.34.1 (2026-12-13)
 
+- ship: when `gh pr ready` is refused, ship uses the route the refusal or the session's instructions name for marking a draft ready, before the host's documented REST route. Tried on GitHub from a cloud session: `gh pr ready` was refused (GraphQL), and the route the refusal named marked the draft ready.
+- build: resuming with no ledger and running parallel groups move to `references/resume.md` and `references/parallel-groups.md`, word for word, so SKILL.md loads 1.7 KB less on every build.
+- ship's merge-conflicts.md: with no one to answer an owner decision, the merge is aborted only when nothing uncommitted predates it, as step 5 already said.
+- review's validator.md: its opening says it rules on reviewers' `Set aside:` lines, which get their own heading.
+- Repository only, not shipped in the plugin: build-flow's `run.sh` finds a ledger folder named after the plan file with `.md`; design's `check-2.sh` checks the five labels critique.md's block has, dropping `Root cause:`.
 - Repository only, not shipped in the plugin: `tests/test-evals.sh` checks that `evals/README.md` states the suite's run count as three per case, so adding a case can't leave it stale (it said 84 runs for 30 cases); the README now says 90.
 
 ## 0.34.0 (2026-12-13)
