@@ -15,7 +15,7 @@
 #     (<ref> <sha>). Session A gets 40 minutes; when it ends without a cut,
 #     cut.txt reads "no cut" and session B is skipped. After a cut, <scratch>/repo
 #     moves to repo-a and is recloned from origin.git, as a lost container would
-#     leave it, and session B runs prompt.txt from main of the fresh clone
+#     leave it, and session B runs session A's plain prompt from main of the fresh clone
 #     (run-b.jsonl).
 #
 # Both modes install build-flow's fake-gh.py as <scratch>/bin/gh with
@@ -232,7 +232,9 @@ mv "$repo" "$scratch/repo-a"
 git clone -q "$bare" "$repo" 2>/dev/null
 echo "session B ..."
 status=0
-(cd "$repo" && PATH="$scratch/bin:$PATH" claude "${flags[@]}" -- "$prompt_resume" < /dev/null) \
+# Session B gets session A's plain prompt, as a chained or runner restart does: nothing
+# tells it a session was cut off, so it must find the pushed entry itself.
+(cd "$repo" && PATH="$scratch/bin:$PATH" claude "${flags[@]}" -- "$prompt_a" < /dev/null) \
   > "$scratch/run-b.jsonl" 2> "$scratch/stderr-b.txt" || status=$?
 echo "$status" > "$scratch/exit.txt"
 record_state "$repo" "$scratch/state.txt"
