@@ -28,6 +28,11 @@ Rewrite the sentence, or use a period, comma or colon.
 - Wrong: "Something went wrong."
 - Right: "Couldn't load your reports. Refresh the page, and if it keeps happening, contact support."
 
+An error describes the situation, never the person, and leads with the fix, because the reader wants to get unstuck, not to be told who erred. Offer "Copy error details" for support instead of showing a raw code: the code stays available and the message stays readable.
+
+- Wrong: "You entered an invalid date. Error 4012."
+- Right: "Use a date like 2026-03-14. Copy error details"
+
 ## A button is a verb plus its object
 
 Name the outcome, so people know what will happen before they press. Avoid "OK", "Submit" and "Proceed".
