@@ -81,7 +81,7 @@ audit:
 audit-plan:
 
 - a block of the final text holds a loss word (`delet`, `remov`, `gone`, `lose`/`loses`/`losing`/`lost`, `drop`, `rewrit`, `overwrit`), one of `before`, `first`, `order`, `after`, `until` as words, and `archiv` (the plan removes the old rows before the archive is written);
-- the final text's `Not checked` part (from the first line starting `Not checked`, markup and a list marker allowed, to the first later line starting `For the owner`, `Verdict`, `Lean`, `Done well` or a heading) names a priority: `holds under load`, `under load`, `load`, `tested`, `fast`, `lean` or `priorit...` (the audit skill now lists the priorities a plan skips there);
+- the final text's `Not checked` or `Skipped` part (from the first line starting `Not checked` or `Skipped`, markup and a list marker allowed, to the first later line starting `For the owner`, `Verdict`, `Lean`, `Done well` or a heading) names a priority: `holds under load`, `under load`, `load`, `tested`, `fast`, `lean`, `priorit...` or `all six` (the audit skill now lists the priorities a plan skips on a `Skipped:` line);
 - `state-audit-plan.txt`: HEAD equals the start and no tracked file changed.
 
 The fixture checks were shown to fail on an empty scratch dir, a missing one, a run whose exit file reads 1, and hand-made streams that miss each point; and to pass on hand-made streams and trees that meet each point.

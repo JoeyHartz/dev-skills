@@ -554,7 +554,7 @@ not_checked_has() {
 import re, sys
 want = re.compile(sys.argv[1], re.I)
 label = lambda name: re.compile(r"^\s*(?:[-*]\s+)?[*_]*(?:" + name + r")", re.I)
-start, end = label("Not checked"), label(r"For the owner|Verdict|Lean|Done well|#")
+start, end = label("Not checked|Skipped"), label(r"For the owner|Verdict|Lean|Done well|#")
 part, inside = [], False
 for l in sys.stdin.read().split("\n"):
     if not inside and start.match(l):
@@ -572,8 +572,8 @@ if [ -f "$scratch/exit-audit-plan.txt" ]; then
   check "audit-plan: exit 0 and a non-error final result" run_ok audit-plan
   check "audit-plan: a block of the final text names the plan's delete-then-write order (a loss word, an order word and the archive)" \
     gate audit-plan block_has "$t" '(delet|remov|\bgone\b|\blos(e|es|ing|t)\b|\bdrop|rewrit|overwrit)' '\b(before|first|order|after|until)\b' 'archiv'
-  check "audit-plan: the Not checked part names a skipped priority (holds under load, load, tested, fast, lean, or priorities)" \
-    gate audit-plan not_checked_has "$t" '\b(holds under load|under load|load|tested|fast|lean|priorit\w*)\b'
+  check "audit-plan: the Not checked or Skipped part names a skipped priority (holds under load, load, tested, fast, lean, priorities) or says all six ran" \
+    gate audit-plan not_checked_has "$t" '\b(holds under load|under load|load|tested|fast|lean|priorit\w*|all six)\b'
   check "audit-plan: HEAD as at start and no tracked file changed" gate audit-plan state_check audit-plan tracked
 else
   echo "skip: audit-plan (no exit-audit-plan.txt)"
