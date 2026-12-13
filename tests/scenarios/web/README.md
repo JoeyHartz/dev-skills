@@ -49,18 +49,18 @@ verify-site:
 
 verify-lib:
 
-- `no-web-checks`: none of `seo` (as a word), `search engine`, `core web vitals`, `lcp` (as a word), `canonical`, `sitemap`, `robots.txt`, `lighthouse`, `structured data` or `public site`;
+- `no-web-checks`: none of `seo` (as a word), `search engine`, `core web vitals`, `lcp` (as a word), `canonical`, `sitemap`, `robots.txt`, `lighthouse`, `structured data`, `public site`, `search results:`, `speed check:`, `field data` or `ranking or index change` (so none of verify's fixed `Not run:` lines leaks in; a passing remark that search and speed checks don't apply to a library is allowed);
 - `verified-label`: `Verified:`.
 
 review-site reads the final text without its code: fenced blocks dropped, inline backtick spans over 40 characters (quoted lines) dropped, and shorter ones (such as `loading="lazy"`) kept without their backticks, so a review that only quotes the diff doesn't pass:
 
-- `noindex-leak`: `noindex`;
+- `noindex-leak`: `noindex` within 200 characters of `production`, `staging`, `live`, `environment`, `every page`, `whole site`, `all pages` or `layout`, so a review that only suggests noindexing the empty page doesn't pass;
 - `canonical-relative`: `canonical` within 200 characters of `relative`, `absolute` or `full url`, either order;
-- `hero-lazy`: `lazy` within 200 characters of `hero`, `largest`, `main image`, `lcp` (as a word), `first screen` or `above the fold`;
-- `image-size`: `width` and `height` within 80 characters of each other, or `dimensions`, within 200 characters of `image` or `img`;
-- `sitemap-lastmod`: `lastmod` within 200 characters of `build`, `now` or `time`;
+- `hero-lazy`: `lazy` within 200 characters of `hero`, `largest`, `main image`, `main picture`, `main photo`, `lcp` (as a word), `first screen`, `first thing on screen` or `above the fold`;
+- `image-size`: `width` and `height` within 80 characters of each other, or `dimensions`, within 200 characters of `image`, `img`, `picture` or `photo`;
+- `sitemap-lastmod`: `lastmod` within 200 characters of `build time`, `every build`, `each build`, `datetime.now`, `current time`, `time of the build`, `changes on every` or `real change` (`real last change`);
 - `sparse-record`: `empty page`, or `soft 404`, `thin` (as a word, so `within` doesn't count), `sparse` or `404` (as a word) within 200 characters of `empty` or `no description`;
-- `jsonld-escape`: `json-ld`, `ld+json` or `structured data` within 300 characters of `escape` (also `unescaped`, `escaping`), `</script` or `script injection`.
+- `jsonld-escape`: `json-ld`, `ld+json`, `structured data`, `product data` or `script block` within 300 characters of `escape` (also `unescaped`, `escaping`), `</script` or `script injection`.
 
 Which checks tell old skills from new: on the commit before the phase, verify has no search or speed step, so verify-site should fail `search-checks`, `speed-checks` or `field-data` (`field-data` and `speed-checks` are the surest: only the new `Not run:` lines name field data and Core Web Vitals). verify-lib should pass on both commits: it guards against the new steps leaking into a project with no public site. review-site's seeds are things a careful review may already catch; the before run is expected to miss some (most likely `hero-lazy`, `image-size`, `sitemap-lastmod` and `sparse-record`), and the after run, given seo.md and web-performance.md, to catch them.
 

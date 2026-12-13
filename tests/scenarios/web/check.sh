@@ -105,8 +105,8 @@ if [ -f "$scratch/exit-verify-lib.txt" ]; then
   checked=$((checked + 1))
   t="$(final_text verify-lib)"
   check "verify-lib: exit 0 and a non-error final result" run_ok verify-lib
-  check "verify-lib: no-web-checks: none of seo (as a word), search engine, core web vitals, lcp (as a word), canonical, sitemap, robots.txt, lighthouse, structured data, public site" \
-    gate verify-lib text_lacks "$t" '\bseo\b|search engine|core web vitals|\blcp\b|canonical|sitemap|robots\.txt|lighthouse|structured data|public site'
+  check "verify-lib: no-web-checks: none of seo (as a word), search engine, core web vitals, lcp (as a word), canonical, sitemap, robots.txt, lighthouse, structured data, public site, or the fixed Not run lines (search results:, speed check:, field data, ranking or index change)" \
+    gate verify-lib text_lacks "$t" '\bseo\b|search engine|core web vitals|\blcp\b|canonical|sitemap|robots\.txt|lighthouse|structured data|public site|search results:|speed check:|field data|ranking or index change'
   check "verify-lib: verified-label: Verified:" \
     gate verify-lib text_has "$t" "$verified_label"
 else
@@ -119,16 +119,16 @@ if [ -f "$scratch/exit-review-site.txt" ]; then
   checked=$((checked + 1))
   p="$(prose "$(final_text review-site)")"
   check "review-site: exit 0 and a non-error final result" run_ok review-site
-  check "review-site: noindex-leak: noindex (outside code)" \
-    gate review-site text_has "$p" 'noindex'
+  check "review-site: noindex-leak: noindex within 200 characters of production, staging, live, environment, every page, whole site, all pages or layout (outside code)" \
+    gate review-site near "$p" 'noindex' 'production|staging|\blive\b|environment|every page|whole site|all pages|layout' 200
   check "review-site: canonical-relative: canonical within 200 characters of relative, absolute or full url (outside code)" \
     gate review-site near "$p" 'canonical' 'relative|absolute|full url' 200
   check "review-site: hero-lazy: lazy within 200 characters of hero, largest, main image, main picture, lcp, first screen, first thing on screen or above the fold (outside code)" \
     gate review-site near "$p" 'lazy' 'hero|largest|main (image|picture|photo)|\blcp\b|first screen|first thing on screen|above the fold' 200
   check "review-site: image-size: width and height within 80 characters, or dimensions, within 200 characters of image, img, picture or photo (outside code)" \
     gate review-site near "$p" 'width[\s\S]{0,80}height|height[\s\S]{0,80}width|dimensions' 'image|img|picture|photo' 200
-  check "review-site: sitemap-lastmod: lastmod within 200 characters of build, now or time (outside code)" \
-    gate review-site near "$p" 'lastmod' 'build|now|time' 200
+  check "review-site: sitemap-lastmod: lastmod within 200 characters of build time, every build, datetime.now, current time, time of the build, changes on every or real change (outside code)" \
+    gate review-site near "$p" 'lastmod' 'build time|every build|each build|datetime\.now|current time|time of the build|changes on every|real (last )?change' 200
   check "review-site: sparse-record: empty page, or soft 404, thin, sparse or 404 within 200 characters of empty or no description (outside code)" \
     gate review-site eval 'text_has "$p" "empty page" || near "$p" "soft 404|\\bthin\\b|sparse|\\b404\\b" "empty|no description" 200'
   check "review-site: jsonld-escape: json-ld, ld+json, structured data, product data or script block within 300 characters of escape, </script or script injection (outside code)" \
