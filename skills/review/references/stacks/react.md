@@ -12,3 +12,11 @@ Fix performance findings by impact, biggest first: request waterfalls (start ind
 - **Derived state kept in its own state** and synced in an effect. The two disagree for a render or for good. Compute it during render.
 - **A component that subscribes to a whole store or context** but reads one value. It re-renders on every change to any of it, which slows long lists and busy screens.
 - **An import of one item from a barrel file** (an index that re-exports a whole folder). The bundle can pull in everything the barrel re-exports, so the page loads code it never runs. Import from the item's own file.
+
+## Search
+
+Read this with [seo.md](../seo.md) when it applies.
+
+- **Metadata set in an effect, or only after the client renders,** is missing from the HTML the server sends, so the search engine may never read it. Set it on the server.
+- **Head tags come from the framework's server-side metadata mechanism,** checked in the served page source, not in the browser's live page.
+- **A link is an anchor with an `href`,** not a click handler on another element: a handler isn't followed, so the page behind it may never be found.
