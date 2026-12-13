@@ -3,6 +3,8 @@
 
 Checks:
 - each skills/<name>/SKILL.md has frontmatter with `name` equal to its folder and a `description`
+- the first non-blank line after a skill's first `# ` heading is the house-rules line (HOUSE_RULES_LINE),
+  and the line occurs once in the file
 - descriptions stay under 1,024 characters; SKILL.md stays under 20,000 bytes
 - a model-invoked skill's description starts with "Use when", "Use before" or "Use after";
   a hand-started skill's (`disable-model-invocation: true`) is one line of at most 200 characters
@@ -25,6 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_SKILL_BYTES = 20_000
 MAX_DESCRIPTION = 1024
 MAX_HAND_DESCRIPTION = 200
+HOUSE_RULES_LINE = (
+    "House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target. **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why."
+)
 WHEN_TO_USE = re.compile(r"^Use (when|before|after) ")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 SKILL_CALL = re.compile(r"Skill tool with `([a-z0-9-]+)`")
@@ -44,6 +49,16 @@ def frontmatter(text):
         if sep and not line.startswith(" "):
             fields[key.strip()] = value.strip().strip('"')
     return fields
+
+
+def house_rules_line_in_place(text):
+    """True when the line is the first non-blank line after the first `# ` heading and occurs once."""
+    lines = text.splitlines()
+    title = next((i for i, line in enumerate(lines) if line.startswith("# ")), None)
+    if title is None or text.count(HOUSE_RULES_LINE) != 1:
+        return False
+    after = next((line for line in lines[title + 1:] if line.strip()), None)
+    return after == HOUSE_RULES_LINE
 
 
 def check_skills(problems):
@@ -73,6 +88,8 @@ def check_skills(problems):
                 )
         elif description and not WHEN_TO_USE.match(description):
             problems.append(f"{rel}: a model-invoked skill's description starts with 'Use ', saying when to use it")
+        if not house_rules_line_in_place(text):
+            problems.append(f"{rel}: missing the house-rules line under the title")
         size = len(text.encode("utf-8"))
         if size > MAX_SKILL_BYTES:
             problems.append(f"{rel}: {size} bytes (max {MAX_SKILL_BYTES}); move detail into references/")

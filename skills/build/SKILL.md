@@ -5,6 +5,8 @@ description: Use when the owner asks to build, execute or run a written implemen
 
 # Build
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target. **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 Carry out a plan with subagents. You are the controller: you dispatch one fresh implementer per task, review each task, rule on what the plan didn't settle, verify, and hand the branch to ship. By default you write no feature code yourself, so your context stays free for coordinating the whole phase.
 
 Read `.claude/project.md` first: Checks for commands, Workflow for model tiers, merge policy and the changes that always wait for the owner, Domain and docs for the docs steps.

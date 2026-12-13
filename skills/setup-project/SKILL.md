@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Set up a project for dev-skills
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target. **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 Every dev-skills skill is language-neutral. What varies by project (commands, paths, versioning, merge policy, the feature map) lives in one file, `.claude/project.md`. This skill writes that file by looking first and asking only what the repo cannot tell you.
 
 The template, with every field explained, is [references/project-template.md](references/project-template.md). Every field is optional: a missing field means the project has none, and the skills that read it fall back to their defaults. Two filled examples are in [references/examples/](references/examples/): an established project and a brand-new one.

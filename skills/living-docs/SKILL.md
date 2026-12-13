@@ -5,6 +5,8 @@ description: Use when a plan reaches its docs close-out task, or once before a p
 
 # Living docs
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target. **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 Keep the docs true to the code a change touched. A small fix with no docs impact (no name, behaviour or command a doc mentions changed) doesn't need this skill.
 
 Docs come in two weights, and the project's config says which it uses:

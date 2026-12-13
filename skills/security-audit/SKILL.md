@@ -5,6 +5,8 @@ description: Use when asked for a security audit, threat model or vulnerability 
 
 # Security audit
 
+House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target. **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why.
+
 An audit starts with a threat model: what is worth taking, who could take it, and through which door. Only then does it read the code for each threat. It reports only exploitable findings, each with a traced data flow and an exploit request. Two real findings beat twelve maybes, so anything the audit can't prove is dropped.
 
 The audit reads, tests and reports. It fixes nothing until the owner or the calling skill asks, and it posts nothing to the code host.

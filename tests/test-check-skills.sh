@@ -5,6 +5,17 @@
 # and descriptions take the form the skill's kind needs.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh" || exit 1
 
+# The house-rules line, read from the script under test; with_line puts it under the demo title.
+HRL="$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import check_skills; print(check_skills.HOUSE_RULES_LINE)' "$DEV_SKILLS_ROOT/scripts")"
+with_line() {
+  python3 - "$R/skills/demo/SKILL.md" "$HRL" <<'PY'
+import sys
+path, line = sys.argv[1:]
+text = open(path).read().replace("# Demo\n", "# Demo\n\n" + line + "\n", 1)
+open(path, "w").write(text)
+PY
+}
+
 # tree <name>: a minimal plugin tree at $T_TMP/<name> with the real check script; sets R.
 tree() {
   R="$T_TMP/$1"
@@ -14,6 +25,7 @@ tree() {
   printf '{"plugins": [{"name": "dev-skills", "version": "1.0.0"}]}\n' > "$R/.claude-plugin/marketplace.json"
   printf '{}\n' > "$R/hooks/hooks.json"
   printf -- '---\nname: demo\ndescription: "Use when testing."\n---\n\n# Demo\n' > "$R/skills/demo/SKILL.md"
+  with_line
 }
 
 # run_check: runs the copied script; sets out and code.
@@ -58,7 +70,7 @@ branch_in_double_quotes_fails() {
 
 # skill <body>: replaces the demo skill's body, keeping its frontmatter.
 skill() {
-  printf -- '---\nname: demo\ndescription: "Use when testing."\n---\n\n%s' "$1" > "$R/skills/demo/SKILL.md"
+  printf -- '---\nname: demo\ndescription: "Use when testing."\n---\n\n# Demo\n\n%s\n\n%s' "$HRL" "$1" > "$R/skills/demo/SKILL.md"
 }
 
 step_without_done_when_passes() {
@@ -71,31 +83,70 @@ step_without_done_when_passes() {
 description_form() {
   tree modelform
   printf -- '---\nname: demo\ndescription: "Run this."\n---\n\n# Demo\n' > "$R/skills/demo/SKILL.md"
+  with_line
   run_check
   check_eq "model-invoked description not 'Use ': exit 1" "1" "$code"
   check_contains "says how it starts" "skills/demo/SKILL.md: a model-invoked skill's description starts with 'Use ', saying when to use it" "$out"
 
   tree usethis
   printf -- '---\nname: demo\ndescription: "Use this skill to review."\n---\n\n# Demo\n' > "$R/skills/demo/SKILL.md"
+  with_line
   run_check
   check_eq "'Use this skill' is not when to use it: exit 1" "1" "$code"
   check_contains "same message" "a model-invoked skill's description starts with 'Use ', saying when to use it" "$out"
 
   tree usebefore
   printf -- '---\nname: demo\ndescription: "Use before committing."\n---\n\n# Demo\n' > "$R/skills/demo/SKILL.md"
+  with_line
   run_check
   check_eq "'Use before' passes: exit 0" "0" "$code"
 
   tree hand200
   printf -- '---\nname: demo\ndescription: "%s"\ndisable-model-invocation: true\n---\n\n# Demo\n' "$(printf 'x%.0s' $(seq 200))" > "$R/skills/demo/SKILL.md"
+  with_line
   run_check
   check_eq "hand-started, 200 characters: exit 0" "0" "$code"
 
   tree hand201
   printf -- '---\nname: demo\ndescription: "%s"\ndisable-model-invocation: true\n---\n\n# Demo\n' "$(printf 'x%.0s' $(seq 201))" > "$R/skills/demo/SKILL.md"
+  with_line
   run_check
   check_eq "hand-started, 201 characters: exit 1" "1" "$code"
   check_contains "gives the length" "skills/demo/SKILL.md: a hand-started skill's description is one line of at most 200 characters (201 now)" "$out"
+}
+
+# set_body <text>: the demo skill's body after its title, with no line unless the text holds it.
+set_body() {
+  printf -- '---\nname: demo\ndescription: "Use when testing."\n---\n\n# Demo\n%s' "$1" > "$R/skills/demo/SKILL.md"
+}
+
+house_rules_line() {
+  local missing="skills/demo/SKILL.md: missing the house-rules line under the title"
+
+  tree noline; set_body $'\nText.\n'
+  run_check
+  check_eq "no line: exit 1" "1" "$code"
+  check_contains "no line: names the file" "$missing" "$out"
+
+  tree twice; set_body $'\n'"$HRL"$'\n\nText.\n\n'"$HRL"$'\n'
+  run_check
+  check_eq "line twice: exit 1" "1" "$code"
+  check_contains "line twice: same message" "$missing" "$out"
+
+  tree oneword; set_body $'\n'"${HRL/default/rule}"$'\n'
+  run_check
+  check_eq "line differs by one word: exit 1" "1" "$code"
+  check_contains "one word: reads as missing" "$missing" "$out"
+
+  tree afterh2; set_body $'\n## Steps\n\n'"$HRL"$'\n'
+  run_check
+  check_eq "line after a ## heading: exit 1" "1" "$code"
+  check_contains "after ##: same message" "$missing" "$out"
+
+  tree rightafter; set_body $'\n'"$HRL"$'\n\n## Steps\n\nText.\n'
+  run_check
+  check_eq "line right after the title: exit 0" "0" "$code"
+  check_contains "right after: 0 problems" "0 problem(s)" "$out"
 }
 
 clean_tree_passes
@@ -103,4 +154,5 @@ placeholder_in_double_quotes_fails
 branch_in_double_quotes_fails
 step_without_done_when_passes
 description_form
+house_rules_line
 t_done
