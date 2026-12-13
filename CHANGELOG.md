@@ -2,6 +2,16 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.29.0 (2026-12-13)
+
+- security-audit: the report opens with a `Summary:` in plain words (each finding's consequence, what is already fine and, for a launch, a direct answer to "safe to put online?"), then `Disproved:`, `Rotate:` and `Accepted risks:` lines. A fresh checker tries to disprove each finding from one sentence and a location, and a finding it refutes with a cited line is dropped and listed. Other tools' findings are re-traced, not trusted.
+- security-audit: leaked secrets are searched for in the git history as well as the files, named by place and kind and never by value, and rotated before any code edit. The audit never probes a live site; only a downloaded copy of the owner's own shipped bundle counts as analysis.
+- security-audit: severity maps other scales onto the catalog's, rates a chain as a chain, downgrades only for a control the audit verified and never invents a CVE or CWE number. Code is ranked by who can reach it, a saved threat model is read first, and a fix makes the safe path the default.
+- security-audit: new references for a launch check, dependencies and CI, a shipped build, write-time secure defaults and Docker, Kubernetes and Terraform files, which load only when the project uses them; the catalog gains crypto, key lifecycle, protocol and audit-trail checks.
+- review: a diff is read deleted lines first, and the lenses link to the secure defaults.
+- build: the implementer reads the secure defaults before writing code that handles input, sign-in, secrets or outside calls.
+- Repository only, not shipped in the plugin: `tests/scenarios/security/` holds the scenario runs for this phase; `evals/loads-security-audit-launch/` is a second trigger case for the security-audit skill.
+
 ## 0.28.0 (2026-12-13)
 
 - architecture (new): designs one component, service, API, data model, pipeline or integration before its code, in seven steps: scope it (what it does, the numbers it must meet, what is out), estimate, compare at least two interface shapes, model the data, walk each dependency's failures, decide who may act and what we'll see, and write a design document with a decisions table (what each choice solves, worsens and the signal to change it), the part that breaks first and a concern sweep. The document goes where the config's specs live, or `docs/design/` with no config; a design that fits one message is given in that message. Topic references cover APIs, data storage, caching, consistency, async work, resilience, scaling, observability, estimates, diagrams, technology choice, features whose output comes from a model and the document's template, with `references/stacks/embedded.md` for firmware and device fleets. It writes no feature code.

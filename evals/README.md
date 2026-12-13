@@ -12,12 +12,13 @@ These cases check that a prompt loads the dev-skills skill it should, and that s
 claude plugin eval . --scaffold --ablation none --trust-plugin --no-publish -j 8
 ```
 
-Each case runs 3 times and passes only if all 3 load the right skill. The full suite is 63 runs and costs about $4; `--case loads-voice` runs one case, `--runs 1` a quick pass. `--scaffold` is needed for the fixture. `--ablation none` skips the run without the plugin, which a trigger check doesn't need. Results go to `evals/results/` (ignored by git).
+Each case runs 3 times and passes only if all 3 load the right skill. The full suite is 84 runs and costs about $6; `--case loads-voice` runs one case, `--runs 1` a quick pass. `--scaffold` is needed for the fixture. `--ablation none` skips the run without the plugin, which a trigger check doesn't need. Results go to `evals/results/` (ignored by git).
 
 Run it after changing a skill's description, the house rules or the session-start hook, and compare with the baseline below. `bash tests/run.sh` checks only that every skill the model can call has a case; it never calls the model.
 
 ## Baseline (0.24.0, 2026-12-13)
 
+- 0.28.0 plus the security phase (a changed security-audit description and the new `loads-security-audit-launch` case): 28 cases, 84 runs, every case passed 3 of 3, including both security-audit cases. No re-runs were needed. The harness refuses a plugin inside `.git/`, so the run used a `git archive` copy of the branch outside it.
 - 0.28.0 (the new architecture skill and its `loads-architecture` case): 27 cases; every case passed 3 of 3 but `loads-debugging`, 2 of 3. Re-run six times, it loaded debugging 5 of 6 on the branch and 6 of 6 on the base; each miss loaded no skill, so architecture took nothing from it. The debugging description didn't change; read as variance, to watch in the next run.
 
 All 26 cases pass 3 of 3. Across the two suite runs after the change, `loads-voice-copy-review` missed once in 6 runs, the same run-to-run variance as before. Every run loaded one skill, the right one; no case loaded a near neighbour.
