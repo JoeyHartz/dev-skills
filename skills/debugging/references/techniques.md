@@ -1,6 +1,29 @@
 # Techniques for when a probe doesn't narrow it
 
-Read this when a probe in step 5 of the debugging skill didn't narrow the cause: the prediction neither came true nor failed clearly, or the bug sits somewhere the hypotheses can't reach. Each technique still runs the reproducing command from step 2; none of them replaces it.
+Read this when step 1 of the debugging skill finds uncommitted work, when step 4 ranks hypotheses, or when a probe in step 5 didn't narrow the cause: the prediction neither came true nor failed clearly, or the bug sits somewhere the hypotheses can't reach. Each technique still runs the reproducing command from step 2; none of them replaces it.
+
+## Rule out uncommitted work first
+
+Uncommitted changes that can reach the failing code are the newest and least tested change, so suspect them before committed code.
+
+1. When `git status` lists such changes, add a worktree of the last commit in a scratch folder outside the repository: `git worktree add --detach <scratch folder> HEAD`. Set it up as the main tree is (dependencies, build).
+2. Run the reproducing command there. A worktree leaves the uncommitted work untouched; stashing it or checking files out puts it at risk.
+3. Passes there and fails in the main tree: the uncommitted change is the cause, and the fix belongs in it. Fails in both: it's ruled out.
+4. Remove the worktree: `git worktree remove <scratch folder>`.
+
+## Match the symptom against known bug classes
+
+Many symptoms fit a class that says where to look first. A match is a cheap first hypothesis in step 4, with its own prediction like any other.
+
+- **Time and time zones:** off by hours near midnight or a clock change; seconds mixed with milliseconds; local time where UTC was meant.
+- **Encoding and locale:** garbled characters; byte length taken for character length; a byte-order mark that breaks a parser; a thousands or decimal separator read the wrong way.
+- **Numbers and boundaries:** floats that should be equal and aren't; overflow; the empty list, the first or last item, inclusive against exclusive ranges.
+- **Caching:** right after a change, wrong later, fixed by a restart or a flush.
+- **Permissions:** works for one user or role and not another, or only without the auth layer.
+- **Environment drift:** works on one machine only: a lockfile out of step with the manifest, another runtime version, a case-sensitive file system, other path separators.
+- **Ordering and shared state:** passes alone or in order, fails in parallel or shuffled; the state changed between a check and the action that relied on it; a later setter replaced the whole state.
+- **Test pollution:** passes alone, fails in the full run. See "Find which test leaves state behind" below.
+- **Fixed waits:** a sleep before an assert, passing locally and failing under load. Wait for the condition instead, with a timeout.
 
 ## Trace a value back up the call chain
 
