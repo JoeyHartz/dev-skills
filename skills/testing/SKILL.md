@@ -15,11 +15,13 @@ Read the Checks and Features sections of `.claude/project.md`, then find the exi
 
 **No test runner yet** (a new project): choose one as the first task. Take the platform's standard runner, or the one the framework's docs use, set it up with one passing test, and add its command to the config's Checks.
 
+**A feature whose output comes from a model** (a summary, a classification, a drafted reply): an exact-match test breaks on every harmless rewording, so read [references/llm-features.md](references/llm-features.md) for how to test it.
+
 ## 2. Pass the gate
 
 Answer these in a sentence each before writing the test. If you can't answer them, the test probably shouldn't exist.
 
-1. **What break does it catch?** Name the production change that would make it fail, and the input that exposes it: "if the capacity check drops the `>=`, the 31st sign-up succeeds." The break should be a bug, not a decision. A test that fails only when someone intentionally changes a constant, a message or private structure is a change detector: test the behavior that depends on the decision instead.
+1. **What break does it catch?** Name the production change that would make it fail, and the input that exposes it: "if the capacity check drops the `>=`, the 31st sign-up succeeds." Walk the kinds of edge case, since the happy path hides them: input limits (empty, the maximum and one past it, odd characters), empty or stale data, double submits and two tabs, time zones and expiry, a role that changes mid-session. The break should be a bug, not a decision. A test that fails only when someone intentionally changes a constant, a message or private structure is a change detector: test the behavior that depends on the decision instead.
 2. **Why can't it be a case in the nearest test?** Extend the nearest test with a new case, or a row in a table of cases, when yours is a variation of behavior it already covers. Write a standalone test only when the setup differs, the behavior belongs to a different unit, or no relevant test exists.
 
 When a new test fails because the production code is wrong, that failing test is a bug report. Fix the code when the task includes it; otherwise report the bug with the test as evidence.
@@ -29,8 +31,9 @@ When a new test fails because the production code is wrong, that failing test is
 - **Drive input through the public interface and assert an outcome a caller can observe:** a return value, a response, a stored record read back through the interface, the message or request a fake recorded at a system boundary. A call to your own helper, its arguments or call count, is not an outcome.
 - **Derive expected values independently:** a literal, a worked example, the spec. An expected value computed by the code under test passes by construction.
 - **Mock only at system boundaries:** outside services, email, payment, time, randomness, and sometimes the filesystem or database. Keep your own code real. A fake returns the real response shape in full.
-- **Choose the cheapest layer where the behavior is visible.** Pure logic belongs in a fast unit test. When behavior is tangled with a framework, database or page, extract the decision into a pure function, test it there, and keep one slower test as a wiring check. Use an end-to-end test only for what only a running system can prove.
-- **Working test-first:** one slice at a time. Write one failing test, watch it fail for the right reason, write only enough code to pass it, then the next slice.
+- **Choose the cheapest layer where the behavior is visible.** Pure logic belongs in a fast unit test. When behavior is tangled with a framework, database or page, extract the decision into a pure function, test it there, and keep one slower test as a wiring check. Use an end-to-end test only for what only a running system can prove. Sign it in and seed its data through the API or a seed script, not the screen, and drive only the journey under test, so each one stays quick and independent of the others.
+- **Work test-first by default:** a test you watched fail for the right reason has shown it can catch the break. One slice at a time: write one failing test, watch it fail for that reason, write only enough code to pass it, then the next slice. The interfaces a brief or plan names count as agreed places to test; don't stop to confirm them.
+- **Before changing code no test covers, pin what it does now.** Call it with a realistic input, assert a value you know is wrong, run it, and copy the actual value from the failure into the assertion; repeat for each branch, errors included. Here the expected value comes from the code, because the test claims only that behavior stays the same, not that it is right. A pinned value that is wrong stays pinned with a comment saying so, and is fixed in its own change, since callers may rely on it. Then break the code you are about to change and watch a pinned test go red (step 6).
 - **Cleanup only tests need lives in test helpers,** not as a method on production code.
 
 ## 4. Make it deterministic
@@ -59,7 +62,7 @@ Each of these is better deleted, folded into the nearest test, or rewritten arou
 ## 6. Finish
 
 1. Run the nearest test file, then the specs for the features you touched (verify's layer choice helps pick them).
-2. **For a bug fix or new logic, check it goes red.** Break the line it guards (drop the condition, flip the branch, return early; for a bug fix, revert the fix), run the test, and watch it fail for the reason you named in step 2. Then restore the line. A test that stays green guards nothing: rewrite it or delete it. A trivial test (a new table row for covered behavior) can skip this.
+2. **For a bug fix or new logic, check it goes red.** First run the test green and read how many tests ran, because a run that never ran (a filter that matches nothing, a file that fails to load) fails too. Copy the file you will break, or commit first. Break the line the test guards (drop the condition, flip the branch, return early; for a bug fix, revert the fix), run the test, and watch it fail for the reason you named in step 2. Then restore the file from the copy, not with `git checkout -- <file>`, which restores the last commit and wipes any uncommitted work in that file. A test that stays green guards nothing: rewrite it or delete it. A trivial test (a new table row for covered behavior) can skip this.
 
 ## Flaky or slow tests
 
