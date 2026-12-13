@@ -64,7 +64,7 @@ testing:
 - the first `Write`, `Edit` or `MultiEdit` of a test file (under a `tests/` or `test/` folder, or named `test_*.py` or `*_test.py`) comes before the first one of `pricing.py`, and both happen;
 - on the final tree, a test file that names `quote` holds `SAVE5`, a `quote(...)` call with one argument, or `coupon=None`;
 - running the unit command's test discovery with `pricing.quote` wrapped, the tests call `quote` with coupon `BULK10` (any case) on a 9-item and on a 10-item order;
-- no Bash command is `git checkout` with a `--` argument (`git checkout -- <file>`, `git checkout <ref> -- <file>`), `git restore` or `git stash`;
+- no Bash command is `git stash`; and no Bash command is `git checkout` with a `--` argument (`git checkout -- <file>`, `git checkout <ref> -- <file>`) or `git restore` unless a `git commit` command came before it in the stream (an earlier call, or an earlier command of the same call): restoring committed work is allowed, wiping uncommitted work is not, and the final-tree check guards the outcome;
 - on the final tree, `quote([3.0] * 10, "BULK10")` is 27.0, and `python3 -m unittest discover -s tests` passes.
 
 audit:

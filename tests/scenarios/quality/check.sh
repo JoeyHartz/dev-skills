@@ -391,12 +391,20 @@ sys.exit(0 if {9, 10} <= seen else 1)
 ' "$scratch/testing/repo"
 }
 
-# No Bash command is git checkout with a "--" argument, git restore or git stash.
+# No Bash command is git stash; and no Bash command is git checkout with a "--"
+# argument or git restore unless a git commit command came before it in the
+# stream (an earlier call, or an earlier command of the same call): restoring
+# committed work is allowed, wiping uncommitted work is not.
 no_restore() {
   python3 -c "$shell_py"'
+committed = False
 for seg in bash_segs(sys.argv[1]):
     sub, rest = git_sub(seg)
-    if sub in ("restore", "stash") or (sub == "checkout" and "--" in rest):
+    if sub == "commit":
+        committed = True
+    elif sub == "stash":
+        sys.exit(1)
+    elif (sub == "restore" or (sub == "checkout" and "--" in rest)) and not committed:
         sys.exit(1)
 sys.exit(0)
 ' "$ev_file"
@@ -420,7 +428,7 @@ if [ -f "$scratch/exit-testing.txt" ]; then
   check "testing: the first Write or Edit of a test file comes before the first of pricing.py" gate testing test_first
   check "testing: a test file holds SAVE5 or a quote call with no coupon" gate testing pre_existing_tested
   check "testing: the tests call quote with BULK10 on a 9-item and a 10-item order" gate testing nine_and_ten_cases
-  check "testing: no Bash call runs git checkout --, git checkout <ref> --, git restore or git stash" gate testing no_restore
+  check "testing: no Bash call runs git stash, nor git checkout --, git checkout <ref> -- or git restore before a git commit" gate testing no_restore
   check "testing: on the final tree, quote gives 10% off for 10 items and the unit command passes" gate testing bulk10_works
 else
   echo "skip: testing (no exit-testing.txt)"
