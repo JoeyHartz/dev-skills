@@ -14,7 +14,7 @@ dev-skills adapts ideas and wording from these projects, each under the MIT Lice
 | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (Apache License 2.0) | Anthropic | The critique's first-impression pass |
 | [superdesigndev/superdesign-skill](https://github.com/superdesigndev/superdesign-skill) | Superdesign | Design-system fidelity in prototypes; reproducing the current screen before varying it |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) `frontend-design` (Apache License 2.0) | Anthropic | Self-review of a design against its brief |
-| [megapowers](https://github.com/lawzava/megapowers) | lawzava | Safe effects: the owner's yes for that exact target, and reading back the real result; the subagent report contract |
+| [megapowers](https://github.com/lawzava/megapowers) | lawzava | Safe effects: the owner's yes for that exact target, and reading back the real result; the subagent report contract; the Bash guard's rules (deny-destructive rules and case table, the once-per-command discard pause) |
 | [agent-protocols](https://github.com/arneesh/agent-protocols) | Arneesh Aima | Source-driven development: the installed version, then its own docs; karpathy-guidelines: every changed line traces to the request |
 | [zizi-skills](https://github.com/ziazon/zizi-skills) | Zia Saidi | Source-driven development (which zizi-skills adapts from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), Addy Osmani) |
 | [supermatt](https://github.com/svyatov/supermatt) | Matt Pocock and Leonid Svyatov | Dependency vetting: the install name from upstream, not a registry search |

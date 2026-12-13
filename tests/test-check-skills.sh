@@ -147,6 +147,12 @@ house_rules_line() {
   run_check
   check_eq "line right after the title: exit 0" "0" "$code"
   check_contains "right after: 0 problems" "0 problem(s)" "$out"
+
+  tree fmcomment
+  printf -- '---\nname: demo\n# note\ndescription: "Use when testing."\n---\n\n# Demo\n\n%s\n\nText.\n' "$HRL" > "$R/skills/demo/SKILL.md"
+  run_check
+  check_eq "a # note in the frontmatter: exit 0" "0" "$code"
+  check_contains "frontmatter comment: 0 problems" "0 problem(s)" "$out"
 }
 
 clean_tree_passes

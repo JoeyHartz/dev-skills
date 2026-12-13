@@ -28,7 +28,7 @@ MAX_SKILL_BYTES = 20_000
 MAX_DESCRIPTION = 1024
 MAX_HAND_DESCRIPTION = 200
 HOUSE_RULES_LINE = (
-    "House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target. **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why."
+    "House rules (dev-skills `rules/house-rules.md`; read it if this session hasn't shown it). These stay firm: **safety**: no force push, no deleting a branch with unmerged work, no merge around the required checks, no probe or exploit against a live site, and a fork's pull request code, a deploy, a message sent for the owner, a payment or a remote delete waits for the owner's yes for that exact target (a config line that allows it counts; the project's own commits and pull requests aren't messages). **Data**: lose no work. **Tests**: never weaken one to pass. **The owner's decisions** stand. **Evidence**: claim only what this session's output shows. **Formats a script parses** stay exact. The rest is a default you may improve on, saying how and why."
 )
 WHEN_TO_USE = re.compile(r"^Use (when|before|after) ")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
@@ -54,7 +54,11 @@ def frontmatter(text):
 def house_rules_line_in_place(text):
     """True when the line is the first non-blank line after the first `# ` heading and occurs once."""
     lines = text.splitlines()
-    title = next((i for i, line in enumerate(lines) if line.startswith("# ")), None)
+    start = 0
+    if lines and lines[0] == "---":
+        close = next((i for i, line in enumerate(lines[1:], 1) if line == "---"), None)
+        start = close + 1 if close is not None else 0
+    title = next((i for i in range(start, len(lines)) if lines[i].startswith("# ")), None)
     if title is None or text.count(HOUSE_RULES_LINE) != 1:
         return False
     after = next((line for line in lines[title + 1:] if line.strip()), None)
