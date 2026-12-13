@@ -34,7 +34,7 @@ Cut the target into at most 8 areas: one per feature in the `Features` table plu
 
 ## 3. Send the area reviewers
 
-Read [references/area-reviewer.md](references/area-reviewer.md). Dispatch one fresh subagent per area, all at once, each with that file, its paths, `.claude/project.md`, the load, its hot files, and `../review/references/stacks/<stack>.md` for each stack the config's `Languages and frameworks` names that has a file (none with no config or no match), so each reviewer knows the stack's gotchas. None is told about the others, so their agreement means something. Start step 4 while they work.
+Read [references/area-reviewer.md](references/area-reviewer.md). Dispatch one fresh subagent per area, all at once, each with that file, its paths, `.claude/project.md`, the load, its hot files, and `../review/references/stacks/<stack>.md` for each stack the config's `Languages and frameworks` names that has a file (match names loosely; none with no config or no match), so each reviewer knows the stack's gotchas. None is told about the others, so their agreement means something. Start step 4 while they work.
 
 ## 4. Take the inventory
 
@@ -47,7 +47,7 @@ Read [../review/references/validator.md](../review/references/validator.md). Sen
 - A lean finding needs no runtime trigger, only its concrete case: what is read, tested and fixed for nothing. A lean finding about a shallow module passes the deletion test in area-reviewer.md.
 - A `tested` or `fast` finding is kept on its concrete case: what breaks with no check to see it, or how slow it is at the assumed load.
 - A plan finding is judged against the plan's lines and the existing code it names; one about code not written yet stays Plausible, since there is nothing to read or run.
-- A Plausible finding a run could show is run: Confirmed with the output quoted, or dropped.
+- A Plausible finding a run could show is run: Confirmed with the output quoted, or dropped; a protected subject the run doesn't refute stays Plausible (validator.md, Protected subjects).
 
 Rank the kept findings:
 

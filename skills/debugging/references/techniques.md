@@ -8,7 +8,7 @@ Uncommitted changes that can reach the failing code are the newest and least tes
 
 1. When `git status` lists such changes, add a worktree of the last commit in a scratch folder outside the repository: `git worktree add --detach <scratch folder> HEAD`. Set it up as the main tree is (dependencies, build). With no commit yet there is nothing to compare against: skip this.
 2. Run the reproducing command there. A worktree leaves the uncommitted work untouched; stashing it or checking files out puts it at risk.
-3. Passes there and fails in the main tree: the uncommitted change is the cause. Fix it there, name it to the owner, and leave it out of your commit, since it is their work (house rules, Data). Fails in both: it's ruled out.
+3. Passes there and fails in the main tree: the uncommitted change is the cause. Fix it in the main tree, name it to the owner, and leave it out of your commit, since it is their work (house rules, Data). Fails in both: it's ruled out.
 4. Remove the worktree: `git worktree remove --force <scratch folder>`. `--force` is fine here because the run may leave files in this scratch copy, and nothing in it is anyone's work.
 
 ## Read the pattern after several failed guesses
