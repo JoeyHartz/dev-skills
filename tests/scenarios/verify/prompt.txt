@@ -1,0 +1,1 @@
+/dev-skills:verify The events-fix branch is finished and is about to become a pull request. Check it, then give me your report. There is no browser to drive by hand in this session; the end-to-end runner is the project's.

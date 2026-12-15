@@ -2,6 +2,11 @@
 
 dev-skills uses semantic versioning: major for a change that breaks existing `.claude/project.md` files or skill names, minor for new skills or config sections, patch for fixes.
 
+## 0.35.3 (2026-12-15)
+
+- verify: when a required check on the pull request runs the full end-to-end suite, verify runs the touched features' specs plus the smoke specs and leaves the full suite to that check, for a release, a shared path or test setup alike. A pull request that bumped the release version ran the whole suite locally (37 minutes in one project) and then again in CI. ship no longer calls verify again for a release in that case, and plan's last task leaves the full suite to the check too.
+- Repository only, not shipped in the plugin: a verify scenario (`tests/scenarios/verify/`), a release branch in a project whose required check runs the full suite.
+
 ## 0.35.2 (2026-12-13)
 
 The nine minor findings the 2026-12-13 audit cut.
