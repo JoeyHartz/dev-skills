@@ -77,5 +77,5 @@ The riskiest inputs the spec doesn't spell out, usually 3 to 5.
 
 ### Task <last>: Docs close-out and the full suite
 
-<Only when the project has living docs: call the Skill tool with `living-docs` once, and again at most the config's fix rounds, committing the files each run hands back before the next. Done when its report shows `Docs check: pass`, or `not run` with the reason, and every remaining problem is under `Left as is:` or `For the owner:`. Then the full suite.>
+<Only when the project has living docs: call the Skill tool with `living-docs` once, and again at most the config's fix rounds, committing the files each run hands back before the next. Done when its report shows `Docs check: pass`, or `not run` with the reason, and every remaining problem is under `Left as is:` or `For the owner:`. Then the full suite, unless a required check runs it (verify, step 2).>
 ````
